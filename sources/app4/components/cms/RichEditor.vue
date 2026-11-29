@@ -3,12 +3,14 @@ import type { Editor } from '@tiptap/vue-3'
 import { TableKit } from '@tiptap/extension-table'
 import { Youtube } from '@tiptap/extension-youtube'
 import type { CmsMedia } from '~/types/cms'
+import { absolutizeBodyMedia, mediaSrc, relativizeBodyMedia } from '~/utils/cms'
 
 // Rich text editor of articles, pages and forms (PAGE_CMS.md § 2, Q-P4-2: TipTap, through Nuxt UI's UEditor).
 // The toolbar only offers what the api2 HTML filter keeps (ADM-CMS-03): h2–h4, bold, italic, underline, strike,
 // lists, quote, link, image from the media library, table, YouTube video.
 const html = defineModel<string>({ required: true })
 const { t } = useI18n()
+const { legacyBaseUrl } = useRuntimeConfig().public
 
 const extensions = [TableKit.configure({ table: { resizable: false } }), Youtube.configure({ nocookie: true, controls: true })]
 const pickerOpen = ref(false)
@@ -19,8 +21,8 @@ let current: Editor | null = null
 
 // Saved YouTube iframes come back without their TipTap wrapper: restore it so that the editor keeps them.
 const content = computed({
-  get: () => html.value.replace(/<iframe([^>]*youtube[^>]*)><\/iframe>/g, '<div data-youtube-video><iframe$1></iframe></div>'),
-  set: (value: string) => { html.value = value },
+  get: () => absolutizeBodyMedia(html.value, legacyBaseUrl).replace(/<iframe([^>]*youtube[^>]*)><\/iframe>/g, '<div data-youtube-video><iframe$1></iframe></div>'),
+  set: (value: string) => { html.value = relativizeBodyMedia(value, legacyBaseUrl) },
 })
 
 type Command = { icon: string, label: string, run: (editor: Editor) => void, active?: (editor: Editor) => boolean }
@@ -47,7 +49,7 @@ function insertImage(media: CmsMedia) {
   pickerOpen.value = false
   const src = media.url.split('?')[0] ?? media.url
   if (media.mime.startsWith('image/')) {
-    current?.chain().focus().setImage({ src, alt: media.alt_fr }).run()
+    current?.chain().focus().setImage({ src: mediaSrc(src, legacyBaseUrl), alt: media.alt_fr }).run()
   } else {
     current?.chain().focus().insertContent(`<a href="${src}">${media.name}</a>`).run()
   }
