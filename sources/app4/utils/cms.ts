@@ -141,3 +141,6 @@ export function validationErrors(error: unknown): Record<string, string> {
 export function draftStorageKey(kind: 'article' | 'page', id: number | 'new'): string {
   return `kpi-cms-draft-${kind}-${id}`
 }
+
+/** Widths offered for an image of a body (px, written in the `width` attribute that the api2 filter keeps, ADM-CMS-10). */
+export const IMAGE_WIDTHS = [100, 150, 200, 300, 450, 600] as const
