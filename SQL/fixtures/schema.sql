@@ -908,6 +908,19 @@ CREATE TABLE `scoring_live_event` (
   KEY `idx_scoring_event_match` (`id_match`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+DROP TABLE IF EXISTS `scoring_live_shotclock_log`;
+CREATE TABLE `scoring_live_shotclock_log` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `periode` varchar(4) NOT NULL,
+  `remaining_ms` int(10) UNSIGNED NOT NULL,
+  `command` enum('START60','START40','STOP') NOT NULL,
+  `side` enum('L','R') DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  PRIMARY KEY (`id`),
+  KEY `idx_scoring_shotclock_log_match` (`id_match`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 DROP TABLE IF EXISTS `scoring_live_stat`;
 CREATE TABLE `scoring_live_stat` (
   `uid` varchar(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,

@@ -7,6 +7,7 @@ use App\Scoring\ScoringRules;
 use App\Service\ScoringDisplayAccessService;
 use App\Service\ScoringLiveService;
 use App\Service\ScoringProgramService;
+use App\Service\ScoringStatsService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -68,6 +69,7 @@ class ScoringController extends AbstractController
         private ScoringLiveService $live,
         private ScoringProgramService $program,
         private ScoringDisplayAccessService $displayAccess,
+        private ScoringStatsService $stats,
         /** Browser-facing Mercure subscribe URL (never the JWT secret). */
         private string $mercurePublicUrl = ''
     ) {
@@ -405,6 +407,20 @@ class ScoringController extends AbstractController
         return new JsonResponse(['success' => true]);
     }
 
+    #[Route('/possession/{matchId}', name: 'possession_get', methods: ['GET'])]
+    #[OA\Get(
+        path: '/admin/scoring/possession/{matchId}',
+        summary: 'Possession rebuilt from the shot-clock commands, the sides and the goals (FEATURE_EXTENDED_STATS § 3, unofficial)',
+        tags: ['6. Scoring'],
+        responses: [new OA\Response(response: 200, description: 'Per team (ms, count, averageMs, share) and per period (flipped, goalsChecked, conflicts); published + reasons')]
+    )]
+    public function getPossession(int $matchId): JsonResponse
+    {
+        if ($err = $this->assertMatchAuthorized($matchId)) return $err;
+
+        return new JsonResponse($this->stats->possession($matchId));
+    }
+
     #[Route('/shots/{matchId}', name: 'shots_get', methods: ['GET'])]
     #[OA\Get(
         path: '/admin/scoring/shots/{matchId}',
@@ -631,6 +647,23 @@ class ScoringController extends AbstractController
                 'running' => $data->params->action === 'run',
             ]);
             $shown = ScoringRules::clockDisplay($initMs - $elapsedMs);
+        }
+
+        // Shot-clock command typed at the console (not an automatic suspension nor a fine adjust): kept in
+        // the history the possession is rebuilt from (FEATURE_EXTENDED_STATS.md § 7). Never blocks the clock.
+        $command = (string) ($data->params->command ?? '');
+        if ($kind === 'SHOTCLOCK' && isset(ScoringLiveService::SHOTCLOCK_COMMANDS[$command], $data->params->period, $data->params->remainingMs)) {
+            try {
+                $this->live->logShotclockCommand(
+                    $matchId,
+                    (string) $data->params->period,
+                    (int) round((float) $data->params->remainingMs),
+                    $command,
+                    isset($data->params->possession) ? (string) $data->params->possession : null
+                );
+            } catch (\InvalidArgumentException) {
+                // Malformed history entry: the clock itself was written, the statistic loses one command.
+            }
         }
 
         $target = $slot > 0 ? "{$team}{$slot}" : $team;

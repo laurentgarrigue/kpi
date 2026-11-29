@@ -70,6 +70,8 @@ Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :
 [PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon).
+Statistiques de jeu étendues (possession, tirs, arrêts), calculées après le match à partir de la console Scoring :
+[FEATURE_EXTENDED_STATS.md](specs/FEATURE_EXTENDED_STATS.md).
 
 Scoring live (chantier en cours, cf. [le plan](developer/in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md)) :
 [PAGE_SCORING.md](specs/PAGE_SCORING.md) (console de saisie) et

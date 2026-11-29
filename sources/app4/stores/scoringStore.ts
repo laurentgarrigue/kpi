@@ -647,6 +647,12 @@ export const useScoringStore = defineStore('scoring', {
         slot?: number
         playerId?: string | null
         cardCode?: string | null
+        /** Shot clock 60 s: half of the team given the ball (§0.18 D10). */
+        possession?: 'L' | 'R'
+        /** Shot-clock command typed at the console, kept for the possession (FEATURE_EXTENDED_STATS § 7). */
+        command?: 'start60' | 'start40' | 'stop'
+        period?: Period
+        remainingMs?: number
       } = {},
       apiInstance?: ReturnType<typeof useApi>
     ) {

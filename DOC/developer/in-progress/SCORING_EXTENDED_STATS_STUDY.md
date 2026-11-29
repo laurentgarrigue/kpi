@@ -558,8 +558,9 @@ Hors de portée à court terme ; même dépendance aux vidéos que S3.
    SIDE-01 à 23), **en cours d'implémentation** (2026-11-28). Utile **sans** les stats, et c'est lui qui
    rend la possession gratuite.
 1. **Lot 1 — Possession par équipe** (§3.3, §3.5.3) : calcul serveur après le match, à partir des départs du
-   chronomètre de tir (côté déclaré), des buts, des côtés et du chrono principal. Aucune organisation à prévoir,
-   tous les matchs scorés. Comptes d'équipe publics. **Suppression de `kp_stats`** dans ce lot (Q15).
+   chronomètre de tir (côté déclaré), des buts, des côtés et du chrono principal. **Spécifié et codé le
+   2026-11-29** ([FEATURE_EXTENDED_STATS.md](../../specs/FEATURE_EXTENDED_STATS.md) § 3, endpoint admin). Restent la
+   publication et l'affichage (§ 6 de la spec) et la **suppression de `kp_stats`** (Q15).
 2. **Lot 2 — Tirs et arrêts par équipe** (§4.0) : deux touches du secrétaire, équipe déduite de la possession,
    numéro facultatif. **Saisie spécifiée et codée** (PAGE_SCORING §0.19, 2026-11-28). Restent la couverture
    mesurée par les 40 s, le masquage sous 80 % et la publication : spec des statistiques à écrire.

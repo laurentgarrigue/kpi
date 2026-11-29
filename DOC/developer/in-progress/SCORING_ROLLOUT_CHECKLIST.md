@@ -47,13 +47,14 @@ make api2_restart             # FrankenPHP garde le kernel en mémoire : requis 
 ### R0.2 ⌨️ 🗄 Les tables scoring sur la base courante
 
 ```bash
-# Les 6 migrations, idempotentes (IF NOT EXISTS / CREATE OR REPLACE), dans l'ordre chronologique
+# Les 7 migrations, idempotentes (IF NOT EXISTS / CREATE OR REPLACE), dans l'ordre chronologique
 for f in SQL/migrations/2026-07-27_scoring_live_tables.sql \
          SQL/migrations/2026-07-29_scoring_display_settings.sql \
          SQL/migrations/2026-07-29_scoring_display_token.sql \
          SQL/migrations/2026-07-29_scoring_live_compat_views.sql \
          SQL/migrations/2026-11-28_scoring_live_sides.sql \
-         SQL/migrations/2026-11-28_scoring_live_stat.sql; do
+         SQL/migrations/2026-11-28_scoring_live_stat.sql \
+         SQL/migrations/2026-11-29_scoring_live_shotclock_log.sql; do
   make db_migrate file=$f || break
 done
 make api2_restart
@@ -61,8 +62,8 @@ make api2_restart
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 4 | La boucle ci-dessus | 6 lignes `✔ … appliqué`, aucune erreur (5ᵉ : côtés du terrain §0.18 ; 6ᵉ : tirs et arrêts §0.19, ajoutées le 2026-11-28) | ☐ |
-| 5 | 🗄 `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND (table_name LIKE 'scoring%' OR table_name LIKE 'v_match%');` | 9 lignes : `scoring_live_state`, `scoring_live_clock`, `scoring_live_event`, `scoring_live_stat`, `scoring_outbox`, `scoring_display_token`, `scoring_display_settings`, `v_match_detail`, `v_match_live` (`scoring_live_stat` ajoutée le 2026-11-28) | ☐ |
+| 4 | La boucle ci-dessus | 7 lignes `✔ … appliqué`, aucune erreur (5ᵉ : côtés du terrain §0.18 ; 6ᵉ : tirs et arrêts §0.19 ; 7ᵉ : historique du chronomètre de tir, FEATURE_EXTENDED_STATS § 7) | ☐ |
+| 5 | 🗄 `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND (table_name LIKE 'scoring%' OR table_name LIKE 'v_match%');` | 10 lignes : `scoring_live_state`, `scoring_live_clock`, `scoring_live_event`, `scoring_live_stat`, `scoring_live_shotclock_log`, `scoring_outbox`, `scoring_display_token`, `scoring_display_settings`, `v_match_detail`, `v_match_live` (`scoring_live_stat` ajoutée le 2026-11-28) | ☐ |
 | 6 | 🗄 `SHOW COLUMNS FROM kp_match LIKE 'uid';` | 1 ligne (colonne additive du lot 1) | ☑ |
 
 > ⚠️ **À refaire après chaque rechargement de la base de dev** depuis une sauvegarde de prod (c'est ce qui
@@ -469,6 +470,17 @@ Préalable : la 6ᵉ migration de R0.2 (`2026-11-28_scoring_live_stat.sql`) appl
 | 3.123 | Post-match, score seul, match En attente | ni boutons Tir / Arrêt ni journal ; `T` et `A` sans effet (SHOT-12) | | ☐ |
 | 3.124 | 🗄 Clôturer le match puis `SELECT COUNT(*) FROM kp_match_detail d JOIN scoring_live_stat s ON s.uid = d.Id;` et `SELECT Journal FROM kp_journal WHERE Actions = 'Scoring tir' ORDER BY Id DESC LIMIT 3;` | `0` (aucun tir sur la feuille de match) ; lignes `add SHOT A #7 M1 …` (SHOT-13, SHOT-15) | | ☐ |
 
+#### Possession reconstruite (2026-11-29, FEATURE_EXTENDED_STATS § 3)
+
+Préalable : la 7ᵉ migration de R0.2 (`2026-11-29_scoring_live_shotclock_log.sql`) appliquée, puis `make api2_restart`.
+
+| # | Test | Attendu | Exécuté le | ☑ |
+|---|---|---|---|---|
+| 3.125 | Match de test : vérifier les côtés au coup d'envoi, démarrer le chrono, taper `/`, `-`, `*`, `+` ; arrêter et relancer le chrono principal | 🗄 `SELECT periode, remaining_ms, command, side FROM scoring_live_shotclock_log WHERE id_match = <id> ORDER BY id;` : `START60 L`, `START40`, `START60 R`, `STOP`, temps restants cohérents avec le chrono ; **aucune** ligne pour les suspensions et reprises automatiques (POS-12) | | ☐ |
+| 3.126 | Jouer quelques possessions, marquer un but de l'équipe qui a le ballon, puis ouvrir `https://kpi.localhost/api2/admin/scoring/possession/<id>` (connecté) | parts A / B dont la somme fait 1, nombres de possessions = nombres de 60 s de chaque côté, `goalsChecked` = 1, `conflicts` = 0, `published: true` (POS-13) | | ☐ |
+| 3.127 | Même match, côtés de départ **volontairement faux** (inverser par ⇄ Côtés), puis deux buts | la période ressort `flipped: true`, 0 conflit (POS-07) | | ☐ |
+
+
 ### Lot 4 — Page d'incrustation unique
 
 Les migrations du lot 4 sont dans R0.2. Puis :
@@ -559,7 +571,7 @@ le déploiement preprod est automatique, **pas les migrations SQL** (elles sont 
 |---|---|---|---|---|
 | R3.1 | 🌐 | PR vers `develop`, CI verte (`lint-nuxt (app4)`, `build-nuxt (app4)`, tests api2 unit + integration) | tous les jobs verts | ☐ |
 | R3.2 | 🖥 | `cd /data/kpi_preprod && git log -1 --oneline` après le déploiement auto | le commit fusionné | ☐ |
-| R3.3 | 🖥 | `make db_migrate file=SQL/migrations/<fichier>` pour les **6** migrations, dans l'ordre de R0.2 | 6 × `✔ … appliqué` | ☐ |
+| R3.3 | 🖥 | `make db_migrate file=SQL/migrations/<fichier>` pour les **7** migrations, dans l'ordre de R0.2 | 7 × `✔ … appliqué` | ☐ |
 | R3.4 | 🖥 | `grep -c MERCURE_JWT_SECRET docker/.env sources/api2/.env` puis comparer les valeurs | identiques | ☐ |
 | R3.5 | 🖥 | `make docker_preprod_up` (env du worker) puis `docker logs --tail 50 kpi_preprod_event_cache_worker` | drainage sans erreur 401/403 | ☐ |
 | R3.6 | 🌐 | Rejouer **4.1d** sur `preprod` (incrustation avec jeton, `?debug`) | état SSE `live` **avec `MERCURE_ANONYMOUS=0`** — c'est la validation du lot 0.3 | ☐ |
@@ -571,7 +583,7 @@ le déploiement preprod est automatique, **pas les migrations SQL** (elles sont 
 | # | Où | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|---|
 | R4.1 | 🌐 | PR `develop` → `main`, déploiement prod manuel (cf. [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) | déploiement OK | ☐ |
-| R4.2 | 🖥 | Les 6 migrations sur `/data/kpi` (comme R3.3) | 6 × `✔` | ☐ |
+| R4.2 | 🖥 | Les 7 migrations sur `/data/kpi` (comme R3.3) | 7 × `✔` | ☐ |
 | R4.3 | 🖥 | Comme R3.4 et R3.5 sur la prod | idem | ☐ |
 | R4.4 | 🌐 | Un **terrain pilote** d'un vrai événement tenu à la console, **en parallèle** du dispositif legacy (FMV3 / WSM sur une autre table) | mêmes scores, même déroulement, aucune perte au rechargement ; feuille PDF identique après clôture | ☐ |
 | R4.5 | 🌐 | Incrustation unique sur ce terrain dans OBS, comparée à l'incrustation legacy (4.13) | mêmes valeurs ; bascule possible terrain par terrain | ☐ |

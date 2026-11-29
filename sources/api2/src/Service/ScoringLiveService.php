@@ -326,6 +326,27 @@ class ScoringLiveService
         });
     }
 
+    /** Shot-clock commands kept in the history, by console command (FEATURE_EXTENDED_STATS.md § 7). */
+    public const SHOTCLOCK_COMMANDS = ['start60' => 'START60', 'start40' => 'START40', 'stop' => 'STOP'];
+
+    /**
+     * Append a shot-clock command to the history the possession is rebuilt from: period, REMAINING time of
+     * the game clock (convention of the match facts) and, for a 60 s start, the half of the team given the
+     * ball (L / R, seen from the table). Append-only; no tick (nothing to redraw), no outbox.
+     */
+    public function logShotclockCommand(int $matchId, string $period, int $remainingMs, string $command, ?string $side): void
+    {
+        $stored = self::SHOTCLOCK_COMMANDS[$command] ?? throw new \InvalidArgumentException("Unknown shot-clock command: $command");
+        if (preg_match('/^(M1|M2|TB|P\d+)$/', $period) !== 1) {
+            throw new \InvalidArgumentException('Unknown period');
+        }
+
+        $this->connection->executeStatement(
+            'INSERT INTO scoring_live_shotclock_log (id_match, periode, remaining_ms, command, side) VALUES (?, ?, ?, ?, ?)',
+            [$matchId, $period, max(0, $remainingMs), $stored, $stored === 'START60' && in_array($side, ['L', 'R'], true) ? $side : null]
+        );
+    }
+
     /** Kinds of the unofficial shot statistics (PAGE_SCORING.md §0.19 T1). */
     public const STAT_KINDS = ['SHOT', 'SAVE'];
 

@@ -507,8 +507,9 @@ le lui retire sans que rien ne le montre : l'opérateur appuie sur `+`, rien ne 
   (`sidesFor(sidesStart, période, overrides)`, D3), côté app4 (`utils/scoringSides.ts`) et côté api2
   (`ScoringRules::sidesFor`), même table de vérité testée des deux côtés.
 - **Commandes du chronomètre de tir** : `start60` + `side` (D10), persistés avec le départ
-  dans le **journal** (« Scoring chrono » : `SHOTCLOCK run possession L 1:00`) ; l'historique structuré
-  des départs (pour les statistiques) viendra avec le lot 1 des statistiques étendues. La machine à états (`ScoringRules::shotclockTransition`) **ne change
+  dans le **journal** (« Scoring chrono » : `SHOTCLOCK run possession L 1:00`) et, depuis le 2026-11-29, dans
+  l'historique structuré `scoring_live_shotclock_log` (commande, période, temps restant, côté) d'où la possession
+  est reconstruite ([FEATURE_EXTENDED_STATS.md](FEATURE_EXTENDED_STATS.md) § 3, § 7). La machine à états (`ScoringRules::shotclockTransition`) **ne change
   pas**.
 - **Journal** (`kp_journal`, « Scoring côtés ») : réglage du côté de départ, inversion manuelle et son
   annulation, avec période et temps de jeu.

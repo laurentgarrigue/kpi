@@ -323,6 +323,12 @@ final class ScoringRules
         return $swaps % 2 === 1 ? self::flipSides($sides) : $sides;
     }
 
+    /** Team on a half of the pitch ('L' | 'R', seen from the table) for the given sides. */
+    public static function teamOnSide(string $sides, string $side): string
+    {
+        return ($side === 'L') === ($sides === self::SIDES_A_LEFT) ? 'A' : 'B';
+    }
+
     private static function flipSides(string $sides): string
     {
         return $sides === self::SIDES_A_LEFT ? self::SIDES_A_RIGHT : self::SIDES_A_LEFT;

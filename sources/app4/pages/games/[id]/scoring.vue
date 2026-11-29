@@ -8,7 +8,7 @@ import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
 import { isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
 import { CARD_REASONS } from '~/utils/scoringCardReasons'
-import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam } from '~/utils/scoringShots'
+import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockCommand } from '~/utils/scoringShots'
 import { possessionConflict, startForSides, teamOnSide, toggleSidesForPeriod, type LastPossession, type PitchSide, type Sides } from '~/utils/scoringSides'
 
 definePageMeta({
@@ -261,13 +261,18 @@ onUnmounted(() => {
 // ─── Shotclock (chronomètre de tir) — 3 commands, auto-follows the game clock (§6.5) ───
 const shotclock = useShotclock({ onExpired: () => buzzer.playShotclock() })
 
-const persistShotclock = (action: 'run' | 'stop' | 'RAZ', possession?: PitchSide) => {
+/**
+ * `command`: a command typed at the console (60 s / 40 s / stop) — kept by api2 with the period and the game
+ * time to rebuild the possession (FEATURE_EXTENDED_STATS § 7). Automatic suspensions and fine adjusts send none.
+ */
+const persistShotclock = (action: 'run' | 'stop' | 'RAZ', possession?: PitchSide, command?: ShotclockCommand) => {
   void scoringStore.setTimer(action, {
     kind: 'SHOTCLOCK',
     startTime: action === 'RAZ' ? 0 : shotclock.elapsedSeconds.value,
     runTime: 0,
     maxTime: shotclock.initSeconds.value,
-    ...(possession ? { possession } : {})
+    ...(possession ? { possession } : {}),
+    ...(command ? shotclockHistory(command, currentPeriod(), scoringStore.currentPeriodDuration, elapsedPrecise.value) : {})
   })
 }
 /** `possession`: half of the team given the ball by a 60 s start (§0.18 D7/D10) — journalized. */
@@ -278,12 +283,13 @@ const shotclockStart = (seconds: number, possession?: PitchSide) => {
   // stopped must NOT make it count down — it waits, suspended, until the game restarts.
   // The auto-follow watcher below only sees game-clock *transitions*, so a start issued
   // while already stopped has to be suspended here.
+  const command: ShotclockCommand = possession ? 'start60' : 'start40'
   if (!isRunning.value) {
     shotclock.suspend()
-    persistShotclock('stop', possession)
+    persistShotclock('stop', possession, command)
     return
   }
-  persistShotclock('run', possession)
+  persistShotclock('run', possession, command)
 }
 
 // ─── Pitch sides (§0.18): teams on their half, seen from the table ───
@@ -434,7 +440,7 @@ const removeShot = (uid: string) => {
 const shotclockStop = () => {
   if (!canScore.value || shotclock.state.value === 'IDLE') return
   shotclock.stopToIdle()
-  persistShotclock('RAZ')
+  persistShotclock('RAZ', undefined, 'stop')
 }
 const shotclockAdjust = (delta: number) => {
   if (!canScore.value || shotclock.state.value !== 'SUSPENDED' || !matchOn.value || !acceptAdjust(`shotclock${delta}`)) return

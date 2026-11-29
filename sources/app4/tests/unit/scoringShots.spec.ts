@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { possessionTeam, shotTeam, appendShotDigit, playerByNumber, shotTotals, SHOT_NUMBER_MAX_DIGITS } from '../../utils/scoringShots'
+import { possessionTeam, shotTeam, appendShotDigit, playerByNumber, shotTotals, shotclockHistory, SHOT_NUMBER_MAX_DIGITS } from '../../utils/scoringShots'
 import type { ScoringPlayer, ScoringShot } from '../../types/scoring'
 
 /**
@@ -75,5 +75,15 @@ describe('shotTotals — totaux par équipe du journal des tirs (SHOT-10)', () =
   it('compte les tirs et les arrêts de chaque équipe, à part ceux sans équipe', () => {
     const totals = shotTotals([shot('SHOT', 'A'), shot('SHOT', 'A'), shot('SHOT', 'A'), shot('SAVE', 'B'), shot('SHOT', '')])
     expect(totals).toEqual({ A: { shots: 3, saves: 0 }, B: { shots: 0, saves: 1 }, unknown: 1 })
+  })
+})
+
+describe('shotclockHistory — commande du chronomètre de tir gardée pour la possession (FEATURE_EXTENDED_STATS § 7, POS-12)', () => {
+  it('envoie la commande, la période et le temps restant du chrono de jeu, au millième', () => {
+    expect(shotclockHistory('start60', 'M2', 600, 59.9876)).toEqual({ command: 'start60', period: 'M2', remainingMs: 540012 })
+  })
+
+  it('ne descend jamais sous zéro', () => {
+    expect(shotclockHistory('stop', 'M1', 600, 600.4).remainingMs).toBe(0)
   })
 })
