@@ -171,17 +171,19 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > ✅ de la même couleur pour toute l'équipe,
 > ✅ sans aucune partie rigide.
 
-## Vendredi 11 décembre — Jeu
+## Vendredi 11 décembre — Compétitions
 
-**Visuel** — *Jeu* · Dessalage : *sortie express*
-- Rappel : le joueur sort par n'importe quel point de l'aire de jeu, si c'est plus rapide
+**Visuel** — *Compétitions* · Les *finales* du championnat
+- Finales du championnat de France, en juillet : sur 3 jours · Finale des Play-Off : un seul match, à élimination directe
 
 **Texte**
 
-> 💦 Case n° 11 : rappel sur le dessalage, on sort au plus court.
+> 🏆 Case n° 11 : les finales du championnat de France changent de format.
 >
-> Rappel : un joueur qui dessale peut sortir par n'importe quel point de l'aire de jeu, si c'est plus rapide.
-> Moins de temps perdu, plus de temps de jeu !
+> Rendez-vous en juillet pour des finales :
+> • sur 3 jours ;
+> • avec une finale des Play-Off en un seul match, à élimination directe. Pas de deuxième chance : tout se joue sur
+> un match !
 
 ## Samedi 12 décembre — Jeu
 
