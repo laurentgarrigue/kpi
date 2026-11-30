@@ -6,7 +6,7 @@ Communication de la **page Facebook de la discipline** (FFCK kayak-polo) : une n
 la page de la discipline **publie d'abord** la règle, les comptes KPI **relaient ensuite** avec la partie outil.
 
 - Textes prêts à publier : [TEXTES.md](TEXTES.md)
-- Gabarit des visuels : [gabarit.html](gabarit.html) (exemples : case 1 et case 15, variante noire)
+- Visuels : [gabarit.html](gabarit.html) (mise en page) et [posts.js](posts.js) (contenu des 25 cases)
 
 ## Charte (distincte de la communication KPI)
 
@@ -25,7 +25,7 @@ Variante `.post.noir` pour les cases du carton noir (15, 19, 20, 22).
 | Case | Sujet | Relais KPI (48 h) |
 |---|---|---|
 | 3 (jeu. 3 déc.) | Objectif zéro papier | sam. 5 déc. : console de marque, feuilles de présence |
-| 4 (ven. 4 déc.) | 8 joueurs, 3 encadrants | à vérifier dans KPI avant publication |
+| 4 (ven. 4 déc.) | 10 joueurs (présence), 8 actifs (match), 3 encadrants | vérifier les limites dans KPI avant publication |
 | 15 (mar. 15 déc.) | Carton noir | jeu. 17 déc. |
 | 17 (jeu. 17 déc.) | Chrono de tir 60 / 40 | sam. 19 déc. |
 | 21-22 | Suspensions, départage | janvier (pause KPI du 21 déc. au 3 janv.) |
@@ -35,8 +35,8 @@ Si le carton noir et le chrono 60 / 40 ne sont pas encore en production dans KPI
 
 ## Produire les visuels
 
-1. Dupliquer une `<section class="post">` dans `gabarit.html` par case, en reprenant le visuel de `TEXTES.md`
-   (`id="case-NN"`, numéro dans `.jour`, ajouter `deux-chiffres` à partir de 10, compteur `CASE NN / 25`).
+1. Modifier le contenu d'une case dans `posts.js` (le gabarit génère les 25 visuels ; un titre trop long
+   est réduit automatiquement, un corps qui déborde est signalé à l'export).
 2. Servir la racine du dépôt et exporter :
 
 ```bash

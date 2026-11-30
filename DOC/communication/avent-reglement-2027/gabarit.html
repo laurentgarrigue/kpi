@@ -99,73 +99,88 @@
   /* Variante : case du carton noir (cases 15, 19, 20, 22) */
   .post.noir .case { box-shadow: 14px 14px 0 var(--carton-noir); }
   .post.noir .case .jour { color: var(--carton-noir); }
+
+  /* Case 25 : grille récapitulative des 24 cases */
+  .recap { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
+  .recap li { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .recap span { flex: none; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+                background: var(--orange); color: #fff; font-family: "Agency FB", Raleway, sans-serif; font-size: 30px; }
+  .recap li.noir span { background: var(--carton-noir); }
+  .recap-post .une { margin-top: 36px; }
+  .recap-post .case { width: 240px; height: 270px; }
+  .recap-post .case .mois { font-size: 26px; padding: 12px 0 10px; }
+  .recap-post .case .jour.deux-chiffres { font-size: 170px; }
+  .recap-post .corps { margin-top: 40px; gap: 26px; }
+  .recap-post .chapeau { font-size: 32px; }
+  .recap-post .recap { gap: 10px 18px; }
+  .recap-post .recap li { font-size: 22px; }
+  .recap-post .recap span { width: 40px; height: 40px; font-size: 26px; }
 </style>
 </head>
 <body>
-
-<!-- ============ CASE 1 — Ouverture (premier exemple) ============ -->
-<section class="post" id="case-01">
+<!-- Les 25 visuels sont générés depuis posts.js : modifier le contenu là-bas, la mise en page ici. -->
+<template id="modele">
+<section class="post">
   <div class="entete">
     <img src="assets/logo-cna.png" alt="CNA kayak-polo">
     <div class="serie"><small>Règlement sportif</small><strong>2027 — 2030</strong></div>
   </div>
   <div class="une">
-    <div class="case"><div class="mois">DÉCEMBRE</div><div class="jour">1</div></div>
-    <div class="titre">
-      <span class="theme">Ouverture</span>
-      <h1>Un nouveau règlement <em>arrive</em></h1>
-    </div>
+    <div class="case"><div class="mois">DÉCEMBRE</div><div class="jour"></div></div>
+    <div class="titre"><span class="theme"></span><h1></h1></div>
   </div>
-  <div class="corps">
-    <p class="chapeau">Chaque jour jusqu'à Noël, <b>une nouveauté</b> du règlement 2027-2030.</p>
-    <ul class="points">
-      <li><b>Plusieurs mois de travail</b> de la commission</li>
-      <li>Aligné sur le <b>règlement international</b></li>
-      <li>Applicable <b>dès la saison 2027</b></li>
-    </ul>
-  </div>
+  <div class="corps"></div>
   <footer>
     <div class="pied">
       <div class="cartons"><i></i><i></i><i></i><i></i></div>
-      <div class="compteur">CASE <span>1</span> / 25</div>
+      <div class="compteur">CASE <span></span> / 25</div>
       <div class="hashtag">#Règlement2027</div>
     </div>
     <p class="mention">Règlement en cours de finalisation · extraits officiels avant les premiers matchs</p>
   </footer>
 </section>
+</template>
+<script src="posts.js"></script>
+<script>
+  const echapper = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const gras = (t) => echapper(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  // Espace insécable avant « : ! ? » (typographie française), puis *mot* → orange
+  const orange = (t) => echapper(t).replace(/ ([:!?])/g, '\u00a0$1').replace(/\*(.+?)\*/g, '<em>$1</em>')
+  const TITRE_HAUTEUR_MAX = 320
 
-<!-- ============ CASE 15 — Variante « Avant / 2027 » (carton noir) ============ -->
-<section class="post noir" id="case-15">
-  <div class="entete">
-    <img src="assets/logo-cna.png" alt="CNA kayak-polo">
-    <div class="serie"><small>Règlement sportif</small><strong>2027 — 2030</strong></div>
-  </div>
-  <div class="une">
-    <div class="case"><div class="mois">DÉCEMBRE</div><div class="jour deux-chiffres">15</div></div>
-    <div class="titre">
-      <span class="theme">Cartons</span>
-      <h1>Voici le <em>carton noir</em></h1>
-    </div>
-  </div>
-  <div class="corps">
-    <div class="avant-apres">
-      <div class="avant"><h2>Avant</h2><p>Carton rouge définitif</p></div>
-      <div class="apres"><h2>2027</h2><p>Carton noir</p></div>
-    </div>
-    <ul class="points">
-      <li><b>Exclusion définitive</b>, sans remplacement</li>
-      <li><b>Suspension</b> et passage devant le <b>Jury d'appel</b></li>
-    </ul>
-  </div>
-  <footer>
-    <div class="pied">
-      <div class="cartons"><i></i><i></i><i></i><i></i></div>
-      <div class="compteur">CASE <span>15</span> / 25</div>
-      <div class="hashtag">#Règlement2027</div>
-    </div>
-    <p class="mention">Règlement en cours de finalisation · extraits officiels avant les premiers matchs</p>
-  </footer>
-</section>
+  function corps(p) {
+    let html = ''
+    if (p.chapeau) html += `<p class="chapeau">${gras(p.chapeau)}</p>`
+    if (p.avant) html += `<div class="avant-apres"><div class="avant"><h2>Avant</h2><p>${echapper(p.avant)}</p></div><div class="apres"><h2>2027</h2><p>${echapper(p.apres)}</p></div></div>`
+    if (p.points) html += `<ul class="points">${p.points.map((t) => `<li>${gras(t)}</li>`).join('')}</ul>`
+    if (p.recap) html += `<ol class="recap">${Object.entries(RECAP).map(([n, t]) => `<li class="${POSTS[n - 1].noir ? 'noir' : ''}"><span>${n}</span>${echapper(t)}</li>`).join('')}</ol>`
+    return html
+  }
 
+  const modele = document.getElementById('modele')
+  for (const p of POSTS) {
+    const post = modele.content.firstElementChild.cloneNode(true)
+    post.id = `case-${String(p.n).padStart(2, '0')}`
+    if (p.noir) post.classList.add('noir')
+    if (p.recap) post.classList.add('recap-post')
+    const jour = post.querySelector('.jour')
+    jour.textContent = p.n
+    if (p.n >= 10) jour.classList.add('deux-chiffres')
+    post.querySelector('.theme').textContent = p.theme
+    post.querySelector('h1').innerHTML = orange(p.titre)
+    post.querySelector('.corps').innerHTML = corps(p)
+    post.querySelector('.compteur span').textContent = p.n
+    document.body.append(post)
+  }
+
+  // Titre trop long : on réduit la taille jusqu'à ce qu'il tienne à côté de la case.
+  document.fonts.ready.then(() => {
+    for (const h1 of document.querySelectorAll('h1')) {
+      let taille = 104
+      while ((h1.offsetHeight > TITRE_HAUTEUR_MAX || h1.scrollWidth > h1.clientWidth) && taille > 56) h1.style.fontSize = `${(taille -= 4)}px`
+    }
+    document.body.dataset.pret = 'oui'
+  })
+</script>
 </body>
 </html>

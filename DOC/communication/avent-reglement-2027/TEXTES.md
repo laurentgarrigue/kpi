@@ -69,33 +69,30 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 
 ## Vendredi 4 décembre — Compétitions 🔗
 
-**Visuel** — *Compétitions* · *8 joueurs*, 3 encadrants
-- La feuille de match accepte 8 joueurs et 3 encadrants (entraîneurs ou accompagnateurs)
+**Visuel** — *Compétitions* · *3 encadrants* sur la feuille
+- Feuille de présence : 10 joueurs · Feuille de match : 8 joueurs actifs · 3 encadrants (avant : 2)
 
 **Texte**
 
-> 📋 Case n° 4 : un encadrant de plus sur la feuille de match.
+> 📋 Case n° 4 : un encadrant de plus.
 >
-> La feuille de match accepte désormais 8 joueurs et 3 encadrants (entraîneurs ou accompagnateurs).
+> • La feuille de présence accepte 10 joueurs.
+> • La feuille de match accepte 8 joueurs actifs.
+> • Les équipes peuvent désormais compter 3 encadrants (entraîneurs ou accompagnateurs), contre 2 jusqu'ici.
 >
 > De quoi mieux accompagner les équipes au bord de l'eau 🙌
-
-> ⚠️ À valider : l'ancien nombre d'encadrants (2) à afficher en « Avant », et le nombre de joueurs (le document de
-> travail indiquait 10).
 
 ## Samedi 5 décembre — Compétitions
 
 **Visuel** — *Compétitions* · Le programme *7 jours* avant
-- Avant : 48 h · 2027 : 7 jours · Une journée peut se jouer sur plusieurs lieux
+- Avant : 48 h avant · 2027 : au moins 7 jours avant
 
 **Texte**
 
 > 🗓️ Case n° 5 : le programme une semaine à l'avance.
 >
-> Le programme de chaque journée de compétition sera en ligne 7 jours avant (contre 48 h jusqu'ici). Plus de temps
-> pour organiser les déplacements !
->
-> Autre nouveauté : une même journée de compétition peut désormais se répartir sur plusieurs lieux.
+> Le programme de chaque journée de compétition sera en ligne au moins 7 jours avant (contre 48 h jusqu'ici).
+> Plus de temps pour organiser les déplacements !
 
 ## Dimanche 6 décembre — Équipement
 
@@ -128,21 +125,18 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 >
 > Un bon moment pour vérifier son bateau avant la saison 😉
 
-## Mardi 8 décembre — Équipement *(intérêt à confirmer)*
+## Mardi 8 décembre — Fonctions
 
-**Visuel** — *Équipement* · Un *numéro*, deux places
-- Même numéro sur le gilet et le casque · 20 cm à l'arrière du gilet, 10 cm à l'avant
+**Visuel** — *Fonctions* · De *nouveaux noms* au bord de l'eau
+- Responsable de championnat → responsable de compétition · Délégué CNA → représentant de la CNA · Bilan sous 3 jours
 
 **Texte**
 
-> 🔢 Case n° 8 : un seul numéro, sur le gilet et sur le casque.
+> 🏷️ Case n° 8 : de nouveaux noms pour les fonctions de la journée.
 >
-> Chaque joueur porte le même numéro sur son gilet et son casque : 20 cm à l'arrière du gilet, 10 cm à l'avant.
-> Plus lisible pour les arbitres, la table de marque… et le public !
-
-> **Remplacement possible** si la case 8 n'est pas retenue — *Fonctions* · De *nouveaux noms* au bord de l'eau :
-> « Le responsable de championnat devient le responsable de compétition, et le délégué CNA devient la personne chargée
-> de représenter la CNA sur la journée ; elle transmet son bilan dans les 3 jours. »
+> • Le responsable de championnat devient le responsable de compétition.
+> • Le délégué CNA devient la personne chargée de représenter la CNA sur la journée : ni joueur ni entraîneur ce
+> jour-là, elle transmet son bilan dans les 3 jours.
 
 ## Mercredi 9 décembre — Équipement
 
@@ -187,14 +181,14 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Samedi 12 décembre — Jeu
 
 **Visuel** — *Jeu* · À *2 joueurs*, c'est fini
-- Une équipe réduite à 2 joueurs perd immédiatement par forfait, quel que soit le score
+- Une équipe réduite à 2 joueurs perd immédiatement par forfait, quel que soit le score · Exemple : nouveau carton alors que deux pénalités sont en cours
 
 **Texte**
 
 > ✋ Case n° 12 : à 2 joueurs, le match s'arrête.
 >
 > Une équipe réduite à 2 joueurs sur l'eau perd immédiatement par forfait, quel que soit le score au moment de
-> l'arrêt.
+> l'arrêt. Par exemple : un nouveau carton alors que deux pénalités sont encore en cours.
 
 ## Dimanche 13 décembre — Jeu
 
@@ -242,8 +236,7 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 >
 > Et le carton rouge, alors ? Réponse demain dans la case n° 16 🟥
 
-> ⚠️ À trancher avant publication : le document de travail indique « au moins un match de suspension » dans la
-> partie Jeu et « 2 matchs » dans le tableau des suspensions (case 22). Le texte ne donne volontairement pas de nombre.
+> ⚠️ Durée de la suspension en cours de vérification : on reste sur « une suspension », sans nombre.
 
 ## Mercredi 16 décembre — Cartons
 
@@ -308,14 +301,14 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Dimanche 20 décembre — Jeu
 
 **Visuel** — *Jeu* · Barrière du but : *penalty* (variante noire)
-- Avant : but accordé + carton rouge · 2027 : penalty + carton noir
+- Avant : but accordé + carton rouge · 2027 : penalty + carton noir · Aligné sur la règle internationale
 
 **Texte**
 
 > 🥅 Case n° 20 : on ne bloque pas par l'arrière du but.
 >
 > Un joueur qui bloque le ballon avec sa pagaie par l'arrière du cadre du but : c'est désormais penalty + carton noir.
-> (Jusqu'ici : but accordé + carton rouge.)
+> (Jusqu'ici : but accordé + carton rouge.) Une règle alignée sur la règle internationale.
 
 ## Lundi 21 décembre — Cartons
 
@@ -348,6 +341,8 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > Toujours avec passage devant le Jury d'appel.
 >
 > Les cartons noirs comptent aussi pour départager les équipes à égalité au classement, avant les rouges.
+
+> ⚠️ Dépend de la vérification de la case 15 (durée de suspension d'un carton noir).
 
 ## Mercredi 23 décembre — Compétitions
 
