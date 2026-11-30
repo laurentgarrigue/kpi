@@ -3,7 +3,7 @@
 // noir: true → variante carton noir. avant/apres → bloc « Avant / 2027 ».
 window.POSTS = [
   { n: 1, theme: 'Ouverture', titre: 'Un nouveau règlement *arrive*',
-    chapeau: 'Chaque jour jusqu\'à Noël, **une nouveauté** du règlement 2027-2030.',
+    chapeau: 'Chaque jour jusqu\'à Noël, **une nouveauté ou un rappel** du règlement 2027-2030.',
     points: ['**Plusieurs mois de travail** de la commission', 'Aligné sur le **règlement international**', 'Applicable **dès la saison 2027**'] },
   { n: 2, theme: 'Compétitions', titre: 'Du *nouveau* dans les compétitions',
     points: ['Retour de la **N2 Dames**', 'Nouvelle catégorie **U13**', 'La CFH devient la **Coupe de France Mixte** (la Coupe de France Dames continue)'] },
@@ -30,7 +30,7 @@ window.POSTS = [
     chapeau: 'Mains, avant-bras et coudes, si elles sont :',
     points: ['**Ajustées** et fixées', 'De **même couleur** dans l\'équipe', '**Sans partie rigide**'] },
   { n: 11, theme: 'Jeu', titre: 'Dessalage : *sortie express*',
-    chapeau: 'Le joueur sort par **n\'importe quel point** de l\'aire de jeu, si c\'est plus rapide.',
+    chapeau: '**Rappel** : le joueur sort par **n\'importe quel point** de l\'aire de jeu, si c\'est plus rapide.',
     points: ['Moins de **temps perdu**', 'Plus de **temps de jeu**'] },
   { n: 12, theme: 'Jeu', titre: 'À *2 joueurs*, c\'est fini',
     chapeau: 'Une équipe réduite à 2 joueurs perd **immédiatement par forfait**, quel que soit le score.',
@@ -47,7 +47,7 @@ window.POSTS = [
     points: ['**2e carton**, après un vert ou un jaune', '**3e carton**, après un vert et un jaune', 'Joueur **remplacé après 2 minutes**'] },
   { n: 17, theme: 'Jeu', titre: 'Chrono de tir : *60 / 40*',
     avant: 'Action de but', apres: 'Chronomètre de tir',
-    points: ['**60 s** après la prise de possession', '**40 s** après un rebond offensif', 'Non appliqué en **U15**'] },
+    points: ['**60 s** après la prise de possession', '**40 s** après un rebond offensif', 'U18 : **60 s seulement** · U15 : **pas de chrono**'] },
   { n: 18, theme: 'Arbitrage', titre: 'Le *chronométreur de tir*',
     avant: 'Chronométreur d\'action de jeu ou de but', apres: 'Chronométreur de tir',
     points: ['À la table, **coordonné par les arbitres**', 'Chrono à zéro : **coup franc direct**'] },

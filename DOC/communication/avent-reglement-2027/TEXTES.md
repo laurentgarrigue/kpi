@@ -22,7 +22,7 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Mardi 1er décembre — Ouverture
 
 **Visuel** — *Ouverture* · Un nouveau règlement *arrive*
-- Chaque jour jusqu'à Noël, une nouveauté du règlement 2027-2030.
+- Chaque jour jusqu'à Noël, une nouveauté ou un rappel du règlement 2027-2030.
 - Plusieurs mois de travail de la commission · Aligné sur le règlement international · Applicable dès la saison 2027
 
 **Texte**
@@ -32,7 +32,7 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > Après plusieurs mois de travail, la Commission Nationale d'Activité kayak-polo a revu le règlement sportif pour
 > l'aligner sur les évolutions du règlement international.
 >
-> Jusqu'au 25 décembre, ouvrez une case par jour : une nouveauté, expliquée simplement. Cartons, chrono de tir,
+> Jusqu'au 25 décembre, ouvrez une case par jour : une nouveauté ou un rappel, expliqué simplement. Cartons, chrono de tir,
 > équipement, compétitions… tout ce qu'il faut savoir avant de reprendre la saison.
 >
 > Rendez-vous demain pour la case n° 2 👀
@@ -174,13 +174,13 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Vendredi 11 décembre — Jeu
 
 **Visuel** — *Jeu* · Dessalage : *sortie express*
-- Le joueur peut sortir par n'importe quel point de l'aire de jeu, si c'est plus rapide
+- Rappel : le joueur sort par n'importe quel point de l'aire de jeu, si c'est plus rapide
 
 **Texte**
 
-> 💦 Case n° 11 : dessalage, on sort au plus court.
+> 💦 Case n° 11 : rappel sur le dessalage, on sort au plus court.
 >
-> Un joueur qui dessale peut désormais sortir par n'importe quel point de l'aire de jeu, si c'est plus rapide.
+> Rappel : un joueur qui dessale peut sortir par n'importe quel point de l'aire de jeu, si c'est plus rapide.
 > Moins de temps perdu, plus de temps de jeu !
 
 ## Samedi 12 décembre — Jeu
@@ -262,7 +262,7 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Jeudi 17 décembre — Jeu 🔗 ⭐
 
 **Visuel** — *Jeu* · Chrono de tir : *60 s* ou *40 s*
-- 60 s après la prise de possession · 40 s après un rebond offensif · Non appliqué en U15
+- 60 s après la prise de possession · 40 s après un rebond offensif · U18 : 60 s seulement · U15 : pas de chrono
 
 **Texte**
 
@@ -273,7 +273,9 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > • 40 secondes après un rebond offensif : la même équipe récupère le ballon après un tir arrêté par le gardien ou
 > le cadre du but.
 >
-> Le chrono n'est plus remis à zéro quand l'équipe récupère son propre tir. Non appliqué en U15.
+> Le chrono n'est plus remis à zéro quand l'équipe récupère son propre tir.
+>
+> Chez les jeunes : seulement les 60 s en U18, et pas de chrono de tir en U15.
 
 ## Vendredi 18 décembre — Arbitrage
 
