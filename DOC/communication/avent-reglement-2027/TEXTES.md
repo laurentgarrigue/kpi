@@ -40,7 +40,7 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 ## Mercredi 2 décembre — Compétitions
 
 **Visuel** — *Compétitions* · Du *nouveau* dans les compétitions
-- Retour de la N2 Dames · Nouvelle catégorie U13 · Mixité autorisée en Coupe de France Senior
+- Retour de la N2 Dames · Nouvelle catégorie U13 · La CFH devient la Coupe de France Mixte (la Coupe de France Dames continue)
 
 **Texte**
 
@@ -48,7 +48,8 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 >
 > ✅ La N2 Dames fait son retour.
 > ✅ Une nouvelle catégorie fait son apparition : les U13.
-> ✅ La mixité est désormais autorisée en Coupe de France Senior.
+> ✅ La Coupe de France Hommes (CFH) devient officiellement la Coupe de France Mixte (CF Mixte). (La Coupe de France
+> Dames continue d'exister.)
 >
 > Plus de place pour jouer, à tous les âges et dans toutes les configurations d'équipe.
 
@@ -67,20 +68,24 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > Les nouveaux outils et la nouvelle organisation sont en construction : ils seront expérimentés, puis mis en place
 > progressivement à partir de 2027. On vous en reparle très vite.
 
-## Vendredi 4 décembre — Compétitions 🔗
+## Vendredi 4 décembre — Santé et sécurité 🔗
 
-**Visuel** — *Compétitions* · *3 encadrants* sur la feuille
-- Feuille de présence : 10 joueurs · Feuille de match : 8 joueurs actifs · 3 encadrants (avant : 2)
+**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
+- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
+  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
 
 **Texte**
 
-> 📋 Case n° 4 : un encadrant de plus.
+> 🩺 Case n° 4 : de nouvelles règles de surclassement.
 >
-> • La feuille de présence accepte 10 joueurs.
-> • La feuille de match accepte 8 joueurs actifs.
-> • Les équipes peuvent désormais compter 3 encadrants (entraîneurs ou accompagnateurs), contre 2 jusqu'ici.
+> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
+> de la commission médicale.
 >
-> De quoi mieux accompagner les équipes au bord de l'eau 🙌
+> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
+> • les U18 et les +40 ans doivent avoir un simple surclassement ;
+> • les U15 et les +60 ans doivent avoir un double surclassement.
+>
+> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
 
 ## Samedi 5 décembre — Compétitions
 

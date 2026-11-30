@@ -6,12 +6,13 @@ window.POSTS = [
     chapeau: 'Chaque jour jusqu\'à Noël, **une nouveauté** du règlement 2027-2030.',
     points: ['**Plusieurs mois de travail** de la commission', 'Aligné sur le **règlement international**', 'Applicable **dès la saison 2027**'] },
   { n: 2, theme: 'Compétitions', titre: 'Du *nouveau* dans les compétitions',
-    points: ['Retour de la **N2 Dames**', 'Nouvelle catégorie **U13**', '**Mixité autorisée** en Coupe de France Senior'] },
+    points: ['Retour de la **N2 Dames**', 'Nouvelle catégorie **U13**', 'La CFH devient la **Coupe de France Mixte** (la Coupe de France Dames continue)'] },
   { n: 3, theme: 'Organisation', titre: 'Objectif *zéro papier*',
     chapeau: 'Vers des matchs **sans feuilles papier**.',
     points: ['**Nouveaux outils** et nouvelle organisation en construction', '**Expérimentation**, puis mise en place progressive', 'À partir de **2027**'] },
-  { n: 4, theme: 'Compétitions', titre: '*3 encadrants* sur la feuille',
-    points: ['Feuille de présence : **10 joueurs**', 'Feuille de match : **8 joueurs actifs**', '**3 encadrants** (entraîneurs ou accompagnateurs) au lieu de 2'] },
+  { n: 4, theme: 'Santé et sécurité', titre: 'Les *surclassements* évoluent',
+    chapeau: 'En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :',
+    points: ['**Simple surclassement** : U18 et +40 ans', '**Double surclassement** : U15 et +60 ans', 'Conforme au règlement de la **commission médicale**'] },
   { n: 5, theme: 'Compétitions', titre: 'Le programme *7 jours* avant',
     avant: '48 h avant la journée', apres: 'Au moins 7 jours avant',
     points: ['Programme de chaque journée **en ligne**', 'Plus de temps pour **organiser les déplacements**'] },
@@ -70,7 +71,7 @@ window.POSTS = [
 
 // Libellés courts de la grille récapitulative (case 25)
 window.RECAP = {
-  1: 'Nouveau règlement', 2: 'N2 Dames, U13, mixité', 3: 'Zéro papier', 4: '3 encadrants',
+  1: 'Nouveau règlement', 2: 'N2D, U13, CF Mixte', 3: 'Zéro papier', 4: 'Surclassements',
   5: 'Programme à J-7', 6: 'Le terrain', 7: 'Le kayak', 8: 'Nouveaux noms',
   9: 'La résine', 10: 'Les protections', 11: 'Dessalage', 12: 'Forfait à 2',
   13: 'Météo', 14: 'Les contacts', 15: 'Carton noir', 16: 'Rouge = cumul',
