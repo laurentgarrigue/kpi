@@ -128,6 +128,7 @@
     "partOfEvent": "{scope} fait partie de l'événement",
     "seeEvent": "Voir l'événement",
     "alsoInEvents": "Également dans :",
+    "eventLinkTitle": "Événement : {event}",
     "events": "Joué pendant :",
     "competitions": "Compétitions",
     "allCompetitions": "Toutes",
@@ -284,6 +285,7 @@
   },
   "common": {
     "allGroups": "Tous les groupes",
+    "search": "Rechercher…",
     "show": "Afficher",
     "unavailable": "Ces informations sont momentanément indisponibles.",
     "suggestions": "Suggestions",
@@ -349,7 +351,9 @@
     "agenda": "Dans votre agenda",
     "agendaIntro": "Les matchs s'ajoutent à votre agenda et se mettent à jour tout seuls si les horaires changent.",
     "byWeek": "Par semaine",
-    "monthView": "Mois",
+    "listView": "Liste",
+    "seasonView": "Par saison",
+    "monthView": "Par mois",
     "views": "Affichage",
     "weekend": "Week-end",
     "week": "Semaine",
@@ -366,6 +370,7 @@
     "champion": "Champion {season}",
     "streak": "{n}e titre d'affilée, depuis {since}",
     "titles": "{rank} titre",
+    "categories": "Catégories du palmarès",
     "lastSeasons": "Champions des dix dernières saisons",
     "allSeasons": "Toutes les saisons",
     "decade": "Années {decade}",
@@ -413,6 +418,7 @@
     "pageDescription": "Palmarès et composition de l'équipe de kayak-polo {team}.",
     "clubLine": "Équipe du {club}",
     "honoursSince": "Palmarès depuis {season}",
+    "bestRank": { "label": "Meilleur classement" },
     "tally": {
       "1": {
         "label": "titres",

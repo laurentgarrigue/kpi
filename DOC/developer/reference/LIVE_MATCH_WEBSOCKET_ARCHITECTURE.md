@@ -5,8 +5,8 @@ depuis la saisie sur le matériel de la table de marque jusqu'à l'incrustation 
 Le mode **complet matériel** est décrit en priorité ; les modes **alternatifs et dégradés** (feuille
 de marque KPI, saisie a posteriori) font l'objet de la **§14**.
 
-> **Documents liés** : le plan de refonte (ce qu'on construit, dans quel ordre, ce qu'on supprime
-> ensuite) est dans
+> **Documents liés** : la stratégie et le plan d'action de la refonte (ce qu'on construit, dans
+> quel ordre, ce qu'on supprime ensuite) sont dans
 > [LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md](../in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md), et la
 > revue critique — principes DRY/SOLID/DDD/TDD, décisions structurantes, périmètre de consolidation
 > du legacy — dans [LIVE_MATCH_REFACTORING_REVIEW.md](../archive/audits/LIVE_MATCH_REFACTORING_REVIEW.md).
@@ -33,14 +33,18 @@ documenté publiquement) :
 
 Ce matériel n'équipe **pas tous les terrains** — voir les modes alternatifs et dégradés en **§14**.
 
+> **28/11/2026** : les sources `app_wsm_dev/` et `app_live_dev/` ont été supprimées du dépôt et sont conservées au
+> git tag `archive/vue-cli-sources` (liens ci-dessous) ; leurs builds restent servis sur les serveurs. Voir
+> [LEGACY_ARCHIVED_ENDPOINTS.md](LEGACY_ARCHIVED_ENDPOINTS.md).
+
 - **Code concerné** :
   - `sources/app_wsm_dev/` — application **WSM** (WebSocket Manager)
   - `sources/app_live_dev/` — application **Live** (incrustation)
   - `sources/api/` (endpoints `/api/wsm/...`) — écritures base de données
 - **Fichiers clés** :
-  - [`app_wsm_dev/src/mixins/wsMixin.js`](../../../sources/app_wsm_dev/src/mixins/wsMixin.js) — cœur du manager
-  - [`app_live_dev/src/mixins/wsMixin.js`](../../../sources/app_live_dev/src/mixins/wsMixin.js) — abonnements côté incrustation
-  - [`app_wsm_dev/src/network/liveApi.js`](../../../sources/app_wsm_dev/src/network/liveApi.js) — écritures DB (fetch/AJAX)
+  - [`app_wsm_dev/src/mixins/wsMixin.js`](https://github.com/laurentgarrigue/kpi/blob/archive/vue-cli-sources/sources/app_wsm_dev/src/mixins/wsMixin.js) — cœur du manager
+  - [`app_live_dev/src/mixins/wsMixin.js`](https://github.com/laurentgarrigue/kpi/blob/archive/vue-cli-sources/sources/app_live_dev/src/mixins/wsMixin.js) — abonnements côté incrustation
+  - [`app_wsm_dev/src/network/liveApi.js`](https://github.com/laurentgarrigue/kpi/blob/archive/vue-cli-sources/sources/app_wsm_dev/src/network/liveApi.js) — écritures DB (fetch/AJAX)
 
 ---
 
@@ -358,7 +362,7 @@ cours après un rechargement de page ou une coupure.
 ## 9. Référence des messages STOMP (passerelle → app_wsm)
 
 Tous les payloads ci-dessous sont extraits des exemples réels utilisés par le **Faker** de
-[`app_wsm_dev/src/views/Manager.vue`](../../../sources/app_wsm_dev/src/views/Manager.vue)
+[`app_wsm_dev/src/views/Manager.vue`](https://github.com/laurentgarrigue/kpi/blob/archive/vue-cli-sources/sources/app_wsm_dev/src/views/Manager.vue)
 (méthode `fake()`), qui reproduit fidèlement le format émis par la passerelle. Chaque message est un
 **corps JSON** publié sur une destination STOMP `/game/*` ; WSM le parse dans `stompSubscribe()`.
 
@@ -857,7 +861,7 @@ Le même cache JSON alimente plusieurs consommateurs — ce n'est pas propre à 
 > (`_o`/`_e`/`_s`/HD). C'est **le plus gros gisement d'harmonisation du legacy live**, et la
 > condition de la mort du cache JSON fichier : tant que ces pages existent, la génération de cache
 > reste obligatoire. La refonte les remplace par **une page unique paramétrée** — voir
-> [le plan de refonte, §3.2 et étape 3](../in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md).
+> [le plan d'action, §3.2 et lot 4](../in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md).
 
 Points à retenir :
 - **`app_live` n'est pas 100 % broker** : il lit aussi le cache (score `_match_score`, chrono

@@ -393,10 +393,14 @@ INSERT INTO `kp_user` (`Code`, `Pwd`, `Identite`, `Mail`, `Tel`, `Fonction`, `Ni
 INSERT INTO `kp_user_capability` (`user_code`, `capability`) VALUES ('TEDIT', 'editor');
 
 -- Entrées de journal utilisées par AdminJournalTest : la 1re pointe sur TADMIN (existe) et la 2e sur
--- TGHOST (compte supprimé) pour valider le LEFT JOIN et le flag isDeleted (AUTH-HARDENING fix journal).
+-- TGHOST (compte supprimé) pour valider le LEFT JOIN et le flag isDeleted (AUTH-HARDENING fix journal) ;
+-- les suivantes alimentent le filtre par catégorie.
 INSERT INTO `kp_journal` (`Dates`, `Users`, `Actions`, `Journal`) VALUES
   ('2026-10-01 10:00:00', 'TADMIN', 'Connexion Admin', 'Admin Test'),
-  ('2026-10-02 10:00:00', 'TGHOST', 'Connexion Admin', 'Compte supprimé en 2026 — Dupont Jean');
+  ('2026-10-02 10:00:00', 'TGHOST', 'Connexion Admin', 'Compte supprimé en 2026 — Dupont Jean'),
+  -- Catégories (PAGE_GESTION_JOURNAL.md § 5.2) : une action de scoring et une de PDF pour le filtre categories.
+  ('2026-10-03 10:00:00', 'TADMIN', 'Scoring score', 'Fixture catégorie scoring'),
+  ('2026-10-04 10:00:00', 'TADMIN', 'PDF presence', 'Fixture catégorie pdf');
 
 INSERT INTO `kp_cms_media` (`id`, `path`, `mime`, `width`, `height`, `size`, `alt_fr`, `alt_en`, `credit`, `created_at`, `updated_at`) VALUES
   (9501, '2999/01/finale.jpg', 'image/jpeg', 1600, 900, 120000, 'La finale', 'The final', 'CNA', '2020-01-01 10:00:00', '2020-01-01 10:00:00'),
@@ -499,6 +503,30 @@ INSERT INTO `wptest_nf3_fields` (`id`, `label`, `key`, `type`, `parent_id`, `req
 INSERT INTO `wptest_nf3_field_meta` (`parent_id`, `key`, `value`) VALUES
   (3, 'options', 'a:2:{i:0;a:2:{s:5:"label";s:3:"U18";s:5:"value";s:3:"u18";}i:1;a:2:{s:5:"label";s:6:"Senior";s:5:"value";s:3:"sen";}}');
 
+-- ================================================================ SCORING LIVE (refonte scoring, lot 4)
+-- Jetons d'affichage des incrustations. Chaque ligne = un motif de refus (ou
+-- d'acceptation) distinct, consommé par ScoringPublicEndpointsTest : un test qui échoue
+-- doit se diagnostiquer en lisant le jeton, pas en déroulant une requête.
+--
+-- On RÉUTILISE les données existantes du site public plutôt que d'en créer :
+--   * événement 77, journée 9202, match 9404 (en cours, terrain « 1 ») → portée du jeton ;
+--   * événement 78 → sert de « autre événement » pour l'isolation.
+-- Aucune ligne scoring_live_state n'est insérée : les tests d'accès doivent échouer AVANT
+-- toute lecture de données de match, et /state doit répondre 404 sur un match sans état live.
+
+INSERT INTO `scoring_display_token`
+  (`token`, `id_event`, `pitch`, `label`, `expires_at`, `revoked_at`) VALUES
+  -- valide, portée événement (tous les terrains)
+  ('tsttok-valid-event-77', 77, NULL, 'Test valide evenement', '2999-12-31 23:59:59', NULL),
+  -- valide mais restreint au terrain 1 : doit être refusé sur un autre terrain
+  ('tsttok-valid-pitch1', 77, '1', 'Test valide terrain 1', '2999-12-31 23:59:59', NULL),
+  -- expiré
+  ('tsttok-expired', 77, NULL, 'Test expire', '2000-01-01 00:00:00', NULL),
+  -- révoqué (expiration lointaine : c'est bien la révocation qui doit trancher)
+  ('tsttok-revoked', 77, NULL, 'Test revoque', '2999-12-31 23:59:59', '2999-01-01 00:00:00'),
+  -- valide, mais pour un AUTRE événement
+  ('tsttok-other-event', 78, NULL, 'Test autre evenement', '2999-12-31 23:59:59', NULL);
+
 -- ---------------------------------------------------------------------------------------------------------------
 -- Scrutineering et profil 10 (PAGE_SCRUTINEERING.md, tests/Integration/StaffScrutineeringTest.php). Saison 2997 et
 -- événement 80 NON publiés et hors app2 : invisibles du site public.
@@ -556,7 +584,8 @@ INSERT INTO `kp_user` (`Code`, `Pwd`, `Identite`, `Mail`, `Tel`, `Fonction`, `Ni
   ('TSCRUT', '', 'Contrôleur Test', 'scrut@example.test', '', '', 10, '|SCA|SCB|SCC|', '|2997|', '', '', 'C002', '|80|'),  -- profil 10 limité à l'événement 80 (pas SCC), club ignoré
   ('TSCRUTA', '', 'Contrôleur SCA', 'scruta@example.test', '', '', 10, '|SCA|SCC|', '|2997|', '', '', NULL, ''),    -- profil 10, SCA + SCC, sans limite d'événement
   ('TDIV', '', 'Division Test', 'div@example.test', '', '', 3, '|SCA|SCB|', '|2997|', '', '', NULL, ''),            -- profil 3 : pas de scrutineering
-  ('TCLUB', '', 'Club Test', 'club@example.test', '', '', 7, '|SCA|SCB|', '|2997|', '', '', 'C002', '');            -- profil 7 limité au club C002
+  ('TCLUB', '', 'Club Test', 'club@example.test', '', '', 7, '|SCA|SCB|', '|2997|', '', '', 'C002', ''),            -- profil 7 limité au club C002
+  ('TCLUBA', '', 'Club Alpha Test', 'cluba@example.test', '', '', 7, '|SCA|SCB|', '|2997|', '', '', 'C001', '');    -- profil 7 limité au club C001 (copie de composition, #399)
 
 -- ---------------------------------------------------------------- documents PDF (PDF_GOTENBERG.md)
 -- Consommé par tests/Integration/PdfEndpointsTest.php : rôle minimum (§ 7), périmètre du mandat (PDF-AUTH-03).
@@ -584,9 +613,10 @@ INSERT INTO `kp_competition`
   ('TSTRB', '2998', 'Régionale B', '', '', '', 'N', 'TSTRN', 'CHPT', 'END', NULL),
   ('TSTMU', '2999', 'Multi régionale', '', '', '', 'N', 'TSTMU', 'MULTI', 'ATT', '["TSTRN","TSTRB"]'),
   ('TSTMU', '2998', 'Multi régionale', '', '', '', 'N', 'TSTMU', 'MULTI', 'END', '["TSTRN","TSTRB"]');
-INSERT INTO `kp_rc` (`Id`, `Code_competition`, `Code_saison`, `Ordre`, `Matric`) VALUES
-  (9801, 'TSTRN', '2999', 1, 9511),
-  (9802, 'TSTRN', '2998', 1, 9511);
+-- RC (vue kp_rc sur kp_designation, ADR-0003)
+INSERT INTO `kp_designation` (`id`, `saison`, `role`, `perimetre_type`, `perimetre_id`, `matric`, `club`, `autorite`, `ordre`) VALUES
+  (9821, '2999', 'RC', 'COMPETITION', 'TSTRN', 9511, 'C001', 'CNA', 1),
+  (9822, '2998', 'RC', 'COMPETITION', 'TSTRN', 9511, 'C001', 'CNA', 1);
 INSERT INTO `kp_user_mandat` (`id`, `user_code`, `libelle`, `niveau`, `filtre_saison`, `filtre_competition`, `limitation_equipe_club`, `filtre_journee`, `id_evenement`) VALUES
   (9801, 'TDIV', 'Mandat régional actif', 4, '|2999|', '|TSTRN|TSTRB|', NULL, '', ''),
   (9802, 'TDIV', 'Mandat régional passé', 4, '|2998|', '|TSTRN|TSTRB|', NULL, '', '');
@@ -690,3 +720,144 @@ INSERT INTO `kp_match_detail` (`Id`, `Id_match`, `Periode`, `Temps`, `Id_evt_mat
   ('med-9464-01', 9464, 'M1', '00:04:00', 'B', NULL, 9531, '1', 'A', '2998-05-02 11:05:00'),
   ('med-9465-01', 9465, 'M1', '00:04:00', 'B', NULL, 9535, NULL, 'A', '2998-05-02 12:05:00');
 
+
+-- ---------------------------------------------------------------- copie de composition de match (PAGE_PRESENCE.md § 1.2)
+-- Consommé par tests/Integration/PresenceMatchCopyTest.php : copie vers les matchs de la journée (≤ 6) et de la
+-- compétition (≤ 4), feuille de match du profil 9, ajout limité à la feuille de présence. Compétition PCM (saison
+-- 2997, non publiée, hors événement), équipes 9395 (C001) et 9396 (C002) ; 9471 (J1, source, 9395 en A avec 9511 et
+-- 9512), 9472 (J1) et 9473 (J2) non validés, 9474 (J2) validé.
+INSERT INTO `kp_competition`
+  (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `Soustitre`, `Soustitre2`, `Web`, `BandeauLink`, `LogoLink`, `SponsorLink`,
+   `Titre_actif`, `Bandeau_actif`, `Logo_actif`, `Code_ref`, `GroupOrder`, `Code_typeclt`, `Code_tour`, `Nb_equipes`,
+   `Statut`, `Qualifies`, `Elimines`, `Publication`, `Verrou`) VALUES
+  ('PCM', '2997', 'REG', 'Copie de composition', NULL, NULL, NULL, '', '', '',
+   'O', 'N', 'N', 'TSTSCR', 4, 'CHPT', 1, 2, 'ON', 0, 0, 'N', 'N');
+INSERT INTO `kp_journee`
+  (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Libelle`, `Lieu`, `Departement`, `Etat`, `Type`, `Phase`, `Niveau`, `Etape`, `Nbequipes`, `Publication`) VALUES
+  (9275, 'PCM', '2997', '2997-07-01', '2997-07-01', 'Copie', 'PCM J1', 'Lacville', '33', 'O', 'C', 'Journée 1', 1, 1, 2, 'N'),
+  (9276, 'PCM', '2997', '2997-07-08', '2997-07-08', 'Copie', 'PCM J2', 'Lacville', '33', 'O', 'C', 'Journée 2', 1, 2, 2, 'N');
+INSERT INTO `kp_competition_equipe` (`Id`, `Code_compet`, `Code_saison`, `Libelle`, `Code_club`, `logo`, `Numero`, `Poule`, `Tirage`) VALUES
+  (9395, 'PCM', '2997', 'Copie Alpha', 'C001', NULL, 101, '', 0),
+  (9396, 'PCM', '2997', 'Copie Bravo', 'C002', NULL, 102, '', 0);
+INSERT INTO `kp_match`
+  (`Id`, `Id_journee`, `Libelle`, `Statut`, `Date_match`, `Heure_match`, `Terrain`, `Numero_ordre`,
+   `Id_equipeA`, `Id_equipeB`, `Publication`, `Validation`) VALUES
+  (9471, 9275, 'C1', 'ATT', '2997-07-01', '10:00', '1', 1, 9395, 9396, 'N', 'N'),
+  (9472, 9275, 'C2', 'ATT', '2997-07-01', '11:00', '1', 2, 9396, 9395, 'N', 'N'),
+  (9473, 9276, 'C3', 'ATT', '2997-07-08', '10:00', '1', 3, 9395, 9396, 'N', 'N'),
+  (9474, 9276, 'C4', 'END', '2997-07-08', '11:00', '1', 4, 9395, 9396, 'N', 'O');
+-- Feuille de présence de 9396 : entraîneur 9513 (E), capitaine 9516 et joueur 9518 ajoutables, arbitre 9514 (A) et
+-- inactif 9517 (X) non ajoutables à un match.
+INSERT INTO `kp_competition_equipe_joueur` (`Id_equipe`, `Matric`, `Nom`, `Prenom`, `Sexe`, `Categ`, `Numero`, `Capitaine`) VALUES
+  (9396, 9516, 'SCRUT', 'Remplaçant', 'M', 'U21', 5, 'C'),
+  (9396, 9518, 'SCRUT', 'Bravo', 'M', 'U21', 6, '-'),
+  (9396, 9513, 'SCRUT', 'Coach', 'M', 'SEN', NULL, 'E'),
+  (9396, 9514, 'SCRUT', 'Arbitre', 'M', 'SEN', NULL, 'A'),
+  (9396, 9517, 'SCRUT', 'Régional', 'M', 'U18', 9, 'X');
+INSERT INTO `kp_match_joueur` (`Id_match`, `Matric`, `Numero`, `Equipe`, `Capitaine`) VALUES
+  (9471, 9511, 1, 'A', 'C'), (9471, 9512, 2, 'A', '-');
+INSERT INTO `kp_user` (`Code`, `Pwd`, `Identite`, `Mail`, `Tel`, `Fonction`, `Niveau`, `Filtre_competition`, `Filtre_saison`, `Filtre_competition_sql`, `Filtre_journee`, `Limitation_equipe_club`, `Id_Evenement`) VALUES
+  ('TORGA', '', 'Organisateur Test', 'orga@example.test', '', '', 6, '|PCM|', '|2997|', '', '', NULL, ''),   -- profil 6 : copie journée, pas compétition
+  ('TCOMP', '', 'Compétition Test', 'comp@example.test', '', '', 4, '|PCM|', '|2997|', '', '', NULL, ''),  -- profil 4 : les deux copies
+  ('TTEAMP', '', 'Equipe PCM Test', 'teamp@example.test', '', '', 7, '|PCM|', '|2997|', '', '', NULL, ''), -- profil 7 : aucune copie
+  ('TSCOREP', '', 'Table PCM Test', 'scorep@example.test', '', '', 9, '|PCM|', '|2997|', '', '', NULL, ''),  -- profil 9 : feuille de match, aucune copie
+  ('TVIEWP', '', 'Lecteur PCM Test', 'viewp@example.test', '', '', 8, '|PCM|', '|2997|', '', '', NULL, '');  -- profil 8 : lecture seule
+-- ---------------------------------------------------------------- fin copie de composition de match
+
+-- ---------------------------------------------------------------- désignations (FEATURE_DESIGNATIONS.md, ticket 03)
+-- Saison 2998 : NDES nationale (journées 9801, 9802 dans l'événement 9801), REGDES régionale (journée 9803),
+-- équipe 9801 (NDES, club C001). Licenciés 9811 (C001, délégué CNA de l'événement 9801 et compte « 9811 » de
+-- profil 5), 9812 (C002), 9813 (sans club). Compte TSUPER (profil 1), TADMIN (profil 2), TDIV (profil 3).
+INSERT INTO `kp_competition`
+  (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `BandeauLink`, `LogoLink`, `SponsorLink`, `Bandeau_actif`, `Code_ref`) VALUES
+  ('NDES', '2998', 'NAT', 'Nationale Désignations', '', '', '', 'N', 'NDES'),
+  ('REGDES', '2998', 'REG', 'Régionale Désignations', '', '', '', 'N', 'REGDES');
+INSERT INTO `kp_journee` (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Lieu`) VALUES
+  (9801, 'NDES', '2998', '2998-03-07', '2998-03-08', 'Étape 1', 'Désiville'),
+  (9802, 'NDES', '2998', '2998-03-07', '2998-03-08', 'Étape 1 bis', 'Désiville'),
+  (9803, 'REGDES', '2998', '2998-04-04', '2998-04-04', 'Régionale', 'Régiville');
+INSERT INTO `kp_evenement` (`Id`, `Libelle`, `Lieu`, `Date_debut`, `Date_fin`, `Publication`, `app`) VALUES
+  (9801, 'Étape Désignations', 'Désiville', '2998-03-07', '2998-03-08', 'N', 'N');
+INSERT INTO `kp_evenement_journee` (`Id_evenement`, `Id_journee`) VALUES (9801, 9801), (9801, 9802);
+INSERT INTO `kp_competition_equipe` (`Id`, `Code_compet`, `Code_saison`, `Libelle`, `Code_club`) VALUES
+  (9801, 'NDES', '2998', 'Désignés Un', 'C001'),
+  (9802, 'NDES', '2998', 'Désignés Deux', 'C002');
+-- Match 9801 de la journée 9801 : arbitre principal 9813 (désigné par sa licence, sans compte), rapports officiels
+INSERT INTO `kp_match` (`Id`, `Id_journee`, `Numero_ordre`, `Date_match`, `Id_equipeA`, `Id_equipeB`, `ScoreA`, `ScoreB`, `Arbitre_principal`, `Matric_arbitre_principal`) VALUES
+  (9801, 9801, 1, '2998-03-07', 9801, 9802, '3', '2', 'DESIGNE Sansclub (9813)', 9813);
+INSERT INTO `kp_licence` (`Matric`, `Origine`, `Nom`, `Prenom`, `Sexe`, `Numero_club`, `Etat`) VALUES
+  (9811, '2998', 'DESIGNE', 'Délégué', 'M', 'C001', 'Actif'),
+  (9812, '2998', 'DESIGNE', 'Arbitre', 'F', 'C002', 'Actif'),
+  (9813, '2998', 'DESIGNE', 'Sansclub', 'M', NULL, 'Actif'),
+  (9814, '2998', 'DESIGNE', 'Profilsept', 'F', 'C003', 'Actif'),   -- compte « 9814 » de profil 7 (mandats générés)
+  (9815, '2998', 'DESIGNE', 'Bureau', 'M', 'C003', 'Actif');        -- compte « 9815 » de profil 2 (bureau CNA)
+INSERT INTO `kp_user` (`Code`, `Pwd`, `Identite`, `Mail`, `Tel`, `Fonction`, `Niveau`, `Filtre_competition`, `Filtre_saison`, `Filtre_competition_sql`, `Filtre_journee`) VALUES
+  ('9811', '', 'Délégué Désigné', 'delegue@example.test', '', '', 5, '|NDES|', '|2998|', '', ''),
+  ('9814', '', 'Profil Sept', 'sept@example.test', '', '', 7, '|NDES|', '|2998|', '', ''),
+  ('9815', '', 'Bureau CNA', 'bureau@example.test', '', '', 2, '', '', '', '');
+INSERT INTO `kp_designation` (`id`, `saison`, `role`, `perimetre_type`, `perimetre_id`, `matric`, `club`, `autorite`, `ordre`) VALUES
+  (9801, '2998', 'DELEGUE_CNA', 'EVENEMENT', '9801', 9811, 'C001', 'CNA', 1);
+-- ---------------------------------------------------------------- fin désignations
+
+-- ---------------------------------------------------------------- cumuls de cartons (FEATURE_CARD_SUSPENSIONS.md)
+-- Consommé par tests/Integration/CardSuspensionsSyncTest.php. Saison 2996, utilisée par ce seul jeu (aucun autre
+-- carton) : NSUS nationale (section 2 ; journée 9961 dans l'événement 9961, journée 9962 hors événement), TSUS en
+-- section Tournoi (4, non couverte). Joueur 9961 : jaune au match 9961, jaune puis noir au match 9962 (même journée),
+-- deux jaunes au match 9964 NON validé, noir au match 9965 (TSUS). Destinataires : RC 9962, bureau CNA 9963 ;
+-- délégué CNA 9964 sur l'événement.
+INSERT INTO `kp_groupe` (`section`, `ordre`, `Code_niveau`, `Groupe`, `Libelle`, `Libelle_en`) VALUES
+  (2, 10, 'NAT', 'TSTSUS', 'Groupe Suspensions', 'Suspensions group'),
+  (4, 10, 'INT', 'TSTSUT', 'Groupe Tournoi Suspensions', 'Suspensions tournament group');
+INSERT INTO `kp_competition`
+  (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `BandeauLink`, `LogoLink`, `SponsorLink`, `Bandeau_actif`, `Code_ref`, `Code_typeclt`) VALUES
+  ('NSUS', '2996', 'NAT', 'Nationale Suspensions', '', '', '', 'N', 'TSTSUS', 'CHPT'),
+  ('TSUS', '2996', 'INT', 'Tournoi Suspensions', '', '', '', 'N', 'TSTSUT', 'CP');
+INSERT INTO `kp_journee` (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Lieu`) VALUES
+  (9961, 'NSUS', '2996', '2996-03-07', '2996-03-08', 'Étape 1', 'Susville'),
+  (9962, 'NSUS', '2996', '2996-04-04', '2996-04-04', 'Étape 2', 'Susville'),
+  (9963, 'TSUS', '2996', '2996-05-01', '2996-05-02', 'Tournoi', 'Tourville');
+INSERT INTO `kp_evenement` (`Id`, `Libelle`, `Lieu`, `Date_debut`, `Date_fin`, `Publication`, `app`) VALUES
+  (9961, 'Étape Suspensions', 'Susville', '2996-03-07', '2996-03-08', 'N', 'N');
+INSERT INTO `kp_evenement_journee` (`Id_evenement`, `Id_journee`) VALUES (9961, 9961);
+INSERT INTO `kp_competition_equipe` (`Id`, `Code_compet`, `Code_saison`, `Libelle`, `Code_club`) VALUES
+  (9961, 'NSUS', '2996', 'Suspensions Un', 'C001'),
+  (9962, 'NSUS', '2996', 'Suspensions Deux', 'C002'),
+  (9963, 'TSUS', '2996', 'Tournoi Un', 'C001'),
+  (9964, 'TSUS', '2996', 'Tournoi Deux', 'C002');
+INSERT INTO `kp_match` (`Id`, `Id_journee`, `Numero_ordre`, `Date_match`, `Heure_match`, `Id_equipeA`, `Id_equipeB`, `ScoreA`, `ScoreB`, `Validation`) VALUES
+  (9961, 9961, 1, '2996-03-07', '10:00', 9961, 9962, '2', '1', 'O'),
+  (9962, 9961, 2, '2996-03-07', '14:00', 9962, 9961, '0', '3', 'O'),
+  (9963, 9962, 1, '2996-04-04', '10:00', 9961, 9962, '1', '1', 'O'),
+  (9964, 9962, 2, '2996-04-04', '11:00', 9962, 9961, '0', '0', ''),
+  (9965, 9963, 1, '2996-05-01', '10:00', 9963, 9964, '4', '0', 'O');
+INSERT INTO `kp_match_detail` (`Id`, `Id_match`, `Periode`, `Temps`, `Id_evt_match`, `Competiteur`, `Numero`, `Equipe_A_B`, `date_insert`) VALUES
+  ('sus-9961-01', 9961, 'M1', '00:05:00', 'J', 9961, '5', 'A', '2996-03-07 10:05:00'),
+  ('sus-9962-01', 9962, 'M1', '00:08:00', 'J', 9961, '5', 'B', '2996-03-07 14:02:00'),
+  ('sus-9962-02', 9962, 'M2', '00:04:00', 'D', 9961, '5', 'B', '2996-03-07 14:20:00'),
+  ('sus-9964-01', 9964, 'M1', '00:06:00', 'J', 9961, '5', 'B', '2996-04-04 11:04:00'),
+  ('sus-9964-02', 9964, 'M2', '00:03:00', 'J', 9961, '5', 'B', '2996-04-04 11:18:00'),
+  ('sus-9965-01', 9965, 'M1', '00:07:00', 'D', 9961, '5', 'A', '2996-05-01 10:03:00');
+INSERT INTO `kp_licence` (`Matric`, `Origine`, `Nom`, `Prenom`, `Sexe`, `Numero_club`, `Etat`) VALUES
+  (9961, '2996', 'SUSPENDU', 'Joueur', 'M', 'C001', 'Actif'),
+  (9962, '2996', 'SUSPENSIONS', 'Rc', 'F', 'C002', 'Actif'),
+  (9963, '2996', 'SUSPENSIONS', 'Bureau', 'M', 'C003', 'Actif'),
+  (9964, '2996', 'SUSPENSIONS', 'Délégué', 'F', 'C003', 'Actif');
+INSERT INTO `kp_user` (`Code`, `Pwd`, `Identite`, `Mail`, `Tel`, `Fonction`, `Niveau`, `Filtre_competition`, `Filtre_saison`, `Filtre_competition_sql`, `Filtre_journee`) VALUES
+  ('9962', '', 'RC Suspensions', 'rc-sus@example.test', '', '', 4, '|NSUS|', '|2996|', '', ''),
+  ('9963', '', 'Bureau Suspensions', 'bureau-sus@example.test', '', '', 2, '', '', '', ''),
+  ('9964', '', 'Délégué Suspensions', 'delegue-sus@example.test', '', '', 5, '|NSUS|', '|2996|', '', '');
+INSERT INTO `kp_designation` (`id`, `saison`, `role`, `perimetre_type`, `perimetre_id`, `matric`, `club`, `autorite`, `ordre`) VALUES
+  (9961, '2996', 'RC', 'COMPETITION', 'NSUS', 9962, 'C002', 'CNA', 1),
+  (9962, '2996', 'BUREAU_CNA', 'NIVEAU', 'NATIONAL', 9963, 'C003', 'CNA', 1),
+  (9963, '2996', 'DELEGUE_CNA', 'EVENEMENT', '9961', 9964, 'C003', 'CNA', 1);
+-- Compositions (S16, S17) : le joueur 9961 est capitaine de l'équipe 9961 (A au match 9961, B au match 9962) ;
+-- 9965 joue avec lui.
+INSERT INTO `kp_licence` (`Matric`, `Origine`, `Nom`, `Prenom`, `Sexe`, `Numero_club`, `Etat`) VALUES
+  (9965, '2996', 'COEQUIPIER', 'Joueur', 'M', 'C001', 'Actif');
+INSERT INTO `kp_competition_equipe_joueur` (`Id_equipe`, `Matric`, `Nom`, `Prenom`, `Sexe`, `Categ`, `Numero`, `Capitaine`) VALUES
+  (9961, 9961, 'SUSPENDU', 'Joueur', 'M', 'SEN', 5, 'C'),
+  (9961, 9965, 'COEQUIPIER', 'Joueur', 'M', 'SEN', 7, '-');
+INSERT INTO `kp_match_joueur` (`Id_match`, `Matric`, `Numero`, `Equipe`, `Capitaine`) VALUES
+  (9961, 9961, 5, 'A', 'C'),
+  (9962, 9961, 5, 'B', 'C');
+-- ---------------------------------------------------------------- fin cumuls de cartons

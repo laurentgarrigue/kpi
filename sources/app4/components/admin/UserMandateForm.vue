@@ -109,7 +109,6 @@ watch(() => form.niveau, (newVal) => {
 // Competitions loaded dynamically based on selected seasons
 const competitions = ref<Competition[]>([])
 const competitionsLoading = ref(false)
-const competitionSearch = ref('')
 
 async function loadCompetitions() {
   competitionsLoading.value = true
@@ -131,24 +130,9 @@ async function loadCompetitions() {
   finally { competitionsLoading.value = false }
 }
 
-const groupedCompetitions = computed(() => {
-  const q = competitionSearch.value.trim().toLowerCase()
-  const filtered = q
-    ? competitions.value.filter(c => c.code.toLowerCase().includes(q) || c.libelle.toLowerCase().includes(q))
-    : competitions.value
-  const groups: Record<string, { label: string; items: Competition[] }> = {}
-  for (const c of filtered) {
-    const key = String(c.section)
-    if (!groups[key]) groups[key] = { label: c.sectionLabel, items: [] }
-    groups[key].items.push(c)
-  }
-  return groups
-})
-
 // Reload competitions when selected seasons change
 watch(() => form.filtreSaison, () => {
   if (expanded.value) loadCompetitions()
-  competitionSearch.value = ''
 }, { deep: true })
 
 function resetForm() {
@@ -161,7 +145,6 @@ function resetForm() {
   form.idEvenement = []
   allCompetitions.value = false
   competitions.value = []
-  competitionSearch.value = ''
   selectedClubs.value = []
   clubQuery.value = ''
   clubResults.value = []
@@ -182,10 +165,8 @@ function toggleSeason(code: string) {
   else form.filtreSaison.push(code)
 }
 
-function toggleCompetition(code: string) {
-  const idx = form.filtreCompetition.indexOf(code)
-  if (idx >= 0) form.filtreCompetition.splice(idx, 1)
-  else form.filtreCompetition.push(code)
+function onCompetitionsChange(codes: string[]) {
+  form.filtreCompetition = codes
   allCompetitions.value = false
 }
 
@@ -261,8 +242,8 @@ function handleSave() {
       <!-- Profile + Label -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
-            {{ t('users.modal.mandate_profile') }} <span class="text-danger-500">*</span>
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
+            {{ t('users.modal.mandate_profile') }} <span class="text-danger-600">*</span>
           </label>
           <select
             v-model="form.niveau"
@@ -274,8 +255,8 @@ function handleSave() {
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
-            {{ t('users.modal.mandate_label') }} <span class="text-danger-500">*</span>
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
+            {{ t('users.modal.mandate_label') }} <span class="text-danger-600">*</span>
           </label>
           <input
             v-model="form.libelle"
@@ -289,14 +270,14 @@ function handleSave() {
       <!-- Seasons + Competitions -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
-            {{ t('users.modal.filter_seasons') }} <span class="text-danger-500">*</span>
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
+            {{ t('users.modal.filter_seasons') }} <span class="text-danger-600">*</span>
           </label>
           <div class="border border-header-300 dark:border-header-700 rounded max-h-38 overflow-y-auto p-1.5 bg-white dark:bg-header-900">
             <label
               v-for="s in seasons"
               :key="s.code"
-              class="flex items-center gap-1.5 text-xs mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
+              class="flex items-center gap-1.5 text-sm mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
             >
               <input
                 type="checkbox"
@@ -308,60 +289,25 @@ function handleSave() {
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
             {{ t('users.modal.filter_competitions') }}
-            <span v-if="form.niveau >= 3" class="text-danger-500">*</span>
+            <span v-if="form.niveau >= 3" class="text-danger-600">*</span>
           </label>
           <div class="border border-header-300 dark:border-header-700 rounded p-1.5 bg-white dark:bg-header-900">
             <label
               v-if="form.niveau < 3"
-              class="flex items-center gap-1.5 text-xs mb-1.5 cursor-pointer text-header-900 dark:text-header-50"
+              class="flex items-center gap-1.5 text-sm mb-1.5 cursor-pointer text-header-900 dark:text-header-50"
             >
               <input type="checkbox" :checked="allCompetitions" @change="toggleAllCompetitions">
               <span class="font-medium">{{ t('users.modal.filter_competitions_all') }}</span>
             </label>
-            <div class="relative mb-1.5">
-              <input
-                v-model="competitionSearch"
-                type="text"
-                class="w-full px-2 py-1 text-xs border border-header-200 dark:border-header-700 rounded bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-1 focus:ring-primary-400 focus:border-primary-400"
-                :class="competitionSearch ? 'pr-6' : ''"
-                :placeholder="t('users.modal.filter_competitions_search')"
-              >
-              <button
-                v-if="competitionSearch"
-                class="absolute right-1.5 top-1/2 -translate-y-1/2 text-header-600 dark:text-header-300 hover:text-header-900 dark:hover:text-header-50"
-                @click="competitionSearch = ''"
-              >
-                <UIcon name="i-heroicons-x-mark" class="w-3 h-3" />
-              </button>
-            </div>
-            <div class="relative max-h-28 overflow-y-auto">
-              <div v-if="competitionsLoading" class="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-header-900/70">
-                <span class="text-[10px] text-header-600 dark:text-header-300">{{ t('common.loading') }}</span>
-              </div>
-              <template v-if="!competitionsLoading">
-                <template v-for="(group, key) in groupedCompetitions" :key="key">
-                  <div class="text-[10px] font-semibold text-header-600 dark:text-header-300 mt-1 mb-0.5">— {{ group.label }} —</div>
-                  <label
-                    v-for="c in group.items"
-                    :key="c.code"
-                    class="flex items-center gap-1.5 text-xs mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
-                  >
-                    <input
-                      type="checkbox"
-                      :checked="form.filtreCompetition.includes(c.code)"
-                      :disabled="allCompetitions"
-                      @change="toggleCompetition(c.code)"
-                    >
-                    {{ c.code }} - {{ c.libelle }}
-                  </label>
-                </template>
-                <div v-if="Object.keys(groupedCompetitions).length === 0" class="text-[10px] text-header-600 dark:text-header-300 italic py-1">
-                  {{ t('users.modal.filter_competitions_no_results') }}
-                </div>
-              </template>
-            </div>
+            <AdminCompetitionChecklist
+              :model-value="form.filtreCompetition"
+              :competitions="competitions"
+              :disabled="allCompetitions"
+              :loading="competitionsLoading"
+              @update:model-value="onCompetitionsChange"
+            />
           </div>
         </div>
       </div>
@@ -369,9 +315,9 @@ function handleSave() {
       <!-- Clubs + Journées -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
             {{ t('users.modal.filter_clubs') }}
-            <span v-if="form.niveau === 7" class="text-danger-500">*</span>
+            <span v-if="form.niveau === 7" class="text-danger-600">*</span>
           </label>
           <div ref="clubDropdownRef" class="relative">
             <input
@@ -385,7 +331,7 @@ function handleSave() {
               <button
                 v-for="club in clubResults"
                 :key="club.code"
-                class="w-full px-2 py-1.5 text-left text-xs text-header-900 dark:text-header-50 hover:bg-primary-50 dark:hover:bg-primary-950"
+                class="w-full px-2 py-1.5 text-left text-sm text-header-900 dark:text-header-50 hover:bg-primary-50 dark:hover:bg-primary-950"
                 @click="selectClub(club)"
               >
                 {{ club.code }} - {{ club.libelle }}
@@ -396,17 +342,17 @@ function handleSave() {
             <span
               v-for="club in selectedClubs"
               :key="club.code"
-              class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-100 dark:bg-primary-950 text-primary-800 dark:text-primary-300 text-[10px] rounded-full"
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-primary-100 dark:bg-primary-950 text-primary-800 dark:text-primary-300 text-xs rounded-full"
             >
               {{ club.code }} - {{ club.libelle }}
-              <button class="text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 leading-none" @click="removeClub(club.code)">×</button>
+              <button class="text-primary-600 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-300 leading-none" @click="removeClub(club.code)">×</button>
             </span>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
             {{ t('users.modal.filter_gamedays') }}
-            <span v-if="form.niveau === 5 || form.niveau === 6" class="text-danger-500">*</span>
+            <span v-if="form.niveau === 5 || form.niveau === 6" class="text-danger-600">*</span>
           </label>
           <input
             v-model="form.filtreJournee"
@@ -419,12 +365,12 @@ function handleSave() {
 
       <!-- Events (profile <= 2 only) -->
       <div v-if="adminNiveau <= 2 && events.length > 0">
-        <label class="block text-xs font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_events') }}</label>
+        <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_events') }}</label>
         <div class="border border-header-300 dark:border-header-700 rounded max-h-38 overflow-y-auto p-1.5 bg-white dark:bg-header-900">
           <label
             v-for="evt in events"
             :key="evt.id"
-            class="flex items-center gap-1.5 text-xs mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
+            class="flex items-center gap-1.5 text-sm mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
           >
             <input
               type="checkbox"
@@ -437,7 +383,7 @@ function handleSave() {
       </div>
 
       <!-- Error message (just above the Validate button) -->
-      <div v-if="saveError" class="p-2 bg-danger-50 dark:bg-danger-950 border border-danger-200 dark:border-danger-800 rounded text-xs text-danger-700 dark:text-danger-300">
+      <div v-if="saveError" class="p-2 bg-danger-50 dark:bg-danger-950 border border-danger-200 dark:border-danger-800 rounded text-sm text-danger-700 dark:text-danger-300">
         {{ saveError }}
       </div>
 

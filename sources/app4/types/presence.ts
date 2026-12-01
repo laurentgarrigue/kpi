@@ -16,7 +16,7 @@ export interface Player {
 
   // Team/Match composition
   numero: number
-  capitaine: '-' | 'C' | 'E' | 'A' | 'X' // Team: all | Match: -, C, E only
+  capitaine: '-' | 'C' | 'E' | 'A' | 'X' | 'S' // Team: all (S = suspended, profiles 1-2) | Match: -, C, E only
 
   // License info
   origine: string // season of license
@@ -91,6 +91,8 @@ export interface CompetitionInfo {
 export interface EligibilityRules {
   level: 'national' | 'regional'
   enforcement: 'block' | 'warn'
+  /** Errors reported without blocking for the season (2027 national rule: minimum paddle colour). */
+  advisoryErrors?: string[]
   forceMaxProfile: number
   forceAddStatuses: string[]
   forceStatusChangeStatuses: string[]
@@ -168,7 +170,7 @@ export interface AddPlayerFormData {
 
   // Common
   numero?: number
-  capitaine?: '-' | 'C' | 'E' | 'A' | 'X'
+  capitaine?: '-' | 'C' | 'E' | 'A' | 'X' | 'S'
 
   // Optional referee
   arbitre?: '' | 'REG' | 'IR' | 'NAT' | 'INT' | 'OTM' | 'JO'
@@ -184,6 +186,15 @@ export interface AddPlayerFormData {
 /**
  * Match Mode: Add player form
  */
+/** Player of the team presence sheet that may join the match (GET /admin/matches/{id}/available-players) */
+export interface AvailableMatchPlayer {
+  matric: number
+  nom: string
+  prenom: string
+  numero: number | null
+  capitaine: '-' | 'C' | 'E'
+}
+
 export interface MatchAddPlayerFormData {
   matric: number
   numero?: number

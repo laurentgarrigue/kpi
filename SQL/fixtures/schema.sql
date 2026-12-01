@@ -488,8 +488,11 @@ CREATE TABLE `kp_user_mandat` (
   `limitation_equipe_club` varchar(50) DEFAULT NULL,
   `filtre_journee` mediumtext NOT NULL DEFAULT '',
   `id_evenement` varchar(20) NOT NULL DEFAULT '',
+  `designation_role` varchar(20) DEFAULT NULL,   -- mandat généré par les Désignations (2026-11-23_designations_mandates.sql)
+  `designation_saison` char(4) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `fk_mandat_user` (`user_code`)
+  KEY `fk_mandat_user` (`user_code`),
+  UNIQUE KEY `uniq_generated_mandate` (`user_code`, `designation_saison`, `designation_role`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 -- Durcissement authentification (AUTH_HARDENING.md § 4) : lien compte KPI ↔ identifiant OAuth
@@ -538,6 +541,116 @@ CREATE TABLE `kp_user_known_device` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_user_fingerprint` (`user_code`, `fingerprint`),
   KEY `idx_revoke_token` (`revoke_token_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Jetons « mot de passe oublié » (AdminAuthController::forgotPassword / resetPassword).
+DROP TABLE IF EXISTS `kp_user_token`;
+CREATE TABLE `kp_user_token` (
+  `user` varchar(8) NOT NULL,
+  `token` varchar(64) NOT NULL,
+  `generated_at` datetime NOT NULL,
+  PRIMARY KEY (`user`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+-- Durcissement authentification (AUTH_HARDENING.md § 2bis) : mot de passe à renouveler.
+DROP TABLE IF EXISTS `kp_user_password_renewal`;
+CREATE TABLE `kp_user_password_renewal` (
+  `user_code` varchar(8) NOT NULL,
+  `required_at` datetime DEFAULT NULL,
+  `renewed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Désignations (FEATURE_DESIGNATIONS.md § 8.1, SQL/migrations/2026-11-22_designations.sql).
+DROP TABLE IF EXISTS `kp_designation`;
+CREATE TABLE `kp_designation` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `saison` char(4) NOT NULL,
+  `role` varchar(20) NOT NULL COMMENT 'Code du catalogue des rôles',
+  `perimetre_type` enum('NIVEAU','COMPETITION','EQUIPE','EVENEMENT','JOURNEE') NOT NULL,
+  `perimetre_id` varchar(20) NOT NULL COMMENT 'NATIONAL, code compétition, id équipe, événement ou journée',
+  `matric` int(11) unsigned NOT NULL COMMENT 'Licence (kp_licence.Matric)',
+  `club` varchar(6) DEFAULT NULL COMMENT 'Club fournisseur figé à la création (D22)',
+  `autorite` enum('CNA','ORGANISATEUR') NOT NULL DEFAULT 'CNA' COMMENT 'D23',
+  `ordre` smallint(6) NOT NULL DEFAULT 1,
+  `qualite` varchar(100) DEFAULT NULL COMMENT 'Précision libre (ex. représentant FFCK au jury d''appel)',
+  `created_by` varchar(8) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_designation` (`saison`, `role`, `perimetre_type`, `perimetre_id`, `matric`),
+  KEY `idx_perimetre` (`perimetre_type`, `perimetre_id`),
+  KEY `idx_matric` (`matric`, `saison`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Rapports officiels (SQL/migrations/2026-11-23_reports.sql).
+DROP TABLE IF EXISTS `kp_report_submission`;
+DROP TABLE IF EXISTS `kp_report`;
+CREATE TABLE `kp_report` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `type` varchar(30) NOT NULL,
+  `version_modele` smallint(6) NOT NULL,
+  `perimetre_type` enum('COMPETITION','EVENEMENT','JOURNEE','MATCH') NOT NULL,
+  `perimetre_id` varchar(20) NOT NULL,
+  `saison` char(4) NOT NULL,
+  `auteur_matric` int(11) unsigned DEFAULT NULL COMMENT 'Licence de l''auteur (arbitre dont un officiel saisit le rapport, D17)',
+  `saisi_par` varchar(8) NOT NULL COMMENT 'Compte qui a saisi le rapport',
+  `etat` enum('BROUILLON','SOUMIS') NOT NULL DEFAULT 'BROUILLON',
+  `soumis_le` datetime DEFAULT NULL,
+  `hors_delai` tinyint(1) NOT NULL DEFAULT 0,
+  `reponses` longtext NOT NULL DEFAULT '{}',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_report_perimetre` (`perimetre_type`, `perimetre_id`),
+  KEY `idx_report_saison` (`saison`, `type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `kp_report_submission` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `report_id` int(11) NOT NULL,
+  `numero` smallint(6) NOT NULL,
+  `version_modele` smallint(6) NOT NULL,
+  `reponses` longtext NOT NULL,
+  `donnees_kpi` longtext NOT NULL COMMENT 'Données KPI pré-remplies au moment de la soumission (JSON)',
+  `destinataires` text NOT NULL COMMENT 'Licences des destinataires (JSON)',
+  `submitted_at` datetime NOT NULL,
+  `submitted_by` varchar(8) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_report_numero` (`report_id`, `numero`),
+  CONSTRAINT `fk_submission_report` FOREIGN KEY (`report_id`) REFERENCES `kp_report` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Cumuls de cartons et suspensions (FEATURE_CARD_SUSPENSIONS.md § 4)
+DROP TABLE IF EXISTS `kp_card_suspension`;
+CREATE TABLE `kp_card_suspension` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `saison` char(4) NOT NULL,
+  `section` int(11) NOT NULL COMMENT 'kp_groupe.section de la compétition (décompte par section, S3)',
+  `matric` int(11) unsigned NOT NULL,
+  `carton_id` varchar(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL COMMENT 'kp_match_detail.Id du carton déclencheur',
+  `match_id` int(10) unsigned NOT NULL,
+  `journee_id` int(11) NOT NULL,
+  `code_competition` varchar(12) NOT NULL,
+  `regle` varchar(30) NOT NULL COMMENT 'Règle retenue (App\\Discipline\\SuspensionCatalog)',
+  `regles` text NOT NULL COMMENT 'Toutes les règles déclenchées par ce carton (JSON)',
+  `version_regles` smallint(6) NOT NULL,
+  `decompte` smallint(6) NOT NULL COMMENT 'Décompte de la règle retenue (4e carton de la saison…)',
+  `matchs` smallint(6) NOT NULL COMMENT 'Matchs que ce carton ajoute à la suspension',
+  `matchs_journee` smallint(6) DEFAULT NULL COMMENT 'Total de la journée sportive pour une règle qui ne s''additionne pas sur la journée (S15)',
+  `jury_appel` tinyint(1) NOT NULL DEFAULT 0,
+  `actif` tinyint(1) DEFAULT 1 COMMENT '1 = en vigueur, NULL = annulée',
+  `detectee_le` datetime NOT NULL,
+  `notifiee_le` datetime DEFAULT NULL COMMENT 'Vide si enregistrée en mode --silent',
+  `annulee_le` datetime DEFAULT NULL,
+  `destinataires` text DEFAULT NULL COMMENT 'Licences notifiées (JSON)',
+  `rapport_id` int(11) DEFAULT NULL COMMENT 'Brouillon de rapport de jury d''appel (kp_report)',
+  `equipe_id` int(10) unsigned DEFAULT NULL COMMENT 'Composition où le statut S a été posé (S16)',
+  `statut_avant` char(1) DEFAULT NULL COMMENT 'Statut du joueur avant S, restauré à la levée (S19)',
+  `levee_le` datetime DEFAULT NULL,
+  `levee_par` varchar(8) DEFAULT NULL COMMENT 'Compte qui a levé la suspension (profil 1-2)',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_card_suspension_actif` (`carton_id`, `actif`),
+  KEY `idx_card_suspension_saison` (`saison`, `matric`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Durcissement authentification (AUTH_HARDENING.md § 2.3) : journal des tentatives de login,
@@ -720,20 +833,149 @@ DROP TABLE IF EXISTS `kp_user_capability`, `kp_cms_album`, `kp_cms_media`, `kp_c
   `kp_cms_article_category`, `kp_cms_article_link`, `kp_cms_page`, `kp_cms_menu_item`, `kp_cms_home_block`,
   `kp_cms_redirect`, `kp_form`, `kp_form_field`, `kp_form_entry`, `kp_mail_log`;
 
+-- ------------------------------------------------------------------ scoring live (refonte scoring, lot 4)
+-- Tables propres à la refonte du scoring. Ici, seules celles nécessaires au CONTRÔLE
+-- D'ACCÈS du chemin de lecture public des incrustations : les jetons d'affichage et les
+-- deux tables que le programme de terrain consulte. Les tables kp_* dont dépend le
+-- scoring (kp_match, kp_evenement_journee, kp_competition_equipe) sont déjà définies
+-- plus haut pour le site public — on ne les redéfinit pas.
+-- Spec : DOC/specs/PAGE_INCRUSTATION.md §11bis.
+
+DROP TABLE IF EXISTS `scoring_display_token`;
+CREATE TABLE `scoring_display_token` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `token` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `id_event` int(10) UNSIGNED NOT NULL,
+  `pitch` varchar(30) DEFAULT NULL,
+  `label` varchar(100) DEFAULT NULL,
+  `expires_at` datetime DEFAULT NULL,
+  `revoked_at` datetime DEFAULT NULL,
+  `last_used_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_scoring_display_token` (`token`),
+  KEY `idx_scoring_display_token_event` (`id_event`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_display_settings`;
+CREATE TABLE `scoring_display_settings` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_event` int(10) UNSIGNED NOT NULL,
+  `pitch` varchar(30) DEFAULT NULL,
+  `halftime_score_delay` int(11) DEFAULT NULL,
+  `final_score_delay` int(11) DEFAULT NULL,
+  `final_score_duration` int(11) DEFAULT NULL,
+  `next_game_delay` int(11) DEFAULT NULL,
+  `next_game_duration` int(11) DEFAULT NULL,
+  `background` varchar(30) DEFAULT NULL,
+  `style_id` varchar(50) DEFAULT NULL,
+  `updated_at` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_scoring_display` (`id_event`,`pitch`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_live_state`;
+CREATE TABLE `scoring_live_state` (
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `score_a` int(11) NOT NULL DEFAULT 0,
+  `score_b` int(11) NOT NULL DEFAULT 0,
+  `periode` varchar(4) NOT NULL DEFAULT 'M1',
+  `statut` enum('ATT','ON','END') NOT NULL DEFAULT 'ATT',
+  `heure_fin` time DEFAULT NULL,
+  `active_source` enum('MANUAL','HARDWARE','SCORE_ONLY','IMPORT') NOT NULL DEFAULT 'MANUAL',
+  `promoted_at` datetime(3) DEFAULT NULL,
+  `tick` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
+  `updated_at` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3),
+  PRIMARY KEY (`id_match`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_live_event`;
+CREATE TABLE `scoring_live_event` (
+  `uid` varchar(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `kind` varchar(10) NOT NULL,
+  `code` varchar(2) DEFAULT NULL,
+  `periode` varchar(4) DEFAULT NULL,
+  `temps` time DEFAULT NULL,
+  `team` char(1) NOT NULL,
+  `id_player` varchar(25) DEFAULT NULL,
+  `numero` varchar(4) DEFAULT NULL,
+  `motif` varchar(10) DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  PRIMARY KEY (`uid`),
+  KEY `idx_scoring_event_match` (`id_match`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_live_clock`;
+CREATE TABLE `scoring_live_clock` (
+  `id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `kind` enum('GAME','SHOTCLOCK','PENALTY','BREAK') NOT NULL,
+  `team` char(1) NOT NULL DEFAULT '',
+  `slot` tinyint(4) NOT NULL DEFAULT 0,
+  `id_player` varchar(25) DEFAULT NULL,
+  `card_code` char(1) DEFAULT NULL,
+  `init_ms` int(11) NOT NULL,
+  `elapsed_ms` int(11) NOT NULL DEFAULT 0,
+  `started_at` datetime(3) DEFAULT NULL,
+  `running` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_at` datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_scoring_clock` (`id_match`,`kind`,`team`,`slot`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_outbox`;
+CREATE TABLE `scoring_outbox` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `topic` varchar(190) NOT NULL,
+  `payload` longtext NOT NULL CHECK (json_valid(`payload`)),
+  `tick` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  `published_at` datetime(3) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_scoring_outbox_unpublished` (`published_at`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Horloge de l'événement (ScoringProgramService::eventClock) : le programme de terrain lit
+-- l'horloge simulée du worker de cache quand il tourne. Vide ici → horloge réelle.
+DROP TABLE IF EXISTS `kp_event_worker_config`;
+CREATE TABLE `kp_event_worker_config` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id_event` int(11) NOT NULL,
+  `date_event` date NOT NULL,
+  `hour_event` time NOT NULL,
+  `hour_event_initial` time NOT NULL,
+  `offset_event` int(11) NOT NULL DEFAULT 15,
+  `pitch_event` int(11) NOT NULL DEFAULT 4,
+  `delay_event` int(11) NOT NULL DEFAULT 10,
+  `status` enum('stopped','running','paused') NOT NULL DEFAULT 'stopped',
+  `last_execution` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `error_message` text DEFAULT NULL,
+  `execution_count` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_id_event` (`id_event`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------- ticket RSF-03 : changer un code compétition
 -- Responsables de compétition (RC), suivis par le renommage d'un code compétition.
 SET FOREIGN_KEY_CHECKS = 0;
+-- kp_rc est une vue sur kp_designation (SQL/migrations/2026-11-23_designations_absorb_kp_rc.sql, ADR-0003).
 DROP TABLE IF EXISTS `kp_rc`;
-CREATE TABLE `kp_rc` (
-  `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `Code_competition` varchar(10) DEFAULT NULL,
-  `Code_saison` varchar(8) NOT NULL,
-  `Ordre` int(11) NOT NULL,
-  `Matric` int(11) UNSIGNED NOT NULL DEFAULT 0,
-  PRIMARY KEY (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+DROP VIEW IF EXISTS `kp_rc`;
+CREATE OR REPLACE VIEW `kp_rc` AS
+SELECT d.id AS Id,
+       IF(d.perimetre_type = 'NIVEAU', NULL, CONVERT(d.perimetre_id USING utf8mb3) COLLATE utf8mb3_general_ci) AS Code_competition,
+       CONVERT(d.saison USING utf8mb3) COLLATE utf8mb3_general_ci AS Code_saison,
+       d.ordre AS Ordre,
+       d.matric AS Matric
+FROM kp_designation d
+WHERE d.role = 'RC';
 -- Échec provoqué (test d'atomicité) : renommer en TSTFAIL viole cette contrainte au DERNIER UPDATE du renommage
 -- (filtres de mandat), après les compétitions, engagements, journées et RC. Absente de la prod.
 ALTER TABLE `kp_user_mandat` ADD CONSTRAINT `chk_fixture_rename_failure` CHECK (`filtre_competition` NOT LIKE '%|TSTFAIL|%');

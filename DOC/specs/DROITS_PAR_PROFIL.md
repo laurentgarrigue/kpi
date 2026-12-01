@@ -77,13 +77,13 @@
 | | C (types restreints) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | **Athlètes** | C | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | | M (modifier données) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Feuille de présence (équipe)** | C | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| | M/S (si non verrouillée) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | X | ❌ | ✅ |
-| | Copier depuis autre compétition | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Feuille de présence (équipe)** | C | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| | M/S (si non verrouillée) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
+| | Copier depuis autre compétition | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
 | | Créer un joueur | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | | Rechercher par licence | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **Feuille de présence (match)** | C | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| | M/S (si non verrouillée) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| | M/S (si non validé ; ajout limité aux joueurs de la feuille de présence) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | | Copier vers matchs de la journée | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | | Copier vers compétition | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Scrutineering** (contrôle équipement, depuis la page Équipes) | C/M, réinitialiser une équipe | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
@@ -98,14 +98,17 @@
 | | S (supprimer) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Gérer les mandats | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Attribuer le profil 10 (utilisateur ou mandat) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **RC (Responsables de Compétition)** | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| | M/Copier/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Désignations** (suivi, récapitulatif — [FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des équipes et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Corriger le club figé, copier les RC d'une saison | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Lire les Désignations d'un périmètre (bloc Désignations) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Groupes** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Événements** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Journal** | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **TV (configuration scoreboard)** | C/M | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Opérations** | (saisonnières/import-export) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Utilisateurs — capacité Rédacteur** | Attribuer / retirer | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Classement national des clubs** ([spec](PAGE_CLASSEMENT_NATIONAL_CLUBS.md)) | C/M/Calculer/Valider/Publier | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ### Documents PDF ([PDF_GOTENBERG.md §7](PDF_GOTENBERG.md))
 
@@ -125,6 +128,8 @@ publiés, listes et grilles de matchs publiés, QR codes) sont accessibles sans 
 | Classements calculés (provisoires), justification de départage | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Statistiques (types standard) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Statistiques (types restreints), cartons cumulés | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Classement national des clubs (public top N, document de travail) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Règles métier (valeurs des catalogues, [FEATURE_RULES_CATALOG_PDF.md](FEATURE_RULES_CATALOG_PDF.md)) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ¹ équipes de ses clubs uniquement. ² toutes les équipes de ses compétitions. ³ matchs et journées publiés uniquement.
 
@@ -149,7 +154,7 @@ profil d'un utilisateur, quel que soit son niveau. Les profils 1–2 ont tous ce
 - Les droits s'appliquent dans le **périmètre filtré** de l'utilisateur (saisons, compétitions, clubs) — un profil 6 ne voit/modifie que les journées qui lui sont assignées.
 - Le système de **mandats** permet d'élever ou restreindre temporairement le profil effectif.
 - Les actions M/S sont bloquées si la ressource est **verrouillée**, indépendamment du profil.
-- Le profil **9 (Table de marque)** a un accès très ciblé : saisie des scores et feuilles de présence match uniquement.
+- Le profil **9 (Table de marque)** a un accès très ciblé : saisie des scores et feuilles de présence match (composition du match, sans copie vers d'autres matchs ; ajout limité aux joueurs de la feuille de présence de l'équipe). Il n'a pas accès à la feuille de présence équipe.
 - Le profil **10 (Contrôle équipement)** est hors hiérarchie : aucune consultation générale hormis la page Équipes (lecture seule, son entrée vers le scrutineering), mais scrutineering et feuilles de présence équipe de **toutes** les équipes de ses compétitions (`Limit_clubs` ignoré). Il ne se connecte pas au back-office legacy. Voir [PAGE_SCRUTINEERING.md](PAGE_SCRUTINEERING.md) § 2.
 - **Bypass périmètre profils 1 et 2** (voir section suivante) : les filtres de périmètre sont ignorés pour les utilisateurs dont le niveau effectif est ≤ 2.
 

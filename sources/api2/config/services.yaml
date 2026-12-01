@@ -27,11 +27,18 @@ parameters:
     # (servi par Apache sous /media/content/). CMS_MEDIA_ROOT ne sert qu'aux tests (répertoire temporaire).
     cms_media_root_default: '%legacy_document_root%/media/content'
     cms_media_root: '%env(default:cms_media_root_default:CMS_MEDIA_ROOT)%'
+    # Durée glissante du refresh token / cookie kpi_refresh (AUTH_HARDENING.md § 3ter.4, AUTH-SC-13) : doit dépasser
+    # JWT_TTL (24 h) pour pouvoir rattraper un JWT expiré. 72 h couvrent un tournoi de week-end, tablette en veille la nuit.
+    refresh_token_ttl_default: 259200
+    refresh_token_ttl: '%env(int:default:refresh_token_ttl_default:REFRESH_TOKEN_TTL)%'
     # OAuth Google (AUTH_HARDENING § 4), facultatif : repli sur '' (et non null, que `default::` produirait
     # et que le constructeur typé string de GoogleOAuthClient refuse — lint:container en CI).
     env(GOOGLE_OAUTH_CLIENT_ID): ''
     env(GOOGLE_OAUTH_CLIENT_SECRET): ''
     env(GOOGLE_OAUTH_REDIRECT_URI): ''
+    # Repli MD5 au login (AUTH_HARDENING § 2bis) : actif jusqu'à la date de retrait annoncée, puis 0
+    # et `app:auth:purge-md5-hashes`.
+    env(AUTH_LEGACY_MD5_FALLBACK): '1'
 
 services:
     # default configuration for services in *this* file
@@ -95,6 +102,24 @@ services:
     App\Controller\AdminMercureController:
         arguments:
             $mercurePublicUrl: '%env(default::MERCURE_PUBLIC_URL)%'
+
+    # La console Scoring renvoie l'URL d'abonnement du hub dans GET /state pour que
+    # les terminaux d'un même match restent cohérents (refonte scoring, lot 3).
+    App\Controller\ScoringController:
+        arguments:
+            $mercurePublicUrl: '%env(default::MERCURE_PUBLIC_URL)%'
+
+    # Lecture publique du live (page d'incrustation, lot 4) : même URL de hub.
+    App\Controller\ScoringLiveController:
+        arguments:
+            $mercurePublicUrl: '%env(default::MERCURE_PUBLIC_URL)%'
+
+    # Accès des afficheurs : jeton d'affichage + JWT d'abonné Mercure restreint aux topics
+    # du jeton (indispensable en preprod/prod où MERCURE_ANONYMOUS=0).
+    App\Service\ScoringDisplayAccessService:
+        arguments:
+            $mercureJwtSecret: '%env(default::MERCURE_JWT_SECRET)%'
+            $trustedOrigins: '%env(default::CORS_ALLOW_ORIGIN)%'
 
     # Les deux limiteurs sont créés par framework.rate_limiter.{login_ip,login_user} (rate_limiter.yaml).
     # Symfony en fait des services `limiter.login_ip` / `limiter.login_user` qui ne sont pas autowirables

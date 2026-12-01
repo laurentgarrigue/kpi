@@ -29,12 +29,13 @@ export interface MercurePublishResult {
 // Message reçu via SSE, tel qu'affiché dans le journal de la page de test
 export interface MercureReceivedMessage {
   id: string
-  topic: string
+  // Champ SSE `event:` (ex. `clock`, `score` pour le scoring) ; null si non typé.
+  type: string | null
   receivedAt: string
   raw: string
   // Id Mercure réel de l'update, s'il en a un. Distinct de `id`, qui n'est
   // qu'une clé de rendu (générée quand le hub n'envoie pas d'id). C'est cette
-  // valeur qu'on rejoue via lastEventID pour tester la reprise après coupure.
+  // valeur qu'on renvoie en en-tête Last-Event-ID pour tester la reprise après coupure.
   eventId: string | null
   // Update reçu lors d'un rattrapage d'historique plutôt qu'en direct.
   replayed: boolean
@@ -78,6 +79,31 @@ export interface TeamAutocomplete {
   codeClub: string | null
   club: string | null
   label: string
+}
+
+// Probable duplicate teams (same name)
+export interface TeamDuplicate {
+  numero: number
+  libelle: string
+  codeClub: string | null
+  club: string | null
+  competitions: number
+}
+
+export interface TeamDuplicateGroup {
+  name: string
+  kind: 'same_club' | 'other_club'
+  teams: TeamDuplicate[]
+}
+
+// Team never entered in a competition (cleanup candidate)
+export interface UnengagedTeam {
+  numero: number
+  libelle: string
+  codeClub: string | null
+  club: string | null
+  placeholder: boolean
+  clubCodeInName: boolean
 }
 
 // Club autocomplete result
