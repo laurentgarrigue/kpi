@@ -141,10 +141,13 @@ sont écrits **hors du dépôt**, comme ceux du [kit de relais](../../visuels/ki
 `~/Documents/dev/kpi_exports/relais-kpi/`.
 
 ```bash
+(cd DOC/communication/visuels/kit-relais && npm install)   # une fois : fournit Playwright
 python3 -m http.server 8765 --bind 127.0.0.1 &      # depuis la racine du dépôt (polices de kpi-layer)
 node DOC/communication/avent-reglement-2027/relais-kpi/scripts/export.cjs
 pkill -f "[h]ttp.server 8765"
 ```
+
+Le script cherche Playwright dans les `node_modules` du kit de relais ; `NODE_PATH` n'est plus nécessaire.
 
 ## Décision en attente : avancer la communication globale ?
 
