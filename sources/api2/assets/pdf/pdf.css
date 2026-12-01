@@ -45,8 +45,8 @@
   --pdf-card-green: color-mix(in srgb, var(--color-success) 20%, var(--color-light-50));
   --pdf-card-yellow: color-mix(in srgb, var(--color-warning) 25%, var(--color-light-50));
   --pdf-card-red: var(--color-danger-100);
-  /* Black card: the ink of the theme, its letter in the paper colour. */
-  --pdf-card-black: var(--pdf-ink);
+  /* Black card: the ink of the charter, its letter in the paper colour. */
+  --pdf-card-black: var(--color-dark);
 }
 
 .theme-public {
@@ -68,7 +68,7 @@
   --pdf-card-green: var(--color-kpi-green-100);
   --pdf-card-yellow: var(--color-kpi-gold-100);
   --pdf-card-red: var(--color-kpi-red-100);
-  --pdf-card-black: var(--pdf-ink);
+  --pdf-card-black: var(--color-ink);
 }
 
 /* -------------------------------------------------------------------- base */
