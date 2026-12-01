@@ -4,4 +4,4 @@
 - Sans distinction de saison ; aucune migration BDD (`D` reste le code du carton noir).
 - Console de scoring app4 : déjà conforme.
 
-Frontière de départ : 01, 02, 03, 04 (indépendants). 05 attend une décision.
+Tous les tickets sont résolus (01/12/2026) ; reste le déploiement.

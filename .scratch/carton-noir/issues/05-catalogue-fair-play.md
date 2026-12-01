@@ -1,6 +1,6 @@
 # 05: Catalogue des pondérations fair-play
 
-**Status:** needs-info
+**Status:** resolved
 
 **Blocked by:** None
 
@@ -8,11 +8,11 @@
 `AdminStatsController` (`getFairplay`, variante équipe), vers un catalogue `FairPlayRules` versionné par saison
 (ADR-0004), testé, avec son descripteur pour le PDF du catalogue des règles. Spec § 6.2.
 
-À préciser avant `ready-for-agent` : les pondérations 2027 (le noir doit-il peser plus que le rouge ?) et la saison
-d'entrée en vigueur.
+Décision du 01/12/2026 : le nouveau barème s'appliquera à partir de 2027 mais n'est pas confirmé ; on garde le barème
+actuel pour toutes les saisons, il sera ajouté au catalogue (version 2 dès 2027) une fois décidé.
 
-- [ ] Barème lu depuis le catalogue ; résultats 2026 inchangés
-- [ ] Barème décrit dans le PDF du catalogue des règles
-- [ ] Spec `PAGE_STATISTIQUES.md` et guide `ADMIN_STATISTICS.md` à jour
+- [x] Barème lu depuis le catalogue ; résultats 2026 inchangés
+- [x] Barème décrit dans le PDF du catalogue des règles
+- [x] Spec `PAGE_STATISTIQUES.md` et guide `ADMIN_STATISTICS.md` à jour
 
 ## Comments

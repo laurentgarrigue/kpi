@@ -1,6 +1,6 @@
 # 04: PDF Gotenberg — colonnes V J R N / G Y R B
 
-**Status:** needs-triage
+**Status:** resolved
 
 **Blocked by:** None (can start immediately)
 
@@ -9,8 +9,8 @@
 « definitive red » → « black card » dans `ScoresheetSheet.php` et `CardsDocument.php` ; libellé de `D` dans le
 descripteur des règles de scoring vérifié. Spec § 4.4, § 4.5.
 
-- [ ] CN-05 : feuille de match et suivi des cartons titrés V J R N / G Y R B, colonne N/B noire
-- [ ] CN-07 : mêmes nombres qu'avant
-- [ ] Tests PDF api2 (PHPUnit) et PHPStan verts
+- [x] CN-05 : feuille de match et suivi des cartons titrés V J R N / G Y R B, colonne N/B noire
+- [x] CN-07 : mêmes nombres qu'avant
+- [x] Tests PDF api2 (PHPUnit) et PHPStan verts
 
 ## Comments

@@ -1,6 +1,6 @@
 # Spécification - Carton noir et carton rouge simple (hors legacy)
 
-## Statut : 📝 À VALIDER (2026-12-01)
+## Statut : ✅ IMPLÉMENTÉE (2026-12-01) — à déployer
 
 **Tickets** : `.scratch/carton-noir/`
 **Origine** : règlement 2027-2030. Le carton rouge pour cumul devient un **carton rouge simple** ; le carton rouge
@@ -33,7 +33,7 @@ Toutes les surfaces **non legacy** de KPI affichent les cartons avec les appella
 | Abréviations | **FR : V, J, R, N** · **EN : G, Y, R, B** (Green, Yellow, Red, Black). |
 | Legacy | **Hors périmètre** : pages publiques `kp*.php`, admin `admin/*.php`, PDF `admin/Feuille*.php`, overlays `sources/live/`. Ils gardent l'ancien affichage (ADR-0002). |
 | Incrustations | Les incrustations du **nouveau système de scoring** (app4 `pages/live/overlay.vue`, `pages/games/[id]/scoreboard.vue`, `shotclock.vue`) **sont dans le périmètre**. |
-| Fair-play | **Hors périmètre** : barème inchangé (V = 1, J = 2, R = D = 4). Voir § 6. |
+| Fair-play | Barème **inchangé** (V = 1, J = 2, R = D = 4), sorti dans le catalogue `FairPlayRules` (§ 6.2). Un barème 2027 est envisagé, non décidé. |
 
 ## 3. Visuels
 
@@ -78,16 +78,16 @@ Règles de rendu :
 | `pages/stats/index.vue` + i18n `stats.columns.rouge_definitif` | « Noir » / « Black ». |
 | `pages/athletes/index.vue` + i18n `athletes.participations.matchs.rouge_def` | « N » ou « Noir » / « B » ou « Black » ; fond de colonne neutre foncé au lieu du fond « danger ». |
 | `utils/medals.ts`, pages médailles | Libellés et couleurs du code `D`, s'il y en a. |
-| Incrustations `pages/live/overlay.vue` | `CARD_COLOUR.D` est déjà noir : ajouter le liseré clair (§ 3) pour la lisibilité sur fond sombre. |
-| `pages/games/[id]/scoreboard.vue`, `shotclock.vue` | Vérifier : tout carton affiché suit le § 3. |
+| Incrustations `pages/live/overlay.vue`, `pages/games/[id]/scoreboard.vue`, `shotclock.vue` | **Rien à changer** : elles n'affichent un carton que sous forme de pénalité en cours, et le carton noir ne crée pas de pénalité (`ScoringRules::cardCreatesPenaltyClock`) ; les faits de match (derniers buts et cartons) n'y sont pas encore affichés (PAGE_INCRUSTATION § 8). Quand ils le seront, `D` suivra le § 3. |
+| `pages/medals/index.vue` | Les cartons des seuils (`permanentCards`) sont montrés avec leur pictogramme (`ScoringEventIcon`). |
 
 ### 4.4 PDF Gotenberg (api2)
 
 | Fichier | Changement |
 |---|---|
-| `config/pdf/labels.yaml` | `scoresheet.definitive` et `cards.definitive` : **`N` / `B`** ; `scoresheet.card_green` / `cards.green` restent `V` / `G`, `card_yellow` / `yellow` `J` / `Y`, `card_red` / `red` `R` / `R`. |
-| `assets/pdf/pdf.css` | `--pdf-card-definitive` : noir (texte blanc), dans les deux palettes ; `th.pdf-card--definitive` ne prend plus la couleur « danger ». |
-| `src/Pdf/Scoresheet/ScoresheetSheet.php`, `src/Pdf/Document/CardsDocument.php` | Commentaires « definitive red » → « black card ». Les clés internes `definitive` peuvent rester (renommage facultatif `black`, sans effet visible). |
+| `config/pdf/labels.yaml` | `scoresheet.card_black` et `cards.black` (ex-`definitive`) : **`N` / `B`** ; `scoresheet.card_green` / `cards.green` restent `V` / `G`, `card_yellow` / `yellow` `J` / `Y`, `card_red` / `red` `R` / `R`. |
+| `assets/pdf/pdf.css` | `--pdf-card-black` = encre du thème, lettre couleur papier, dans les deux palettes ; en-têtes `pdf-card--black` et `pdf-sheet__card--black` en noir. |
+| `src/Pdf/Scoresheet/ScoresheetSheet.php`, `src/Pdf/Document/CardsDocument.php` | Clés internes `definitive` renommées `black` (colonnes `a_black` / `b_black`). |
 | `src/Scoring/ScoringRulesDescriber.php`, catalogue PDF des règles | Vérifier que le libellé du code `D` est « carton noir ». |
 
 ### 4.5 api2 (données)
@@ -109,7 +109,7 @@ Aucun changement de calcul. Libellés et commentaires seulement : `AdminStatsCon
 | **CN-03** | Sur app3, la colonne `D` de l'effectif d'une équipe a un pictogramme noir et le libellé accessible « Cartons noirs » (fr) / « Black cards » (en). |
 | **CN-04** | Dans app4 Statistiques et Athlètes, la colonne du code `D` est titrée « Noir » / « Black » (ou abrégée « N » / « B ») ; plus aucun « Rouge déf. », « Rouge D. », « Excl. Red » ni « Red D. ». |
 | **CN-05** | Sur la feuille de match PDF et le PDF de suivi des cartons, les colonnes sont titrées **V J R N** en français et **G Y R B** en anglais ; la colonne N/B est noire. |
-| **CN-06** | Dans l'incrustation app4 (`/live/overlay`), une pénalité ou un carton `D` est noir avec un liseré clair, lisible sur le fond de l'overlay. |
+| **CN-06** | Les incrustations du nouveau scoring n'affichent jamais de carton rouge sur jaune ni de rouge définitif (sans objet aujourd'hui : `D` ne crée pas de pénalité, § 4.3). |
 | **CN-07** | Les nombres affichés (cartons par joueur, par équipe, stats) sont identiques avant et après le changement pour un même jeu de données. |
 | **CN-08** | Les réponses JSON de l'API gardent les mêmes clés qu'avant. |
 | **CN-09** | Aucune page legacy (`kp*.php`, `admin/*.php`, `admin/Feuille*.php`, `sources/live/`) n'est modifiée. |
@@ -126,12 +126,16 @@ ne touche ni les données ni aucun calcul : **aucun impact** sur le classement 2
 
 ### 6.2 Fair-play
 
-Le score fair-play des statistiques app4 (`AdminStatsController::getFairplay` et sa variante par équipe) pondère
-**V = 1, J = 2, R = 4, D = 4**, en dur dans deux requêtes SQL. Ce barème n'est **défini dans aucune règle métier
-documentée** (ni spec, ni catalogue) ; seul le libellé « moins = mieux » figure dans
-[ADMIN_STATISTICS.md](../user/ADMIN_STATISTICS.md) et [PAGE_STATISTIQUES.md](PAGE_STATISTIQUES.md). Il ne suit donc pas
-[ADR-0004](../developer/reference/adr/0004-regles-metier-en-catalogues-api2.md). Ticket séparé proposé : un catalogue
-`FairPlayRules` (pondérations versionnées par saison, testées, décrites dans le PDF du catalogue des règles).
+Le score fair-play des statistiques app4 (`AdminStatsController::getFairplay` et sa variante par équipe) pondérait
+**V = 1, J = 2, R = 4, D = 4** en dur dans deux requêtes SQL, sans règle métier documentée. Il est désormais lu dans le
+catalogue **`App\Discipline\FairPlayRules`** ([ADR-0004](../developer/reference/adr/0004-regles-metier-en-catalogues-api2.md)),
+versionné par saison et décrit dans le PDF du catalogue des règles (`catalog=fair-play`).
+
+| Décision (01/12/2026) | |
+|---|---|
+| Barème en vigueur | Version 1 (barème historique), **toutes les saisons**, 2027 compris : V = 1, J = 2, R = 4, N = 4. |
+| Barème 2027 | Envisagé mais **non confirmé**. S'il est décidé, il s'ajoute comme **version 2 commençant en 2027** dans `FairPlayRules::versions()` (les saisons antérieures gardent la version 1), avec son test. |
+| Résultats | Inchangés : l'expression SQL générée donne les mêmes points que l'ancienne requête. |
 
 La médaille de match `fair_play` (aucun carton dans le match) n'est pas concernée.
 
