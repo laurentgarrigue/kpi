@@ -4,44 +4,47 @@ Trois relais des comptes KPI (page Facebook **kayak-polo.info**) aux posts de la
 ([TEXTES.md](../TEXTES.md), cases 3, 15 et 17). Règle du [plan § 4](../../../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md) :
 la discipline **publie d'abord** la règle, KPI **relaie dans les 48 h** avec la partie outil.
 
-**Statut** : 📝 proposition à valider.
+**Statut** : 📝 proposition à valider (mise à jour du 1er décembre 2026 après les précisions du propriétaire).
 
-| # | Relais | Publié | Post de la discipline à partager | État de la fonction dans KPI |
+| # | Relais | Publié | Post de la discipline à partager | État dans KPI |
 |---|---|---|---|---|
-| 1 | « Objectif zéro papier » | **sam. 5 déc.** | case 3, jeu. 3 déc. | Feuille de présence en ligne : disponible. Console de marque : **en construction** |
-| 2 | « Le carton noir arrive dans KPI » | **jeu. 17 déc.** | case 15, mar. 15 déc. | **Pas en production** → « arrive », maquette « à venir » |
-| 3 | « 60 ou 40 ? » | **sam. 19 déc.** | case 17, jeu. 17 déc. | **Pas en production** → « arrive », maquette « à venir » |
+| 1 | « Objectif zéro papier » | **sam. 5 déc.** | case 3, jeu. 3 déc. | Feuille de présence et console de marque : **en production** |
+| 2 | « Le carton noir est dans KPI » | **jeu. 17 déc.** | case 15, mar. 15 déc. | **En production avant le 15 déc.** (à vérifier le 17 au matin) |
+| 3 | « 60 ou 40 ? » | **sam. 19 déc.** | case 17, jeu. 17 déc. | **En production** avec la console de marque |
 
 Pause KPI du 21 déc. au 3 janv. : aucun relais après le 19 décembre.
 
-## Vérification C14 / C15 (relevé du 1er décembre 2026)
+## État de KPI (précisions du propriétaire, 1er décembre 2026)
 
-Le carton noir (C14) et le chrono de tir 60/40 (C15) ne sont **pas en production** : les relais 2 et 3 disent donc
-« arrive dans KPI », sans date, avec une maquette marquée « à venir ».
+- **admin2** est déjà en production : le lien « Administration », y compris depuis le site public legacy, renvoie vers
+  `admin2`. Aucune communication n'a encore été faite dessus : les relais 1 à 3 en sont la **première annonce**.
+- La **feuille de présence** est fonctionnelle en production.
+- La **console de marque** (scoring) l'est aussi, pour tous les profils qui ont un match à saisir.
+- Le **chrono de tir 60 / 40** est déjà disponible dans la console de marque.
+- Le **carton noir** sera en production avant le 15 décembre.
 
-| Constat dans le code | Conséquence |
-|---|---|
-| La **feuille de marque legacy** (`sources/admin/FeuilleMarque3.php`) fixe encore le chrono à 60 s (`shotclockDefault = 60`) et ne connaît pas le carton noir | La saisie en production reste celle de 2026 |
-| La **console de marque d'app4** (refonte du scoring) sait déjà lancer un chrono de 60 s ou de 40 s (`Shotclock.vue`, `ScoringRules::shotclockTransition`) et saisir un carton noir (« exclusion définitive ») | Fonction présente en développement seulement |
-| Cette console est **en dev, jamais validée** : la checklist [SCORING_ROLLOUT_CHECKLIST.md](../../../developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md) a toutes ses étapes preprod (R3) et prod (R4) non cochées | Rien à montrer ni à promettre côté utilisateurs |
-| Les suspensions liées au carton noir (`SuspensionCatalog`, [FEATURE_CARD_SUSPENSIONS.md](../../../specs/FEATURE_CARD_SUSPENSIONS.md)) sont fusionnées | Pas de nombre de matchs dans les textes : la discipline reste elle-même sur « une suspension » (case 15) |
+Conséquence : plus de « arrive dans KPI », sauf repli pour le carton noir (voir plus bas). Les visuels sont des
+**illustrations dessinées** (étiquette « Illustration »), pas des captures : aucune capture de la console n'a été
+faite, et il n'en faut pas pour publier. Si l'on en veut, les faire sur données publiques ou de démonstration, sans
+nom de joueur ni d'arbitre.
 
-**À refaire la veille de chaque publication** : si C14 ou C15 est passé en production entre-temps (et seulement si
-l'écran réel a été vérifié en production), remplacer « arrive dans KPI » par « c'est dans KPI », retirer la pastille
-« À venir » et la mention « Maquette », et remplacer la maquette par une capture sur données publiques. Sinon, ne rien
-changer.
+**Vérification la veille de chaque publication** : ouvrir la console de marque en production et contrôler que la
+fonction relayée y est bien (carton noir : le 16 au soir ; chrono 60 / 40 : le 18 au soir).
+
+**Repli pour le carton noir** si, le 16 décembre, il n'est pas en production : dans le texte du relais 2, remplacer
+« est dans KPI » par « arrive dans KPI » et retirer la phrase « Il est disponible… » ; dans `visuels.html` (`#r2`),
+remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir dans KPI » ; sans date.
 
 ## Règles communes
 
 - Charte **KPI** (fond sombre, bleus et rouges FFCK, Raleway), distincte de celle de l'avent (papier clair, orange CNA).
-- Vocabulaire grand public : « application bord de terrain », « console de marque », « feuille de marque ». Jamais
-  app2 / app3 / app4, jamais « gymnase ».
-- **Aucune médaille de match**, ni dans les textes ni dans les visuels. Aucune capture : les maquettes sont dessinées
-  (aucun nom de joueur, d'arbitre ou de club).
+- Vocabulaire grand public : « console de marque », « feuille de marque », « feuille de présence », « admin2 ».
+  Jamais app2 / app3 / app4, jamais « gymnase ».
+- **Aucune médaille de match**, ni dans les textes ni dans les visuels ; aucun nom de joueur, d'arbitre ou de club.
 - Le règlement et ses annexes sont en cours de finalisation : on reste au niveau du principe, sans numéro d'article,
   sans durée de suspension.
-- Lien marqué : `?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=<sujet>` ; le pied des posts de la discipline
-  n'est pas repris.
+- Lien marqué : `?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=<sujet>`. Les trois relais pointent sur
+  `https://kayak-polo.info/admin2` : c'est là que les profils concernés se connectent.
 - Publier d'abord le **partage** du post de la discipline (bouton « Partager », avec le texte du relais), puis déposer
   le commentaire s'il y en a un (§ Commentaires).
 
@@ -50,82 +53,91 @@ changer.
 ## Relais 1 — samedi 5 décembre : « Objectif zéro papier »
 
 **Partage de** : la case n° 3 de la discipline (jeudi 3 décembre).
-**Visuel** : `relais-kpi-1-zero-papier.png` (1080×1350). Pastille « Console de marque : en construction ».
+**Visuel** : `relais-kpi-1-zero-papier.png` (1080×1350). Pastille « Disponible dans admin2 ».
 
 **Texte**
 
-> 📱 Zéro papier, côté KPI : ce qui existe déjà et ce qui arrive.
+> 📱 Zéro papier, côté KPI : c'est déjà possible.
 >
-> ✅ Les feuilles de présence se remplissent en ligne : le responsable d'équipe ou de club prépare la sienne depuis
-> son téléphone, avant la journée, et peut copier une composition d'une équipe à l'autre.
-> 🛠 La console de marque, pour tenir la table sans feuille papier, est en construction. Elle sera expérimentée avant
-> d'être généralisée.
+> ✅ Feuille de présence : le responsable d'équipe ou de club la remplit en ligne, depuis son téléphone, avant la
+> journée, et peut copier une composition d'une équipe à l'autre.
+> ✅ Console de marque : la table saisit le match directement en ligne (score, chrono, cartons), sans feuille papier.
 >
-> Les résultats, eux, sont déjà dans votre poche, dans l'application bord de terrain :
-> 👉 https://app.kayak-polo.info/?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-zero-papier
+> Rendez-vous dans l'administration (admin2) avec votre compte :
+> 👉 https://kayak-polo.info/admin2?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-zero-papier
 >
+> Le règlement 2027-2030 ouvre la porte à une organisation dématérialisée : l'outil est prêt, la mise en place se fait
+> progressivement à partir de 2027.
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
-## Relais 2 — jeudi 17 décembre : « Le carton noir arrive dans KPI »
+## Relais 2 — jeudi 17 décembre : « Le carton noir est dans KPI »
 
 **Partage de** : la case n° 15 de la discipline (mardi 15 décembre).
-**Visuel** : `relais-kpi-2-carton-noir.png` (1080×1350). Pastille « À venir dans KPI », étiquette « Maquette ».
+**Visuel** : `relais-kpi-2-carton-noir.png` (1080×1350). Pastille « Nouveau dans la console de marque ».
 
 **Texte**
 
-> ⬛ Le carton noir arrive dans KPI.
+> ⬛ Le carton noir est dans KPI.
 >
 > Il remplace le « carton rouge définitif » dans le règlement 2027-2030 : exclusion définitive du joueur, sans
 > remplacement, avec une suspension.
 >
-> Notre travail : qu'il ait sa place partout où un carton apparaît, dans la feuille de marque à la table, puis dans
-> la feuille de match et la frise de l'application bord de terrain. Il n'est pas encore disponible : l'image ci-dessus
-> est une maquette.
->
-> On vous prévient dès qu'il est là 👉 https://app.kayak-polo.info/?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-carton-noir
+> Il est disponible dans la console de marque : la table le saisit comme les autres cartons, et il apparaît ensuite
+> dans la feuille de match et la frise du match.
+> 👉 https://kayak-polo.info/admin2?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-carton-noir
 >
 > Le règlement et ses annexes sont en cours de finalisation.
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
+> ⚠️ « apparaît ensuite dans la feuille de match et la frise » : à confirmer le 16 au soir en regardant un match de
+> test, sinon retirer cette phrase.
+
 ## Relais 3 — samedi 19 décembre : « 60 ou 40 ? »
 
 **Partage de** : la case n° 17 de la discipline (jeudi 17 décembre).
-**Visuel** : `relais-kpi-3-chrono-60-40.png` (1080×1350). Pastille « À venir dans KPI », étiquette « Maquette ».
+**Visuel** : `relais-kpi-3-chrono-60-40.png` (1080×1350). Pastille « Déjà dans la console de marque ».
 
 **Texte**
 
-> ⏱️ 60 ou 40 ? Le chrono de tir arrive dans KPI côté table de marque.
+> ⏱️ 60 ou 40 ? Le chrono de tir est déjà dans la console de marque.
 >
 > Avec le règlement 2027-2030, le chrono se relance à 60 secondes après une prise de possession, ou à 40 secondes
-> après un rebond offensif. À la table, ce seront deux boutons, un pour chaque cas, plus un bouton d'arrêt.
->
-> Il n'est pas encore disponible : l'image ci-dessus est une maquette de la future console de marque.
->
-> On vous prévient dès qu'il est là 👉 https://app.kayak-polo.info/?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-chrono-60-40
+> après un rebond offensif. À la table, un bouton « 60 s », un bouton « 40 s » et un bouton d'arrêt : le chrono suit
+> le jeu, sans calcul.
+> 👉 https://kayak-polo.info/admin2?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-chrono-60-40
 >
 > Le règlement et ses annexes sont en cours de finalisation. Chez les jeunes : 60 s seulement en U18, pas de chrono
 > de tir en U15.
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
+> ⚠️ La phrase sur les jeunes reprend la case 17 de la discipline : vérifier que la console n'applique pas déjà
+> une règle différente avant de la garder ; sinon la supprimer.
+
 ---
 
 ## Commentaires à coller sous les posts de la discipline
 
-Compte KPI, en **commentaire du post de la discipline** (pas du partage), une fois le relais publié. Remplacer
-`[LIEN DU RELAIS]` par l'adresse du partage publié sur la page KPI.
+Compte KPI, en **commentaire du post de la discipline** (pas sous le partage), une fois le relais KPI publié.
+`[LIEN DU RELAIS]` = l'adresse de **notre** partage sur la page KPI, pas celle du post d'origine (voir ci-dessous).
 
 **Sous la case n° 15 (carton noir), à coller le jeudi 17 décembre**
 
-> ⬛ Côté KPI : comment le carton noir arrive dans la feuille de marque et dans l'application, c'est ici 👉 [LIEN DU RELAIS]
+> ⬛ Côté KPI : le carton noir est déjà dans la console de marque, voir comment ici 👉 [LIEN DU RELAIS]
 
 **Sous la case n° 17 (chrono de tir 60 / 40), à coller le samedi 19 décembre**
 
-> ⏱️ Côté KPI : à quoi ressemblera le chrono 60 / 40 à la table de marque, c'est ici 👉 [LIEN DU RELAIS]
+> ⏱️ Côté KPI : le chrono 60 / 40 est déjà dans la console de marque, voir comment ici 👉 [LIEN DU RELAIS]
+
+**Où trouver les adresses**
+
+- *Post d'origine de la discipline* : c'est ce que l'on **partage** sur la page KPI. Une publication programmée n'a
+  d'adresse utilisable qu'une fois publiée : le jour J, ouvrir le post sur la page de la discipline, puis « Partager ».
+- *`[LIEN DU RELAIS]`* : l'adresse de notre partage, une fois publié (horodatage du post > « Copier le lien »).
 
 ## Produire les visuels
 
-Les 3 visuels sont dessinés dans [visuels.html](visuels.html) (un `<section class="visuel">` par relais) ; les
-PNG sont écrits **hors du dépôt**, comme ceux du [kit de relais](../../visuels/kit-relais/README.md), dans
+Les 3 visuels sont dessinés dans [visuels.html](visuels.html) (un `<section class="visuel">` par relais) ; les PNG
+sont écrits **hors du dépôt**, comme ceux du [kit de relais](../../visuels/kit-relais/README.md), dans
 `~/Documents/dev/kpi_exports/relais-kpi/`.
 
 ```bash
@@ -134,12 +146,11 @@ node DOC/communication/avent-reglement-2027/relais-kpi/scripts/export.cjs
 pkill -f "[h]ttp.server 8765"
 ```
 
-## Points à valider
+## Décision en attente : avancer la communication globale ?
 
-1. Relais 1 : la **feuille de présence en ligne** est annoncée comme disponible (« ✅ ») : à confirmer avant le 5/12.
-2. Relais 2 et 3 : la formule « arrive dans KPI », sans date, convient-elle, alors que le plan visait la production le
-   18 déc. (C14, C15) ? Relire la vérification ci-dessus la veille de chaque publication.
-3. Le chrono 60 / 40 est décrit comme « prise de possession » / « rebond offensif », d'après la case 17 ; les boutons
-   de la console s'appellent aujourd'hui « 60 s » et « 40 s ».
-4. Lien : tous les relais pointent sur `app.kayak-polo.info` (pas de page dédiée au carton noir ni au chrono).
-5. Commentaires : à poster depuis le compte KPI ; le lien du partage n'existe qu'après publication.
+Les trois relais portent sur admin2, déjà en production mais jamais annoncé. Faut-il avancer la bascule du site
+public (plan § 0 : semaine du 7 déc.) et la communication globale sur app2 / app3 / admin2 avant le 15 déc. ?
+
+**Recommandation : non, ne rien avancer.** Les relais deviennent eux-mêmes la première annonce d'admin2, sans
+promesse de date. Garder la bascule du site public à la date du plan et sa communication après elle (plan § 6, phase 0).
+Seul le carton noir dépend d'une mise en production (avant le 15 déc.), avec le repli ci-dessus.
