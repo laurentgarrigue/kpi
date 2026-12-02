@@ -24,7 +24,7 @@ v4 : médailles de match révélées après la J1, J1 fixée aux 13-14 mars, tou
 |---|---|---|
 | **Plénières kayak-polo** (représentants des régions, entraîneurs, membres de la CNA) | **samedi 21 – dimanche 22 novembre 2026** | ✅ Confirmé |
 | Modernisation du design d'app3 | novembre 2026 | En cours |
-| **Bascule d'app3** (phase 5, `www.kayak-polo.info`) | **semaine du 7 décembre 2026** recommandée | Moment à arrêter |
+| **Bascule d'app3** (phase 5, `www.kayak-polo.info`) | **lundi 7 décembre 2026** | ✅ Date fixée |
 | **Formation arbitre national** | **samedi 16 – dimanche 17 janvier 2027** | ✅ Confirmé |
 | **Tournoi « La nuit du kayak-polo », Moreuil (80)** | **samedi 23 – dimanche 24 janvier 2027** | ✅ Confirmé : tournoi de référence de janvier |
 | Tournoi de Corbeil-Essonnes | mi-janvier 2027 (peut tomber le week-end de la formation) | **Date toujours inconnue** (16/11) : le plan ne dépend pas de lui |
@@ -223,7 +223,7 @@ Présentation de 20 à 30 minutes (support C26, une quinzaine de diapositives), 
 1. **Disponible aujourd'hui** : app2 (frise du match, « À venir », mode Compétitions, QR code, mode sombre), app4
    (contexte de travail, mandats 2027, équipes depuis le classement précédent, vérification des compositions,
    **contrôle équipement**).
-2. **En avant-première** : le nouveau site sur `beta.kayak-polo.info` (nouveau design), date de bascule.
+2. **En avant-première** : le nouveau site sur `beta.kayak-polo.info` (nouveau design), date de bascule (lundi 7 décembre).
 3. **Les règles 2027-2030 dans KPI** : carton noir, chrono 60/40, calendrier de mise à disposition ; la console
    de marque (scoring), **en production depuis le 18/11/2026**.
 4. **Ce qui change pour les régions** : codes des compétitions régionales alignés sur les CR actuelles, Sélection
@@ -245,7 +245,7 @@ phase 0 démarre le lundi 7 décembre au lieu du 23 novembre.
 |---|---|
 | **23-29 nov.** | 🅵 Retour sur les plénières (photos, accord des personnes) : « Ce qui arrive cette saison », lien vers le kit de relais · 🅸 🖼 « 2027 arrive : résultats, site, outils, et les Europe en France » |
 | **30 nov. – 6 déc.** | 🅸🅵 🎬 La frise du match dans app2 (disponible) · 🅵 Envoi du kit aux régions qui ne l'ont pas encore reçu |
-| **7-13 déc.** — bascule | Pas de campagne sur le site : on surveille les 404, les redirections et Matomo. Au plus une 🅵 brève « Le site change d'habit, dites-nous si quelque chose vous manque » |
+| **7-13 déc.** — bascule (**lundi 7 déc.**) | Pas de campagne sur le site : on surveille les 404, les redirections et Matomo. Au plus une 🅵 brève « Le site change d'habit, dites-nous si quelque chose vous manque » |
 | **14-20 déc.** | 🅵 📜 Relais de l'annonce du règlement par la page de la discipline · 🅸🅵 « Save the date » : Europe 2027 à Thury-Harcourt, du 22 au 26 septembre |
 | **21 déc. – 3 janv.** | Pause (fêtes) |
 
@@ -350,7 +350,7 @@ publication ou la présentation concernée doit être déplacée ou supprimée.
 | C3 | **Livrer en production** les phases 2, 3 et 4a | Implémentées, à livrer | 20 nov. | **30 nov.** | Bascule |
 | C4 | **Reprise du contenu WordPress** (~50 articles, 14 pages) et relecture | Import implémenté | 30 nov. | 4 déc. | Bascule |
 | C5 | **Redirections 301** (spec `SITE_REDIRECTS.md` à rédiger), sitemap, Search Console, suivi des 404 | Spec à rédiger | Spec le 13 nov., recette le 30 nov. | 4 déc. | Bascule |
-| C6 | **Bascule** `www` → app3 | — | **Semaine du 7 déc.** | **8 janv.** | Lancement S1 |
+| C6 | **Bascule** `www` → app3 | — | **Lundi 7 déc.** (date fixée) | **8 janv.** | Lancement S1 |
 | C7 | **Données des clubs exemples** (N1, N3, féminines, régionaux, norvégiens) : logos, photos, carte, palmarès ; comptes Instagram des clubs norvégiens | À faire | 15 déc. | 8 janv. | Série « Tous les niveaux » |
 | C11 | **Formulaires d'inscription et HelloAsso** : finalisation et test de bout en bout | En cours | 15 févr. | — (non bloquant) | Publication de réserve |
 
