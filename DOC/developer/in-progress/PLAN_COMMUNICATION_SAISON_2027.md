@@ -111,16 +111,17 @@ du jeudi, § 9). Aux plénières et à la formation, on distingue clairement **�
 **Série « Tous les niveaux »** (une équipe ou un club par publication, même mise en page : fiche club → carte →
 historique → équipe dans app2) :
 
-| Publication | Exemple à choisir | Langue |
+| Publication | Exemple retenu | Langue |
 |---|---|---|
-| 1 | Un club de **N1** hommes (palmarès riche) | FR |
-| 2 | Une équipe **féminine** (N1F ou équipe en progression) | FR |
-| 3 | Un club de **N3** | FR |
-| 4 | Un club **régional** (championnat régional, club récent ou petit) | FR |
-| 5 | Une équipe **U21 / jeunes** (facultatif) | FR |
-| 6 à 8 | **2 ou 3 clubs norvégiens**, comptes Instagram **tagués** | **EN** |
+| 1 | **N1 hommes : Avranches I** (palmarès riche) | FR |
+| 2 | **Équipe féminine : Acigné I F** | FR |
+| 3 | **Club de N3 : 6012 Compiègne Kayak** | FR |
+| 4 | **Club régional : CK Cergy Pontoise (9506)** | FR |
+| 5 | **Équipe U21 / jeunes : CR Guyane 15 I** (une équipe d'outre-mer, facultatif) | FR |
+| 6 à 8 | **Deventer KV A (NED), KGW Essen (GER), IRWV Ieper (BEL)**, comptes Instagram **tagués** | **EN** |
 
-La série en anglais prépare les Europe : elle se prolonge au printemps par des clubs d'autres nations
+La série en anglais prépare les Europe : elle met en avant des clubs et équipes des tournois internationaux (TIP, CIA)
+qui alimentent les équipes nationales qualifiées, et se prolonge au printemps par des clubs d'autres nations
 qualifiées (§ 6, phase 6). Les clubs exemples sont prévenus avant publication et invités à partager.
 
 ### app4 — l'administration (`/admin2`)
@@ -269,9 +270,9 @@ Moreuil, une seule couverture, celle de Moreuil.
 
 | Semaine | Mardi | Jeudi | Samedi |
 |---|---|---|---|
-| **S3** 18-24 jan. — **tournoi de Moreuil, 23-24 jan.** | 🅸🅵 🖼 Merci aux formateurs et retour sur la formation · 🅸🅵 Liens de suivi + QR code de « La nuit du kayak-polo » | 🅸🅵 🖼 « Tous les niveaux » n° 2 (équipe féminine) | 🅸 ⭕ stories en direct du tournoi (scores, frise) · 🅸🅵 🖼 **EN** « All levels » : club norvégien n° 1 (tagué) |
+| **S3** 18-24 jan. — **tournoi de Moreuil, 23-24 jan.** | 🅸🅵 🖼 Merci aux formateurs et retour sur la formation · 🅸🅵 Liens de suivi + QR code de « La nuit du kayak-polo » | 🅸🅵 🖼 « Tous les niveaux » n° 2 (équipe féminine) | 🅸 ⭕ stories en direct du tournoi (scores, frise) · 🅸🅵 🖼 **EN** « All levels » : Deventer KV A, NED (tagué) |
 | **S4** 25-31 jan. | 🅸🅵 🖼 Bilan de « La nuit du kayak-polo » + merci à l'organisateur · 🅵 Préparer la saison dans app4 : mandats 2027, équipes depuis le classement précédent | 🅸🅵 🎬 S'abonner au calendrier de sa compétition (ICS) | 🅸🅵 🖼 « Tous les niveaux » n° 3 (club de N3) |
-| **S5** 1-7 fév. | 🅵 📜 **Le carton noir dans KPI** | 🅸🅵 🖼 Historique et palmarès : quiz « Qui a gagné… ? » | 🅸🅵 🖼 « Tous les niveaux » n° 4 (club régional) · **EN** club norvégien n° 2 |
+| **S5** 1-7 fév. | 🅵 📜 **Le carton noir dans KPI** | 🅸🅵 🖼 Historique et palmarès : quiz « Qui a gagné… ? » | 🅸🅵 🖼 « Tous les niveaux » n° 4 (club régional) · **EN** KGW Essen, GER (tagué) |
 
 ### Phase 3 — Outils de la journée (S6 et S7) : « Prêts pour les compétitions »
 
@@ -285,7 +286,7 @@ Moreuil, une seule couverture, celle de Moreuil.
 | Semaine | Mardi | Jeudi | Samedi / dimanche |
 |---|---|---|---|
 | **S8** 22-28 fév. — tournoi | 🅵 Rappel aux responsables : feuilles de présence avant le jeudi 11 mars | 🅸🅵 Liens de suivi du tournoi + QR code | 🅸 ⭕ stories en direct, dont **premier carton noir / chrono 40 s** si les règles s'appliquent |
-| **S9** 1-7 mars | 🅵 Check-list organisateur et table de marque + PDF (rappel : temps de chaque but et carton) | 🅸🅵 🖼 Bilan du tournoi de fin février · 🅵 test de connexion des juges arbitres (C18) | 🅸🅵 🖼 « Tous les niveaux » n° 5 ou **EN** club norvégien n° 3 |
+| **S9** 1-7 mars | 🅵 Check-list organisateur et table de marque + PDF (rappel : temps de chaque but et carton) | 🅸🅵 🖼 Bilan du tournoi de fin février · 🅵 test de connexion des juges arbitres (C18) | 🅸🅵 🖼 « Tous les niveaux » n° 5 ou **EN** IRWV Ieper, BEL (tagué) |
 | **S10** 8-14 mars — **J1, 13-14 mars** | 🅸🅵 🖼 « Tout pour suivre la J1 » : liens directs par catégorie · 🅵 dernier rappel présences | Contrôle du jeudi (11 mars) : feuilles de présence complètes, juges arbitres connectés | 🅸 ⭕ stories en direct (scores, frise) · 🅵 liens de suivi — **rien sur les médailles** |
 
 ### Phase 5 — Révélation des médailles et suivi de la J1 (S11 et S12) : 15-28 mars
@@ -351,7 +352,7 @@ publication ou la présentation concernée doit être déplacée ou supprimée.
 | C4 | **Reprise du contenu WordPress** (~50 articles, 14 pages) et relecture | Import implémenté | 30 nov. | 4 déc. | Bascule |
 | C5 | **Redirections 301** (spec `SITE_REDIRECTS.md` à rédiger), sitemap, Search Console, suivi des 404 | Spec à rédiger | Spec le 13 nov., recette le 30 nov. | 4 déc. | Bascule |
 | C6 | **Bascule** `www` → app3 | — | **Lundi 7 déc.** (date fixée) | **8 janv.** | Lancement S1 |
-| C7 | **Données des clubs exemples** (N1, N3, féminines, régionaux, norvégiens) : logos, photos, carte, palmarès ; comptes Instagram des clubs norvégiens | À faire | 15 déc. | 8 janv. | Série « Tous les niveaux » |
+| C7 | **Données des clubs exemples** (Avranches I, Acigné I F, 6012 Compiègne Kayak, CK Cergy Pontoise, CR Guyane 15 I, Deventer KV A, KGW Essen, IRWV Ieper) : logos, photos, carte, palmarès ; comptes Instagram des trois clubs européens | À faire | 15 déc. | 8 janv. | Série « Tous les niveaux » |
 | C11 | **Formulaires d'inscription et HelloAsso** : finalisation et test de bout en bout | En cours | 15 févr. | — (non bloquant) | Publication de réserve |
 
 ### 7.3 Règlement 2027-2030 dans KPI
@@ -417,7 +418,7 @@ publication ou la présentation concernée doit être déplacée ou supprimée.
 | C21 | Contenus de la phase 0 et des phases 1-2 (retour plénières, frise, lancement du site, installation app2, « Tous les niveaux » 1 à 4) | Phase 0 : 20 nov. ; phases 1-2 : 18 déc. | Phase 0 : 27 nov. ; phases 1-2 : 31 déc. |
 | C22 | Contenus des phases 3 et 4 (présence, scrutineering FR/EN, carton noir, chrono 60/40), **après** C9, C12, C14, C15 ; contenus médailles : C35 | 22 janv. | 5 févr. |
 | C23 | Guides PDF : feuilles de présence (FR), contrôle équipement (FR/EN), check-list organisateur et table de marque (FR), affiche QR code | 29 janv. | 12 févr. |
-| C24 | Prévenir les clubs exemples, dont les clubs norvégiens (message en anglais) | 18 déc. | 8 janv. |
+| C24 | Prévenir les clubs exemples, dont Deventer, Essen et Ieper (message en anglais) | 18 déc. | 8 janv. |
 | C25 | Programmer les publications (Meta Business Suite), par lots de deux semaines | 20 nov. pour la phase 0 | 27 nov. pour la phase 0 |
 
 ### 7.8 Chemin critique
