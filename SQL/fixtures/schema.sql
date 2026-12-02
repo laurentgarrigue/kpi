@@ -258,7 +258,7 @@ CREATE TABLE `kp_competition_equipe_joueur` (
 
 DROP TABLE IF EXISTS `kp_match`;
 CREATE TABLE `kp_match` (
-  `Id` int(10) UNSIGNED NOT NULL,
+  `Id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,  -- comme la prod (kpi_structure.sql) : la copie de compétition insère sans Id
   `Id_journee` int(11) NOT NULL DEFAULT 0,
   `Libelle` varchar(30) DEFAULT NULL,
   `Type` char(1) NOT NULL DEFAULT 'C',
