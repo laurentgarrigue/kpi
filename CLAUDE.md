@@ -65,6 +65,8 @@ See [DOC/README.md](DOC/README.md) for the complete index.
 - **Schema changes = Doctrine migration** in `sources/api2/migrations/` (`Version<YYYYMMDDHHMMSS>.php`, idempotent
   `IF NOT EXISTS` SQL), played automatically at every deployment and by CI / `make api2_test_fixtures`. `SQL/migrations/*.sql`
   is frozen history (see its README): never add a file there.
+  **Every time you create a migration, tell the owner the command to run it locally** so they can test the feature in
+  dev (`make api2_migrations_migrate`, plus `make api2_restart` if api2 code changed), in your final message.
 - **Definition of Done** and per-brick rules (Nuxt, api2, legacy): [DOC/developer/guides/CLEAN_CODE.md](DOC/developer/guides/CLEAN_CODE.md).
 
 ## Project Overview

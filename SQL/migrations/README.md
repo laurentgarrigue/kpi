@@ -14,6 +14,10 @@ Toute nouvelle évolution de schéma est une migration Doctrine d'api2, **pas** 
 - SQL **idempotent** (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) et un `down()` ;
 - jouée automatiquement par le déploiement (preprod / prod, après le dump pré-migration), par la CI (étape
   « Migrations Doctrine sur la base de fixtures ») et par `make api2_test_fixtures` ;
-- en dev : `make api2_migrations_migrate`.
+- en dev : `make api2_migrations_migrate` (puis `make api2_restart` si du code api2 a changé : le worker FrankenPHP garde
+  le noyau en mémoire).
+
+**Règle de collaboration** : à chaque migration créée, l'assistant indique au propriétaire, dans son message final, la
+commande à lancer en local pour tester la fonctionnalité en dev.
 
 Les 21 scripts historiques ne sont pas dans la table `doctrine_migrations` : ne pas les rejouer via Doctrine.
