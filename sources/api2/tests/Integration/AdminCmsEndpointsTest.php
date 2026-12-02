@@ -124,6 +124,22 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         ]]], $this->getJson('/menu'), 'un groupe sans sous-entrée publique n\'est pas publié');
     }
 
+    public function testAdmCms15UnpublishedEntryHidesItsWholeSubMenu(): void
+    {
+        $items = ['items' => [
+            ['label_fr' => 'Caché', 'target_kind' => 'group', 'published' => false, 'children' => [
+                ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702'],
+            ]],
+            ['label_fr' => 'Visible', 'target_kind' => 'url', 'target_ref' => 'https://www.ffck.org', 'children' => [
+                ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702', 'published' => false],
+            ]],
+        ]];
+        $saved = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', $items);
+        self::assertFalse($saved[0]['published']);
+        self::assertTrue($saved[1]['published'], 'publiée par défaut');
+        self::assertSame([['label' => 'Visible', 'path' => 'https://www.ffck.org', 'external' => true, 'children' => []]], $this->getJson('/menu'));
+    }
+
     public function testCms14MediaOfArticlesAndPagesJoinTheirAlbum(): void
     {
         $connection = $this->beginWrites();

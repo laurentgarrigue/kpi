@@ -2,6 +2,7 @@
 import type { Editor } from '@tiptap/vue-3'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { TableKit } from '@tiptap/extension-table'
+import TextAlign from '@tiptap/extension-text-align'
 import { Youtube } from '@tiptap/extension-youtube'
 import type { CmsMedia } from '~/types/cms'
 import { IMAGE_WIDTHS, absolutizeBodyMedia, mediaSrc, relativizeBodyMedia } from '~/utils/cms'
@@ -15,7 +16,8 @@ const html = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { legacyBaseUrl } = useRuntimeConfig().public
 
-const extensions = [TableKit.configure({ table: { resizable: false } }), Youtube.configure({ nocookie: true, controls: true })]
+// Alignment is stored as `style="text-align: …"` on paragraphs and headings (cells hold paragraphs); api2 keeps only that style.
+const extensions = [TableKit.configure({ table: { resizable: false } }), TextAlign.configure({ types: ['heading', 'paragraph'] }), Youtube.configure({ nocookie: true, controls: true })]
 const pickerOpen = ref(false)
 const linkOpen = ref(false)
 const videoOpen = ref(false)
@@ -32,6 +34,15 @@ const content = computed({
 })
 
 type Command = { icon: string, label: string, run: (editor: Editor) => void, active?: (editor: Editor) => boolean }
+const alignments = ['left', 'center', 'right', 'justify'] as const
+const ALIGN_ICONS = { left: 'heroicons:bars-3-bottom-left', center: 'heroicons:bars-3', right: 'heroicons:bars-3-bottom-right', justify: 'heroicons:bars-4' } as const
+const alignCommands: Command[] = alignments.map(align => ({
+  icon: ALIGN_ICONS[align],
+  label: `cms.editor.align_${align}`,
+  run: e => e.chain().focus().setTextAlign(align).run(),
+  active: e => e.isActive({ textAlign: align }),
+}))
+
 const commands: Command[] = [
   { icon: 'heroicons:h2', label: 'cms.editor.h2', run: e => e.chain().focus().toggleHeading({ level: 2 }).run(), active: e => e.isActive('heading', { level: 2 }) },
   { icon: 'heroicons:h3', label: 'cms.editor.h3', run: e => e.chain().focus().toggleHeading({ level: 3 }).run(), active: e => e.isActive('heading', { level: 3 }) },
@@ -40,6 +51,7 @@ const commands: Command[] = [
   { icon: 'heroicons:italic', label: 'cms.editor.italic', run: e => e.chain().focus().toggleItalic().run(), active: e => e.isActive('italic') },
   { icon: 'heroicons:underline', label: 'cms.editor.underline', run: e => e.chain().focus().toggleUnderline().run(), active: e => e.isActive('underline') },
   { icon: 'heroicons:strikethrough', label: 'cms.editor.strike', run: e => e.chain().focus().toggleStrike().run(), active: e => e.isActive('strike') },
+  ...alignCommands,
   { icon: 'heroicons:list-bullet', label: 'cms.editor.bullet_list', run: e => e.chain().focus().toggleBulletList().run(), active: e => e.isActive('bulletList') },
   { icon: 'heroicons:numbered-list', label: 'cms.editor.ordered_list', run: e => e.chain().focus().toggleOrderedList().run(), active: e => e.isActive('orderedList') },
   { icon: 'heroicons:chat-bubble-bottom-center-text', label: 'cms.editor.quote', run: e => e.chain().focus().toggleBlockquote().run(), active: e => e.isActive('blockquote') },
@@ -61,7 +73,8 @@ const tableTools: Command[] = [
   { icon: 'heroicons:x-circle', label: 'cms.editor.delete_col', run: e => e.chain().focus().deleteColumn().run() },
   { icon: 'heroicons:arrows-pointing-in', label: 'cms.editor.merge_cells', run: e => e.chain().focus().mergeCells().run() },
   { icon: 'heroicons:arrows-pointing-out', label: 'cms.editor.split_cell', run: e => e.chain().focus().splitCell().run() },
-  { icon: 'heroicons:bars-3-bottom-left', label: 'cms.editor.header_row', run: e => e.chain().focus().toggleHeaderRow().run() },
+  { icon: 'heroicons:queue-list', label: 'cms.editor.header_row', run: e => e.chain().focus().toggleHeaderRow().run() },
+  ...alignCommands,
   { icon: 'heroicons:trash', label: 'cms.editor.delete_table', run: e => e.chain().focus().deleteTable().run() },
 ]
 
@@ -183,8 +196,8 @@ function insertVideo() {
             :key="command.label"
             :icon="command.icon"
             size="xs"
-            variant="ghost"
-            color="neutral"
+            :variant="command.active?.(editor) ? 'soft' : 'ghost'"
+            :color="command.active?.(editor) ? 'primary' : 'neutral'"
             :aria-label="t(command.label)"
             :title="t(command.label)"
             @click="command.run(editor)"

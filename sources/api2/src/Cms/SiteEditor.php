@@ -154,10 +154,11 @@ final class SiteEditor
             'label_en' => $row['label_en'],
             'target_kind' => $row['target_kind'],
             'target_ref' => $row['target_ref'],
+            'published' => (int) ($row['published'] ?? 1) === 1,
         ];
     }
 
-    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string} */
+    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string, published: bool} */
     private function menuEntry(mixed $item, string $field, ValidationErrors $errors): array
     {
         $item = is_array($item) ? $item : [];
@@ -184,6 +185,7 @@ final class SiteEditor
             'label_en' => $errors->maxLength("$field.label_en", (string) ($item['label_en'] ?? ''), 150),
             'target_kind' => $kind,
             'target_ref' => $ref,
+            'published' => (bool) ($item['published'] ?? true),
         ];
     }
 

@@ -126,6 +126,8 @@ export interface CmsMenuItem {
   label_en: string
   target_kind: CmsMenuTarget
   target_ref: string
+  /** false: the entry and its whole sub-menu are hidden on the public site. Default true. */
+  published: boolean
   children?: CmsMenuItem[]
 }
 

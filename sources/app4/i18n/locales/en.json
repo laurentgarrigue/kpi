@@ -3215,6 +3215,10 @@
       "h2": "Section title",
       "h3": "Subtitle",
       "h4": "Small title",
+      "align_left": "Align left",
+      "align_center": "Center",
+      "align_right": "Align right",
+      "align_justify": "Justify",
       "bold": "Bold",
       "italic": "Italic",
       "underline": "Underline",
@@ -3334,6 +3338,8 @@
         "group": "Sub-menu only"
       },
       "group_help": "A label with no destination: it opens the entries of the next level (with no entry below, it is not shown).",
+      "published": "Published",
+      "published_help": "Unchecked, the entry and its whole sub-menu are hidden on the site.",
       "article_id": "Article number",
       "destination": "Destination",
       "level": "Level {level}"

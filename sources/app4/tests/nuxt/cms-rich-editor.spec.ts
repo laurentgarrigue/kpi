@@ -10,7 +10,7 @@ import { t } from './helpers'
 mockNuxtImport('useCmsApi', () => () => ({ media: vi.fn().mockResolvedValue({ items: [], pages: 1 }), uploadMedia: vi.fn() }))
 
 const COMMAND_LABELS = [
-  'h2', 'h3', 'h4', 'bold', 'italic', 'underline', 'strike', 'bullet_list', 'ordered_list',
+  'h2', 'h3', 'h4', 'bold', 'italic', 'underline', 'strike', 'align_left', 'align_center', 'align_right', 'align_justify', 'bullet_list', 'ordered_list',
   'quote', 'link', 'image', 'table', 'video', 'undo', 'redo', 'source',
 ]
 
@@ -108,6 +108,25 @@ describe('CmsRichEditor', () => {
     expect(ed.getHTML()).not.toContain('height=')
     await click(wrapper, t('cms.editor.width_original'))
     expect(ed.getHTML()).not.toContain('width=')
+  })
+
+  // ADM-CMS-16
+  it('aligns the text from the toolbar: a style on the paragraph', async () => {
+    const { wrapper, ed } = await tiptap('<p>Texte</p>')
+    ed.commands.setTextSelection(2)
+    await click(wrapper, t('cms.editor.align_center'))
+    expect(ed.getHTML()).toContain('text-align: center')
+    await click(wrapper, t('cms.editor.align_justify'))
+    expect(ed.getHTML()).toContain('text-align: justify')
+  })
+
+  it('aligns the text of a cell from the table popover', async () => {
+    const { wrapper, ed } = await tiptap(TABLE_HTML)
+    ed.commands.setTextSelection(3)
+    await vi.waitFor(() => expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.table_tools')}"] button[aria-label="${t('cms.editor.align_right')}"]`).exists()).toBe(true))
+    await click(wrapper, t('cms.editor.align_right'))
+    const first = new DOMParser().parseFromString(ed.getHTML(), 'text/html').querySelector('td p')
+    expect(first?.getAttribute('style')).toContain('text-align: right')
   })
 
   // ADM-CMS-12

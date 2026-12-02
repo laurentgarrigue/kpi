@@ -3227,6 +3227,10 @@
       "h2": "Titre de section",
       "h3": "Sous-titre",
       "h4": "Petit titre",
+      "align_left": "Aligner à gauche",
+      "align_center": "Centrer",
+      "align_right": "Aligner à droite",
+      "align_justify": "Justifier",
       "bold": "Gras",
       "italic": "Italique",
       "underline": "Souligné",
@@ -3346,6 +3350,8 @@
         "group": "Sous-menu seul"
       },
       "group_help": "Simple libellé sans destination : il déroule les entrées du niveau suivant (sans entrée en dessous, il n'apparaît pas).",
+      "published": "Publiée",
+      "published_help": "Décochée, l'entrée et tout son sous-menu sont masqués sur le site.",
       "article_id": "N° d'article",
       "destination": "Destination",
       "level": "Niveau {level}"

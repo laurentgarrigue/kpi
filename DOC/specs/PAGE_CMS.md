@@ -104,6 +104,11 @@ une fenêtre modale.
   libellé qui déroule les entrées du niveau suivant. Elle n'a pas de champ destination ; sans sous-entrée publiée,
   elle n'est pas publiée (api2 : `target_kind = group`, `target_ref` vide). Côté site public, elle s'affiche en
   libellé non cliquable dont le clic déroule ses sous-entrées.
+- **ADM-CMS-15** — Chaque entrée du menu du site a une case « Publiée », cochée par défaut, quelle que soit la
+  cible. Décochée, l'entrée et tout son sous-menu sont masqués sur le site public (`published` = 0, migration
+  `2026-12-02_public_site_menu_published.sql`).
+- **ADM-CMS-16** — La barre de l'éditeur et la barre « Tableau » proposent l'alignement du texte : gauche, centré,
+  droite, justifié (`style="text-align: …"` sur les paragraphes et titres ; api2 ne conserve que ce style).
 - **ADM-CMS-11** — Le bouton « Source HTML » bascule entre l'éditeur visuel et une zone de texte contenant le HTML
   du corps (adresses de médias relatives, comme stockées). **Appliquer** remplace le contenu de l'éditeur ;
   **Annuler** revient sans rien changer. Le HTML collé n'est pas fiable : le filtre d'api2 le nettoie à
