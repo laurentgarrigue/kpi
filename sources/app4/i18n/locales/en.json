@@ -3330,8 +3330,10 @@
       "target": {
         "page": "Page",
         "article": "Article",
-        "url": "Address"
+        "url": "Address",
+        "group": "Sub-menu only"
       },
+      "group_help": "A label with no destination: it opens the entries of the next level (with no entry below, it is not shown).",
       "article_id": "Article number",
       "destination": "Destination",
       "level": "Level {level}"

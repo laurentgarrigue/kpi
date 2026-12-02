@@ -155,6 +155,15 @@ describe('withEditorialMenu', () => {
     ])
   })
 
+  it('CNT-04: an entry without destination is a heading, not a link, that introduces its sub-entries', () => {
+    const menu = withEditorialMenu(resolved, [{ label: 'Resources', path: '', external: false, children: [{ label: 'Rules', path: '/regles', external: false, children: [] }] }], context('en').localePath)
+    const group = menu.find(item => item.id === EDITORIAL_MENU_ID)
+    expect(group && isMenuGroup(group) ? group.children : []).toEqual([
+      { id: 'editorial-0', kind: 'label', label: 'Resources', level: 1 },
+      { id: 'editorial-1', kind: 'internal', href: '/en/regles', to: '/regles', label: 'Rules', level: 2 },
+    ])
+  })
+
   it('CNT-04: no editorial entry → no group', () => {
     expect(withEditorialMenu(resolved, [], context('en').localePath)).toEqual(resolved)
   })

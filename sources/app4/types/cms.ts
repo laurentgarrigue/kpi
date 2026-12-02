@@ -119,7 +119,7 @@ export interface CmsPage extends CmsSeoFields {
   imported?: boolean
 }
 
-export type CmsMenuTarget = 'page' | 'article' | 'url'
+export type CmsMenuTarget = 'page' | 'article' | 'url' | 'group'
 
 export interface CmsMenuItem {
   label_fr: string

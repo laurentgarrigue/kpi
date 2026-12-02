@@ -100,6 +100,10 @@ une fenêtre modale.
 - **ADM-CMS-10** — Quand une image est sélectionnée, une barre « Image » propose une largeur parmi une liste fixe
   (taille d'origine, 100, 150, 200, 300, 450, 600 px). Elle s'écrit dans l'attribut `width` (entier, conservé par le
   filtre d'api2) ; « taille d'origine » le retire. La hauteur n'est jamais écrite : le rapport est conservé.
+- **ADM-CMS-14** — Dans le menu du site, la cible « Sous-menu seul » crée une entrée sans destination : un simple
+  libellé qui déroule les entrées du niveau suivant. Elle n'a pas de champ destination ; sans sous-entrée publiée,
+  elle n'est pas publiée (api2 : `target_kind = group`, `target_ref` vide). Côté site public, elle s'affiche en
+  intitulé non cliquable au-dessus de ses sous-entrées.
 - **ADM-CMS-11** — Le bouton « Source HTML » bascule entre l'éditeur visuel et une zone de texte contenant le HTML
   du corps (adresses de médias relatives, comme stockées). **Appliquer** remplace le contenu de l'éditeur ;
   **Annuler** revient sans rien changer. Le HTML collé n'est pas fiable : le filtre d'api2 le nettoie à

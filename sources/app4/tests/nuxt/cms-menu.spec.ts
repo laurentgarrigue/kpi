@@ -57,6 +57,12 @@ describe('CmsMenuItemRow', () => {
     expect(article.findAll('input').some(i => i.attributes('placeholder') === t('cms.menu.article_id'))).toBe(true)
   })
 
+  it('ADM-CMS-14: a sub-menu only entry has no destination field, only its explanation', async () => {
+    const group = await row({ modelValue: reactive(entry({ target_kind: 'group', target_ref: '' })) })
+    expect(group.find('[data-testid="group-help"]').text()).toBe(t('cms.menu.group_help'))
+    expect(group.findAll('input')).toHaveLength(2)
+  })
+
   it('offers a list of pages when the target is a page: no free input for the destination', async () => {
     const wrapper = await row()
     expect(wrapper.findAll('input')).toHaveLength(2) // the two labels only

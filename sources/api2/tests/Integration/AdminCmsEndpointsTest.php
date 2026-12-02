@@ -111,6 +111,19 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         ]]], $this->getJson('/menu'));
     }
 
+    public function testCnt04GroupEntryIsALabelWithoutDestinationThatNeedsSubEntries(): void
+    {
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', ['items' => [
+            ['label_fr' => 'Ressources', 'target_kind' => 'group', 'target_ref' => 'ignoré', 'children' => [
+                ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702'],
+            ]],
+            ['label_fr' => 'Vide', 'target_kind' => 'group'],
+        ]]);
+        self::assertSame([['label' => 'Ressources', 'path' => '', 'external' => false, 'children' => [
+            ['label' => 'Arbitrage', 'path' => '/le-kayak-polo/arbitrage', 'external' => false, 'children' => []],
+        ]]], $this->getJson('/menu'), 'un groupe sans sous-entrée publique n\'est pas publié');
+    }
+
     public function testCms14MediaOfArticlesAndPagesJoinTheirAlbum(): void
     {
         $connection = $this->beginWrites();

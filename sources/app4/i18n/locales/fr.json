@@ -3342,8 +3342,10 @@
       "target": {
         "page": "Page",
         "article": "Article",
-        "url": "Adresse"
+        "url": "Adresse",
+        "group": "Sous-menu seul"
       },
+      "group_help": "Simple libellé sans destination : il déroule les entrées du niveau suivant (sans entrée en dessous, il n'apparaît pas).",
       "article_id": "N° d'article",
       "destination": "Destination",
       "level": "Niveau {level}"

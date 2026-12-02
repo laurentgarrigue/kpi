@@ -36,7 +36,7 @@ InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 | `kp_cms_article_link` | `article_id`, `kind` (`competition`\|`event`\|`club`), `ref` (`{saison}/{code}`, id d'événement, code club) |
 | `kp_cms_category`, `kp_cms_article_category` | catégories (`slug`, `label_fr`, `label_en`, `position`) ; un article en a **une ou plusieurs** (§ 3.1) |
 | `kp_cms_page` | `id`, `slug` (unique, hors segments réservés § 6), `parent_id`, `title_*`, `body_*`, `status`, `seo_*`, `legacy_wp_id`, horodatages |
-| `kp_cms_menu_item` | `id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind` (`page`\|`article`\|`url`), `target_ref` |
+| `kp_cms_menu_item` | `id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind` (`page`\|`article`\|`url`\|`group`, ce dernier sans `target_ref`), `target_ref` |
 | `kp_cms_media` | `id`, `path` (relatif à `HOST_MEDIA_PATH/content/`), `mime`, `width`, `height`, `size`, `alt_fr`, `alt_en`, `credit`, `album_id`, `uploaded_by`, horodatages |
 | `kp_cms_album` | `id`, `slug`, `title_*`, `cover_media_id` |
 | `kp_cms_home_block` | `id`, `kind` (`featured`\|`latest_news`\|`alert`\|`partners`), `position`, `enabled`, `config` (JSON : ids d'articles, texte d'alerte FR/EN, niveau, dates d'affichage, partenaires) |

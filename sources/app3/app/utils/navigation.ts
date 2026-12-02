@@ -59,6 +59,8 @@ export interface LinkContext {
 export type ResolvedLink =
   | { id: string, kind: 'internal', href: string, to: string, label?: string, level?: number }
   | { id: string, kind: 'legacy' | 'app2' | 'external', href: string, label?: string, level?: number }
+  // Editorial entry without destination: a heading that only introduces its sub-entries.
+  | { id: string, kind: 'label', label: string, level?: number }
 
 export interface ResolvedGroup {
   id: string
@@ -138,9 +140,16 @@ export function withEditorialMenu(
 ): ResolvedMenuItem[] {
   const flatten = (list: readonly EditorialMenuEntry[], level: number): { entry: EditorialMenuEntry, level: number }[] =>
     list.flatMap(entry => [{ entry, level }, ...flatten(entry.children, level + 1)])
-  const children = flatten(entries, 1).map(({ entry, level }, index): ResolvedLink => (entry.external
-    ? { id: `${EDITORIAL_MENU_ID}-${index}`, kind: 'external', href: entry.path, label: entry.label, level }
-    : { id: `${EDITORIAL_MENU_ID}-${index}`, kind: 'internal', href: localePath(entry.path), to: entry.path, label: entry.label, level }))
+  const toLink = ({ entry, level }: { entry: EditorialMenuEntry, level: number }, index: number): ResolvedLink => {
+    const id = `${EDITORIAL_MENU_ID}-${index}`
+    if (entry.path === '') {
+      return { id, kind: 'label', label: entry.label, level }
+    }
+    return entry.external
+      ? { id, kind: 'external', href: entry.path, label: entry.label, level }
+      : { id, kind: 'internal', href: localePath(entry.path), to: entry.path, label: entry.label, level }
+  }
+  const children = flatten(entries, 1).map(toLink)
   if (children.length === 0) {
     return [...items]
   }
