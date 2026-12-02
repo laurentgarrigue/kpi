@@ -67,6 +67,11 @@ See [DOC/README.md](DOC/README.md) for the complete index.
   is frozen history (see its README): never add a file there.
   **Every time you create a migration, tell the owner the command to run it locally** so they can test the feature in
   dev (`make api2_migrations_migrate`, plus `make api2_restart` if api2 code changed), in your final message.
+- **Every time you add or bump a dependency, tell the owner the command to install it locally** (final message), so
+  they can test in dev: app2 `make app2_npm_install`; app3 / app4 / kpi-layer `make app3_bash` / `make app4_bash`
+  then `npm install` (or `docker exec -it ${APPLICATION_NAME}_node_app4 npm install`); api2 `make api2_composer_install`
+  then `make api2_restart`; legacy PHP `make backend_composer_install`. Add `make app4_dev_restart` (or app3) if the
+  dev server stays in error.
 - **Definition of Done** and per-brick rules (Nuxt, api2, legacy): [DOC/developer/guides/CLEAN_CODE.md](DOC/developer/guides/CLEAN_CODE.md).
 
 ## Project Overview
