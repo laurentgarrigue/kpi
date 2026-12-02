@@ -132,9 +132,9 @@ final class ScoresheetSheet
      * Lines of each page: EVENT_LINES on the sheet, then CONTINUATION_EVENT_LINES per continuation page, the last page
      * padded with empty lines to be filled in by hand.
      *
-     * @param list<array<string, string>> $lines
+     * @param list<array<string, string|bool>> $lines event cells, plus the `period_start` flag
      *
-     * @return list<list<array<string, string>>>
+     * @return list<list<array<string, string|bool>>>
      */
     public static function eventPages(array $lines): array
     {
