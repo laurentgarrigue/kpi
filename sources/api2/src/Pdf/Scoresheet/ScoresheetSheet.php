@@ -65,7 +65,7 @@ final class ScoresheetSheet
             if ($matric < PresencePlayer::PROVISIONAL_LICENCE_FROM && $origin !== '' && $origin < $season) {
                 $licence .= ' (' . $origin . ')';
             }
-            $category = $ageCategories->categoryFor($player['Naissance'], $season)?->code ?? '';
+            $category = $ageCategories->categoryFor($player['Naissance'], $season)->code ?? '';
             $lines[] = [
                 'number' => $number,
                 'last_name' => $name,
