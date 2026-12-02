@@ -62,6 +62,9 @@ See [DOC/README.md](DOC/README.md) for the complete index.
   (public website specs: [DOC/specs/public/](DOC/specs/public/README.md)).
 - **TDD**: write the failing test from the acceptance criteria, then the code, then refactor.
 - **Clean code**: DRY, KISS, SOLID, YAGNI, explicit naming, small functions, no magic values, no dead code.
+- **Schema changes = Doctrine migration** in `sources/api2/migrations/` (`Version<YYYYMMDDHHMMSS>.php`, idempotent
+  `IF NOT EXISTS` SQL), played automatically at every deployment and by CI / `make api2_test_fixtures`. `SQL/migrations/*.sql`
+  is frozen history (see its README): never add a file there.
 - **Definition of Done** and per-brick rules (Nuxt, api2, legacy): [DOC/developer/guides/CLEAN_CODE.md](DOC/developer/guides/CLEAN_CODE.md).
 
 ## Project Overview

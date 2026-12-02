@@ -26,8 +26,9 @@ api2, affiché par app3. Les ~50 derniers articles et les pages utiles de WordPr
 
 ## 3. Modèle de données (base KPI, MariaDB)
 
-Création par le script daté `SQL/migrations/2026-10-11_public_site_cms_forms.sql` (convention du dépôt, appliqué par
-`make db_migrate file=…`), tables `kp_cms_*` en
+Création par le script daté `SQL/migrations/2026-10-11_public_site_cms_forms.sql` (historique, appliqué par
+`make db_migrate file=…`) ; les évolutions suivantes sont des migrations Doctrine (`sources/api2/migrations/`, jouées
+au déploiement, ex. `published` sur `kp_cms_menu_item`). Tables `kp_cms_*` en
 InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 
 | Table | Colonnes principales |
