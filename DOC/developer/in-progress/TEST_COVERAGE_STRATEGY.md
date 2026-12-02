@@ -86,7 +86,7 @@ Mesurée en local le 19/11/2026 sur `3b02b69` + ces changements (Vitest 5.1.1, v
 | app2 | **2,9 %** | 2,9 | 19 tests (3 fichiers), 73 fichiers dont 42 `.vue` |
 | app3 + kpi-layer | **91,5 %** | 91 | 440 tests (unit + nuxt + e2e), 192 fichiers dont 130 `.vue` |
 | app4 | **23,7 %** | 23,7 | 674 tests (unit + nuxt), 237 fichiers dont 153 `.vue` ; lots 1 à 4 du scoring et lot 5 (éditorial) livrés (ticket 02) |
-| api2 | **51,0 %** | 50,9 | Mesuré en CI (PCOV, unit + integration, PR #408) ; 358 fichiers dans `src/` |
+| api2 | **51,0 %** | 69,5 | Mesuré en CI (PCOV, unit + integration, PR #408) ; 358 fichiers dans `src/`. Plancher relevé le 02/12/2026 (ticket 05) : 70,0 % mesuré en local, `src/Controller/` de 30,6 % à 54,9 % |
 
 ⚠️ **Le taux de lignes d'un `.vue` dépend du compilateur** : avec le seul `@vitejs/plugin-vue`, app4 affichait
 3,3 % (templates comptés comme du code) ; avec le projet `nuxt` (même mécanisme qu'app3) 9,9 %. Les planchers
