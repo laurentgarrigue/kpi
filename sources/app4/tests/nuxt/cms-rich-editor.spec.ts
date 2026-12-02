@@ -110,6 +110,30 @@ describe('CmsRichEditor', () => {
     expect(ed.getHTML()).not.toContain('width=')
   })
 
+  // ADM-CMS-12
+  it('shows the image tools as a popover next to the image, with a button to replace it', async () => {
+    const { wrapper, ed } = await tiptap(IMAGE_HTML)
+    ed.commands.setNodeSelection(0)
+    await vi.waitFor(() => expect(wrapper.find(`button[aria-label="${t('cms.editor.image_replace')}"]`).exists()).toBe(true))
+    // The popover lives next to the content, not in the fixed toolbar at the top of the editor.
+    expect(wrapper.find('[role="toolbar"][aria-label="' + t('cms.editor.toolbar') + '"] button[aria-label="' + t('cms.editor.image_replace') + '"]').exists()).toBe(false)
+    await click(wrapper, t('cms.editor.width_px', { px: 300 }))
+    await click(wrapper, t('cms.editor.image_replace'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain(t('cms.media.pick')))
+  })
+
+  it('shows the table tools as a popover while the cursor is in a cell, but the image tools when an image is selected there', async () => {
+    const { wrapper, ed } = await tiptap('<table><tbody><tr><td><p>a</p></td><td><img src="/media/content/2026/11/a.png" alt="A"></td></tr></tbody></table>')
+    ed.commands.setTextSelection(3)
+    await vi.waitFor(() => expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.table_tools')}"]`).exists()).toBe(true))
+    expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.image_tools')}"]`).exists()).toBe(false)
+    let imagePos = -1
+    ed.state.doc.descendants((node, pos) => { if (node.type.name === 'image') imagePos = pos })
+    ed.commands.setNodeSelection(imagePos)
+    await vi.waitFor(() => expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.image_tools')}"]`).exists()).toBe(true))
+    expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.table_tools')}"]`).exists()).toBe(false)
+  })
+
   it('hides the image tools when no image is selected', async () => {
     const { wrapper } = await tiptap('<p>Texte</p>')
     expect(wrapper.find(`[role="toolbar"][aria-label="${t('cms.editor.image_tools')}"]`).exists()).toBe(false)

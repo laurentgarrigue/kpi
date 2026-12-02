@@ -104,3 +104,10 @@ une fenêtre modale.
   du corps (adresses de médias relatives, comme stockées). **Appliquer** remplace le contenu de l'éditeur ;
   **Annuler** revient sans rien changer. Le HTML collé n'est pas fiable : le filtre d'api2 le nettoie à
   l'enregistrement (balises et attributs hors liste blanche retirés), et c'est le HTML nettoyé qui est publié.
+- **ADM-CMS-12** — Les barres « Tableau » (ADM-CMS-09) et « Image » (ADM-CMS-10) s'affichent en popover à côté du
+  tableau / de l'image, pas en haut de l'éditeur. La barre « Image » ajoute « Remplacer l'image » (médiathèque, la
+  largeur est conservée). Dans l'éditeur, l'image sélectionnée est entourée d'un contour et les cellules d'un tableau
+  ont une bordure (jamais enregistrée). Image dans une cellule : la barre « Image » l'emporte.
+- **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
+  l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
+  de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

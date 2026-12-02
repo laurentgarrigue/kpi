@@ -3217,6 +3217,11 @@
       "description_help": "300 caractères au plus, affichés sous le titre dans les résultats.",
       "preview": "Aperçu dans un moteur de recherche"
     },
+    "revision": {
+      "updated": "Dernière modification",
+      "updated_by": "{date} par {author}",
+      "published": "Publication"
+    },
     "editor": {
       "toolbar": "Mise en forme",
       "h2": "Titre de section",
@@ -3255,6 +3260,7 @@
       "split_cell": "Scinder la cellule",
       "header_row": "Ligne d'en-tête",
       "image_tools": "Outils de l'image",
+      "image_replace": "Remplacer l'image",
       "image_width": "Largeur",
       "width_original": "Taille d'origine",
       "width_px": "{px} px"

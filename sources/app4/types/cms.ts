@@ -86,6 +86,7 @@ export interface CmsArticle extends CmsSeoFields {
   links: CmsArticleLink[]
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
@@ -114,6 +115,7 @@ export interface CmsPage extends CmsSeoFields {
   status: ContentStatus
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
@@ -241,6 +243,8 @@ export interface FormDefinition {
   counts?: FormCounts
   archived_entries?: number
   imported?: boolean
+  updated_at?: string
+  updated_by_name?: string | null
 }
 
 export interface FormEntry {

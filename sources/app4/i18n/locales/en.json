@@ -3205,6 +3205,11 @@
       "description_help": "300 characters at most, shown below the title in results.",
       "preview": "Search result preview"
     },
+    "revision": {
+      "updated": "Last modified",
+      "updated_by": "{date} by {author}",
+      "published": "Published"
+    },
     "editor": {
       "toolbar": "Formatting",
       "h2": "Section title",
@@ -3243,6 +3248,7 @@
       "split_cell": "Split cell",
       "header_row": "Header row",
       "image_tools": "Image tools",
+      "image_replace": "Replace image",
       "image_width": "Width",
       "width_original": "Original size",
       "width_px": "{px} px"

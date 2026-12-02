@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/vue-3'
+import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { TableKit } from '@tiptap/extension-table'
 import { Youtube } from '@tiptap/extension-youtube'
 import type { CmsMedia } from '~/types/cms'
@@ -8,7 +9,8 @@ import { IMAGE_WIDTHS, absolutizeBodyMedia, mediaSrc, relativizeBodyMedia } from
 // Rich text editor of articles, pages and forms (PAGE_CMS.md § 2, Q-P4-2: TipTap, through Nuxt UI's UEditor).
 // The toolbar only offers what the api2 HTML filter keeps (ADM-CMS-03): h2–h4, bold, italic, underline, strike,
 // lists, quote, link, image from the media library, table, YouTube video. Contextual bars: table tools
-// (ADM-CMS-09), image width (ADM-CMS-10); HTML source mode (ADM-CMS-11).
+// (ADM-CMS-09), image width (ADM-CMS-10), both shown as popovers next to the table / image (ADM-CMS-12);
+// HTML source mode (ADM-CMS-11).
 const html = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { legacyBaseUrl } = useRuntimeConfig().public
@@ -18,6 +20,7 @@ const pickerOpen = ref(false)
 const linkOpen = ref(false)
 const videoOpen = ref(false)
 const url = ref('')
+const replacingImage = ref(false)
 const sourceOpen = ref(false)
 const source = ref('')
 let current: Editor | null = null
@@ -67,6 +70,23 @@ function setImageWidth(editor: Editor, width: number | null) {
   editor.chain().focus().updateAttributes('image', { width, height: null }).run()
 }
 
+const imageSelected = (editor: Editor) => editor.isActive('image')
+// An image inside a cell gets the image tools, not the table ones.
+const inTableOutsideImage = (editor: Editor) => editor.isActive('table') && !editor.isActive('image')
+const POPOVER_OPTIONS = { placement: 'top-start' as const }
+
+// The table tools hang from the whole table, not from the caret, so they stay put while one types in a cell.
+function tableElement(editor: Editor): HTMLElement | null {
+  const node = editor.view.domAtPos(editor.state.selection.from).node
+  const element = node instanceof HTMLElement ? node : node.parentElement
+  return element?.closest('table') ?? null
+}
+
+function tableAnchor(editor: Editor) {
+  const table = tableElement(editor)
+  return table ? { getBoundingClientRect: () => table.getBoundingClientRect(), getClientRects: () => table.getClientRects() } : undefined
+}
+
 function openSource() {
   source.value = html.value
   sourceOpen.value = true
@@ -77,10 +97,25 @@ function applySource() {
   sourceOpen.value = false
 }
 
-function insertImage(media: CmsMedia) {
+function replaceImage(editor: Editor) {
+  current = editor
+  replacingImage.value = true
+  pickerOpen.value = true
+}
+
+function closePicker() {
   pickerOpen.value = false
+  replacingImage.value = false
+}
+
+function insertImage(media: CmsMedia) {
+  const replacing = replacingImage.value
+  closePicker()
   const src = media.url.split('?')[0] ?? media.url
-  if (media.mime.startsWith('image/')) {
+  if (replacing) {
+    // Same node, same width: only the picture and its description change.
+    current?.chain().focus().updateAttributes('image', { src: mediaSrc(src, legacyBaseUrl), alt: media.alt_fr }).run()
+  } else if (media.mime.startsWith('image/')) {
     current?.chain().focus().setImage({ src: mediaSrc(src, legacyBaseUrl), alt: media.alt_fr }).run()
   } else {
     current?.chain().focus().insertContent(`<a href="${src}">${media.name}</a>`).run()
@@ -134,34 +169,52 @@ function insertVideo() {
           @click="command.run(editor)"
         />
       </div>
-      <div v-if="editor.isActive('table')" class="flex flex-wrap gap-0.5 border-b border-header-200 dark:border-header-700 bg-header-50 dark:bg-header-800 p-1" role="toolbar" :aria-label="t('cms.editor.table_tools')">
-        <UButton
-          v-for="command in tableTools"
-          :key="command.label"
-          :icon="command.icon"
-          size="xs"
-          variant="ghost"
-          color="neutral"
-          :aria-label="t(command.label)"
-          :title="t(command.label)"
-          @click="command.run(editor)"
-        />
-      </div>
-      <div v-if="editor.isActive('image')" class="flex flex-wrap items-center gap-1 border-b border-header-200 dark:border-header-700 bg-header-50 dark:bg-header-800 p-1" role="toolbar" :aria-label="t('cms.editor.image_tools')">
-        <span class="px-1 text-xs">{{ t('cms.editor.image_width') }}</span>
-        <UButton
-          v-for="width in IMAGE_WIDTHS"
-          :key="width"
-          size="xs"
-          :variant="editor.getAttributes('image').width === width ? 'soft' : 'ghost'"
-          color="neutral"
-          :aria-label="t('cms.editor.width_px', { px: width })"
-          @click="setImageWidth(editor, width)"
-        >{{ t('cms.editor.width_px', { px: width }) }}</UButton>
-        <UButton size="xs" variant="ghost" color="neutral" :aria-label="t('cms.editor.width_original')" @click="setImageWidth(editor, null)">{{ t('cms.editor.width_original') }}</UButton>
-      </div>
+      <BubbleMenu
+        :editor="editor"
+        plugin-key="cmsTableTools"
+        :should-show="() => inTableOutsideImage(editor)"
+        :get-referenced-virtual-element="() => tableAnchor(editor)"
+        :options="POPOVER_OPTIONS"
+        :update-delay="0"
+      >
+        <div class="flex max-w-sm flex-wrap gap-0.5 rounded-lg border border-header-300 dark:border-header-600 bg-white dark:bg-header-900 p-1 shadow-lg" role="toolbar" :aria-label="t('cms.editor.table_tools')">
+          <UButton
+            v-for="command in tableTools"
+            :key="command.label"
+            :icon="command.icon"
+            size="xs"
+            variant="ghost"
+            color="neutral"
+            :aria-label="t(command.label)"
+            :title="t(command.label)"
+            @click="command.run(editor)"
+          />
+        </div>
+      </BubbleMenu>
+      <BubbleMenu
+        :editor="editor"
+        plugin-key="cmsImageTools"
+        :should-show="() => imageSelected(editor)"
+        :options="POPOVER_OPTIONS"
+        :update-delay="0"
+      >
+        <div class="flex max-w-md flex-wrap items-center gap-1 rounded-lg border border-header-300 dark:border-header-600 bg-white dark:bg-header-900 p-1 shadow-lg" role="toolbar" :aria-label="t('cms.editor.image_tools')">
+          <span class="px-1 text-xs">{{ t('cms.editor.image_width') }}</span>
+          <UButton
+            v-for="width in IMAGE_WIDTHS"
+            :key="width"
+            size="xs"
+            :variant="editor.getAttributes('image').width === width ? 'soft' : 'ghost'"
+            color="neutral"
+            :aria-label="t('cms.editor.width_px', { px: width })"
+            @click="setImageWidth(editor, width)"
+          >{{ t('cms.editor.width_px', { px: width }) }}</UButton>
+          <UButton size="xs" variant="ghost" color="neutral" :aria-label="t('cms.editor.width_original')" @click="setImageWidth(editor, null)">{{ t('cms.editor.width_original') }}</UButton>
+          <UButton size="xs" variant="outline" color="neutral" icon="heroicons:arrow-path" :aria-label="t('cms.editor.image_replace')" @click="replaceImage(editor)">{{ t('cms.editor.image_replace') }}</UButton>
+        </div>
+      </BubbleMenu>
     </UEditor>
-    <CmsMediaPicker :open="pickerOpen" @close="pickerOpen = false" @select="insertImage" />
+    <CmsMediaPicker :open="pickerOpen" :type="replacingImage ? 'image' : undefined" @close="closePicker" @select="insertImage" />
     <AdminModal :open="linkOpen" :title="t('cms.editor.link')" @close="linkOpen = false">
       <form class="space-y-3" @submit.prevent="applyLink">
         <UFormField :label="t('cms.editor.url')" :help="t('cms.editor.link_help')">
@@ -180,3 +233,26 @@ function insertVideo() {
     </AdminModal>
   </div>
 </template>
+
+<style scoped>
+/* Visible cell borders while editing, and an outline on the selected image (ADM-CMS-12): editor-only, never saved. */
+:deep(.ProseMirror table) {
+  border-collapse: collapse;
+}
+:deep(.ProseMirror td),
+:deep(.ProseMirror th) {
+  border: 1px dashed var(--ui-border-accented, #94a3b8);
+  min-width: 3rem;
+  padding: 0.25rem 0.5rem;
+}
+:deep(.ProseMirror th) {
+  background: var(--ui-bg-elevated, #f1f5f9);
+}
+:deep(.ProseMirror .selectedCell) {
+  background: color-mix(in srgb, var(--ui-primary, #2563eb) 15%, transparent);
+}
+:deep(.ProseMirror img.ProseMirror-selectednode) {
+  outline: 3px solid var(--ui-primary, #2563eb);
+  outline-offset: 2px;
+}
+</style>
