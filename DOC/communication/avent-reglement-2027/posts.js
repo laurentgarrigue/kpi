@@ -10,9 +10,9 @@ window.POSTS = [
   { n: 3, theme: 'Organisation', titre: 'Objectif *zéro papier*',
     chapeau: 'Vers des matchs **sans feuilles papier**.',
     points: ['**Nouveaux outils** et nouvelle organisation en construction', '**Expérimentation**, puis mise en place progressive', 'À partir de **2027**'] },
-  { n: 4, theme: 'Santé et sécurité', titre: 'Les *surclassements* évoluent',
-    chapeau: 'En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :',
-    points: ['**Simple surclassement** : U18 et +40 ans', '**Double surclassement** : U15 et +60 ans', 'Conforme au règlement de la **commission médicale**'] },
+  { n: 4, theme: 'Jeu', titre: 'Les *contacts* précisés',
+    chapeau: 'Le contact provoqué par l\'attaquant **n\'est pas une faute** du défenseur immobile.',
+    points: ['**Éperonnage** : le joueur en retard qui percute avec l\'avant du kayak', 'Bras du tireur, pagaie du défenseur, **gardien**'] },
   { n: 5, theme: 'Compétitions', titre: 'Le programme *7 jours* avant',
     avant: '48 h avant la journée', apres: 'Au moins 7 jours avant',
     points: ['Programme de chaque journée **en ligne**', 'Plus de temps pour **organiser les déplacements**'] },
@@ -37,9 +37,9 @@ window.POSTS = [
     points: ['Exemple : **un nouveau carton** alors que deux pénalités sont encore en cours'] },
   { n: 13, theme: 'Jeu', titre: 'Match arrêté par la *météo*',
     points: ['1re mi-temps terminée : **score acquis**', 'Sinon : match **à rejouer**, dans la mesure du possible'] },
-  { n: 14, theme: 'Jeu', titre: 'Les *contacts* précisés',
-    chapeau: 'Le contact provoqué par l\'attaquant **n\'est pas une faute** du défenseur immobile.',
-    points: ['**Éperonnage** : le joueur en retard qui percute avec l\'avant du kayak', 'Bras du tireur, pagaie du défenseur, **gardien**'] },
+  { n: 14, theme: 'Santé et sécurité', titre: 'Les *surclassements* évoluent',
+    chapeau: 'En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :',
+    points: ['**Simple surclassement** : U18 et +40 ans', '**Double surclassement** : U15 et +60 ans', 'Conforme au règlement de la **commission médicale**'] },
   { n: 15, noir: true, theme: 'Cartons', titre: 'Voici le *carton noir*',
     avant: 'Carton rouge définitif', apres: 'Carton noir',
     points: ['**Exclusion définitive**, sans remplacement', '**Suspension** et passage devant le **Jury d\'appel**'] },
@@ -71,10 +71,10 @@ window.POSTS = [
 
 // Libellés courts de la grille récapitulative (case 25)
 window.RECAP = {
-  1: 'Nouveau règlement', 2: 'N2D, U13, CF Mixte', 3: 'Zéro papier', 4: 'Surclassements',
+  1: 'Nouveau règlement', 2: 'N2D, U13, CF Mixte', 3: 'Zéro papier', 4: 'Les contacts',
   5: 'Programme à J-7', 6: 'Le terrain', 7: 'Le kayak', 8: 'Nouveaux noms',
   9: 'La résine', 10: 'Les protections', 11: 'Finales', 12: 'Forfait à 2',
-  13: 'Météo', 14: 'Les contacts', 15: 'Carton noir', 16: 'Rouge = cumul',
+  13: 'Météo', 14: 'Surclassements', 15: 'Carton noir', 16: 'Rouge = cumul',
   17: 'Chrono 60 / 40', 18: 'Chronométreur', 19: 'Geste du noir', 20: 'Barrière du but',
   21: 'Suspensions', 22: 'Sanction du noir', 23: 'Recours', 24: 'Les arbitres',
 }

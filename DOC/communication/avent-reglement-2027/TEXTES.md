@@ -68,24 +68,19 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > Les nouveaux outils et la nouvelle organisation sont en construction : ils seront expérimentés, puis mis en place
 > progressivement à partir de 2027. On vous en reparle très vite.
 
-## Vendredi 4 décembre — Santé et sécurité 🔗
+## Vendredi 4 décembre — Jeu
 
-**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
-- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
-  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
+**Visuel** — *Jeu* · Les *contacts* précisés
+- Le contact provoqué par l'attaquant n'est pas une faute du défenseur immobile · Éperonnage, bras du tireur, pagaie du défenseur, gardien : règles précisées
 
 **Texte**
 
-> 🩺 Case n° 4 : de nouvelles règles de surclassement.
+> 🤝 Case n° 4 : les contacts, plus clairs.
 >
-> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
-> de la commission médicale.
+> Éperonnage, contact sur le bras du tireur, pagaie du défenseur, gardien : les règles sont précisées. Un principe à
+> retenir : le contact provoqué par l'attaquant n'est pas une faute du défenseur immobile.
 >
-> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
-> • les U18 et les +40 ans doivent avoir un simple surclassement ;
-> • les U15 et les +60 ans doivent avoir un double surclassement.
->
-> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
+> Et l'éperonnage, c'est quoi exactement ? Le joueur en retard sur le ballon qui percute avec l'avant de son kayak.
 
 ## Samedi 5 décembre — Compétitions
 
@@ -210,21 +205,31 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > • la 1re mi-temps est terminée ➡️ le score est acquis ;
 > • sinon ➡️ le match est à rejouer, dans la mesure du possible.
 
-## Lundi 14 décembre — Jeu
+## Lundi 14 décembre — Santé et sécurité 🔗
 
-**Visuel** — *Jeu* · Les *contacts* précisés
-- Le contact provoqué par l'attaquant n'est pas une faute du défenseur immobile · Éperonnage, bras du tireur, pagaie du défenseur, gardien : règles précisées
+**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
+- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
+  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
 
 **Texte**
 
-> 🤝 Case n° 14 : les contacts, plus clairs.
+> 🩺 Case n° 14 : de nouvelles règles de surclassement.
 >
-> Éperonnage, contact sur le bras du tireur, pagaie du défenseur, gardien : les règles sont précisées. Un principe à
-> retenir : le contact provoqué par l'attaquant n'est pas une faute du défenseur immobile.
+> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
+> de la commission médicale.
 >
-> Et l'éperonnage, c'est quoi exactement ? Le joueur en retard sur le ballon qui percute avec l'avant de son kayak.
+> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
+> • les U18 et les +40 ans doivent avoir un simple surclassement ;
+> • les U15 et les +60 ans doivent avoir un double surclassement.
+>
+> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
 >
 > 👀 Demain, LA grande nouveauté du règlement. Ne ratez pas la case n° 15…
+
+> ⚠️ **Règles de surclassement en attente de confirmation** (changement probable). Case permutée avec la n° 4 le
+> 2 décembre pour laisser le temps d'obtenir les précisions. À relire et à ajuster **avant le 14 décembre** ; si les
+> règles ne sont pas confirmées, repli possible sur un post plus général (principe, sans liste de compétitions ni
+> catégories d'âge).
 
 ## Mardi 15 décembre — Cartons 🔗 ⭐
 

@@ -26,7 +26,7 @@ Variante `.post.noir` pour les cases du carton noir (15, 19, 20, 22).
 | Case | Sujet | Relais KPI (48 h) |
 |---|---|---|
 | 3 (jeu. 3 déc.) | Objectif zéro papier | sam. 5 déc. : console de marque, feuilles de présence |
-| 4 (ven. 4 déc.) | Nouvelles règles de surclassement | sam. 5 déc. ou plus tard : vérification des compositions (surclassement) dans KPI, une fois les nouvelles règles appliquées |
+| 14 (lun. 14 déc.) | Nouvelles règles de surclassement (case permutée avec la 4 le 2 déc., règles à confirmer) | à partir du mer. 16 déc., ou janvier : vérification des compositions (surclassement) dans KPI, une fois les nouvelles règles confirmées et appliquées |
 | 15 (mar. 15 déc.) | Carton noir | jeu. 17 déc. |
 | 17 (jeu. 17 déc.) | Chrono de tir 60 / 40 | sam. 19 déc. |
 | 21-22 | Suspensions, départage | janvier (pause KPI du 21 déc. au 3 janv.) |
