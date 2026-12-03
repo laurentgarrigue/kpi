@@ -341,7 +341,7 @@ body: `<p>KPI, c'est <strong>une seule base</strong> pour toutes les compétitio
 <tbody>
 <tr><td>Joueur, coach, supporter</td><td>Sans compte</td><td>Je suis les résultats et les classements.</td><td><a href="https://app.kayak-polo.info/" target="_blank">KPI App</a></td></tr>
 <tr><td>Responsable de club ou d'équipe</td><td>7</td><td>Je remplis les feuilles de présence de mes équipes.</td><td><a href="/guides-kpi/responsables-d-equipe">Feuilles de présence</a></td></tr>
-<tr><td>Table de marque</td><td>9</td><td>Je tiens la feuille de match en direct.</td><td><a href="/guides-kpi/table-de-marque">Table de marque</a></td></tr>
+<tr><td>Table de marque</td><td>9</td><td>Je saisis les matchs en direct dans la console de scoring.</td><td><a href="/guides-kpi/table-de-marque">Table de marque</a></td></tr>
 <tr><td>Contrôle équipement</td><td>10</td><td>Je contrôle le matériel des équipes et leurs feuilles de présence.</td><td>Formation par le juge arbitre</td></tr>
 <tr><td>Responsable organisation (R1)</td><td>6</td><td>Je gère les matchs, les scores et les classements de ma journée.</td><td><a href="/guides-kpi/pc-competition">PC compétition</a></td></tr>
 <tr><td>Représentant CNA</td><td>5</td><td>Idem, et je remplis le bilan de journée.</td><td><a href="/responsables-de-competition/retro-planning">Rétro-planning</a></td></tr>
@@ -376,12 +376,12 @@ images: [
   'Flouter les noms et numéros de licence sur les captures, ou utiliser une équipe de démonstration.'
 ],
 checks: [
-  'Délais : KPI verrouille les feuilles des compétitions nationales quand la 1re journée est à moins de 6 jours et les rouvre dans les 3 jours qui suivent la fin. L\'ancienne page disait « 7 jours avant » : aligner sur le règlement 2027-2030.',
+  'Délais : on garde volontairement l\'écart entre la règle (feuille à jour 7 jours avant) et le verrouillage effectif de KPI (moins de 6 jours avant) : ce jour de marge est présenté comme une tolérance, pas comme un délai.',
   'Montant de la pénalité pour modification tardive (10 € dans les annexes 2015) : à confirmer.',
   'Nombre maximum de joueurs sur la feuille de présence (12 dans les annexes 2015) : à confirmer avant de le citer.'
 ],
 body: `<p><strong>Aucun joueur ne peut jouer un match national s'il n'est pas inscrit sur la feuille de présence de son équipe dans KPI.</strong> La remplir prend cinq minutes, à condition de s'y prendre à temps. Voici comment.</p>
-<blockquote><p><strong>L'essentiel</strong></p><p>Feuille de présence à jour <strong>au plus tard 7 jours avant</strong> chaque journée de Championnat ou de Coupe de France. Ensuite, KPI la verrouille automatiquement, et seul le responsable de compétition peut encore la modifier, contre pénalité.</p></blockquote>
+<blockquote><p><strong>L'essentiel</strong></p><p>Feuille de présence à jour <strong>au plus tard 7 jours avant</strong> chaque journée de Championnat ou de Coupe de France. KPI ne la verrouille que le lendemain, environ 6 jours avant : ce jour de marge est une sécurité, ne comptez pas dessus. Après le verrouillage, seul le responsable de compétition peut encore la modifier, contre pénalité.</p></blockquote>
 <h2>Votre accès</h2>
 <p>Vous recevez chaque saison un accès <strong>Responsable club / équipe</strong> limité aux équipes de votre club, quand la CNA vous désigne comme responsable d'équipe. Votre responsable de compétition a besoin pour cela de votre nom, de votre numéro de licence et de votre adresse e-mail. Connexion : voir <a href="/guides-kpi">KPI : quel outil pour qui ?</a></p>
 <h2>Remplir la feuille de présence</h2>
@@ -417,8 +417,8 @@ body: `<p><strong>Aucun joueur ne peut jouer un match national s'il n'est pas in
 <table>
 <thead><tr><th>Quand</th><th>Ce qui se passe</th></tr></thead>
 <tbody>
-<tr><td>Jusqu'à J-7</td><td>Vous inscrivez et mettez à jour librement.</td></tr>
-<tr><td>Environ J-6</td><td>Verrouillage automatique (dans la nuit du samedi au dimanche précédent, pour une journée qui commence le samedi). Toute modification passe par le responsable de compétition, contre pénalité.</td></tr>
+<tr><td>Jusqu'à J-7</td><td>Vous inscrivez et mettez à jour librement. <strong>J-7 est la date limite du règlement.</strong></td></tr>
+<tr><td>Environ J-6</td><td>Fin de la marge de sécurité, verrouillage automatique (dans la nuit du samedi au dimanche précédent, pour une journée qui commence le samedi). Toute modification passe par le responsable de compétition, contre pénalité.</td></tr>
 <tr><td>Jour J</td><td>La composition de chaque match est tirée de la feuille de présence. À la table de marque, on peut seulement retirer un joueur, changer un numéro ou le capitaine.</td></tr>
 <tr><td>Après la journée</td><td>La feuille se rouvre automatiquement : ajustez-la avant la journée suivante.</td></tr>
 </tbody>
@@ -435,25 +435,26 @@ body: `<p><strong>Aucun joueur ne peut jouer un match national s'il n'est pas in
 /* ------------------------------------------------------------------ 6 */
 {
 id: 'table-de-marque', menu: 'Table de marque', level: 2, under: 'guides',
-title: 'Table de marque : tenir la feuille de match', path: '/guides-kpi/table-de-marque', parent: 'KPI : quel outil pour qui ?',
+title: 'Table de marque : la console de scoring', path: '/guides-kpi/table-de-marque', parent: 'KPI : quel outil pour qui ?',
 oldTitle: 'KPI - Feuille de marque', oldPath: '/kpi-feuille-de-marque',
 audience: 'Tables de marque (profil 9), R1', status: 'Publié',
-seoTitle: 'Table de marque : la feuille de match en direct dans KPI',
-seoDesc: 'Tenir la feuille de match de kayak-polo dans la console Scoring de KPI et sur papier : avant, pendant et après le match.',
+seoTitle: 'Table de marque : la console de scoring de KPI',
+seoDesc: 'La console de scoring remplace la feuille de marque en ligne : saisir un match de kayak-polo en direct dans KPI, avant, pendant et après le match.',
 images: [
   'Garder l\'exemple de feuille de marque papier (exemplefeuillematch.png), en pleine largeur.',
-  'Ajouter 2 captures de la console Scoring : 1) en match (chrono, score, listes des joueurs, boutons But et cartons) ; 2) la fenêtre « Clore le match » (score affiché / buts saisis, heure de fin, commentaires).',
+  'Ajouter 2 captures de la console de scoring : 1) en match (chrono, score, listes des joueurs, boutons But et cartons) ; 2) la fenêtre « Clore le match » (score affiché / buts saisis, heure de fin, commentaires).',
   'Ajouter le bas d\'une feuille de marque PDF imprimée montrant le QR code et l\'identifiant du match.'
 ],
 checks: [
-  'La console Scoring est ouverte aux profils 1 à 6 et 9 depuis la PR #435 : confirmer qu\'elle est utilisée en compétition pour la saison 2027 (checklist de déploiement R1/R2), sinon garder la section « en ligne » en réserve.',
+  'Vocabulaire : « console de scoring » partout, en rappelant une fois « anciennement feuille de marque en ligne » ; le bouton de l\'Administration s\'appelle Scoring.',
   'Chrono de tir 60/40 et carton noir : formulation à valider avec le règlement 2027-2030 et le juge arbitre.',
   'La feuille papier reste-t-elle le document signé ? (oui selon la spec de la console) À confirmer.'
 ],
-body: `<p>La table de marque fait foi : <strong>score, buteurs, cartons et temps de jeu</strong> partent de là vers les classements, les statistiques et KPI App. Elle se tient <strong>en direct dans la console Scoring</strong> de l'Administration KPI, sur ordinateur ou tablette, et sur la <strong>feuille de marque papier</strong>, signée en fin de match.</p>
+body: `<p>La table de marque fait foi : <strong>score, buteurs, cartons et temps de jeu</strong> partent de là vers les classements, les statistiques et KPI App. Elle se tient en direct dans la <strong>console de scoring</strong> de l'Administration KPI, sur ordinateur ou tablette, et sur la <strong>feuille de marque papier</strong>, signée en fin de match.</p>
+<blockquote><p><strong>Nouveau vocabulaire.</strong> La <strong>console de scoring</strong> remplace la « feuille de marque en ligne » (versions V2 et V3), retirée de KPI. On y saisit le match en direct ; la <strong>feuille de marque</strong> désigne désormais seulement le document papier ou PDF, et la <strong>feuille de match</strong> le résultat publié dans KPI App et sur le site.</p></blockquote>
 <h2>Avant le match</h2>
 <ol>
-<li><strong>Ouvrez la console</strong> : dans l'Administration, menu <strong>Matchs</strong>, bouton Scoring du match. Plus rapide : scannez le <strong>QR code</strong> imprimé en bas à droite de la feuille de marque, au-dessus de l'identifiant du match.</li>
+<li><strong>Ouvrez la console de scoring</strong> : dans l'Administration, menu <strong>Matchs</strong>, bouton <strong>Scoring</strong> du match. Plus rapide : scannez le <strong>QR code</strong> imprimé en bas à droite de la feuille de marque, au-dessus de l'identifiant du match.</li>
 <li><strong>Vérifiez</strong> la date, l'heure, le terrain, les deux équipes et les deux arbitres.</li>
 <li><strong>Renseignez les officiels</strong> : secrétaire, chronométreur, chronométreur de tir, juges de ligne.</li>
 <li><strong>Reportez les changements de composition</strong> annoncés par les coachs : retrait d'un joueur, numéro, capitaine. Seuls les joueurs inscrits sur la feuille de présence de l'équipe peuvent être ajoutés.</li>
@@ -508,7 +509,7 @@ checks: [
 body: `<p>Finales de championnat ou de Coupe, tournois, compétitions internationales : le PC compétition vit des pics de stress. Une méthode rodée lors de championnats d'Europe et du monde, et des opérateurs qui connaissent KPI, permettent de garder la tête froide. La voici.</p>
 <h2>Avant l'événement</h2>
 <ul>
-<li><strong>Un compte par opérateur</strong>, avec le bon accès : R1 et responsables pour le PC, <strong>Table de marque</strong> pour chaque table qui saisit en direct.</li>
+<li><strong>Un compte par opérateur</strong>, avec le bon accès : R1 et responsables pour le PC, <strong>Table de marque</strong> pour chaque table qui saisit dans la console de scoring.</li>
 <li><strong>Le matériel</strong> : ordinateurs, imprimante et papier en quantité, connexion internet et une solution de secours (partage 4G).</li>
 <li><strong>Le tableau des impressions</strong>, au mur : pour chaque document, combien d'exemplaires, pour qui et quand.</li>
 </ul>
@@ -527,7 +528,7 @@ body: `<p>Finales de championnat ou de Coupe, tournois, compétitions internatio
 <p>Pour chaque division, repérez sur le programme les <strong>derniers matchs de chaque phase</strong> et notez au tableau leur heure de fin prévue. À chaque temps clé, déroulez ces trois étapes :</p>
 <h3>1. Contrôler et verrouiller</h3>
 <ul>
-<li>Récupérez les feuilles de marque des matchs concernés. Si les tables saisissent en direct, le résultat est déjà dans KPI : comparez-le à la feuille papier signée.</li>
+<li>Récupérez les feuilles de marque des matchs concernés. Si les tables utilisent la console de scoring, le résultat est déjà dans KPI : comparez-le à la feuille papier signée.</li>
 <li>Contrôlez le score, les buteurs et les cartons, puis <strong>verrouillez</strong> les matchs (cadenas, ou Actions › Verrouiller + Publier). Idéalement, le contrôle est fait par un autre opérateur que la saisie.</li>
 <li>Vérifiez que tous les matchs précédents de la division sont verrouillés.</li>
 </ul>
@@ -580,7 +581,6 @@ images: [
 checks: [
   'Les 5 modèles .docx / .xlsx sont encore hébergés par WordPress (/wordpress/wp-content/uploads/2021/03/) : les téléverser dans la Médiathèque puis remplacer les liens.',
   'Le lien « Feuille de marque vierge » de l\'ancienne page (/admin/FeuilleMatchVierge.php) répond 404 : remplacé par /FeuilleMatchVierge.pdf.',
-  'Adresse de la CNA : l\'ancienne page donne deux variantes (cnkayak-polo@ffck.org et cn-kayak-polo@ffck.org). Garder la bonne.',
   'Documents « Rôles des officiels » et « Trame réunion » datent de 2022 : à mettre à jour pour 2027 ?'
 ],
 body: `<p>Tu es responsable de compétition, ou tu vas l'être ? Cette page rassemble tout ce qu'il te faut pour la saison : tes missions, le calendrier de travail, les guides KPI et les documents utiles.</p>
@@ -591,7 +591,7 @@ body: `<p>Tu es responsable de compétition, ou tu vas l'être ? Cette page rass
 <li>communiquer avec les responsables d'équipe et tous ceux qui font vivre la compétition : joueurs, R1, représentants CNA, arbitres ;</li>
 <li>faire le lien entre les équipes et la CNA.</li>
 </ul>
-<p>Tu n'es pas seul·e : tous les membres bénévoles de la CNA sont à ton écoute, et une adresse te sauvera toujours la mise : <a href="mailto:cnkayak-polo@ffck.org">cnkayak-polo@ffck.org</a> (elle change moins souvent que les membres de la CNA).</p>
+<p>Tu n'es pas seul·e : tous les membres bénévoles de la CNA sont à ton écoute, et une adresse te sauvera toujours la mise : <a href="mailto:cn-kayak-polo@ffck.org">cn-kayak-polo@ffck.org</a> (elle change moins souvent que les membres de la CNA).</p>
 <p>Tes livres de chevet restent les <a href="https://www.ffck.org/kayak-polo/competitions/reglements/" target="_blank">règlements et annexes du kayak-polo</a>, la référence officielle.</p>
 <h2>Par où commencer ?</h2>
 <table>
@@ -610,7 +610,7 @@ body: `<p>Tu es responsable de compétition, ou tu vas l'être ? Cette page rass
 <li><strong>Désignations</strong> : la CNA désigne les responsables d'équipe, R1, représentants CNA et juges arbitres dans KPI ; chacun reçoit automatiquement son accès pour la saison.</li>
 <li><strong>Rapports officiels</strong> : bilan de journée, rapport d'incident, rapport de jury d'appel et évaluation d'arbitrage se remplissent dans l'Administration (menu <strong>Rapports</strong>) et partent directement à leurs destinataires.</li>
 <li><strong>Suspensions</strong> : KPI détecte les cumuls de cartons, prévient le bureau CNA et les RC par e-mail et bloque le joueur suspendu sur la feuille de présence.</li>
-<li><strong>Feuille de match en direct</strong> : la console Scoring remplace les anciennes feuilles de marque en ligne.</li>
+<li><strong>Console de scoring</strong> : elle remplace la feuille de marque en ligne (V2/V3). Les tables de marque y saisissent le match en direct ; parle désormais de « console de scoring » aux équipes et aux organisateurs.</li>
 </ul>
 <h2>Documents et modèles</h2>
 <ul>
@@ -740,7 +740,7 @@ body: `<p>De la rentrée à la finale, voici quoi faire et quand. Les délais so
 <tr><td>4 semaines avant</td><td>E-mail aux équipes : invitation, heure de la réunion des chefs d'équipe, feuilles de présence à jour 7 jours avant, rappel aux arbitres de s'entraîner et de relire le règlement.</td></tr>
 <tr><td>3 semaines avant</td><td>Dernier délai pour signaler un document manquant (certificat médical, surclassement, pagaie couleur) qui bloquerait l'inscription d'un joueur. Seul le bureau CNA peut débloquer un cas, et seulement si la demande a été faite à temps.</td></tr>
 <tr><td>7 jours avant</td><td>Affecte les <strong>arbitres nommément</strong> d'après les feuilles de présence ; un nom grisé en italique n'est pas reconnu par KPI. Une équipe sans arbitre national ? Contacte-la pour anticiper.</td></tr>
-<tr><td>7 jours avant</td><td>Vois avec le R1 qui imprime les feuilles de marque, et vérifie que les tables de marque ont leur accès pour saisir les matchs en direct.</td></tr>
+<tr><td>7 jours avant</td><td>Vois avec le R1 qui imprime les feuilles de marque, et vérifie que les tables de marque ont leur accès à la console de scoring.</td></tr>
 </tbody>
 </table>
 <p>Le détail dans KPI : <a href="/responsables-de-competition/preparer-une-journee">Préparer une journée dans KPI</a>.</p>
@@ -787,6 +787,7 @@ body: `<p>Avant chaque journée du Championnat ou de la Coupe de France, quatre 
 </ul>
 <h2>2. Le verrouillage automatique</h2>
 <p>KPI <strong>verrouille</strong> les feuilles de présence des compétitions nationales environ 6 jours avant la journée (dans la nuit du samedi au dimanche précédent pour une journée le samedi), et les <strong>rouvre</strong> automatiquement après la journée.</p>
+<p>La règle reste <strong>7 jours avant</strong> : le jour d'écart est une marge de sécurité. Annonce toujours J-7 aux équipes, jamais J-6.</p>
 <p>Une fois verrouillées, toi seul peux encore les modifier, sous ta responsabilité, et après paiement par l'équipe de la pénalité prévue par les annexes (10 € par modification).</p>
 <h2>3. Les contrôles</h2>
 <p>Page <strong>Documents</strong>, section <strong>Contrôle</strong> :</p>

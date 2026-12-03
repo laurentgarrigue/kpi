@@ -59,14 +59,23 @@ Responsables de compétition
 
 ## Points ouverts (détail par page dans index.html)
 
-- Délais des feuilles de présence : le texte dit « à jour 7 jours avant », KPI verrouille à moins de 6 jours
-  (`app:update-competition-locks`) ; à aligner sur le règlement 2027-2030, ainsi que la pénalité (10 € en 2015).
-- Console Scoring présentée comme la feuille de match en ligne : à confirmer selon l'avancement de
-  [SCORING_ROLLOUT_CHECKLIST.md](../SCORING_ROLLOUT_CHECKLIST.md).
-- Cinq modèles .docx / .xlsx encore servis par `/wordpress/wp-content/uploads/2021/03/` : à téléverser dans la
-  médiathèque avant le retrait de WordPress.
+- Délais des feuilles de présence (décidé le 03/12/2026) : la règle reste « à jour 7 jours avant » ; le verrouillage
+  de KPI à moins de 6 jours (`app:update-competition-locks`) est présenté comme une marge de sécurité, pas comme un
+  délai. Pénalité (10 € en 2015) et maximum de 12 joueurs encore à confirmer.
+- Vocabulaire (décidé le 03/12/2026) : « console de scoring » partout, avec une fois le rappel « remplace la feuille de
+  marque en ligne (V2/V3) » ; « feuille de marque » = document papier ou PDF, « feuille de match » = résultat publié.
+- Adresse de la CNA (décidé le 03/12/2026) : `cn-kayak-polo@ffck.org`.
+- Cinq modèles encore servis par WordPress, à téléverser dans la médiathèque puis à relier dans la page
+  « Espace des responsables de compétition » :
+  - `https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/gestion_championnat_exemple.xlsx`
+  - `https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/modele-convocation-journee-.docx`
+  - `https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/modele-feuille-emargement-reunion.docx`
+  - `https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/modele-rapport-journee-.docx` (remplacé par le
+    bilan de journée d'app4 : à archiver seulement)
+  - `https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/pv-infraction-KP.docx` (remplacé par le rapport
+    d'incident d'app4 : à archiver seulement)
 - Lien `/admin/FeuilleMatchVierge.php` (404) remplacé par `/FeuilleMatchVierge.pdf`.
-- Adresse de la CNA (deux variantes dans l'ancienne page), dimensions du terrain et des buts, palmarès récent,
+- Dimensions du terrain et des buts, palmarès récent,
   responsable du traitement (politique de confidentialité).
 - Les captures de l'ancien back-office sont retirées : liste des captures app4 à prendre dans chaque page.
 - Photos libres de droits : Wikimedia Commons (catégorie *Canoe polo*) non consultable depuis la session ; licence à
