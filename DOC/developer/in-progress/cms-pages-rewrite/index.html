@@ -1,0 +1,1091 @@
+<title>Pages Le kayak-polo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Raleway:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an editorial review for the site owner, calm and exact
+   IDEA the kayak-polo.info site itself: its navy bar, its « Le kayak-polo » dropdown opened, its content pages
+   PICTURE the proposed dropdown menu drawn as on the site, three levels, every entry linked to its page below
+   COLOUR white ground, FFCK navy #20265b leading, sky #69b9e6 support, KPI red #c94a4c for points to check
+   TYPE Oswald (stand-in for Agency FB, the site display face) + Raleway (the site text face)
+   LAYOUT laptop: title and figures left, menu picture right in the navy band; phone: title, menu, index */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10132b);--ink:light-dark(#1e1e1c,#e9ebf5);--muted:light-dark(#5d5f63,#a9adc4);--navy:#20265b;--navy-ink:light-dark(#20265b,#b9c3ff);--sky:#69b9e6;--blue:light-dark(#357b9c,#8cc8e6);--wash:light-dark(#eef5f9,#191d3d);--line:light-dark(#c6c7c7,#353a63);--red:light-dark(#b23c3e,#ff9a9c);--redwash:light-dark(#fbeeee,#3a1c25);--card:light-dark(#ffffff,#141836)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Raleway,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#20265b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}
+h1,h2.sec,.ph h2{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.08}
+h1{font-size:clamp(34px,4.6vw,52px);margin:0 0 14px}
+.hero p{margin:0 0 12px;color:#dfe3f5;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:10px;margin:22px 0 0}
+.figs div{border-top:2px solid var(--sky);padding-top:8px}
+.figs b{display:block;font:600 34px/1 Oswald,sans-serif;color:#fff}
+.figs span{font-size:13px;color:#c9cfe8}
+.menu{background:#fff;color:#1e1e1c;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.menu .bar{background:#262d6b;display:flex;gap:18px;padding:12px 16px;color:#fff;font-size:14px;flex-wrap:wrap}
+.menu .bar span{opacity:.75}
+.menu .bar b{font-weight:600;border-bottom:2px solid #fff;padding-bottom:2px}
+.menu ul{list-style:none;margin:0;padding:8px 0}
+.menu li a{display:flex;justify-content:space-between;gap:10px;padding:7px 16px;color:inherit;text-decoration:none;font-size:15px}
+.menu li a:hover{background:#eef5f9}
+.menu .l2 a{padding-left:34px;font-size:14px;color:#3b3f55}
+.menu .l1>a{font-weight:600;color:#20265b}
+.menu .ext{color:#357b9c;font-size:12px;white-space:nowrap}
+.menu .new{color:#186a32;font-size:12px;white-space:nowrap}
+.menu .grp{border-top:1px solid #e3e5ea;margin-top:4px;padding-top:4px}
+.cap{font-size:13px;color:#c9cfe8;margin-top:10px}
+h2.sec{font-size:clamp(28px,3vw,38px);margin:0 0 8px;color:var(--navy-ink)}
+.lead{color:var(--muted);margin:0 0 22px;max-width:75ch}
+.scroll{overflow-x:auto}
+table.ix{border-collapse:collapse;width:100%;font-size:15px}
+table.ix th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px}
+table.ix td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+table.ix td a{font-weight:600;text-decoration:none}
+.old{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--wash);color:var(--navy-ink);white-space:nowrap}
+.chip.pub{background:light-dark(#e7f3ea,#163322);color:light-dark(#186a32,#9be0b0)}
+.chip.dr{background:var(--redwash);color:var(--red)}
+.page{border-top:4px solid var(--navy);padding-top:26px;margin-top:48px;scroll-margin-top:12px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.ph h2{font-size:clamp(26px,2.8vw,34px);margin:0;color:var(--navy-ink)}
+.num{font:600 15px Oswald,sans-serif;color:var(--blue)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:2px 24px;margin:14px 0 18px;font-size:14px}
+.meta div{border-bottom:1px solid var(--line);padding:6px 0;display:flex;gap:10px;justify-content:space-between}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{font:600 14px Raleway,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:9px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.copy{background:#357b9c;color:#fff;border-color:#357b9c}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.done{font-size:13px;color:light-dark(#186a32,#9be0b0);align-self:center}
+.preview{border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,32px);background:var(--card)}
+.preview .ptitle{font:600 clamp(28px,3.2vw,40px)/1.05 Oswald,sans-serif;color:var(--navy-ink);margin:0 0 18px}
+.preview h2{font:600 26px/1.15 Oswald,sans-serif;color:var(--navy-ink);margin:28px 0 10px}
+.preview h3{font-size:19px;margin:22px 0 8px;color:var(--navy-ink)}
+.preview h4{font-size:16px;margin:18px 0 6px}
+.preview p,.preview li{max-width:72ch}
+.preview blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--sky);background:var(--wash);border-radius:0 6px 6px 0}
+.preview blockquote p{margin:4px 0}
+.preview table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0;display:block;overflow-x:auto}
+.preview th,.preview td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.preview th{background:var(--wash)}
+.preview img{height:auto;border-radius:4px}
+img{max-width:100%}
+.imgph{display:flex;flex-direction:column;justify-content:center;gap:4px;max-width:100%;min-height:120px;padding:14px;border:1px dashed var(--blue);border-radius:6px;background:var(--wash);color:var(--navy-ink);font-size:14px;margin:12px 0}
+.imgph small{color:var(--muted);overflow-wrap:anywhere}
+.preview hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+pre.src{margin:0;max-height:560px;overflow:auto;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+aside.notes{font-size:14px;position:sticky;top:12px}
+aside.notes h3{font:600 17px Oswald,sans-serif;margin:0 0 6px;color:var(--navy-ink)}
+aside.notes ul{margin:0 0 16px;padding-left:18px}
+aside.notes li{margin:4px 0}
+aside.notes .chk{background:var(--redwash);border-radius:8px;padding:12px 14px}
+aside.notes .chk h3{color:var(--red)}
+aside.notes .why{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;counter-reset:s;padding:0;list-style:none;margin:0}
+.steps li{border-top:2px solid var(--navy);padding-top:10px;counter-increment:s}
+.steps li::before{content:counter(s);font:600 28px Oswald,sans-serif;color:var(--blue);display:block}
+.wash{background:var(--wash)}
+footer{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}aside.notes{position:static}}
+@media(max-width:600px){table.ix{font-size:14px}table.ix thead{display:none}table.ix tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}table.ix td{border:0;padding:2px 0}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Pages « Le kayak-polo » : nouvelles versions</h1>
+      <p>Les 12 pages reprises de WordPress, réécrites pour la saison 2027 et pour les outils actuels : le site, KPI App et l'Administration KPI. Une page « Guides KPI » s'ajoute pour orienter chacun selon son rôle.</p>
+      <p>Pour chaque page : aperçu, bouton <strong>Copier le HTML</strong> à coller dans <em>Éditorial › Pages › Source HTML › Appliquer</em>, titre, adresse, page parente, SEO, images et points à vérifier.</p>
+      <div class="figs">
+        <div><b>12</b><span>pages réécrites</span></div>
+        <div><b>+1</b><span>page « Guides KPI »</span></div>
+        <div><b>5</b><span>entrées de menu</span></div>
+        <div><b>11</b><span>redirections</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="menu" aria-label="Menu proposé">
+        <div class="bar"><span>Compétitions</span><span>Clubs et équipes</span><b>Le kayak-polo ▴</b><span>En direct</span></div>
+        <ul id="menu"></ul>
+      </div>
+      <p class="cap">Menu proposé, à saisir dans Éditorial › Menu du site (trois niveaux au plus). Cliquez une entrée pour voir sa page.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="sec">Les pages, de l'ancienne à la nouvelle adresse</h2>
+    <p class="lead">Classées dans l'ordre du menu. La page « Commission Nationale d'Activité Kayak-Polo », déjà refaite, ne change pas : elle devient seulement la page parente de deux pages de la CNA.</p>
+    <div class="scroll"><table class="ix"><thead><tr><th>Nouvelle page</th><th>Public</th><th>Adresse proposée</th><th>Ancienne adresse</th></tr></thead><tbody id="ix"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band wash">
+  <div class="wrap">
+    <h2 class="sec">Mise en place, dans l'ordre</h2>
+    <ol class="steps">
+      <li><strong>Créer la page « Guides KPI »</strong> (nouvelle), puis changer la page parente des pages qui passent dessous : leur adresse suit l'arborescence.</li>
+      <li><strong>Coller chaque page</strong> : ouvrir la page, onglet FR, bouton Source HTML, coller, Appliquer, puis renseigner le titre, l'adresse et le SEO indiqués.</li>
+      <li><strong>Médiathèque</strong> : téléverser les modèles .docx / .xlsx encore hébergés par WordPress (page Responsables de compétition), puis remplacer leurs liens.</li>
+      <li><strong>Redirections</strong> (profils 1–2) : ajouter les 11 redirections du tableau ci-dessous, pour que les liens déjà partagés continuent de fonctionner.</li>
+      <li><strong>Menu du site</strong> : recréer les entrées comme sur le dessin ci-dessus ; une entrée dont la page n'est pas publiée reste masquée.</li>
+      <li><strong>Captures d'écran</strong> : les prendre dans l'Administration (liste dans chaque page) et les insérer avec le bouton Image.</li>
+    </ol>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap" id="pages"></div>
+</main>
+
+<section class="band wash" id="redirections">
+  <div class="wrap">
+    <h2 class="sec">Redirections à créer</h2>
+    <p class="lead">Éditorial › Redirections. Les anciennes adresses WordPress (<code>/2849/…</code>, <code>/?page_id=…</code>) sont déjà gérées par la reprise : seules les adresses des pages qui changent sont listées.</p>
+    <div class="scroll"><table class="ix"><thead><tr><th>Ancienne adresse</th><th>Nouvelle adresse</th></tr></thead><tbody id="redir"></tbody></table></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">Proposition rédigée le 3 décembre 2026 à partir des pages publiées (api2 <code>/pages/{slug}</code>), des specs app4 / app3 et des fonctionnalités livrées jusqu'à la PR #447. Rien n'est publié tant que les pages ne sont pas collées dans l'Éditorial. Source : <code>DOC/developer/in-progress/cms-pages-rewrite/</code>.</div>
+</footer>
+
+<script>
+{
+const ADMIN = 'https://www.kayak-polo.info/admin2/';
+const APP = 'https://app.kayak-polo.info/';
+
+const PAGES = [
+/* ------------------------------------------------------------------ 1 */
+{
+id: 'decouvrir', menu: 'Découvrir le kayak-polo', level: 1,
+title: 'Découvrir le kayak-polo', path: '/decouvrir-le-kayak-polo', parent: '—', oldTitle: 'Le kayak-polo (description)', oldPath: '/description',
+audience: 'Grand public', status: 'Publié',
+seoTitle: 'Le kayak-polo : règles, qualités, compétitions',
+seoDesc: 'Cinq contre cinq, un ballon, une pagaie : découvrez le kayak-polo, ses règles en bref, les compétitions en France et les équipes de France.',
+images: [
+  'Garder le panorama existant (panokayakpolo21.jpg) comme bandeau, à 100 % de largeur.',
+  'Remplacer les deux petites photos « EDF Poznan » (200 px, anciennes) par une grande photo d\'action récente : duel au ballon ou tir au but, de préférence d\'un championnat de France ou des équipes de France (photothèque FFCK ou photographe partenaire, crédit à ajouter en légende).',
+  'Photo libre de droits possible : Wikimedia Commons, catégorie « Canoe polo » (filtrer sur CC BY / CC BY-SA, citer l\'auteur et la licence en légende). Je n\'ai pas pu consulter Commons depuis cette session : licence à vérifier photo par photo.',
+  'Optionnel : une capture de KPI App (feuille de match d\'un match en direct) pour illustrer « suivre en direct ».'
+],
+checks: [
+  'Dimensions : terrain 35 × 23 m et buts de 1,5 m × 1 m (règles ICF) ; l\'ancienne page disait 35 × 20 m et 1,20 m × 1 m.',
+  'Chiffres « plus de 200 équipes et 1 500 compétiteurs » repris de l\'ancienne page : à actualiser.',
+  'Palmarès : seuls les titres cités par l\'ancienne page sont repris ; ajouter les titres récents (2014 → 2026).',
+  'Règlement 2027-2030 : vérifier la formulation sur le carton noir.'
+],
+body: `<p><strong>Cinq joueurs par équipe, un ballon, une pagaie double et des décisions à prendre en une fraction de seconde.</strong> Le kayak-polo est le sport collectif de la Fédération Française de Canoë Kayak et Sports de Pagaie : rapide, physique, tactique, et spectaculaire en piscine comme en plein air.</p>
+<p><img src="/media/content/2026/10/panokayakpolo21.jpg" alt="Vue panoramique d'un terrain de kayak-polo pendant un match" width="650" height="296"></p>
+<h2>Le jeu en 30 secondes</h2>
+<ul>
+<li><strong>Deux équipes de cinq</strong> s'affrontent, avec jusqu'à trois remplaçants chacune.</li>
+<li><strong>Le terrain</strong> : un plan d'eau balisé d'environ 35 × 23 m, en piscine ou en extérieur.</li>
+<li><strong>Les buts</strong> : un cadre suspendu à 2 m au-dessus de l'eau, à chaque extrémité.</li>
+<li><strong>Le ballon</strong> se joue à la main ou à la pagaie ; le porteur du ballon peut être poussé à l'eau.</li>
+<li><strong>Le gardien</strong> est un joueur de champ qui protège son but en levant sa pagaie à la verticale.</li>
+<li><strong>Le match</strong> : deux périodes de 10 minutes, et des prolongations quand il faut un vainqueur.</li>
+<li><strong>La sécurité</strong> : bateaux courts aux pointes arrondies et rembourrées, casque à grille et gilet obligatoires.</li>
+</ul>
+<h2>Ce qu'il faut pour jouer</h2>
+<p>On le compare parfois au water-polo (même ballon, même milieu) ou au handball (même sens tactique), mais le kayak-polo ne ressemble à aucun autre sport. Il faut tout à la fois :</p>
+<ul>
+<li>manier une pagaie <strong>et</strong> un ballon en même temps ;</li>
+<li>garder l'équilibre et la direction de son bateau dans les contacts ;</li>
+<li><strong>esquimauter</strong>, c'est-à-dire se redresser après un chavirage, en moins d'une seconde, avec ou sans pagaie, avec ou sans ballon ;</li>
+<li>revenir aussitôt dans le jeu, le cœur au maximum, parce que quatre coéquipiers comptent sur vous ;</li>
+<li>rester puissant, précis et lucide au moment de tirer.</li>
+</ul>
+<p>Résultat : un sport complet, qui développe la technique, le physique, la vision du jeu et le sang-froid, et qui se pratique dès le plus jeune âge en club.</p>
+<h2>Les compétitions en France</h2>
+<p>Plus de 200 équipes et 1 500 compétiteurs se retrouvent chaque saison dans :</p>
+<ul>
+<li>le <strong>Championnat de France</strong>, avec plusieurs divisions hommes et femmes, et des championnats jeunes ;</li>
+<li>la <strong>Coupe de France</strong> ;</li>
+<li>les compétitions régionales et départementales, et de nombreux tournois ouverts à tous les niveaux.</li>
+</ul>
+<p>Programme, résultats et classements : tout est sur ce site, rubriques <a href="/calendar">Calendrier</a> et <a href="/competitions">Compétitions</a>. Pour suivre une journée en direct depuis le bord du bassin, installez <a href="https://app.kayak-polo.info/" target="_blank">KPI App</a> sur votre téléphone.</p>
+<h2>La France au plus haut niveau</h2>
+<p>Les meilleurs clubs français brillent dans les tournois internationaux et en Coupe d'Europe des clubs champions. Les équipes de France (hommes, femmes, moins de 21 ans) montent régulièrement sur les podiums des Championnats d'Europe, des Championnats du monde et des Jeux mondiaux, face aux grandes nations du kayak-polo : Allemagne, Pays-Bas, Grande-Bretagne, Italie, Espagne, Australie.</p>
+<p>Quelques titres : <strong>champions du monde</strong> en 2006 et 2010 et <strong>champions d'Europe</strong> en 1997, 1999 et 2011 chez les hommes ; champions du monde en 2006, 2010 et 2012 et champions d'Europe en 2001, 2007, 2009 et 2011 chez les moins de 21 ans.</p>
+<blockquote><p><strong>Rendez-vous en 2027 : les Championnats d'Europe se jouent en France</strong>, à Thury-Harcourt (Calvados), du 22 au 26 septembre 2027.</p></blockquote>
+<h2>Envie d'essayer ?</h2>
+<p>La plupart des clubs proposent des séances découverte, en piscine l'hiver et en extérieur aux beaux jours. Trouvez le club le plus proche de chez vous sur la <a href="/clubs">carte des clubs et équipes</a>.</p>`
+},
+/* ------------------------------------------------------------------ 2 */
+{
+id: 'calendrier-national', menu: 'Construction du calendrier national', level: 2, under: 'cna',
+title: 'Comment se construit le calendrier national', path: '/commission-nationale-dactivite-kayak-polo/calendrier-national', parent: 'Commission Nationale d\'Activité Kayak-Polo',
+oldTitle: 'Établissement du calendrier national 2023', oldPath: '/criteres-detablissement-du-calendrier-national-kayak-polo',
+audience: 'Clubs, organisateurs, CNA', status: 'Publié',
+seoTitle: 'Calendrier national du kayak-polo : les critères',
+seoDesc: 'Les critères et l\'ordre de priorité qu\'applique la CNA Kayak-Polo pour fixer les dates des compétitions nationales.',
+images: ['Pas d\'image nécessaire. Optionnel : capture de la page Calendrier du site, filtrée sur la saison.'],
+checks: [
+  'L\'ordre de priorité est celui de 2023 : le faire confirmer (ou mettre à jour) par le bureau CNA pour la saison 2027.',
+  'Les sections vides de l\'ancienne page (« critères non retenus », « problématiques rencontrées ») sont supprimées ; les remettre seulement quand elles ont un contenu.'
+],
+body: `<p>Chaque saison, la CNA Kayak-Polo fixe les dates des compétitions nationales. Le calendrier doit tenir dans un nombre limité de week-ends, sans pénaliser les joueurs qui jouent dans plusieurs catégories, ni les officiels, ni les clubs qui organisent. Cette page explique comment ces dates sont choisies.</p>
+<h2>Les critères prioritaires</h2>
+<p>Appliqués dans cet ordre (ordre de priorité de la saison 2023) :</p>
+<ol>
+<li><strong>Respecter les journées d'animation régionale.</strong></li>
+<li><strong>Respecter les compétitions internationales</strong> : Championnats du monde ICF et Jeux mondiaux, puis Championnats d'Europe, Championnat d'Europe des clubs et ECA Cup.</li>
+<li><strong>Respecter les tournois internationaux organisés en France</strong> : éviter qu'un tournoi international (TIP) tombe le même week-end que la N1H, la N2H, la N1D, la N3, la NEM, les U18 ou les U15.</li>
+<li>Placer les <strong>U18 et les U15 le même week-end</strong>.</li>
+<li>Éviter que la <strong>N1D et la N3</strong> tombent le même week-end.</li>
+<li>Éviter que la <strong>N1D et les U18</strong> tombent le même week-end.</li>
+<li>Éviter que la <strong>NEM et la N1</strong> tombent le même week-end.</li>
+<li>Éviter que la <strong>NEM et la N2</strong> tombent le même week-end.</li>
+</ol>
+<h2>Les critères secondaires</h2>
+<p>Appliqués quand les critères prioritaires laissent le choix :</p>
+<ul>
+<li>placer la N1D et l'Open dames le même week-end ;</li>
+<li>éviter que l'Open dames tombe le même week-end que les U15 ou les U18 ;</li>
+<li>éviter que la N1H tombe le même week-end que les U15 ou les U18.</li>
+</ul>
+<h2>Et les lieux ?</h2>
+<p>Les dates fixées, ce sont les <strong>clubs qui se portent candidats</strong> pour organiser une journée. Les responsables de compétition répartissent ensuite les journées en équilibrant les déplacements des équipes et en variant les lieux d'une saison à l'autre.</p>
+<h2>Où trouver le calendrier ?</h2>
+<p>Toutes les dates sont dans le <a href="/calendar">calendrier</a> du site. Sur la page de chaque compétition, le bouton <strong>S'abonner au calendrier</strong> ajoute ses journées à votre agenda (Google Agenda, Apple Calendrier, Outlook) et le tient à jour automatiquement.</p>
+<blockquote><p>L'ordre de priorité peut évoluer d'une saison à l'autre : chaque changement est décidé en bureau CNA et noté sur cette page, avec sa raison.</p></blockquote>`
+},
+/* ------------------------------------------------------------------ 3 */
+{
+id: 'classement-clubs', menu: 'Classement national des clubs', level: 2, under: 'cna',
+title: 'Classement national des clubs et rétributions', path: '/commission-nationale-dactivite-kayak-polo/classement-national-des-clubs', parent: 'Commission Nationale d\'Activité Kayak-Polo',
+oldTitle: 'Rétributions et classement national des clubs', oldPath: '/retributions-et-classement-national-des-clubs',
+audience: 'Clubs, bureau CNA', status: 'Publié',
+seoTitle: 'Classement national des clubs de kayak-polo',
+seoDesc: 'Comment les clubs gagnent des points au classement national du kayak-polo, et comment KPI prépare le calcul des rétributions.',
+images: ['Capture de l\'Administration : page Classement des clubs, onglet du détail d\'un club (lignes de points avec leur motif). À prendre une fois la saison 2026 validée.'],
+checks: [
+  'L\'ancienne page était une procédure interne (classeur Excel). Elle devient une page publique pour les clubs + une section courte pour le bureau : à valider.',
+  'La page Classement des clubs (profil 1) et le relevé des faits (Désignations) doivent être déployés en production avant publication.',
+  'Les numéros d\'articles (7.1 à 7.4, annexe 8) suivent les annexes 2026 : à vérifier avec le règlement 2027-2030.'
+],
+body: `<p>Chaque fin de saison, la CNA Kayak-Polo publie le <strong>classement national des clubs</strong>. Il valorise tout ce qu'un club apporte au kayak-polo : ses équipes, les compétitions qu'il organise, ses officiels et ses résultats. Les clubs les mieux classés reçoivent des <strong>rétributions</strong>.</p>
+<h2>Comment un club marque des points</h2>
+<p>Le barème est fixé chaque saison par l'article 7 des annexes au règlement sportif. Il compte quatre familles de points :</p>
+<table>
+<thead><tr><th>Famille</th><th>Ce qui rapporte des points</th></tr></thead>
+<tbody>
+<tr><td><strong>7.1 Participation</strong></td><td>Les équipes du club engagées en championnat et en Coupe de France (hommes, femmes, jeunes), et ses licenciés qui jouent dans ces équipes ou en équipe de France.</td></tr>
+<tr><td><strong>7.2 Organisation</strong></td><td>Les finales, journées nationales et formations d'arbitres organisées par le club.</td></tr>
+<tr><td><strong>7.3 Implication</strong></td><td>Les licenciés du club qui sont responsables de compétition, représentants CNA, juges arbitres, membres de la CNA, arbitres (selon leur niveau), officiels de table ou juges.</td></tr>
+<tr><td><strong>7.4 Résultats</strong></td><td>Le classement final des équipes du club dans chaque championnat et chaque Coupe de France.</td></tr>
+</tbody>
+</table>
+<p>Seuls les <strong>clubs</strong> marquent des points : les sélections régionales ou départementales n'en apportent pas à un club en propre. Une entente entre clubs rapporte des points à chacun des clubs de l'entente.</p>
+<h2>Un calcul transparent</h2>
+<p>Depuis la saison 2026, le classement est <strong>calculé dans KPI</strong> à partir des données des compétitions : équipes engagées, matchs joués, classements finaux, officiels désignés, arbitres et leurs qualifications. Ce que KPI ne connaît pas (sélections en équipe de France, membres de la CNA, formations) est complété à la main.</p>
+<p>Chaque point est <strong>justifié</strong> : on sait quel club l'a reçu, pour quelle rubrique, grâce à quelle équipe, quel licencié ou quelle journée. Le bureau CNA relit le calcul, le valide, puis la CNA publie les 40 premiers clubs.</p>
+<h2>Comment aider votre club</h2>
+<ul>
+<li>Les officiels et responsables doivent être <strong>désignés dans KPI avec leur numéro de licence</strong> : c'est leur club, figé au moment de la désignation, qui reçoit les points.</li>
+<li>Les arbitres doivent être <strong>affectés nommément</strong> aux matchs, pas seulement par le nom de leur équipe.</li>
+<li>Signalez à la CNA les ententes entre clubs dès leur engagement.</li>
+</ul>
+<h2>Rétributions</h2>
+<p>Les rétributions versées aux clubs (annexe 8 du règlement sportif : organisation de journées, officiels, arbitres non-joueurs…) sont calculées par la CNA. KPI prépare ce calcul avec un <strong>relevé des faits par club</strong> : nombre de journées organisées, d'officiels désignés, d'arbitres fournis, avec le détail de chaque fait. Les montants restent décidés par la CNA.</p>
+<h2>Pour le bureau CNA</h2>
+<ol>
+<li>Calculer <strong>pendant la saison</strong>, avant les changements de club des licenciés : KPI lit le club de chaque licencié à la date de référence choisie.</li>
+<li>Relire les annexes de la saison, puis, dans l'Administration (<strong>Opérations › Classement des clubs</strong>), copier le barème de la saison précédente et l'ajuster.</li>
+<li>Lancer le calcul, compléter les saisies manuelles, relire le détail club par club ; toute correction se fait par une ligne avec motif, jamais en modifiant un total.</li>
+<li>Faire valider en bureau CNA, puis publier : le PDF des 40 premiers clubs est généré automatiquement.</li>
+<li>Pour les rétributions, exporter le <strong>relevé des faits</strong> depuis la page Désignations.</li>
+</ol>
+<p>En cas de silence des annexes, c'est le texte des annexes qui prime ; les choix d'interprétation sont visibles dans le détail du calcul.</p>`
+},
+/* ------------------------------------------------------------------ 4 */
+{
+id: 'guides', menu: 'Guides KPI', level: 1, isNew: true,
+title: 'KPI : quel outil pour qui ?', path: '/guides-kpi', parent: '—', oldTitle: '(nouvelle page)', oldPath: '',
+audience: 'Tous les licenciés et officiels', status: 'Publié',
+seoTitle: 'KPI : le site, l\'appli et l\'Administration, rôle par rôle',
+seoDesc: 'Quel outil KPI utiliser selon votre rôle : supporter, joueur, responsable d\'équipe, table de marque, organisateur, responsable de compétition.',
+images: [
+  'Capture de la page de connexion de l\'Administration (identifiant, mot de passe, Continuer avec Google).',
+  'Capture de l\'accueil de l\'Administration avec le choix du contexte de travail (saison, compétitions).',
+  'Optionnel : capture de KPI App sur téléphone (accueil d\'un événement).'
+],
+checks: [
+  'Identifiant = numéro de licence pour la plupart des comptes : à confirmer.',
+  'Correspondance rôle ↔ profil tirée de la matrice des droits (DROITS_PAR_PROFIL.md) et des mandats générés par les Désignations.'
+],
+body: `<p>KPI, c'est <strong>une seule base</strong> pour toutes les compétitions de kayak-polo en France, et <strong>trois outils</strong> pour s'en servir. Chacun y trouve ce dont il a besoin, selon son rôle.</p>
+<h2>Trois outils</h2>
+<table>
+<thead><tr><th>Outil</th><th>Pour qui</th><th>Pour quoi faire</th></tr></thead>
+<tbody>
+<tr><td><strong><a href="/">Le site kayak-polo.info</a></strong></td><td>Tout le monde</td><td>Actualités, calendrier (avec abonnement à votre agenda), résultats et classements, historique, carte des clubs et équipes.</td></tr>
+<tr><td><strong><a href="https://app.kayak-polo.info/" target="_blank">KPI App</a></strong></td><td>Joueurs, coachs, supporters, au bord du bassin</td><td>Suivre un événement en direct : programme, scores, feuilles de match, progression, fiche de chaque équipe. Installable sur téléphone, consultable même avec une connexion faible.</td></tr>
+<tr><td><strong><a href="https://www.kayak-polo.info/admin2/" target="_blank">Administration KPI</a></strong></td><td>Responsables et officiels, avec un compte</td><td>Feuilles de présence, programme des matchs, saisie des scores, classements, documents PDF, désignations et rapports.</td></tr>
+</tbody>
+</table>
+<h2>Je suis…</h2>
+<table>
+<thead><tr><th>Rôle</th><th>Profil KPI</th><th>Ce que je fais</th><th>Mon guide</th></tr></thead>
+<tbody>
+<tr><td>Joueur, coach, supporter</td><td>Sans compte</td><td>Je suis les résultats et les classements.</td><td><a href="https://app.kayak-polo.info/" target="_blank">KPI App</a></td></tr>
+<tr><td>Responsable de club ou d'équipe</td><td>7</td><td>Je remplis les feuilles de présence de mes équipes.</td><td><a href="/guides-kpi/responsables-d-equipe">Feuilles de présence</a></td></tr>
+<tr><td>Table de marque</td><td>9</td><td>Je tiens la feuille de match en direct.</td><td><a href="/guides-kpi/table-de-marque">Table de marque</a></td></tr>
+<tr><td>Contrôle équipement</td><td>10</td><td>Je contrôle le matériel des équipes et leurs feuilles de présence.</td><td>Formation par le juge arbitre</td></tr>
+<tr><td>Responsable organisation (R1)</td><td>6</td><td>Je gère les matchs, les scores et les classements de ma journée.</td><td><a href="/guides-kpi/pc-competition">PC compétition</a></td></tr>
+<tr><td>Représentant CNA</td><td>5</td><td>Idem, et je remplis le bilan de journée.</td><td><a href="/responsables-de-competition/retro-planning">Rétro-planning</a></td></tr>
+<tr><td>Responsable de compétition (RC)</td><td>4</td><td>Je pilote ma compétition sur toute la saison.</td><td><a href="/responsables-de-competition">Espace RC</a></td></tr>
+</tbody>
+</table>
+<h2>Se connecter à l'Administration</h2>
+<ol>
+<li>Ouvrez <a href="https://www.kayak-polo.info/admin2/" target="_blank">www.kayak-polo.info/admin2</a>, ou le lien <strong>Administration</strong> en haut du site.</li>
+<li>Saisissez votre <strong>identifiant</strong> (en général votre numéro de licence) et votre mot de passe, ou choisissez <strong>Continuer avec Google</strong> si votre compte est lié à votre adresse Google.</li>
+<li>Si vous avez plusieurs rôles (on parle de <strong>mandats</strong>), choisissez celui avec lequel vous travaillez. Vous pouvez en changer à tout moment depuis le menu utilisateur.</li>
+<li>Sur l'accueil, choisissez votre <strong>contexte de travail</strong> : la saison et les compétitions (ou l'événement). Toutes les pages s'y adaptent.</li>
+</ol>
+<blockquote><p><strong>Première connexion ?</strong> Un tutoriel interactif se lance tout seul. Vous le retrouvez dans le menu utilisateur, <strong>Aide et tutoriels</strong>.</p></blockquote>
+<h2>Pas encore de compte ?</h2>
+<ul>
+<li>Les responsables d'équipe, responsables de compétition, R1 et représentants CNA <strong>désignés par la CNA</strong> reçoivent leur accès automatiquement pour la saison, à condition que leur adresse e-mail soit connue : vérifiez-la auprès de votre responsable de compétition.</li>
+<li>Sinon, utilisez le lien <strong>Demander un accès</strong> de la page de connexion.</li>
+<li>Mot de passe perdu : lien <strong>Mot de passe oublié ?</strong>. KPI peut aussi vous demander de choisir un nouveau mot de passe, par exemple en début de saison : suivez simplement l'écran.</li>
+</ul>`
+},
+/* ------------------------------------------------------------------ 5 */
+{
+id: 'responsables-equipe', menu: 'Responsables de club et d\'équipe', level: 2, under: 'guides',
+title: 'Responsable de club ou d\'équipe : vos feuilles de présence', path: '/guides-kpi/responsables-d-equipe', parent: 'KPI : quel outil pour qui ?',
+oldTitle: 'Manuel utilisateur KPI : Responsables de club ou d\'équipe', oldPath: '/manuel-utilisateur-kayak-polo-info-profils-7-responsables-de-club-ou-dequipe',
+audience: 'Responsables de club ou d\'équipe (profil 7)', status: 'Publié',
+seoTitle: 'Feuilles de présence KPI : le guide des responsables d\'équipe',
+seoDesc: 'Remplir et mettre à jour la feuille de présence de votre équipe dans KPI : délais, joueurs en règle, copie d\'une composition.',
+images: [
+  'Remplacer les trois captures de l\'ancien back-office (kpipage1/2/3.jpg) par trois captures de l\'Administration : 1) page Équipes avec le menu de la feuille de présence ouvert ; 2) feuille de présence d\'une équipe (numéros, statuts, bouton Copier depuis) ; 3) fenêtre Ajouter un joueur avec un message « non en règle ».',
+  'Flouter les noms et numéros de licence sur les captures, ou utiliser une équipe de démonstration.'
+],
+checks: [
+  'Délais : KPI verrouille les feuilles des compétitions nationales quand la 1re journée est à moins de 6 jours et les rouvre dans les 3 jours qui suivent la fin. L\'ancienne page disait « 7 jours avant » : aligner sur le règlement 2027-2030.',
+  'Montant de la pénalité pour modification tardive (10 € dans les annexes 2015) : à confirmer.',
+  'Nombre maximum de joueurs sur la feuille de présence (12 dans les annexes 2015) : à confirmer avant de le citer.'
+],
+body: `<p><strong>Aucun joueur ne peut jouer un match national s'il n'est pas inscrit sur la feuille de présence de son équipe dans KPI.</strong> La remplir prend cinq minutes, à condition de s'y prendre à temps. Voici comment.</p>
+<blockquote><p><strong>L'essentiel</strong></p><p>Feuille de présence à jour <strong>au plus tard 7 jours avant</strong> chaque journée de Championnat ou de Coupe de France. Ensuite, KPI la verrouille automatiquement, et seul le responsable de compétition peut encore la modifier, contre pénalité.</p></blockquote>
+<h2>Votre accès</h2>
+<p>Vous recevez chaque saison un accès <strong>Responsable club / équipe</strong> limité aux équipes de votre club, quand la CNA vous désigne comme responsable d'équipe. Votre responsable de compétition a besoin pour cela de votre nom, de votre numéro de licence et de votre adresse e-mail. Connexion : voir <a href="/guides-kpi">KPI : quel outil pour qui ?</a></p>
+<h2>Remplir la feuille de présence</h2>
+<ol>
+<li>Dans l'Administration, choisissez la <strong>saison</strong> et la <strong>compétition</strong> dans le contexte de travail. Chaque compétition a sa propre feuille de présence.</li>
+<li>Menu <strong>Équipes</strong> : sur la ligne de votre équipe, ouvrez la <strong>feuille de présence</strong>.</li>
+<li><strong>Gagnez du temps avec « Copier depuis »</strong> : reprenez la composition déjà saisie pour une autre compétition, par exemple de la Coupe de France vers le Championnat. Les joueurs qui ne sont pas en règle passent automatiquement au statut Inactif.</li>
+<li><strong>Ajouter un joueur</strong> : recherchez-le par son nom, son prénom ou son numéro de licence.</li>
+<li>Pour chacun, réglez le <strong>numéro</strong> (0 à 99) et le <strong>statut</strong> en cliquant directement dans le tableau.</li>
+</ol>
+<table>
+<thead><tr><th>Statut</th><th>Quand l'utiliser</th></tr></thead>
+<tbody>
+<tr><td>Joueur</td><td>Tout joueur susceptible de jouer au moins un match de la prochaine journée.</td></tr>
+<tr><td>Capitaine</td><td>Un par équipe.</td></tr>
+<tr><td>Entraîneur</td><td>Coach ou dirigeant qui accompagne l'équipe sans jouer.</td></tr>
+<tr><td>Arbitre</td><td>Arbitre qui accompagne l'équipe sans jouer.</td></tr>
+<tr><td>Inactif</td><td>Joueur absent pour une ou plusieurs journées : il reste dans la liste sans pouvoir être aligné.</td></tr>
+</tbody>
+</table>
+<p>N'oubliez pas les <strong>entraîneurs et arbitres non-joueurs</strong> : chaque équipe doit présenter au moins un arbitre qualifié, joueur ou non.</p>
+<h2>Qui peut être inscrit ?</h2>
+<p>En compétition nationale (Championnat et Coupe de France), KPI <strong>refuse</strong> un joueur qui n'a pas :</p>
+<ul>
+<li>une <strong>licence</strong> valide pour la saison en cours ;</li>
+<li>un <strong>certificat médical</strong> de compétition valide ;</li>
+<li>la <strong>pagaie couleur</strong> eau calme verte au minimum ;</li>
+<li>l'<strong>autorisation de surclassement</strong>, s'il joue dans une catégorie d'âge supérieure.</li>
+</ul>
+<p>En compétition régionale, ces contrôles donnent seulement une alerte (pagaie jaune au minimum, licence Carte 1 an Compétition).</p>
+<p>Un document manque ? Faites la démarche auprès de votre club et de la FFCK au moins trois semaines avant la journée, et prévenez votre responsable de compétition.</p>
+<h2>Le calendrier d'une journée</h2>
+<table>
+<thead><tr><th>Quand</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Jusqu'à J-7</td><td>Vous inscrivez et mettez à jour librement.</td></tr>
+<tr><td>Environ J-6</td><td>Verrouillage automatique (dans la nuit du samedi au dimanche précédent, pour une journée qui commence le samedi). Toute modification passe par le responsable de compétition, contre pénalité.</td></tr>
+<tr><td>Jour J</td><td>La composition de chaque match est tirée de la feuille de présence. À la table de marque, on peut seulement retirer un joueur, changer un numéro ou le capitaine.</td></tr>
+<tr><td>Après la journée</td><td>La feuille se rouvre automatiquement : ajustez-la avant la journée suivante.</td></tr>
+</tbody>
+</table>
+<p>Un joueur <strong>suspendu</strong> à la suite d'un cumul de cartons apparaît avec le statut <strong>Suspendu</strong> : il ne peut pas être aligné tant que sa suspension n'est pas purgée.</p>
+<h2>Et ensuite ?</h2>
+<ul>
+<li>Téléchargez la feuille de présence en PDF depuis sa page, pour la vérifier ou la partager avec l'équipe.</li>
+<li>Pendant la journée, suivez le programme et les résultats sur <a href="https://app.kayak-polo.info/" target="_blank">KPI App</a>.</li>
+<li>Seuls les programmes, résultats et classements publiés par le responsable de compétition sont officiels.</li>
+</ul>
+<p>Une difficulté ? Contactez votre responsable de compétition.</p>`
+},
+/* ------------------------------------------------------------------ 6 */
+{
+id: 'table-de-marque', menu: 'Table de marque', level: 2, under: 'guides',
+title: 'Table de marque : tenir la feuille de match', path: '/guides-kpi/table-de-marque', parent: 'KPI : quel outil pour qui ?',
+oldTitle: 'KPI - Feuille de marque', oldPath: '/kpi-feuille-de-marque',
+audience: 'Tables de marque (profil 9), R1', status: 'Publié',
+seoTitle: 'Table de marque : la feuille de match en direct dans KPI',
+seoDesc: 'Tenir la feuille de match de kayak-polo dans la console Scoring de KPI et sur papier : avant, pendant et après le match.',
+images: [
+  'Garder l\'exemple de feuille de marque papier (exemplefeuillematch.png), en pleine largeur.',
+  'Ajouter 2 captures de la console Scoring : 1) en match (chrono, score, listes des joueurs, boutons But et cartons) ; 2) la fenêtre « Clore le match » (score affiché / buts saisis, heure de fin, commentaires).',
+  'Ajouter le bas d\'une feuille de marque PDF imprimée montrant le QR code et l\'identifiant du match.'
+],
+checks: [
+  'La console Scoring est ouverte aux profils 1 à 6 et 9 depuis la PR #435 : confirmer qu\'elle est utilisée en compétition pour la saison 2027 (checklist de déploiement R1/R2), sinon garder la section « en ligne » en réserve.',
+  'Chrono de tir 60/40 et carton noir : formulation à valider avec le règlement 2027-2030 et le juge arbitre.',
+  'La feuille papier reste-t-elle le document signé ? (oui selon la spec de la console) À confirmer.'
+],
+body: `<p>La table de marque fait foi : <strong>score, buteurs, cartons et temps de jeu</strong> partent de là vers les classements, les statistiques et KPI App. Elle se tient <strong>en direct dans la console Scoring</strong> de l'Administration KPI, sur ordinateur ou tablette, et sur la <strong>feuille de marque papier</strong>, signée en fin de match.</p>
+<h2>Avant le match</h2>
+<ol>
+<li><strong>Ouvrez la console</strong> : dans l'Administration, menu <strong>Matchs</strong>, bouton Scoring du match. Plus rapide : scannez le <strong>QR code</strong> imprimé en bas à droite de la feuille de marque, au-dessus de l'identifiant du match.</li>
+<li><strong>Vérifiez</strong> la date, l'heure, le terrain, les deux équipes et les deux arbitres.</li>
+<li><strong>Renseignez les officiels</strong> : secrétaire, chronométreur, chronométreur de tir, juges de ligne.</li>
+<li><strong>Reportez les changements de composition</strong> annoncés par les coachs : retrait d'un joueur, numéro, capitaine. Seuls les joueurs inscrits sur la feuille de présence de l'équipe peuvent être ajoutés.</li>
+<li>Sur papier : heure, équipes, arbitres, noms des officiels de table (initiales pour les matchs suivants).</li>
+</ol>
+<p><img src="/media/content/2026/10/exemplefeuillematch.png" alt="Exemple de feuille de marque papier remplie" width="832" height="550"></p>
+<h2>Pendant le match</h2>
+<ol start="6">
+<li><strong>Coup d'envoi</strong> : lancez le chrono. Le match passe « En cours » dans KPI App et sur le site.</li>
+<li><strong>À chaque fait de jeu</strong>, enregistrez-le du côté de l'équipe concernée :
+<ul>
+<li><strong>but</strong> : le numéro du buteur ;</li>
+<li><strong>carton</strong> vert, jaune, rouge ou noir : le numéro du joueur et le <strong>motif</strong>, quelle que soit la couleur.</li>
+</ul>
+Le temps est pris sur le chrono ; corrigez-le si besoin pour qu'il corresponde au panneau d'affichage.</li>
+<li><strong>Pénalités et chrono de tir</strong> : la console les décompte et les affiche sous le score de chaque équipe.</li>
+<li><strong>Mi-temps et changement de période</strong> : quand le chrono est à 0:00, le bouton <strong>»</strong> passe à la période suivante. Vérifiez que le score correspond au panneau d'affichage et, sur papier, notez le score et tracez un trait.</li>
+</ol>
+<blockquote><p><strong>Pas le temps de noter les buteurs ?</strong> Le <strong>mode score seul</strong> (+1 / −1 par équipe) garde au moins le score à jour en direct. Les détails se complètent ensuite d'après la feuille papier.</p></blockquote>
+<h2>Fin du match</h2>
+<ol start="10">
+<li><strong>Vainqueur obligatoire</strong> : en match éliminatoire, il n'y a pas de match nul ; les prolongations départagent les équipes.</li>
+<li>Bouton <strong>Clore le match…</strong> : KPI compare le score affiché et les buts saisis, et propose de les aligner s'ils diffèrent. Indiquez l'heure de fin et les commentaires (réserves des capitaines, rapport de l'arbitre).</li>
+<li>Sur papier : heure de fin, score final, puis <strong>signatures</strong> des arbitres et des capitaines.</li>
+<li>Le <strong>verrouillage</strong> du match, qui rend le résultat définitif, est fait par le R1, le représentant CNA ou le responsable de compétition, après contrôle de la feuille.</li>
+</ol>
+<p>Une erreur sur un match clos et pas encore verrouillé ? <strong>Rouvrez-le</strong>, corrigez, puis <strong>clôturez-le à nouveau</strong>.</p>
+<h2>Les feuilles papier</h2>
+<ul>
+<li>Les feuilles de marque nominatives (équipes, joueurs, arbitres, QR code) s'impriment depuis <strong>Matchs › Actions › Feuilles de marque (PDF)</strong>.</li>
+<li>En secours : <a href="/FeuilleMatchVierge.pdf" target="_blank">feuille de marque vierge (PDF)</a>.</li>
+</ul>
+<p>Votre accès <strong>Table de marque</strong> vous est donné par le responsable de compétition ou le R1 de la journée.</p>`
+},
+/* ------------------------------------------------------------------ 7 */
+{
+id: 'pc-competition', menu: 'PC compétition', level: 2, under: 'guides',
+title: 'PC compétition : piloter une grande journée', path: '/guides-kpi/pc-competition', parent: 'KPI : quel outil pour qui ?',
+oldTitle: 'KPI - PC Compétition', oldPath: '/kpi-pc-competition',
+audience: 'R1, RC, opérateurs du PC', status: 'Publié',
+seoTitle: 'PC compétition : la méthode KPI pour les finales et tournois',
+seoDesc: 'Organiser le PC compétition d\'une finale ou d\'un tournoi avec KPI : impressions, temps clés, classements, enchaînement des phases.',
+images: [
+  'Capture de la page Classements : boutons Recalculer, Égalités, case Consolider la phase, Publier le classement.',
+  'Capture de la page Matchs avec des matchs cochés et le menu Actions ouvert (Affectation automatique, Verrouiller + Publier, Feuilles de marque).',
+  'Photo d\'un PC compétition (tableau des temps clés au mur) si la CNA en a une.'
+],
+checks: [
+  'Les QR codes (Documents › Événement) sont réservés aux profils 1–2 : demander au bureau de les imprimer avant l\'événement.',
+  'Changer le statut d\'une compétition en « Terminée » : profils 1 à 3 seulement.'
+],
+body: `<p>Finales de championnat ou de Coupe, tournois, compétitions internationales : le PC compétition vit des pics de stress. Une méthode rodée lors de championnats d'Europe et du monde, et des opérateurs qui connaissent KPI, permettent de garder la tête froide. La voici.</p>
+<h2>Avant l'événement</h2>
+<ul>
+<li><strong>Un compte par opérateur</strong>, avec le bon accès : R1 et responsables pour le PC, <strong>Table de marque</strong> pour chaque table qui saisit en direct.</li>
+<li><strong>Le matériel</strong> : ordinateurs, imprimante et papier en quantité, connexion internet et une solution de secours (partage 4G).</li>
+<li><strong>Le tableau des impressions</strong>, au mur : pour chaque document, combien d'exemplaires, pour qui et quand.</li>
+</ul>
+<table>
+<thead><tr><th>Document</th><th>Pour</th></tr></thead>
+<tbody>
+<tr><td>Feuilles de marque</td><td>Tables de marque</td></tr>
+<tr><td>Programme des matchs</td><td>Affichage, speaker, VIP</td></tr>
+<tr><td>Classements provisoires et progression</td><td>Affichage, speaker</td></tr>
+<tr><td>Classement final</td><td>Cérémonie protocolaire</td></tr>
+</tbody>
+</table>
+<p>Tous ces documents se génèrent en PDF depuis la page <strong>Documents</strong> de l'Administration ou les menus Actions des pages Matchs et Classements.</p>
+<blockquote><p><strong>Imprimez moins, affichez le QR code.</strong> Le public, les joueurs et les coachs suivent le programme, les scores et les classements en direct sur <a href="https://app.kayak-polo.info/" target="_blank">KPI App</a>. Affichez son QR code près du bassin et à l'entrée.</p></blockquote>
+<h2>Les temps clés</h2>
+<p>Pour chaque division, repérez sur le programme les <strong>derniers matchs de chaque phase</strong> et notez au tableau leur heure de fin prévue. À chaque temps clé, déroulez ces trois étapes :</p>
+<h3>1. Contrôler et verrouiller</h3>
+<ul>
+<li>Récupérez les feuilles de marque des matchs concernés. Si les tables saisissent en direct, le résultat est déjà dans KPI : comparez-le à la feuille papier signée.</li>
+<li>Contrôlez le score, les buteurs et les cartons, puis <strong>verrouillez</strong> les matchs (cadenas, ou Actions › Verrouiller + Publier). Idéalement, le contrôle est fait par un autre opérateur que la saisie.</li>
+<li>Vérifiez que tous les matchs précédents de la division sont verrouillés.</li>
+</ul>
+<h3>2. Classer</h3>
+<ul>
+<li>Page <strong>Classements</strong> : <strong>Recalculer</strong> avec les matchs verrouillés uniquement.</li>
+<li>Des équipes à égalité ? Le bouton <strong>Égalités</strong> donne le PDF « Justification du départage » : vérifiez-le.</li>
+<li>Tournoi : cochez <strong>Consolider la phase</strong> sur chaque poule terminée. Cela fige son classement.</li>
+<li><strong>Publier le classement</strong>, puis imprimez la progression pour l'affichage.</li>
+</ul>
+<h3>3. Lancer la phase suivante</h3>
+<ul>
+<li>Page <strong>Matchs</strong> : cochez les matchs de la phase suivante, puis <strong>Actions › Affectation automatique</strong>. Les équipes et arbitres sont placés d'après les codes des matchs ; un emplacement reste vide si la poule n'est pas consolidée ou si le match source n'est pas verrouillé.</li>
+<li>Vérifiez les arbitrages, puis <strong>Init. titulaires</strong> pour reprendre les compositions depuis les feuilles de présence.</li>
+<li>Générez les <strong>feuilles de marque</strong> des matchs cochés et le <strong>programme</strong> mis à jour, puis imprimez.</li>
+</ul>
+<h2>En cas d'urgence</h2>
+<ol>
+<li>Saisissez seulement le score, directement dans le tableau des matchs.</li>
+<li>Contrôlez-le (attention au sens du score) et verrouillez le match.</li>
+<li>Déroulez les étapes 2 et 3.</li>
+<li>Une fois la pression retombée, déverrouillez, saisissez le détail du match d'après la feuille, contrôlez et verrouillez à nouveau.</li>
+</ol>
+<h2>Les derniers matchs</h2>
+<ul>
+<li>Pas de stress : saisissez, contrôlez et verrouillez.</li>
+<li>Recalculez le classement ; vérifiez les égalités (championnat) et la cohérence du classement (compétition à élimination).</li>
+<li>Publiez le classement, puis faites passer la compétition au statut <strong>Terminée</strong> (responsable de compétition ou bureau CNA) : le classement devient définitif.</li>
+<li>Imprimez le classement final pour la cérémonie protocolaire.</li>
+</ul>
+<h2>Les bons réflexes</h2>
+<ul>
+<li>Recalculer, vérifier et publier <strong>souvent</strong> le classement.</li>
+<li>Faire contrôler chaque feuille par une deuxième personne avant de verrouiller.</li>
+<li>Garder toutes les feuilles papier signées : elles restent la référence en cas de réclamation.</li>
+</ul>`
+},
+/* ------------------------------------------------------------------ 8 */
+{
+id: 'rc', menu: 'Responsables de compétition', level: 1,
+title: 'Espace des responsables de compétition', path: '/responsables-de-competition', parent: '—',
+oldTitle: 'Responsables de compétition', oldPath: '/responsables-de-competition',
+audience: 'Responsables de compétition (profil 4), CNA', status: 'Publié',
+seoTitle: 'Responsables de compétition kayak-polo : la boîte à outils',
+seoDesc: 'Missions, rétro-planning, guides KPI, documents et modèles pour les responsables de compétition de la CNA Kayak-Polo.',
+images: [
+  'Les logos FFCK et CNA collés au titre du courrier peuvent être retirés : le site affiche déjà la charte.',
+  'Optionnel : une photo de réunion des chefs d\'équipe ou de PC compétition en tête de page.'
+],
+checks: [
+  'Les 5 modèles .docx / .xlsx sont encore hébergés par WordPress (/wordpress/wp-content/uploads/2021/03/) : les téléverser dans la Médiathèque puis remplacer les liens.',
+  'Le lien « Feuille de marque vierge » de l\'ancienne page (/admin/FeuilleMatchVierge.php) répond 404 : remplacé par /FeuilleMatchVierge.pdf.',
+  'Adresse de la CNA : l\'ancienne page donne deux variantes (cnkayak-polo@ffck.org et cn-kayak-polo@ffck.org). Garder la bonne.',
+  'Documents « Rôles des officiels » et « Trame réunion » datent de 2022 : à mettre à jour pour 2027 ?'
+],
+body: `<p>Tu es responsable de compétition, ou tu vas l'être ? Cette page rassemble tout ce qu'il te faut pour la saison : tes missions, le calendrier de travail, les guides KPI et les documents utiles.</p>
+<h2>Bienvenue, félicitations et merci !</h2>
+<p>Te voici nommé·e <strong>responsable de compétition</strong> (RC) par la Commission Nationale d'Activité Kayak-Polo, et membre de l'équipe de ses chargé·es de mission. Ton rôle : prendre en charge la division pour laquelle tu t'es engagé·e, de la première à la dernière journée. Concrètement :</p>
+<ul>
+<li>assurer la bonne gestion de ta compétition du début à la fin de la saison ;</li>
+<li>communiquer avec les responsables d'équipe et tous ceux qui font vivre la compétition : joueurs, R1, représentants CNA, arbitres ;</li>
+<li>faire le lien entre les équipes et la CNA.</li>
+</ul>
+<p>Tu n'es pas seul·e : tous les membres bénévoles de la CNA sont à ton écoute, et une adresse te sauvera toujours la mise : <a href="mailto:cnkayak-polo@ffck.org">cnkayak-polo@ffck.org</a> (elle change moins souvent que les membres de la CNA).</p>
+<p>Tes livres de chevet restent les <a href="https://www.ffck.org/kayak-polo/competitions/reglements/" target="_blank">règlements et annexes du kayak-polo</a>, la référence officielle.</p>
+<h2>Par où commencer ?</h2>
+<table>
+<thead><tr><th>Page</th><th>Pour…</th></tr></thead>
+<tbody>
+<tr><td><a href="/responsables-de-competition/missions">Missions et conseils</a></td><td>savoir ce que le règlement attend de toi, et ce que l'expérience a appris aux RC avant toi.</td></tr>
+<tr><td><a href="/responsables-de-competition/retro-planning">Rétro-planning de la saison</a></td><td>savoir quoi faire, et quand, de septembre à la finale.</td></tr>
+<tr><td><a href="/responsables-de-competition/preparer-une-journee">Préparer une journée dans KPI</a></td><td>feuilles de présence, contrôles, compositions et arbitres avant chaque journée.</td></tr>
+<tr><td><a href="/responsables-de-competition/programmer-un-tournoi">Programmer un tournoi</a></td><td>créer les matchs d'une coupe ou d'un tournoi et enchaîner les phases automatiquement.</td></tr>
+<tr><td><a href="/responsables-de-competition/designer-les-arbitres">Affecter les arbitres</a></td><td>désigner les arbitres de chaque match sans fausser les statistiques.</td></tr>
+<tr><td><a href="/guides-kpi/table-de-marque">Table de marque</a> et <a href="/guides-kpi/pc-competition">PC compétition</a></td><td>former tes tables de marque et tenir le PC d'une finale.</td></tr>
+</tbody>
+</table>
+<h2>Dans KPI, ce qui a changé</h2>
+<ul>
+<li><strong>Désignations</strong> : la CNA désigne les responsables d'équipe, R1, représentants CNA et juges arbitres dans KPI ; chacun reçoit automatiquement son accès pour la saison.</li>
+<li><strong>Rapports officiels</strong> : bilan de journée, rapport d'incident, rapport de jury d'appel et évaluation d'arbitrage se remplissent dans l'Administration (menu <strong>Rapports</strong>) et partent directement à leurs destinataires.</li>
+<li><strong>Suspensions</strong> : KPI détecte les cumuls de cartons, prévient le bureau CNA et les RC par e-mail et bloque le joueur suspendu sur la feuille de présence.</li>
+<li><strong>Feuille de match en direct</strong> : la console Scoring remplace les anciennes feuilles de marque en ligne.</li>
+</ul>
+<h2>Documents et modèles</h2>
+<ul>
+<li><a href="/media/content/2026/10/organisation-des-journees-roles-des-officiels-2022.pdf" target="_blank">Organisation d'une journée : rôles des officiels</a> (PDF, mise à jour 2022)</li>
+<li><a href="/media/content/2026/10/trame-reunion-debut-de-journee-2022.pdf" target="_blank">Trame de la réunion de début de journée</a> (PDF, mise à jour 2022)</li>
+<li><a href="/FeuilleMatchVierge.pdf" target="_blank">Feuille de marque vierge</a> (PDF)</li>
+<li><a href="https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/gestion_championnat_exemple.xlsx" target="_blank">Exemple de tableau de gestion de championnat</a> (.xlsx)</li>
+<li><a href="https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/modele-convocation-journee-.docx" target="_blank">Modèle de convocation à une journée</a> (.docx)</li>
+<li><a href="https://www.kayak-polo.info/wordpress/wp-content/uploads/2021/03/modele-feuille-emargement-reunion.docx" target="_blank">Modèle de feuille d'émargement de réunion</a> (.docx)</li>
+</ul>
+<p>Le <strong>rapport de journée</strong> et le <strong>procès-verbal d'infraction</strong> au format Word sont remplacés par le bilan de journée et le rapport d'incident de l'Administration. Chaque type de rapport y propose aussi un PDF vierge, à remplir à la main.</p>
+<p>Encore un grand merci pour ton engagement dans ton sport passion !<br>Les membres de la CNA Kayak-Polo</p>`
+},
+/* ------------------------------------------------------------------ 9 */
+{
+id: 'missions', menu: 'Missions et conseils', level: 2, under: 'rc',
+title: 'Être responsable de compétition : missions et conseils', path: '/responsables-de-competition/missions', parent: 'Espace des responsables de compétition',
+oldTitle: 'Être responsable de compétition N1D (ou autre division)', oldPath: '/responsables-de-competition/etre-responsable-de-competition-n1d-ou-autre-division',
+audience: 'Responsables de compétition', status: 'Publié',
+seoTitle: 'Responsable de compétition : missions, valeurs et conseils',
+seoDesc: 'Les missions d\'un responsable de compétition de kayak-polo selon le règlement, et les conseils de ceux qui l\'ont fait avant vous.',
+images: [
+  'Le logo CNA en tête n\'est plus utile (charte du site).',
+  'L\'image « poneys » (clin d\'œil de fin) est gardée avec un texte alternatif ; à retirer si le ton ne convient plus.'
+],
+checks: [
+  'Article RP KAP 6.1.2 cité d\'après le règlement en vigueur en 2023 : vérifier son numéro et son texte dans le règlement 2027-2030.',
+  'Le paragraphe sur la N1D (ex N1F) est généralisé : demander l\'accord de Claire Moal, autrice des conseils, et garder son nom.'
+],
+body: `<p>Ce que le règlement attend d'un responsable de compétition, comment KPI t'aide à le faire, et les conseils de ceux qui ont tenu une division avant toi. Ces conseils, nés de plusieurs saisons à la tête de la N1D, valent pour toutes les divisions : adapte-les à la tienne. Merci à Claire Moal de les avoir partagés.</p>
+<h2>Ce que dit le règlement</h2>
+<blockquote>
+<p><strong>Article RP KAP 6.1.2 – Responsable de championnat</strong></p>
+<p><em>Le responsable de championnat est chargé de gérer un championnat, sur la saison, une phase ou une journée de compétition, et notamment de : définir les matchs ; gérer les résultats ; affecter l'arbitrage (avant la journée ; sur site, cela relève des fonctions du délégué CNA ou du juge arbitre) ; suivre les cartons ; vérifier les licences et les identités des joueurs ; organiser si nécessaire une réunion des équipes avant le début des journées de compétition, ou fournir les informations nécessaires à la tenue de celle-ci ; gérer et publier le calendrier, les informations des structures engagées et du public ; valider et publier les feuilles de marque informatisées, résultats et classements sur KPI dans les délais fixés annuellement par la Commission Nationale.</em></p>
+<p><em>Les responsables de poule ou de zone dépendent des responsables de compétition. Le responsable de compétition est un chargé de mission de la Commission Nationale. Il peut déléguer ses activités à une personne ressource, identifiée au plus tard une semaine avant la journée de compétition.</em></p>
+</blockquote>
+<h2>Où le faire dans KPI</h2>
+<table>
+<thead><tr><th>Mission</th><th>Dans l'Administration</th></tr></thead>
+<tbody>
+<tr><td>Définir les matchs</td><td>Journées/Phases, puis Matchs</td></tr>
+<tr><td>Gérer les résultats</td><td>Matchs (contrôle et verrouillage), Classements (calcul et publication)</td></tr>
+<tr><td>Affecter l'arbitrage</td><td>Matchs (arbitres nommément désignés) — voir <a href="/responsables-de-competition/designer-les-arbitres">Affecter les arbitres</a></td></tr>
+<tr><td>Suivre les cartons</td><td>Documents › Contrôle › Fiche de suivi des cartons ; les suspensions sont détectées et notifiées automatiquement</td></tr>
+<tr><td>Vérifier licences et identités</td><td>Documents › Contrôle › Contrôle feuilles de présence et Présence par catégorie</td></tr>
+<tr><td>Réunion des équipes</td><td><a href="/media/content/2026/10/trame-reunion-debut-de-journee-2022.pdf" target="_blank">Trame de réunion</a></td></tr>
+<tr><td>Publier le calendrier</td><td>Journées/Phases (publication) : les journées apparaissent sur le site et dans les agendas abonnés</td></tr>
+<tr><td>Valider et publier résultats et classements</td><td>Matchs (Verrouiller + Publier), Classements (Publier le classement)</td></tr>
+</tbody>
+</table>
+<p>Tu délègues une partie du travail à une personne ressource ? Signale-la à la CNA au moins une semaine avant la journée, pour qu'elle reçoive les accès nécessaires.</p>
+<h2>L'état d'esprit</h2>
+<p>Les équipes font de gros efforts, notamment financiers, pour participer aux championnats nationaux. La rigueur est indispensable : sans elle, le championnat ne serait pas ce qu'il est, et un procès-verbal doit être dressé quand il le faut. Mais le PV n'est pas le moyen de remettre une équipe dans le droit chemin : commence par expliquer. Et rassure-toi, ce n'est pas toi qui décides des suites d'un PV.</p>
+<p>Dans les divisions à petit effectif, comme la N1D, chaque équipe compte : la cohésion y est forte, et un vrai respect s'est construit entre officiels, dirigeants et joueuses. Entretiens ce lien. Reste à l'écoute des difficultés des équipes, même quand tu ne peux pas tout régler : tu as peut-être un contact ou une ressource qu'elles ne connaissent pas.</p>
+<p>À tout problème, il y a une solution.</p>
+<p><strong>Disponibilité · communication positive · rigueur · clarté · simplicité · s'entourer · partager · faire des choix</strong></p>
+<h2>Les conseils</h2>
+<ul>
+<li><strong>Peu de réponses à tes e-mails ?</strong> C'est normal, ne t'en frustre pas. Relance par téléphone ou par messagerie : les moins de 25 ans répondent souvent plus vite sur les réseaux sociaux.</li>
+<li><strong>Sur place, tu n'es pas décisionnaire</strong> : ce sont les officiels (représentant CNA, juge arbitre) qui ont la main. Rappelle-le aux équipes.</li>
+<li><strong>Refuse les changements d'arbitrage le jour J</strong>, sauf absence : les équipes doivent être rigoureuses sur leurs compositions et leur communication.</li>
+<li><strong>Sois toi-même rigoureux·se</strong> : si tu modifies le programme ou l'arbitrage, préviens les équipes rapidement. KPI App et le site affichent le nouveau programme dès sa publication.</li>
+<li><strong>Une équipe sans arbitre ?</strong> Tu ne peux pas la remplacer avant la réunion des chefs d'équipe, mais rien n'empêche de préparer un programme de remplacement et de l'imprimer à l'avance. Rappelle qu'une équipe sans arbitre fournit tables de marque et juges de ligne.</li>
+<li><strong>Fais connaître KPI</strong> : KPI App pour suivre les matchs, et les actualités du site pour les formations d'arbitres et les compétitions.</li>
+</ul>
+<h2>Amuse-toi bien, et bon courage !</h2>
+<p>Et n'oublie pas le principe de base :</p>
+<p><img src="/media/content/2026/10/poneys.jpg" alt="Le principe de base, illustré par des poneys" width="367" height="295"></p>
+<hr>
+<p>Voir aussi : <a href="/responsables-de-competition/retro-planning">Rétro-planning de la saison</a> · <a href="/responsables-de-competition/preparer-une-journee">Préparer une journée dans KPI</a> · <a href="/responsables-de-competition">Espace des responsables de compétition</a></p>`
+},
+/* ------------------------------------------------------------------ 10 */
+{
+id: 'retro-planning', menu: 'Rétro-planning de la saison', level: 2, under: 'rc',
+title: 'Rétro-planning de la saison', path: '/responsables-de-competition/retro-planning', parent: 'Espace des responsables de compétition',
+oldTitle: 'Trame globale de la saison (rétro-planning)', oldPath: '/trame-globale-de-la-saison-retro-planning',
+audience: 'Responsables de compétition', status: 'Publié',
+seoTitle: 'Rétro-planning d\'une saison de championnat de kayak-polo',
+seoDesc: 'De septembre à la finale : les étapes et les délais d\'un responsable de compétition de kayak-polo, avec les outils KPI.',
+images: ['Pas de capture nécessaire. Optionnel : une frise de la saison (septembre → finale) dessinée aux couleurs de la charte.'],
+checks: [
+  'Délais de publication du programme (3 semaines, 1 mois pour les finales, idéalement 6 semaines) : repris de l\'ancienne page, à confirmer avec les annexes 2027.',
+  'Les noms de personnes de l\'ancienne page (Brice, Laurent, Eric) sont remplacés par « le bureau CNA ».',
+  'Inscriptions aux formations d\'arbitre : vérifier qu\'elles passent bien par les formulaires d\'inscription du site.'
+],
+body: `<p>De la rentrée à la finale, voici quoi faire et quand. Les délais sont des repères : adapte-les à ta division.</p>
+<h2>Septembre – octobre : lancer la saison</h2>
+<h3>Premier contact avec les équipes de la saison passée</h3>
+<ul>
+<li>Qui s'inscrit, qui ne s'inscrit pas ? Un problème d'effectif ? Une équipe qui cherche des joueurs ?
+<ul>
+<li>Rappelle qu'une équipe peut se construire de façon souple (entente entre clubs, comité départemental ou régional).</li>
+<li>Rappelle que ce sont les clubs, comités départementaux ou régionaux qui inscrivent les équipes.</li>
+</ul></li>
+<li>Demande le <strong>nom, le numéro de licence, l'e-mail et le téléphone</strong> de chaque responsable d'équipe, et transmets-les à la CNA : désignés dans KPI, ils reçoivent automatiquement leur accès aux feuilles de présence. Crée ta liste de diffusion de la saison.</li>
+<li>Annonce les <strong>formations d'arbitre national</strong> (généralement des week-ends entre septembre et février), avec le lien vers leur formulaire d'inscription sur le site. Rappelle l'obligation d'avoir au moins un·e arbitre par équipe.</li>
+</ul>
+<h3>Se coordonner avec les autres responsables de championnat</h3>
+<ul>
+<li>Accordez-vous sur les lieux. L'idéal : deux journées sur quatre (finales comprises) partagées avec une autre division. Les équipes apprécient.</li>
+</ul>
+<h3>Définir les lieux</h3>
+<ul>
+<li>Ce sont les clubs qui se portent candidats pour organiser : bâtis l'organisation à partir de leurs demandes, et n'hésite pas à motiver ceux qui hésitent.</li>
+<li>Équilibre les déplacements entre les équipes.</li>
+<li>Varie les lieux d'une saison à l'autre, pour que ce ne soient pas toujours les mêmes clubs qui organisent.</li>
+<li>Cherche une piscine pour la journée de février ou mars : moins de risque d'annulation à cause du froid.</li>
+<li>Quand tout est fixé, crée ou complète les journées dans KPI (<strong>Journées/Phases</strong>) et publie-les.</li>
+</ul>
+<h2>Novembre – décembre : annoncer les dates</h2>
+<ul>
+<li>Envoie au moins les <strong>dates</strong> aux équipes, même si tous les lieux ne sont pas fixés : elles pourront réserver trains et avions.</li>
+<li>Donne-leur le lien <strong>S'abonner au calendrier</strong> de la page de ta compétition sur le site : les journées s'ajoutent à leur agenda et se mettent à jour toutes seules.</li>
+<li>Relance l'information sur les formations d'arbitre.</li>
+</ul>
+<h2>Janvier : programmer</h2>
+<ul>
+<li>En N1D, ne programme pas avant : il y a toujours des désistements ou des inscriptions tardives.</li>
+<li>Le programme doit être publié dans KPI <strong>au moins 3 semaines avant</strong> chaque journée (1 mois pour les finales). L'idéal : 6 semaines, pour que les clubs réservent leur hébergement sereinement.</li>
+</ul>
+<h2>Avant chaque journée</h2>
+<table>
+<thead><tr><th>Quand</th><th>Quoi</th></tr></thead>
+<tbody>
+<tr><td>6 à 4 semaines avant</td><td>Demande au club organisateur l'invitation de l'événement (fournis le modèle) et le nom du <strong>R1</strong>.</td></tr>
+<tr><td>6 à 4 semaines avant</td><td>Trouve le <strong>représentant CNA</strong> et le <strong>juge arbitre</strong> (diplôme d'arbitre obligatoire), si possible hors du club organisateur pour éviter les conflits d'intérêts en jury d'appel. La CNA les désigne dans KPI : ils reçoivent leur accès et leurs missions. Personne en vue ? Appelle un membre de la CNA.</td></tr>
+<tr><td>4 semaines avant</td><td>E-mail aux équipes : invitation, heure de la réunion des chefs d'équipe, feuilles de présence à jour 7 jours avant, rappel aux arbitres de s'entraîner et de relire le règlement.</td></tr>
+<tr><td>3 semaines avant</td><td>Dernier délai pour signaler un document manquant (certificat médical, surclassement, pagaie couleur) qui bloquerait l'inscription d'un joueur. Seul le bureau CNA peut débloquer un cas, et seulement si la demande a été faite à temps.</td></tr>
+<tr><td>7 jours avant</td><td>Affecte les <strong>arbitres nommément</strong> d'après les feuilles de présence ; un nom grisé en italique n'est pas reconnu par KPI. Une équipe sans arbitre national ? Contacte-la pour anticiper.</td></tr>
+<tr><td>7 jours avant</td><td>Vois avec le R1 qui imprime les feuilles de marque, et vérifie que les tables de marque ont leur accès pour saisir les matchs en direct.</td></tr>
+</tbody>
+</table>
+<p>Le détail dans KPI : <a href="/responsables-de-competition/preparer-une-journee">Préparer une journée dans KPI</a>.</p>
+<h2>Le jour J</h2>
+<ul>
+<li><strong>Réunion des chefs d'équipe</strong> 1 heure avant le premier match (1 h 30 pour les finales). Commence à l'heure, même s'il manque du monde :
+<ul>
+<li>informations générales : horaires, affichage, respect du règlement, présentation des officiels, représentant des équipes en cas de jury d'appel ;</li>
+<li>informations sur le site (par le R1) ;</li>
+<li>arbitrage et tuteurs des arbitres stagiaires (représentant CNA et juge arbitre).</li>
+</ul></li>
+<li>Pendant la compétition, tu n'as normalement rien à faire. Si tu joues aussi, dis-le à la réunion, mais reste disponible pendant tes temps libres : les équipes se sentent prises en considération.</li>
+<li>Le <strong>contrôle du matériel</strong> se fait dans l'Administration par les contrôleurs désignés ; les évaluations d'arbitrage et rapports d'incident aussi (menu <strong>Rapports</strong>, avec un PDF vierge en secours).</li>
+<li>En fin de journée : vérifie que tous les scores sont saisis, que les matchs sont verrouillés, recalcule le classement et publie-le.</li>
+</ul>
+<h2>Après chaque journée</h2>
+<ul>
+<li>Le <strong>représentant CNA</strong> remplit le <strong>bilan de journée</strong> dans KPI dans les 3 jours ; il t'est envoyé automatiquement.</li>
+<li>Scanne les feuilles de match papier et envoie-les à la CNA par e-mail. Garde les originaux pour les remettre à la CNA au week-end des finales.</li>
+</ul>`
+},
+/* ------------------------------------------------------------------ 11 */
+{
+id: 'preparer-journee', menu: 'Préparer une journée dans KPI', level: 2, under: 'rc',
+title: 'Préparer une journée de championnat dans KPI', path: '/responsables-de-competition/preparer-une-journee', parent: 'Espace des responsables de compétition',
+oldTitle: 'Responsable de compétition : KPI est ton ami', oldPath: '/guide-du-responsable-de-competitions',
+audience: 'Responsables de compétition', status: 'Publié',
+seoTitle: 'Préparer une journée de kayak-polo dans KPI',
+seoDesc: 'Feuilles de présence, contrôles, compositions des matchs et arbitres : la préparation d\'une journée nationale dans KPI, étape par étape.',
+images: [
+  'Supprimer l\'icône « éclair » de l\'ancien back-office (image hébergée chez Google, souvent cassée) et la petite image equipea.jpg.',
+  'Captures à ajouter : 1) page Documents, section Contrôle ; 2) fenêtre « Init. titulaires » de la page Matchs (périmètre compétition / journée / équipe) ; 3) barre de contrôle de planification (bouclier) avec le compteur d\'arbitrages.'
+],
+checks: [
+  'Le surclassement se contrôle maintenant aussi avec l\'export Statistiques › Surclassements (mai 2026) : vérifier que c\'est la méthode attendue par la CNA.',
+  'Pénalité de 10 € par modification après verrouillage : montant des annexes 2015, à confirmer.'
+],
+body: `<p>Avant chaque journée du Championnat ou de la Coupe de France, quatre étapes : les feuilles de présence, les contrôles, les compositions des matchs et les arbitres. KPI fait le gros du travail, à condition de suivre l'ordre.</p>
+<h2>1. Les feuilles de présence</h2>
+<p>Les <strong>responsables d'équipe</strong> les remplissent eux-mêmes. En début de saison, transmets à la CNA la liste des responsables de tes équipes (équipe, nom, prénom, numéro de licence, e-mail) : désignés dans KPI, ils reçoivent automatiquement leur accès pour la saison. Leur guide : <a href="/guides-kpi/responsables-d-equipe">Responsable de club ou d'équipe : vos feuilles de présence</a>.</p>
+<ul>
+<li>Seuls les joueurs <strong>en règle</strong> peuvent être inscrits : licence de la saison, certificat médical de compétition, pagaie couleur verte au minimum, surclassement validé si besoin.</li>
+<li>Chaque équipe inscrit tous les joueurs susceptibles de jouer au moins un match de la journée, et ses arbitres et entraîneurs non-joueurs. Un joueur absent passe en <strong>Inactif</strong> sans être supprimé.</li>
+</ul>
+<h2>2. Le verrouillage automatique</h2>
+<p>KPI <strong>verrouille</strong> les feuilles de présence des compétitions nationales environ 6 jours avant la journée (dans la nuit du samedi au dimanche précédent pour une journée le samedi), et les <strong>rouvre</strong> automatiquement après la journée.</p>
+<p>Une fois verrouillées, toi seul peux encore les modifier, sous ta responsabilité, et après paiement par l'équipe de la pénalité prévue par les annexes (10 € par modification).</p>
+<h2>3. Les contrôles</h2>
+<p>Page <strong>Documents</strong>, section <strong>Contrôle</strong> :</p>
+<ul>
+<li><strong>Contrôle feuilles de présence</strong> : licences, certificats et pagaies de tous les joueurs ;</li>
+<li><strong>Présence par catégorie</strong> : compare les joueurs surclassés avec le tableau des surclassements validés (aussi disponible dans <strong>Statistiques › Surclassements</strong>) ;</li>
+<li><strong>Fiche de suivi des cartons</strong> : cumuls de la saison. Les joueurs suspendus sont déjà bloqués par KPI.</li>
+</ul>
+<p>Vérifie aussi que chaque équipe présente <strong>au moins un arbitre</strong> qualifié, joueur ou non, sauf dérogation validée.</p>
+<h2>4. Les compositions des matchs</h2>
+<ul>
+<li>Page <strong>Matchs</strong>, bouton <strong>Init. titulaires</strong> : choisis le périmètre (toute la compétition, une journée ou une équipe). KPI recopie les feuilles de présence dans les compositions de chaque match non verrouillé.</li>
+<li>Une feuille de présence modifiée après coup (pénalité payée) ? Relance <strong>Init. titulaires</strong> pour cette équipe.</li>
+<li>À refaire <strong>avant chaque journée</strong> : les feuilles se rouvrent après chaque journée et les équipes les ajustent.</li>
+</ul>
+<h2>5. Les arbitres</h2>
+<ul>
+<li>Affecte <strong>nommément</strong> l'arbitre principal et l'arbitre secondaire de chaque match, parmi les arbitres qualifiés des équipes prévues. Mode d'emploi : <a href="/responsables-de-competition/designer-les-arbitres">Affecter les arbitres</a>.</li>
+<li>Affecte les <strong>arbitres stagiaires</strong> qui doivent être évalués, en accord avec le <strong>juge arbitre</strong>, qui supervisera l'évaluation.</li>
+<li>Le bouton <strong>Contrôle de planification</strong> (bouclier) de la page Matchs signale les conflits d'horaires et les temps de repos trop courts, pour les équipes comme pour les arbitres, et compte les arbitrages de chacun.</li>
+</ul>
+<h2>Le jour de la journée</h2>
+<ul>
+<li>Les feuilles de présence ne peuvent plus être modifiées.</li>
+<li>Seuls les joueurs inscrits sur la feuille de présence peuvent figurer sur une feuille de match.</li>
+<li>À la table de marque, on peut seulement retirer un joueur, changer un numéro ou le capitaine.</li>
+</ul>
+<hr>
+<p>Voir aussi : <a href="/guides-kpi/table-de-marque">Table de marque</a> · <a href="/guides-kpi/pc-competition">PC compétition</a> · <a href="/responsables-de-competition/retro-planning">Rétro-planning de la saison</a></p>`
+},
+/* ------------------------------------------------------------------ 12 */
+{
+id: 'tournoi', menu: 'Programmer un tournoi', level: 2, under: 'rc',
+title: 'Coupe ou tournoi : programmer et enchaîner les phases', path: '/responsables-de-competition/programmer-un-tournoi', parent: 'Espace des responsables de compétition',
+oldTitle: 'Coupe / Tournoi : Gestion des matchs', oldPath: '/coupe-tournoi-creer-les-matchs',
+audience: 'Responsables de compétition, R1', status: 'Publié',
+seoTitle: 'Programmer une coupe ou un tournoi de kayak-polo dans KPI',
+seoDesc: 'Créer les matchs d\'une coupe ou d\'un tournoi, coder les affectations et enchaîner les phases automatiquement dans KPI.',
+images: [
+  'Captures à ajouter : 1) fenêtre d\'ajout d\'un match avec un codage [2A-3C/V125-P98] ; 2) vue Schéma de la page Journées/Phases d\'un tournoi ; 3) menu Actions de la page Matchs ouvert sur « Affectation automatique ».'
+],
+checks: [
+  'Intervalle par défaut entre deux matchs (40 min dans l\'ancien back-office) : vérifier la valeur dans l\'Administration avant de la citer.',
+  'Séparateurs du codage : la spec app4 écrit [T1-T2-ARB1-ARB2] (tirets seuls), l\'ancienne page [T1-T3/T2-T12]. Les deux semblent acceptés : à tester.'
+],
+body: `<p>Dans une coupe ou un tournoi, les équipes du tour suivant dépendent des résultats du tour précédent. Plutôt que de les placer à la main, on <strong>code</strong> chaque match ; KPI place les équipes et les arbitres au bon moment. Voici la méthode.</p>
+<h2>1. Préparer les équipes et les phases</h2>
+<ul>
+<li>Page <strong>Équipes</strong> : ajoute toutes les équipes et numérote-les dans la colonne <strong>Tirage</strong> (par exemple 1, 2, 3 pour la poule A ; 4, 5, 6 pour la poule B).</li>
+<li>Page <strong>Journées/Phases</strong> : crée les phases (poules, quarts, demies, finales), de type <strong>classement</strong> ou <strong>élimination</strong>. La vue <strong>Schéma</strong> montre l'enchaînement des phases.</li>
+</ul>
+<h2>2. Créer les matchs</h2>
+<p>Page <strong>Matchs</strong>, bouton d'ajout. Pour chaque match :</p>
+<ul>
+<li>choisis la <strong>phase</strong> ;</li>
+<li>écris le <strong>codage</strong> dans l'intitulé (voir ci-dessous) ;</li>
+<li>renseigne le numéro, la date, l'heure et le terrain ;</li>
+<li>indique les équipes et les arbitres s'ils sont déjà connus (ils seront remplacés par l'affectation automatique si le codage les prévoit).</li>
+</ul>
+<p><strong>Enregistrer et ajouter</strong> rouvre le formulaire prérempli pour le match suivant : numéro, heure (selon l'intervalle choisi), terrain.</p>
+<h2>3. Le codage des matchs</h2>
+<p>Entre crochets, en majuscules : <strong>[équipe A - équipe B / arbitre principal - arbitre secondaire]</strong>. Deux, trois ou quatre parties, séparées par « / » ou « - ». Les minuscules et les espaces sont ignorés.</p>
+<table>
+<thead><tr><th>Code</th><th>Signifie</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td>T + numéro</td><td>Équipe de ce numéro de tirage</td><td>T4</td></tr>
+<tr><td>rang + poule</td><td>Équipe classée à ce rang dans cette poule</td><td>1A, 2MB</td></tr>
+<tr><td>V ou W + n° de match</td><td>Vainqueur de ce match</td><td>V125</td></tr>
+<tr><td>P ou L + n° de match</td><td>Perdant de ce match</td><td>P98</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[T1-T3/T2-T12]</strong> : équipe 1 contre équipe 3, arbitrées par l'équipe 2 (principal) et l'équipe 12 (secondaire).</li>
+<li><strong>[2A-3C/V125-P98]</strong> : 2e de la poule A contre 3e de la poule C, arbitrées par le vainqueur du match 125 et le perdant du match 98.</li>
+<li><strong>[1A-1B/-2C]</strong> : l'arbitre principal est déjà désigné (un arbitre international pour une finale, par exemple) : laisse sa partie vide, mais garde les séparateurs.</li>
+</ul>
+<blockquote><p><strong>KPI n'affecte jamais depuis un résultat provisoire.</strong> Un vainqueur ou un perdant n'est placé que si son match est <strong>verrouillé</strong> ; un rang de poule seulement si la poule est <strong>consolidée</strong>. Sinon, l'emplacement reste vide et KPI te le signale.</p></blockquote>
+<h2>4. Lancer le premier tour</h2>
+<ol>
+<li>Page <strong>Matchs</strong> : coche tous les matchs du premier tour.</li>
+<li><strong>Actions › Affectation automatique</strong>.</li>
+<li><strong>Init. titulaires</strong> pour remplir les compositions depuis les feuilles de présence.</li>
+<li><strong>Actions › Feuilles de marque (PDF)</strong>, puis imprime.</li>
+</ol>
+<h2>5. Après le dernier match de chaque poule ou phase</h2>
+<ol>
+<li><strong>Verrouille</strong> chaque match terminé, après contrôle de sa feuille.</li>
+<li>Page <strong>Classements</strong> : <strong>Recalculer</strong> ; s'il y a des égalités, vérifie le PDF « Justification du départage » (bouton <strong>Égalités</strong>) ; puis coche <strong>Consolider la phase</strong>.</li>
+<li>Page <strong>Matchs</strong> : coche les matchs de la phase suivante, <strong>Actions › Affectation automatique</strong>, puis <strong>Init. titulaires</strong> et les feuilles de marque.</li>
+</ol>
+<p>Une erreur de codage ? Corrige l'intitulé et relance l'affectation : les arbitres désignés nommément ne sont pas touchés. <strong>Actions › Annuler l'affectation</strong> vide les équipes et arbitres des matchs cochés.</p>
+<p>Pour montrer au public la suite du tournoi avant la fin d'une phase, recalcule le classement en incluant les matchs non verrouillés, puis publie-le. Recalcule ensuite sur les seuls matchs verrouillés avant de consolider.</p>
+<h2>Outils utiles</h2>
+<ul>
+<li><strong>Contrôle de planification</strong> (bouclier) : conflits d'horaires et temps de repos des équipes et des arbitres.</li>
+<li><strong>Vue Terrains</strong> : la grille des matchs par terrain et par jour.</li>
+<li>Actions en masse : changer de phase, dupliquer, publier, verrouiller ; renuméroter, changer la date ou décaler les heures (bureau CNA).</li>
+</ul>`
+},
+/* ------------------------------------------------------------------ 13 */
+{
+id: 'arbitres', menu: 'Affecter les arbitres', level: 2, under: 'rc',
+title: 'Affecter les arbitres d\'un match', path: '/responsables-de-competition/designer-les-arbitres', parent: 'Espace des responsables de compétition',
+oldTitle: 'KPI - Sélection des arbitres', oldPath: '/english-kpi-selection-des-arbitres',
+audience: 'Responsables de compétition, R1', status: 'Publié',
+seoTitle: 'Affecter les arbitres d\'un match de kayak-polo dans KPI',
+seoDesc: 'Désigner nommément les arbitres de chaque match dans KPI, corriger un arbitre non reconnu et choisir l\'équipe qui l\'accompagne.',
+images: [
+  'Les 6 captures actuelles (selection-arbitre.png, pb-arbitre1/1b/2/2b.png, arbitres-equipes.png) montrent l\'ancien back-office : les remplacer par des captures de la page Matchs de l\'Administration.',
+  'Captures à prendre : 1) liste de suggestions groupée (Équipes, Joueurs, Pool arbitres, Autres arbitres) ; 2) un arbitre grisé en italique dans le tableau ; 3) un arbitre avec son club entre parenthèses ; 4) sélecteur d\'équipe sous l\'arbitre dans la fenêtre du match.'
+],
+checks: [
+  'L\'ancien slug « english-kpi-selection-des-arbitres » laisse penser à une version anglaise : la page anglaise peut être faite avec l\'onglet EN de l\'éditeur.',
+  'Vérifier dans l\'Administration que les 4 groupes de suggestions portent bien ces libellés.'
+],
+body: `<p>Dans les compétitions nationales, chaque arbitre doit être <strong>désigné nommément</strong>. Ce n'est pas une formalité : KPI s'en sert pour les statistiques d'arbitrage par arbitre et par équipe, le contrôle des conflits d'horaires, le classement national des clubs et les médailles des arbitres.</p>
+<h2>Trois façons d'affecter un arbitre</h2>
+<ol>
+<li>Dans la <strong>fenêtre du match</strong> (création ou modification), en tapant les premières lettres du nom, du prénom ou de l'équipe de l'arbitre, ou son numéro de licence.</li>
+<li>Dans la même fenêtre, avec la <strong>liste déroulante</strong> de sélection rapide.</li>
+<li>Directement dans le <strong>tableau des matchs</strong>, en cliquant sur la case de l'arbitre.</li>
+</ol>
+<p>Les suggestions sont classées en quatre groupes :</p>
+<table>
+<thead><tr><th>Groupe</th><th>Contient</th><th>Quand l'utiliser</th></tr></thead>
+<tbody>
+<tr><td>Équipes</td><td>Les équipes engagées</td><td>Quand l'arbitre n'est pas encore connu : ce n'est pas une désignation nominative.</td></tr>
+<tr><td>Joueurs</td><td>Joueurs, entraîneurs et arbitres des feuilles de présence, par équipe</td><td><strong>Le bon choix</strong> pour un arbitre qui accompagne une équipe engagée.</td></tr>
+<tr><td>Pool arbitres</td><td>Les arbitres indépendants des équipes</td><td>Arbitres désignés par la CNA.</td></tr>
+<tr><td>Autres arbitres</td><td>Tous les licenciés qualifiés arbitres, avec leur club</td><td>En dernier recours.</td></tr>
+</tbody>
+</table>
+<h2>Deux erreurs fréquentes</h2>
+<h3>Le nom de l'arbitre est grisé et en italique</h3>
+<p>KPI <strong>ne l'a pas reconnu</strong> : il a été tapé au clavier sans être choisi dans la liste, ou seule son équipe a été indiquée. Son numéro de licence est vide, et <strong>il ne compte dans aucune statistique</strong>.</p>
+<p>Solution : effacez la case et <strong>choisissez à nouveau l'arbitre dans la liste</strong>. Le match doit être déverrouillé.</p>
+<h3>Le nom du club apparaît entre parenthèses, au lieu de l'équipe</h3>
+<p>L'arbitre a été choisi dans « Autres arbitres ». Il compte bien dans les statistiques individuelles, mais <strong>pas dans celles de son équipe</strong>.</p>
+<p>S'il fait partie d'une équipe engagée, effacez la case et choisissez-le dans le groupe <strong>Joueurs</strong>.</p>
+<h2>Changer l'équipe qui accompagne l'arbitre</h2>
+<p>L'équipe entre parenthèses n'est pas un détail : celle de l'arbitre principal fournit les <strong>juges de ligne</strong>, celle de l'arbitre secondaire tient la <strong>table de marque</strong>.</p>
+<p>Pour un arbitre du pool, un arbitre en formation ou en évaluation, ou un arbitre qui n'est inscrit dans aucune équipe, choisissez l'équipe qui l'accompagne dans la <strong>fenêtre du match</strong> : un sélecteur d'équipe apparaît sous chaque arbitre désigné nommément. Ce changement ne se fait pas dans le tableau.</p>
+<h2>Vérifier la répartition</h2>
+<p>Le bouton <strong>Contrôle de planification</strong> (bouclier) de la page Matchs liste chaque arbitre avec son nombre d'arbitrages prévus et surligne ses conflits : arbitrer pendant qu'il joue, deux matchs en même temps, repos trop court.</p>
+<blockquote><p>Le <strong>juge arbitre</strong> et les <strong>arbitres non-joueurs</strong> d'une journée ne s'affectent pas ici : la CNA les désigne dans la page <strong>Désignations</strong>.</p></blockquote>`
+},
+/* ------------------------------------------------------------------ 14 */
+{
+id: 'confidentialite', menu: '', level: 0,
+title: 'Politique de confidentialité', path: '/politique-de-confidentialite', parent: '—',
+oldTitle: 'Politique de confidentialité', oldPath: '/politique-de-confidentialite',
+audience: 'Tout le monde', status: 'Brouillon',
+seoTitle: 'Politique de confidentialité de kayak-polo.info',
+seoDesc: 'Quelles données kayak-polo.info, KPI App et l\'Administration KPI traitent, pourquoi, combien de temps, et comment exercer vos droits.',
+images: ['Aucune image.'],
+checks: [
+  'Page juridique : à faire valider par la FFCK (et son délégué à la protection des données) avant publication. Elle reste en brouillon.',
+  'Responsable du traitement, lieu d\'hébergement et durées de conservation des comptes et des données sportives : à confirmer (je n\'ai écrit que ce que le code montre).',
+  'L\'ancienne page n\'est pas lisible par l\'API publique (brouillon) : son texte n\'a pas pu être repris.',
+  'Hors menu : à relier depuis le pied de page du site (petit développement, hors de cette proposition) et depuis l\'introduction des formulaires d\'inscription.'
+],
+body: `<p>Cette page explique quelles données personnelles traitent le site kayak-polo.info, l'application KPI App et l'Administration KPI, pourquoi, pendant combien de temps, et comment exercer vos droits.</p>
+<h2>Qui est responsable ?</h2>
+<p>Les données sont traitées par la Fédération Française de Canoë Kayak et Sports de Pagaie (FFCK), pour le compte de sa Commission Nationale d'Activité Kayak-Polo, qui organise les compétitions nationales de kayak-polo. Contact : <strong>contact@kayak-polo.info</strong>.</p>
+<h2>Quelles données, pour quoi faire ?</h2>
+<table>
+<thead><tr><th>Données</th><th>Pour quoi</th><th>Qui les voit</th></tr></thead>
+<tbody>
+<tr><td>Nom, prénom, club, catégorie, numéro de maillot, buts, cartons, arbitrages</td><td>Publier les compositions, feuilles de match, résultats, classements, statistiques et l'historique des compétitions</td><td>Public</td></tr>
+<tr><td>Numéro de licence, date de naissance, validité du certificat médical, pagaie couleur, surclassement, issus de la base des licences de la FFCK</td><td>Vérifier qu'un joueur peut être inscrit en compétition</td><td>Responsables et officiels, selon leur rôle</td></tr>
+<tr><td>Compte de l'Administration : identifiant, nom, adresse e-mail, mot de passe (stocké chiffré, jamais lisible), historique des actions</td><td>Donner accès aux outils de gestion et garder la trace des modifications</td><td>Administrateurs</td></tr>
+<tr><td>Réponses aux formulaires d'inscription (tournois, formations)</td><td>Gérer les inscriptions</td><td>Organisateurs ; seules les colonnes non personnelles choisies peuvent être publiées, jamais l'e-mail ni le téléphone</td></tr>
+<tr><td>Rapports officiels (bilan de journée, incident, jury d'appel, évaluation d'arbitrage)</td><td>Organisation et discipline des compétitions</td><td>Leurs auteurs et destinataires désignés</td></tr>
+</tbody>
+</table>
+<h2>Combien de temps ?</h2>
+<ul>
+<li><strong>Résultats et feuilles de match</strong> : conservés pour l'historique des compétitions.</li>
+<li><strong>Inscriptions aux formulaires</strong> : supprimées automatiquement à la fin de la durée de conservation indiquée sous chaque formulaire (par défaut, 3 mois après l'événement) ; seul le nombre d'inscrits est gardé.</li>
+<li><strong>Comptes de l'Administration</strong> : tant que le compte est utile à une mission ; supprimés sur demande.</li>
+</ul>
+<h2>Mesure d'audience, sans cookie</h2>
+<p>Pour savoir quelles pages sont consultées, nous utilisons Matomo, hébergé par nos soins, <strong>sans cookie</strong> et sans transmettre de données à un tiers. Aucun bandeau de consentement n'est donc nécessaire.</p>
+<p>Le site et les applications enregistrent dans votre navigateur quelques préférences (langue, thème clair ou sombre) et, dans l'Administration, de quoi garder votre session ouverte. Ces informations restent sur votre appareil.</p>
+<h2>Connexion avec Google</h2>
+<p>Si vous choisissez « Continuer avec Google » dans l'Administration, nous recevons seulement votre adresse e-mail vérifiée, pour la rattacher à votre compte KPI. Rien n'est publié sur votre compte Google.</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement ou la limitation de leur traitement, et vous opposer à leur traitement, en écrivant à <strong>contact@kayak-polo.info</strong>. Les données de licence se corrigent à la source, auprès de votre club et de la FFCK. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (<a href="https://www.cnil.fr" target="_blank">www.cnil.fr</a>).</p>`
+}
+];
+
+/* menu tree, in display order */
+const MENU = [
+  { label: 'Découvrir le kayak-polo', id: 'decouvrir' },
+  { label: 'La CNA Kayak-Polo', id: 'cna-existing', note: 'déjà refaite', children: [
+      { label: 'Construction du calendrier national', id: 'calendrier-national' },
+      { label: 'Classement national des clubs', id: 'classement-clubs' } ] },
+  { label: 'Règlements', ext: 'https://www.ffck.org/kayak-polo/competitions/reglements/', children: [
+      { label: 'Règlement sportif et annexes', ext: 'https://www.ffck.org/kayak-polo/competitions/reglements/' },
+      { label: 'Documents utiles', ext: 'https://www.ffck.org/kayak-polo/competitions/reglements/' } ] },
+  { label: 'Guides KPI', id: 'guides', isNew: true, children: [
+      { label: 'Responsables de club et d\'équipe', id: 'responsables-equipe' },
+      { label: 'Table de marque', id: 'table-de-marque' },
+      { label: 'PC compétition', id: 'pc-competition' } ] },
+  { label: 'Responsables de compétition', id: 'rc', children: [
+      { label: 'Missions et conseils', id: 'missions' },
+      { label: 'Rétro-planning de la saison', id: 'retro-planning' },
+      { label: 'Préparer une journée dans KPI', id: 'preparer-journee' },
+      { label: 'Programmer un tournoi', id: 'tournoi' },
+      { label: 'Affecter les arbitres', id: 'arbitres' } ] }
+];
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const byId = Object.fromEntries(PAGES.map(p => [p.id, p]));
+
+const item = (m, cls) => {
+  const href = m.ext ? m.ext : (m.id && byId[m.id] ? '#' + m.id : '#ix');
+  const side = m.ext ? '<span class="ext">FFCK ↗</span>' : m.isNew ? '<span class="new">nouvelle</span>' : m.note ? '<span class="ext">' + esc(m.note) + '</span>' : '';
+  const tgt = m.ext ? ' target="_blank" rel="noopener"' : '';
+  return '<li class="' + cls + '"><a href="' + esc(href) + '"' + tgt + '><span>' + esc(m.label) + '</span>' + side + '</a></li>';
+};
+document.getElementById('menu').innerHTML = MENU.map((m, i) =>
+  (i ? '<li class="grp" aria-hidden="true"></li>' : '') + item(m, 'l1') + (m.children || []).map(c => item(c, 'l2')).join('')
+).join('');
+
+const ORDER = ['decouvrir','calendrier-national','classement-clubs','guides','responsables-equipe','table-de-marque','pc-competition','rc','missions','retro-planning','preparer-journee','tournoi','arbitres','confidentialite'];
+const ordered = ORDER.map(id => byId[id]);
+
+const chip = s => '<span class="chip ' + (s === 'Publié' ? 'pub' : 'dr') + '">' + esc(s) + '</span>';
+document.getElementById('ix').innerHTML = ordered.map(p =>
+  '<tr><td><a href="#' + p.id + '">' + esc(p.title) + '</a>' + (p.isNew ? ' <span class="chip">nouvelle</span>' : '') + '</td><td>' + esc(p.audience) + '</td><td class="old">' + esc(p.path) + '</td><td class="old">' + esc(p.oldPath || '—') + '</td></tr>'
+).join('');
+
+document.getElementById('redir').innerHTML = ordered.filter(p => p.oldPath && p.oldPath !== p.path).map(p =>
+  '<tr><td class="old">' + esc(p.oldPath) + '</td><td class="old">' + esc(p.path) + '</td></tr>'
+).join('');
+
+const meta = (k, v) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>';
+document.getElementById('pages').innerHTML = ordered.map((p, i) => `
+<article class="page" id="${p.id}">
+  <div class="ph"><h2><span class="num">${String(i + 1).padStart(2, '0')}</span> ${esc(p.title)}</h2>${chip(p.status)}</div>
+  <dl class="meta">
+    ${meta('Titre', p.title)}${meta('Adresse', p.path)}${meta('Page parente', p.parent)}
+    ${meta('Public', p.audience)}${meta('Entrée de menu', p.menu || 'hors menu')}${meta('Remplace', p.oldTitle)}
+    ${meta('Titre SEO', p.seoTitle)}${meta('Description SEO', p.seoDesc)}
+  </dl>
+  <div class="cols">
+    <div>
+      <div class="tools" role="group" aria-label="Affichage">
+        <button type="button" class="on" data-view="preview" data-p="${p.id}">Aperçu</button>
+        <button type="button" data-view="src" data-p="${p.id}">HTML</button>
+        <button type="button" class="copy" data-copy="${p.id}">Copier le HTML</button>
+        <button type="button" data-copyseo="${p.id}">Copier titre et SEO</button>
+        <span class="done" id="done-${p.id}" aria-live="polite"></span>
+      </div>
+      <div class="preview" id="pv-${p.id}"><p class="ptitle">${esc(p.title)}</p>${p.body}</div>
+      <pre class="src" id="src-${p.id}" hidden>${esc(p.body)}</pre>
+    </div>
+    <aside class="notes">
+      <h3>Images et captures</h3><ul>${p.images.map(t => '<li>' + esc(t) + '</li>').join('')}</ul>
+      <div class="chk"><h3>À vérifier avant publication</h3><ul>${p.checks.map(t => '<li>' + esc(t) + '</li>').join('')}</ul></div>
+    </aside>
+  </div>
+</article>`).join('');
+
+document.querySelectorAll('.preview img').forEach(img => {
+  const box = document.createElement('span');
+  box.className = 'imgph';
+  const w = Number(img.getAttribute('width')) || 0;
+  if (w) box.style.width = w + 'px';
+  const t = document.createElement('strong'); t.textContent = 'Image : ' + (img.getAttribute('alt') || 'sans texte alternatif');
+  const f = document.createElement('small'); f.textContent = (img.getAttribute('src') || '') + ' (déjà dans la médiathèque, affichée sur le site)';
+  box.append(t, f); img.replaceWith(box);
+});
+
+const copyText = async (text, id, label) => {
+  const out = document.getElementById('done-' + id);
+  try { await navigator.clipboard.writeText(text); out.textContent = label + ' copié'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove(); out.textContent = ok ? label + ' copié' : 'Copie bloquée : utilisez l\'onglet HTML';
+  }
+  setTimeout(() => { out.textContent = ''; }, 3000);
+};
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.view) {
+    const id = b.dataset.p, src = b.dataset.view === 'src';
+    document.getElementById('pv-' + id).hidden = src;
+    document.getElementById('src-' + id).hidden = !src;
+    b.parentElement.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+  }
+  if (b.dataset.copy) copyText(byId[b.dataset.copy].body, b.dataset.copy, 'HTML');
+  if (b.dataset.copyseo) {
+    const p = byId[b.dataset.copyseo];
+    copyText('Titre : ' + p.title + '\nAdresse : ' + p.path + '\nPage parente : ' + p.parent + '\nTitre SEO : ' + p.seoTitle + '\nDescription SEO : ' + p.seoDesc, p.id, 'Titre et SEO');
+  }
+});
+}
+</script>
