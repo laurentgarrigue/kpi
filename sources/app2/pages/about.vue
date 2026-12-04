@@ -4,7 +4,7 @@
       <template #center>
         <h1 class="text-2xl font-bold text-gray-800">{{ t("nav.About") }}</h1>
       </template>
-      <template #right></template>
+      <template #right />
     </AppSecondaryNav>
 
     <div class="max-w-3xl mx-auto px-4 py-6">
@@ -18,19 +18,19 @@
           src="/img/tuto_md.png"
           :alt="t('About.Information')"
           class="hidden md:block w-full rounded-lg shadow-xl/30 opacity-70"
-        />
+        >
         <!-- Small image for mobile -->
         <img
           src="/img/tuto_xs.png"
           :alt="t('About.Information')"
           class="block md:hidden w-full rounded-lg shadow-xl/30 opacity-70"
-        />
+        >
       </div>
 
       <!-- Introduction Card -->
       <div class="bg-surface rounded-lg shadow-md p-6 mb-6">
         <div class="flex items-center gap-3 mb-4">
-          <img src="/img/logo_kp.png" alt="KPI Logo" class="h-16 w-16" />
+          <img src="/img/logo_kp.png" alt="KPI Logo" class="h-16 w-16" >
           <div>
             <h2 class="text-xl font-bold text-gray-800">KPI Application</h2>
             <p class="text-sm text-gray-600">Kayak-Polo.Info</p>
@@ -48,11 +48,11 @@
       <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg shadow-md p-6 mb-6">
         <h3 class="text-lg font-semibold text-gray-800 mb-3 text-center">{{ t("About.Rating") }}</h3>
         <Rating
+          :key="key"
           :thanks="thanks"
           :grade="stars"
-          @rated="rated"
-          :key="key"
           class="my-4"
+          @rated="rated"
         />
         <div v-if="currentRating" class="text-center">
           <p class="text-sm text-gray-700">
@@ -74,7 +74,7 @@
             target="_blank"
             class="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white rounded-lg shadow-lg transition-all duration-200 transform hover:scale-105"
           >
-            <img alt="logo Ko-fi" :src="logoKofi" class="h-8" />
+            <img alt="logo Ko-fi" :src="logoKofi" class="h-8" >
             <span class="font-semibold">Support on Ko-fi</span>
           </a>
         </div>
