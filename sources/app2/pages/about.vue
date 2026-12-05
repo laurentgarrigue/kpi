@@ -179,29 +179,28 @@ const getCurrentRating = async (force = false) => {
   }
 }
 
+// Vote of this device (APP2_RATING.md RATE-02 to RATE-04): thanked and kept only once the API accepted it
 const rated = async (newStars) => {
-  thanks.value = true
-  stars.value = newStars
-  key.value++
+  const uid = preferenceStore.preferences.uid
+  if (!uid) {
+    console.error('User ID (uid) not found in preferences after init.')
+    return
+  }
 
   try {
-    const uid = preferenceStore.preferences.uid
-    if (!uid) {
-      console.error('User ID (uid) not found in preferences after init.')
-      return
-    }
-
-    // Assuming a postApi composable or similar for POST requests
-    const result = await postApi(`/rating`, { uid, stars: newStars })
-
-    if (result.ok) {
-      await preferenceStore.putItem('stars', newStars)
-      // Recharger les stats depuis l'API après un vote
-      await getCurrentRating(true)
-    }
+    await postApi('/rating', { uid, stars: newStars })
   } catch (error) {
+    // useApi has already said so in a toast: show the previous vote again, the stars stay clickable
     console.error('Failed to post rating:', error)
+    key.value++
+    return
   }
+
+  stars.value = newStars
+  thanks.value = true
+  key.value++
+  await preferenceStore.putItem('stars', newStars)
+  await getCurrentRating(true)
 }
 // Lifecycle Hooks
 onMounted(async () => {
