@@ -35,6 +35,9 @@ export interface CmsMedia {
 /** PUT /admin/cms/media/bulk: only the fields present change, on every media of `ids` (ADM-CMS-24). */
 export type CmsMediaBulkUpdate = { ids: number[] } & Partial<Pick<CmsMedia, 'alt_fr' | 'alt_en' | 'credit' | 'album_id'>>
 
+/** Bulk delete (ADM-CMS-25): media in use are kept. */
+export interface CmsMediaBulkDeleteResult { deleted: number, in_use: number[] }
+
 export interface CmsAlbum {
   id: number
   slug: string

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import type { CmsAlbum, CmsMedia, CmsMediaBulkUpdate } from '~/types/cms'
+import type { CmsAlbum, CmsMedia, CmsMediaBulkDeleteResult, CmsMediaBulkUpdate } from '~/types/cms'
 import { commonValue, validationErrors } from '~/utils/cms'
 
 // Bulk edit of the checked media (PAGE_CMS.md § 4, ADM-CMS-24): a field shows the value shared by the whole selection,
-// or stays empty with « Valeurs multiples » ; only the fields the user changed are sent.
+// or stays empty with « Valeurs multiples » ; only the fields the user changed are sent. Content administrators can
+// also delete the selection once confirmed; media in use are kept (ADM-CMS-25).
 const props = defineProps<{ selection: CmsMedia[], albums: CmsAlbum[] }>()
-const emit = defineEmits<{ saved: [], clear: [] }>()
+const emit = defineEmits<{ saved: [], clear: [], deleted: [result: CmsMediaBulkDeleteResult] }>()
 const { t } = useI18n()
 const toast = useToast()
 const cms = useCmsApi()
+const authStore = useAuthStore()
 
 type TextField = 'alt_fr' | 'alt_en' | 'credit'
 const TEXT_FIELDS: readonly TextField[] = ['alt_fr', 'alt_en', 'credit']
@@ -20,6 +22,8 @@ const album = ref(MIXED)
 const changed = ref(new Set<TextField | 'album_id'>())
 const errors = ref<Record<string, string>>({})
 const saving = ref(false)
+const confirmingDelete = ref(false)
+const deleting = ref(false)
 
 const sharedAlbum = computed(() => commonValue(props.selection, 'album_id'))
 const albumChoices = computed(() => [
@@ -70,6 +74,22 @@ async function save() {
   }
 }
 
+async function deleteSelection() {
+  deleting.value = true
+  try {
+    const result = await cms.bulkDeleteMedia(props.selection.map(media => media.id))
+    confirmingDelete.value = false
+    if (result.deleted > 0) toast.add({ title: t('common.success'), description: t('cms.media.bulk_deleted', { n: result.deleted }, result.deleted), color: 'success', duration: 3000 })
+    if (result.in_use.length > 0) toast.add({ title: t('common.warning'), description: t('cms.media.bulk_in_use', { n: result.in_use.length }, result.in_use.length), color: 'warning', duration: 8000 })
+    emit('deleted', result)
+  } catch (failure) {
+    confirmingDelete.value = false
+    errors.value = validationErrors(failure)
+  } finally {
+    deleting.value = false
+  }
+}
+
 const fieldError = (field: string) => (errors.value[field] ? t(`cms.errors.${errors.value[field]}`) : undefined)
 
 watch(() => props.selection, refresh, { immediate: true })
@@ -95,6 +115,17 @@ watch(() => props.selection, refresh, { immediate: true })
     <div class="flex flex-wrap gap-2">
       <UButton size="sm" :loading="saving" :disabled="changed.size === 0" @click="save">{{ t('common.save') }}</UButton>
       <UButton size="sm" variant="outline" @click="emit('clear')">{{ t('cms.media.clear_selection') }}</UButton>
+      <UButton v-if="authStore.canAdministerContent" size="sm" color="error" variant="ghost" icon="heroicons:trash" @click="confirmingDelete = true">{{ t('common.delete_selected') }}</UButton>
     </div>
+    <AdminConfirmModal
+      :open="confirmingDelete"
+      :title="t('cms.media.delete_confirm', { n: selection.length }, selection.length)"
+      :message="t('cms.media.delete_confirm_help')"
+      :confirm-text="t('common.delete')"
+      :cancel-text="t('common.cancel')"
+      :loading="deleting"
+      @close="confirmingDelete = false"
+      @confirm="deleteSelection"
+    />
   </aside>
 </template>

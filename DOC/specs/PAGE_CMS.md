@@ -78,6 +78,15 @@ EN, crédit, album. Un champ dont la valeur est identique pour toute la sélecti
 l'indication « Valeurs multiples ». Seuls les champs modifiés sont enregistrés, sur tous les médias cochés
 (`PUT /admin/cms/media/bulk`). « Désélectionner » vide la sélection.
 
+**Suppression groupée (05/12/2026, profils 1–2)** : le panneau « N médias sélectionnés » a un bouton **« Supprimer la
+sélection »** qui demande confirmation (« Supprimer N médias ? »). Les médias inutilisés sont supprimés ; un média
+utilisé est gardé, comme pour la suppression d'un seul média, et le message indique combien ont été gardés. La
+sélection ne garde ensuite que les médias non supprimés (`DELETE /admin/cms/media/bulk`).
+
+**Limite d'envoi côté serveur** : api2 (FrankenPHP) doit accepter un fichier de 20 Mo, donc la configuration PHP
+de son image (`upload_max_filesize`, `post_max_size`) est au moins de 20 Mo. Sans elle, PHP garde sa limite par
+défaut de 2 Mo et refuse une photo de 3 Mo avec `file: too_large` (constaté le 05/12/2026).
+
 Une image insérée dans un corps garde le lien avec sa fiche : le texte alternatif et le crédit affichés sur le site
 sont ceux de la fiche **au moment de l'affichage** (FEATURE_CMS.md § 3.2). Corriger la fiche suffit ; inutile de
 réinsérer l'image (ADM-CMS-18).
@@ -177,6 +186,14 @@ réinsérer l'image (ADM-CMS-18).
   met à jour les seuls champs présents sur tous les médias listés et renvoie `{updated: N}` ; `ids` vide →
   `ids: required`, identifiant inconnu ou plus de 200 → `ids: invalid`, album inconnu → `album_id: invalid`,
   aucun média modifié en cas d'erreur. Dans la médiathèque, la sélection multiple n'envoie que les champs modifiés.
+- **ADM-CMS-25** — `DELETE /admin/cms/media/bulk` (`ids`, profils 1–2 ; profil 3 → 403) supprime les médias
+  inutilisés (fichier, variantes, fiche) et garde les médias utilisés ; réponse `{deleted: N, in_use: [ids]}`.
+  `ids` vide → `ids: required`, identifiant inconnu ou plus de 200 → `ids: invalid`, rien supprimé en cas d'erreur.
+  Dans la médiathèque, « Supprimer la sélection » (profils 1–2 seulement) demande confirmation, puis signale les
+  médias gardés car utilisés ; la sélection ne garde que ceux-ci.
+- **ADM-CMS-26** — L'image api2 (`docker/config/Dockerfile.api2`) installe `php-uploads.ini`, dont
+  `upload_max_filesize` et `post_max_size` sont au moins égaux à la limite d'envoi de la médiathèque (20 Mo,
+  `MediaLibrary::MAX_BYTES`) : une photo de 3 Mo est acceptée (`scripts/ci/api2-php-uploads.test.mjs`).
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

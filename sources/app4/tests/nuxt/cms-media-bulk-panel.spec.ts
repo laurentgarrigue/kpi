@@ -1,13 +1,17 @@
-// PAGE_CMS.md § 4, ADM-CMS-24 — bulk edit of the checked media: shared values shown, only changed fields sent.
+// PAGE_CMS.md § 4, ADM-CMS-24 — bulk edit of the checked media: shared values shown, only changed fields sent;
+// ADM-CMS-25 — bulk delete, confirmed, for content administrators only.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import MediaBulkPanel from '../../components/cms/MediaBulkPanel.vue'
 import type { CmsAlbum, CmsMedia } from '../../types/cms'
 import { t } from './helpers'
+import { bodyButton, track } from './modal-helpers'
 
-const api = vi.hoisted(() => ({ bulkUpdateMedia: vi.fn() }))
+const api = vi.hoisted(() => ({ bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
+const authStore = vi.hoisted(() => ({ canAdministerContent: true }))
+mockNuxtImport('useAuthStore', () => () => authStore)
 
 const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
   id: 1, url: '/media/content/a.jpg', thumbnail: '/media/content/a-320.webp', name: 'a.jpg', mime: 'image/jpeg',
@@ -16,12 +20,15 @@ const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
 const albums: CmsAlbum[] = [{ id: 3, slug: 'cdf', title_fr: 'Championnat de France', title_en: '', cover_media_id: null, media_count: 2 }]
 const selection = [media(), media({ id: 2, name: 'b.jpg', credit: 'B', album_id: null })]
 
-const mount = (items = selection) => mountSuspended(MediaBulkPanel, { props: { selection: items, albums } })
+const mount = async (items = selection) => track(await mountSuspended(MediaBulkPanel, { props: { selection: items, albums } }))
 const field = (wrapper: Awaited<ReturnType<typeof mount>>, name: string) => wrapper.find<HTMLInputElement>(`[data-testid="media-bulk-${name}"] input, input[data-testid="media-bulk-${name}"]`)
+const deleteButton = (wrapper: Awaited<ReturnType<typeof mount>>) => wrapper.findAll('button').find(button => button.text() === t('common.delete_selected'))
 const saveButton = (wrapper: Awaited<ReturnType<typeof mount>>) => wrapper.findAll('button').find(button => button.text() === t('common.save'))!
 
 beforeEach(() => {
   api.bulkUpdateMedia.mockReset().mockResolvedValue({ updated: 2 })
+  api.bulkDeleteMedia.mockReset().mockResolvedValue({ deleted: 2, in_use: [] })
+  authStore.canAdministerContent = true
 })
 
 describe('CmsMediaBulkPanel', () => {
@@ -61,6 +68,31 @@ describe('CmsMediaBulkPanel', () => {
     await saveButton(wrapper).trigger('click')
     await vi.waitFor(() => expect(wrapper.text()).toContain(t('cms.errors.too_long')))
     expect(wrapper.emitted('saved')).toBeUndefined()
+  })
+
+  it('deletes the selection only once confirmed, and reports the media kept because in use', async () => {
+    api.bulkDeleteMedia.mockResolvedValue({ deleted: 1, in_use: [2] })
+    const wrapper = await mount()
+    await deleteButton(wrapper)!.trigger('click')
+    expect(api.bulkDeleteMedia).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain(t('cms.media.delete_confirm', { n: 2 }, 2))
+
+    bodyButton(t('common.delete'))!.click()
+    await vi.waitFor(() => expect(wrapper.emitted('deleted')).toEqual([[{ deleted: 1, in_use: [2] }]]))
+    expect(api.bulkDeleteMedia).toHaveBeenCalledWith([1, 2])
+  })
+
+  it('does not delete when the confirmation is cancelled', async () => {
+    const wrapper = await mount()
+    await deleteButton(wrapper)!.trigger('click')
+    bodyButton(t('common.cancel'))!.click()
+    await nextTick()
+    expect(api.bulkDeleteMedia).not.toHaveBeenCalled()
+  })
+
+  it('offers no bulk delete to a profile that cannot administer content', async () => {
+    authStore.canAdministerContent = false
+    expect(deleteButton(await mount())).toBeUndefined()
   })
 
   it('asks to clear the selection', async () => {

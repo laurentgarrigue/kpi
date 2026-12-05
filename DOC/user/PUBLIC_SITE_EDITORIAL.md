@@ -71,6 +71,8 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Sélection multiple** : cochez des vignettes (ou « Tout sélectionner » pour la page) ; la colonne de droite permet
   alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection. Seuls les champs que
   vous modifiez sont enregistrés (« Valeurs multiples » signale un champ qui diffère d'un média à l'autre).
+  **Supprimer la sélection** (profils 1–2) supprime, après confirmation, les médias cochés qui ne sont utilisés
+  nulle part ; ceux qui sont utilisés sont gardés et restent cochés, avec un message qui les compte.
 - **Texte alternatif** obligatoire pour une image (accessibilité) : c'est lui que lisent les lecteurs d'écran et
   qui s'affiche si l'image ne se charge pas. Le **crédit** saisi s'affiche sous l'image (« © … »), dans le corps des
   articles et des pages, sous l'image de une et dans la visionneuse. Le site reprend toujours la fiche **actuelle** :

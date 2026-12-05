@@ -132,6 +132,23 @@ class AdminCmsMediaController extends AdminCmsBaseController
         return $this->ok(['deleted' => true]);
     }
 
+    /** Suppression groupée (ADM-CMS-25) : `ids` ; les médias utilisés sont gardés et listés dans `in_use`. */
+    #[Route('/media/bulk', name: 'admin_cms_media_bulk_delete', methods: ['DELETE'])]
+    #[IsGranted(EditorialVoter::ADMIN)]
+    public function bulkDelete(Request $request): JsonResponse
+    {
+        try {
+            $result = $this->library->bulkDelete(self::body($request));
+        } catch (ValidationErrors $errors) {
+            return $this->validationFailed($errors);
+        }
+        if ($result['deleted'] > 0) {
+            $this->journal('Suppression médias', sprintf('%d médias', $result['deleted']));
+        }
+
+        return $this->ok($result);
+    }
+
     #[Route('/albums', name: 'admin_cms_albums', methods: ['GET'])]
     public function albums(): JsonResponse
     {

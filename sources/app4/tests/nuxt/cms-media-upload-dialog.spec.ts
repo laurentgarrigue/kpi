@@ -102,4 +102,12 @@ describe('CmsMediaUploadDialog', () => {
     await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[1]]))
     expect(api.uploadMedia).toHaveBeenCalledTimes(2)
   })
+
+  it('renders the album list inside the dialog, above the modal and the fields under it', async () => {
+    const wrapper = await mount([photo()])
+    const select = wrapper.findComponent({ name: 'USelect' })
+    expect(select.props('portal')).toBe(false)
+    // Without a portal, the fields under it (positioned) would be drawn over the list.
+    expect(select.props('ui')).toMatchObject({ content: expect.stringMatching(/\bz-50\b/) })
+  })
 })

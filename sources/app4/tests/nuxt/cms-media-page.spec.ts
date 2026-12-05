@@ -1,18 +1,19 @@
 // PAGE_CMS.md § 4 — media library page: chosen files open the upload dialog (ADM-CMS-22), checked media open the bulk
-// edit instead of the details (ADM-CMS-24).
+// edit instead of the details (ADM-CMS-24); after a bulk delete, only the media kept because in use stay checked (ADM-CMS-25).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import MediaPage from '../../pages/cms/media.vue'
 import type { CmsMedia } from '../../types/cms'
 import { track } from './modal-helpers'
+import { t } from './helpers'
 
 const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
   id: 1, url: '/media/content/a.jpg', thumbnail: '/media/content/a-320.webp', name: 'a.jpg', mime: 'image/jpeg',
   width: 800, height: 600, size: 1000, alt_fr: 'A', alt_en: '', credit: '', album_id: null, created_at: '', updated_at: '', ...overrides,
 })
 
-const api = vi.hoisted(() => ({ media: vi.fn(), albums: vi.fn(), uploadMedia: vi.fn(), bulkUpdateMedia: vi.fn() }))
+const api = vi.hoisted(() => ({ media: vi.fn(), albums: vi.fn(), uploadMedia: vi.fn(), bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
 
 const mount = async () => {
@@ -47,6 +48,16 @@ describe('Media library page', () => {
     await wrapper.findAll('ul li button')[1]!.trigger('click')
     expect(checks(wrapper).map(check => check.element.checked)).toEqual([true, true])
     expect(wrapper.find('[data-testid="media-details"]').exists()).toBe(false)
+  })
+
+  it('keeps checked only the media kept because in use, and reloads, after a bulk delete', async () => {
+    const wrapper = await mount()
+    await checks(wrapper)[0]!.setValue(true)
+    await checks(wrapper)[1]!.setValue(true)
+    api.media.mockResolvedValue({ items: [media()], pages: 1 })
+    wrapper.findComponent({ name: 'CmsMediaBulkPanel' }).vm.$emit('deleted', { deleted: 1, in_use: [1] })
+    await vi.waitFor(() => expect(checks(wrapper)).toHaveLength(1))
+    expect(wrapper.find('[data-testid="media-selected-count"]').text()).toBe(t('cms.media.selected', { n: 1 }, 1))
   })
 
   it('checks and unchecks the whole page', async () => {
