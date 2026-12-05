@@ -83,6 +83,10 @@ jobs:
               - 'sources/connector/**'
               - 'sources/live/*'
               - 'sources/commun/ArchivedEndpoint.php'
+              # + limite d'envoi PHP d'api2 = celle de la médiathèque, gardée par api2-php-uploads.test.mjs (ADM-CMS-26).
+              - 'docker/config/Dockerfile.api2'
+              - 'docker/config/php-uploads.ini'
+              - 'sources/api2/src/Cms/MediaLibrary.php'
 
   # ---------------------------------------------------------------------------
   # 2. Lint ESLint des apps Nuxt (app2 / app3 / app4).
@@ -1111,7 +1115,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: command -v nginx >/dev/null || (sudo apt-get update && sudo apt-get install -y nginx-light)
-      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs
+      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs
 
   ci-summary:
     needs: [changes, lint-nuxt, build-nuxt, tests-app3, tests-ci-scripts, lint-api2, phpstan-api2, smoke-api2, tests-api2, lint-legacy, lint-docker, audit-composer, audit-npm, secrets-scan, trivy-config]

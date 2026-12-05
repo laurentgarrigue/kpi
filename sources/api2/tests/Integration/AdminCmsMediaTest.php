@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * CMS-04 : médiathèque (contrôle du type réel, suppression des métadonnées, variantes WebP, remplacement à URL constante) ;
- * ADM-CMS-22 à 24 : métadonnées à l'envoi, réduction des grandes photos, édition groupée (PAGE_CMS.md § 4).
+ * ADM-CMS-22 à 25 : métadonnées à l'envoi, réduction des grandes photos, édition et suppression groupées (PAGE_CMS.md § 4).
  */
 final class AdminCmsMediaTest extends ApiTestCase
 {
@@ -134,6 +134,34 @@ final class AdminCmsMediaTest extends ApiTestCase
 
         $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
         self::assertSame('A', $connection->fetchOne('SELECT credit FROM kp_cms_media WHERE id = ?', [$media['id']]));
+    }
+
+    public function testCms25BulkDeleteRemovesUnusedMediaAndKeepsThoseInUse(): void
+    {
+        $first = $this->upload($this->jpegWithExif(1000, 600), 'un.jpg');
+        $second = $this->upload($this->jpegWithExif(100, 100), 'deux.jpg');
+        $stored = $this->root . '/' . substr((string) parse_url($first['url'], PHP_URL_PATH), strlen('/media/content/'));
+
+        $result = $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$first['id'], 9501, $second['id']]]);
+
+        self::assertSame(['deleted' => 2, 'in_use' => [9501]], $result);
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame([9501], array_map('intval', $connection->fetchFirstColumn('SELECT id FROM kp_cms_media WHERE id IN (?, ?, 9501)', [$first['id'], $second['id']])));
+        self::assertFileDoesNotExist($stored, 'fichier supprimé');
+        self::assertFileDoesNotExist(str_replace('.jpg', '-320.webp', $stored), 'variantes supprimées');
+    }
+
+    public function testCms25BulkDeleteIsReservedToContentAdministratorsAndRejectsInvalidSelections(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'un.jpg');
+
+        $this->requestAs('TEDIT', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$media['id']]], 403);
+        self::assertSame(['ids' => 'required'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => []], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$media['id'], 999999]], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => range(1, 201)], 400)['errors']);
+
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM kp_cms_media WHERE id = ?', [$media['id']]), 'rien supprimé en cas d\'erreur');
     }
 
     /**

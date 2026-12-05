@@ -3339,7 +3339,11 @@
       "clear_selection": "Clear selection",
       "multiple_values": "Multiple values",
       "bulk_help": "Only the fields you change are saved, on every selected media.",
-      "bulk_saved": "{n} media updated | {n} media updated"
+      "bulk_saved": "{n} media updated | {n} media updated",
+      "delete_confirm": "Delete {n} media? | Delete {n} media?",
+      "delete_confirm_help": "Media used in a content are kept.",
+      "bulk_deleted": "{n} media deleted | {n} media deleted",
+      "bulk_in_use": "{n} media kept because in use: remove it from the contents before deleting it. | {n} media kept because in use: remove them from the contents before deleting them."
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",
