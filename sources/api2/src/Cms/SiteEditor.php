@@ -76,7 +76,7 @@ final class SiteEditor
     /** @return list<array<string, mixed>> */
     public function homeBlocks(): array
     {
-        return array_map(static fn (array $row): array => [
+        return array_map(fn (array $row): array => [
             'id' => (int) $row['id'],
             'kind' => $row['kind'],
             'position' => (int) $row['position'],
