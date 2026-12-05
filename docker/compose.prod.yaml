@@ -427,7 +427,7 @@ services:
             - "traefik.http.routers.app3.tls.certresolver=myresolver"
             - "traefik.http.routers.app3.service=app3"
             # Fichiers publics d'app3 rangés sous /img et /fonts, qui restent à Apache : au-dessus de sa liste.
-            - "traefik.http.routers.app3_assets.rule=Host(`www.${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/img/kip-sport.png`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
+            - "traefik.http.routers.app3_assets.rule=Host(`www.${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
             - "traefik.http.routers.app3_assets.priority=70"
             - "traefik.http.routers.app3_assets.entrypoints=websecure"
             - "traefik.http.routers.app3_assets.tls=true"

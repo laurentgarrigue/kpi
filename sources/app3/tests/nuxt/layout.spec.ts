@@ -57,16 +57,17 @@ describe('site header', () => {
 })
 
 describe('site footer', () => {
-  it('LAY-04: contains the Facebook, app2, KIP Sport and administration links and the year, no link to the former site', async () => {
+  it('LAY-04: contains the Facebook, app2 and administration links and the year, no partner and no link to the former site', async () => {
     const wrapper = await mountSuspended(SiteFooter)
     const hrefs = wrapper.findAll('a').map(link => link.attributes('href'))
     expect(hrefs).toEqual(expect.arrayContaining([
       'https://www.facebook.com/ffckkp/',
       'https://app.kpi.localhost',
-      'https://www.facebook.com/KIPsport',
       'https://kpi.localhost/admin2/',
     ]))
     expect(hrefs).not.toContain('https://kpi.localhost')
+    expect(hrefs).not.toContain('https://www.facebook.com/KIPsport')
+    expect(wrapper.find('img[src="/img/kip-sport.png"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="copyright"]').text()).toContain(String(new Date().getFullYear()))
   })
 })

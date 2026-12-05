@@ -38,7 +38,7 @@ dans cette liste : c'est ce qui les fait atterrir sur le middleware.
 | Routeur | Règle | Priorité |
 |---|---|---|
 | `nginx_app4_bare`, `nginx_app4`, `api2` | `/admin2`, `/api2` (inchangés) | 200, 100 |
-| `app3_assets` | `www` : fichiers publics d'app3 rangés sous des préfixes d'Apache (`/img/brand/`, `/img/kip-sport.png`, `/fonts/raleway/`, `/fonts/agency-fb/`) | 70 |
+| `app3_assets` | `www` : fichiers publics d'app3 rangés sous des préfixes d'Apache (`/img/brand/`, `/fonts/raleway/`, `/fonts/agency-fb/`) | 70 |
 | `kpi` (Apache) | domaine nu **et** `www` : la liste ci-dessous (app2 appelle `/api` et `/img` du domaine nu en cross-origin : pas de redirection possible) | 60 |
 | `app3_bare` | domaine nu, hors `/api2` et `/admin2` : 301 vers `www` | 20 |
 | `app3` | `www`, hors `/api2` et `/admin2` : tout le reste | 10 |

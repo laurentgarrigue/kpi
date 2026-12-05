@@ -43,8 +43,6 @@
     "follow": "Suivre",
     "facebook": "Page Facebook officielle",
     "liveApp": "Suivre un événement en direct",
-    "partner": "Partenaire",
-    "kipSportAlt": "KIP Sport",
     "links": "Liens",
     "admin": "Administration",
     "copyright": "© {year} FFCK — Commission Nationale d'Activité Kayak-Polo",
@@ -57,6 +55,7 @@
     "fixturesUnavailable": "Les rendez-vous sont momentanément indisponibles.",
     "allNews": "Toutes les actualités",
     "partners": "Partenaires",
+    "photoOfDay": "Photo du jour",
     "when": {
       "now": "En ce moment",
       "tomorrow": "Demain",

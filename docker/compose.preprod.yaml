@@ -414,7 +414,7 @@ services:
             - "traefik.http.routers.app3_preprod.tls.certresolver=myresolver"
             - "traefik.http.routers.app3_preprod.service=app3_preprod"
             # Fichiers publics d'app3 rangés sous /img et /fonts, qui restent à Apache : au-dessus de sa liste.
-            - "traefik.http.routers.app3_preprod_assets.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/img/kip-sport.png`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
+            - "traefik.http.routers.app3_preprod_assets.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
             - "traefik.http.routers.app3_preprod_assets.priority=70"
             - "traefik.http.routers.app3_preprod_assets.entrypoints=websecure"
             - "traefik.http.routers.app3_preprod_assets.tls=true"
