@@ -88,8 +88,8 @@ watch(open, (isOpen) => { if (isOpen) reset() }, { immediate: true })
       </ul>
       <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.media.applies_to_all') }}</p>
       <UFormField :label="t('cms.media.album')">
-        <!-- Not portalled to <body>: AdminModal sits at z-9999, above Nuxt UI's z-50 portal, so the list would open under it. -->
-        <USelect v-model="album" :items="albumChoices" :portal="false" class="w-full" data-testid="media-upload-album" />
+        <!-- Not portalled to <body>, where it would open under AdminModal (z-9999); z-50 keeps it above the fields under it. -->
+        <USelect v-model="album" :items="albumChoices" :portal="false" :ui="{ content: 'z-50' }" class="w-full" data-testid="media-upload-album" />
       </UFormField>
       <UFormField :label="t('cms.media.alt_fr')" :required="hasImages" :error="errors.alt_fr ? t(`cms.errors.${errors.alt_fr}`) : undefined">
         <UInput v-model="altFr" class="w-full" data-testid="media-upload-alt-fr" />
