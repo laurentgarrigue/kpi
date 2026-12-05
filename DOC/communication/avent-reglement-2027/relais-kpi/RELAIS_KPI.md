@@ -4,9 +4,9 @@ Trois relais des comptes KPI (page Facebook **kayak-polo.info**) aux posts de la
 ([TEXTES.md](../TEXTES.md), cases 3, 15 et 17). Règle du [plan § 4](../../../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md) :
 la discipline **publie d'abord** la règle, KPI **relaie dans les 48 h** avec la partie outil.
 
-**Statut** : 📝 proposition à valider (mise à jour du 1er décembre 2026 après les précisions du propriétaire).
+**Statut** : 📝 proposition à valider (mise à jour du 5 décembre 2026 : relais publiés comme nouveaux posts, non comme partages).
 
-| # | Relais | Publié | Post de la discipline à partager | État dans KPI |
+| # | Relais | Publié | Post de la discipline relayé | État dans KPI |
 |---|---|---|---|---|
 | 1 | « Objectif zéro papier » | **sam. 5 déc.** | case 3, jeu. 3 déc. | Feuille de présence et console de scoring : **en production** |
 | 2 | « Le carton noir est dans KPI » | **jeu. 17 déc.** | case 15, mar. 15 déc. | **En production avant le 15 déc.** (à vérifier le 17 au matin) |
@@ -45,14 +45,17 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
   sans durée de suspension.
 - Lien marqué : `?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=<sujet>`. Les trois relais pointent sur
   `https://www.kayak-polo.info/admin2` : c'est là que les profils concernés se connectent.
-- Publier d'abord le **partage** du post de la discipline (bouton « Partager », avec le texte du relais), puis déposer
-  le commentaire s'il y en a un (§ Commentaires).
+- Chaque relais est un **nouveau post de la page KPI** (visuel + texte + adresse du post de la discipline), et non un
+  partage : Facebook ne permet pas d'ajouter un visuel à un partage, et le post d'origine en a déjà un. Publier ce post,
+  puis déposer le commentaire s'il y en a un (§ Commentaires).
+- L'adresse du post de la discipline se prend sur son horodatage (« Copier le lien ») et se colle à la fin du texte, à
+  la place de `[LIEN DU POST DE LA DISCIPLINE]`.
 
 ---
 
 ## Relais 1 — samedi 5 décembre : « Objectif zéro papier »
 
-**Partage de** : la case n° 3 de la discipline (jeudi 3 décembre).
+**Relaye** : la case n° 3 de la discipline (jeudi 3 décembre).
 **Visuel** : `relais-kpi-1-zero-papier.png` (1080×1350). Pastille « Disponible dans admin2 ».
 
 **Texte**
@@ -68,11 +71,13 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
 >
 > Le règlement 2027-2030 ouvre la porte à une organisation dématérialisée : l'outil est prêt, la mise en place se fait
 > progressivement à partir de 2027.
+> 📘 Le post d'origine de la discipline : [LIEN DU POST DE LA DISCIPLINE]
+>
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
 ## Relais 2 — jeudi 17 décembre : « Le carton noir est dans KPI »
 
-**Partage de** : la case n° 15 de la discipline (mardi 15 décembre).
+**Relaye** : la case n° 15 de la discipline (mardi 15 décembre).
 **Visuel** : `relais-kpi-2-carton-noir.png` (1080×1350). Pastille « Nouveau dans la console de scoring ».
 
 **Texte**
@@ -87,6 +92,8 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
 > 👉 https://www.kayak-polo.info/admin2?mtm_campaign=saison2027&mtm_source=facebook&mtm_content=avent-carton-noir
 >
 > Le règlement et ses annexes sont en cours de finalisation.
+> 📘 Le post d'origine de la discipline : [LIEN DU POST DE LA DISCIPLINE]
+>
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
 > ⚠️ « apparaît ensuite dans la feuille de match et la frise » : à confirmer le 16 au soir en regardant un match de
@@ -94,7 +101,7 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
 
 ## Relais 3 — samedi 19 décembre : « 60 ou 40 ? »
 
-**Partage de** : la case n° 17 de la discipline (jeudi 17 décembre).
+**Relaye** : la case n° 17 de la discipline (jeudi 17 décembre).
 **Visuel** : `relais-kpi-3-chrono-60-40.png` (1080×1350). Pastille « Déjà dans la console de scoring ».
 
 **Texte**
@@ -108,6 +115,8 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
 >
 > Le règlement et ses annexes sont en cours de finalisation. Chez les jeunes : 60 s seulement en U18, pas de chrono
 > de tir en U15.
+> 📘 Le post d'origine de la discipline : [LIEN DU POST DE LA DISCIPLINE]
+>
 > #Règlement2027 #KayakPolo #KPIsaison2027
 
 > ⚠️ La phrase sur les jeunes reprend la case 17 de la discipline : vérifier que la console n'applique pas déjà
@@ -117,8 +126,8 @@ remplacer le titre par « arrive dans KPI » et la pastille par « 🛠 À venir
 
 ## Commentaires à coller sous les posts de la discipline
 
-Compte KPI, en **commentaire du post de la discipline** (pas sous le partage), une fois le relais KPI publié.
-`[LIEN DU RELAIS]` = l'adresse de **notre** partage sur la page KPI, pas celle du post d'origine (voir ci-dessous).
+Compte KPI, en **commentaire du post de la discipline** (pas sous notre post), une fois le relais KPI publié.
+`[LIEN DU RELAIS]` = l'adresse de **notre** post sur la page KPI, pas celle du post d'origine (voir ci-dessous).
 
 **Sous la case n° 15 (carton noir), à coller le jeudi 17 décembre**
 
@@ -130,9 +139,10 @@ Compte KPI, en **commentaire du post de la discipline** (pas sous le partage), u
 
 **Où trouver les adresses**
 
-- *Post d'origine de la discipline* : c'est ce que l'on **partage** sur la page KPI. Une publication programmée n'a
-  d'adresse utilisable qu'une fois publiée : le jour J, ouvrir le post sur la page de la discipline, puis « Partager ».
-- *`[LIEN DU RELAIS]`* : l'adresse de notre partage, une fois publié (horodatage du post > « Copier le lien »).
+- *`[LIEN DU POST DE LA DISCIPLINE]`* : l'adresse du post d'origine, à coller à la fin de notre texte. Une publication
+  programmée n'a d'adresse utilisable qu'une fois publiée : le jour J, ouvrir le post sur la page de la discipline,
+  cliquer sur son horodatage, puis « Copier le lien ».
+- *`[LIEN DU RELAIS]`* : l'adresse de notre post, une fois publié (horodatage du post > « Copier le lien »).
 
 ## Produire les visuels
 
