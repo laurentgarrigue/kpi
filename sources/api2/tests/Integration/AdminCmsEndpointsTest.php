@@ -227,7 +227,8 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertStringContainsString('2999/01/finale', (string) $saved[0]['logo']);
         self::assertSame(9501, $saved[0]['media_id']);
         self::assertNull($saved[1]['logo']);
-        self::assertStringNotContainsString('logo', (string) $this->connection->fetchOne("SELECT config FROM kp_cms_home_block WHERE kind = 'partners'"), 'la vignette n\'est pas stockée');
+        $stored = json_decode((string) $this->connection->fetchOne("SELECT config FROM kp_cms_home_block WHERE kind = 'partners'"), true);
+        self::assertSame(['name', 'url', 'media_id'], array_keys($stored['partners'][0]), 'la vignette n\'est pas stockée');
     }
 
     public function testAdmCms21PhotoOfDayIsCreatedDisabledAndKeepsKnownAlbumsOnly(): void
