@@ -382,6 +382,9 @@ d'app2 (`/game/{id}`), plus lisible ; le PDF formel reste un document d'officiel
   soutenu pour RD) ; statuts par leur libellé, comme sur la feuille de présence (« (Capitaine) » après le nom,
   « Staff » à la place du numéro, au lieu de « Entraîneur ») ; une ligne d'événement remplie a la même hauteur qu'une
   vide, pour qu'une feuille complète tienne sur une page.
+  Depuis le 2026-12-05 : colonne carton noir à en-tête noir (lettre blanche) et cases grises, utilisables à la main ;
+  en anglais les cartons sont titrés Gc, Yc, Rc, Bc ; plus de trait entre « Période » et « + Temps » ; les compositions
+  sont titrées « Équipe A : … » / « Équipe B : … ».
 - `schema` (admin, `ROLE_VIEWER` + périmètre, comme la page Schéma d'app4, 2026-10-31) : remplace l'impression du
   navigateur de la page `gamedays/schema`. Une coupe en colonnes par étape (classement publié des poules, sinon leurs
   équipes ; tableaux d'élimination, vainqueur en premier), un championnat par journée. Options de la page : `count=0`
