@@ -31,8 +31,8 @@ conteneur. **Un même build sert la préprod et la prod**.
 
 | Variable | Côté | Rôle | Dev | Préprod | Prod |
 |---|---|---|---|---|---|
-| `NUXT_PUBLIC_I18N_BASE_URL` | public | URL canonique du site (canonical, `hreflang` — option `baseUrl` de `@nuxtjs/i18n`, source unique — et `robots.txt`) | `https://beta.kpi.localhost` | `https://beta.preprod.kayak-polo.info` | `https://beta.kayak-polo.info` |
-| `NUXT_PUBLIC_BETA` | public | `true` tant que le site n'est pas officiel : bandeau beta + non-indexation | `true` | `true` | `true` (→ `false` à la bascule) |
+| `NUXT_PUBLIC_I18N_BASE_URL` | public | URL canonique du site (canonical, `hreflang` — option `baseUrl` de `@nuxtjs/i18n`, source unique — et `robots.txt`) | `https://beta.kpi.localhost` | `https://preprod.kayak-polo.info` (depuis la phase 5) | `https://www.kayak-polo.info` (depuis la phase 5) |
+| `NUXT_PUBLIC_BETA` | public | `true` tant que le site n'est pas officiel : bandeau beta + non-indexation | `true` | `true` (préprod jamais indexée) | `false` depuis la bascule (phase 5) |
 | `NUXT_PUBLIC_API2_BASE_URL` | public | api2 vue du navigateur | `https://kpi.localhost/api2` | `https://preprod.kayak-polo.info/api2` | `https://kayak-polo.info/api2` |
 | `NUXT_API2_INTERNAL_URL` | serveur | api2 vue du serveur Nitro (réseau Docker, sans Traefik ni préfixe `/api2`) | `http://kpi_api2` | `http://kpi_preprod_api2` | `http://kpi_api2` |
 | `NUXT_PUBLIC_LEGACY_BASE_URL` | public | Site actuel : liens de repli des menus, images `/img/...`, PDF | `https://kpi.localhost` | `https://preprod.kayak-polo.info` | `https://www.kayak-polo.info` |
@@ -68,8 +68,8 @@ Utilisé par le healthcheck Docker et, après la bascule, par les smoke tests du
 | Env | Domaine | Service Docker | Construction |
 |---|---|---|---|
 | Dev | `beta.kpi.localhost` (certificat mkcert `*.kpi.localhost` existant) | `node_app3` : `nuxt dev`, rechargement à chaud | — |
-| Préprod | `beta.preprod.kayak-polo.info` | `app3` : `node .output/server/index.mjs` | `make app3_generate_preprod` |
-| Prod | `beta.kayak-polo.info` | `app3` : idem | `make app3_generate_production` |
+| Préprod | `beta.preprod.kayak-polo.info`, puis `preprod.kayak-polo.info` à la phase 5 | `app3` : `node .output/server/index.mjs` | `make app3_generate_preprod` |
+| Prod | `beta.kayak-polo.info`, puis `www.kayak-polo.info` à la phase 5 ([SITE_REDIRECTS.md](SITE_REDIRECTS.md) § 3) | `app3` : idem | `make app3_generate_production` |
 
 - Routeur Traefik **dédié** : `Host(beta.${KPI_DOMAIN_NAME})`, certificat via le `certresolver` existant.
   **Aucun routeur existant n'est modifié.**
@@ -108,8 +108,9 @@ beta ne doit pas provoquer le rollback du reste). Elle le sera en phase 5 (`/hea
   `meta robots` correspondante ; hors beta, ni l'un ni l'autre.
 - **PLT-04** — `useApi2` utilise `NUXT_API2_INTERNAL_URL` côté serveur et `NUXT_PUBLIC_API2_BASE_URL` côté
   navigateur.
-- **PLT-05** — Les fichiers compose déclarent pour app3 un routeur limité à `Host(beta.${KPI_DOMAIN_NAME})`
-  et ne modifient aucun autre routeur (vérifié par `docker compose config` en revue).
+- **PLT-05** — Jusqu'à la phase 5, les fichiers compose déclarent pour app3 un routeur limité à `Host(beta.${KPI_DOMAIN_NAME})`
+  et ne modifient aucun autre routeur (vérifié par `docker compose config` en revue). Depuis la phase 5, le routage de
+  préprod et de prod est celui de [SITE_REDIRECTS.md](SITE_REDIRECTS.md) § 3 (le dev reste sur `beta.kpi.localhost`).
 - **PLT-06** — `make app3_generate_preprod` / `make app3_generate_production` produisent
   `sources/app3/.output/server/index.mjs` et redémarrent le conteneur `app3`.
 

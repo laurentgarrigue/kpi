@@ -546,25 +546,15 @@ onMounted(() => {
                 class="absolute right-0 mt-1 w-60 bg-header-950 rounded-lg shadow-lg border border-header-700 py-1 z-50"
               >
                 <a
-                  :href="runtimeConfig.public.legacyBaseUrl"
-                  target="_blank"
-                  class="flex items-center gap-2 px-4 py-2 text-sm text-success-700 hover:bg-header-800 hover:text-success-100 transition-colors"
-                  @click="publicMenuOpen = false"
-                >
-                  <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
-                  <span>KPI Public</span>
-                </a>
-                <a
                   :href="runtimeConfig.public.publicSiteUrl"
                   target="_blank"
                   class="flex items-center gap-2 px-4 py-2 text-sm text-success-700 hover:bg-header-800 hover:text-success-100 transition-colors"
-                  data-testid="public-site-beta-link"
+                  data-testid="public-site-link"
                   @click="publicMenuOpen = false"
                 >
                   <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
-                  <span>{{ t('menu.public_site_beta') }}</span>
+                  <span>{{ t('menu.public_site') }}</span>
                 </a>
-                <div class="border-t border-header-700 my-1" />
                 <a
                   :href="runtimeConfig.public.app2BaseUrl"
                   target="_blank"
@@ -572,17 +562,7 @@ onMounted(() => {
                   @click="publicMenuOpen = false"
                 >
                   <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
-                  <span>KPI App</span>
-                </a>
-                <div class="border-t border-header-700 my-1" />
-                <a
-                  :href="`${runtimeConfig.public.legacyBaseUrl}/admin`"
-                  target="_blank"
-                  class="flex items-center gap-2 px-4 py-2 text-sm text-success-700 hover:bg-header-800 hover:text-success-100 transition-colors"
-                  @click="publicMenuOpen = false"
-                >
-                  <UIcon name="heroicons:arrow-top-right-on-square" class="w-4 h-4" />
-                  <span>KPI Admin 1 (legacy)</span>
+                  <span>{{ t('menu.live_app') }}</span>
                 </a>
               </div>
             </Transition>
@@ -764,20 +744,12 @@ onMounted(() => {
         <div class="px-4 pb-2 space-y-1">
           <!-- Section: Public -->
           <a
-            :href="runtimeConfig.public.legacyBaseUrl"
-            target="_blank"
-            class="flex items-center gap-2 py-2 text-sm font-medium transition-colors text-success-700 hover:text-success-100"
-          >
-            <UIcon name="heroicons:arrow-top-right-on-square" class="w-5 h-5" />
-            <span>KPI Public</span>
-          </a>
-          <a
             :href="runtimeConfig.public.publicSiteUrl"
             target="_blank"
             class="flex items-center gap-2 py-2 text-sm font-medium transition-colors text-success-700 hover:text-success-100"
           >
             <UIcon name="heroicons:arrow-top-right-on-square" class="w-5 h-5" />
-            <span>{{ t('menu.public_site_beta') }}</span>
+            <span>{{ t('menu.public_site') }}</span>
           </a>
           <a
             :href="runtimeConfig.public.app2BaseUrl"
@@ -785,15 +757,7 @@ onMounted(() => {
             class="flex items-center gap-2 py-2 text-sm font-medium transition-colors text-success-700 hover:text-success-100"
           >
             <UIcon name="heroicons:arrow-top-right-on-square" class="w-5 h-5" />
-            <span>KPI App</span>
-          </a>
-          <a
-            :href="`${runtimeConfig.public.legacyBaseUrl}/admin`"
-            target="_blank"
-            class="flex items-center gap-2 py-2 text-sm font-medium transition-colors text-success-700 hover:text-success-100"
-          >
-            <UIcon name="heroicons:arrow-top-right-on-square" class="w-5 h-5" />
-            <span>KPI Admin1 (legacy)</span>
+            <span>{{ t('menu.live_app') }}</span>
           </a>
           <!-- Section: Competition Management -->
           <template v-for="item in competitionMenuItems" :key="item.label">
