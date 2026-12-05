@@ -3351,7 +3351,11 @@
       "clear_selection": "Désélectionner",
       "multiple_values": "Valeurs multiples",
       "bulk_help": "Seuls les champs modifiés sont enregistrés, sur tous les médias sélectionnés.",
-      "bulk_saved": "{n} média modifié | {n} médias modifiés"
+      "bulk_saved": "{n} média modifié | {n} médias modifiés",
+      "delete_confirm": "Supprimer {n} média ? | Supprimer {n} médias ?",
+      "delete_confirm_help": "Les médias utilisés dans un contenu sont gardés.",
+      "bulk_deleted": "{n} média supprimé | {n} médias supprimés",
+      "bulk_in_use": "{n} média gardé car utilisé : retirez-le des contenus avant de le supprimer. | {n} médias gardés car utilisés : retirez-les des contenus avant de les supprimer."
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",

@@ -1,5 +1,5 @@
 import type {
-  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsHomeBlock, CmsMedia, CmsMediaBulkUpdate, CmsMenuItem, CmsPage,
+  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsHomeBlock, CmsMedia, CmsMediaBulkUpdate, CmsMediaBulkDeleteResult, CmsMenuItem, CmsPage,
   CmsPageSummary, CmsRedirect, EntryStatus, FormDefinition, FormEntries, FormMail, FormSummary, Paginated,
 } from '~/types/cms'
 
@@ -42,6 +42,7 @@ export const useCmsApi = () => {
     updateMedia: (id: number, meta: Partial<CmsMedia>) => api.put<CmsMedia>(`${base}/media/${id}`, meta),
     bulkUpdateMedia: (update: CmsMediaBulkUpdate) => api.put<{ updated: number }>(`${base}/media/bulk`, update),
     deleteMedia: (id: number) => api.del(`${base}/media/${id}`),
+    bulkDeleteMedia: (ids: number[]) => api.del<CmsMediaBulkDeleteResult>(`${base}/media/bulk`, { ids }),
     albums: () => api.get<CmsAlbum[]>(`${base}/albums`),
     saveAlbum: (album: Partial<CmsAlbum>) => album.id
       ? api.put<{ id: number }>(`${base}/albums/${album.id}`, album)

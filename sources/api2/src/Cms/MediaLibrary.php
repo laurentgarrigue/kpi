@@ -196,11 +196,35 @@ final class MediaLibrary
         if ($this->media->isUsed($id, (string) $row['path'])) {
             throw (new ValidationErrors())->add('media', 'in_use');
         }
-        $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
-        @unlink($this->absolute((string) $row['path']));
-        $this->media->delete($id);
+        $this->remove($row);
 
         return true;
+    }
+
+    /**
+     * Suppression groupée (ADM-CMS-25) : supprime les médias inutilisés de `ids`, garde ceux qui sont utilisés.
+     *
+     * @param array<string, mixed> $input ids
+     *
+     * @return array{deleted: int, in_use: list<int>}
+     */
+    public function bulkDelete(array $input): array
+    {
+        $errors = new ValidationErrors();
+        $ids = $this->bulkIds($input['ids'] ?? null, $errors);
+        $errors->throwIfAny();
+
+        $inUse = [];
+        foreach ($this->media->findByIds($ids) as $id => $row) {
+            if ($this->media->isUsed($id, (string) $row['path'])) {
+                $inUse[] = $id;
+            } else {
+                $this->remove($row);
+            }
+        }
+        sort($inUse);
+
+        return ['deleted' => count($ids) - count($inUse), 'in_use' => $inUse];
     }
 
     /** @return list<array<string, mixed>> */
@@ -407,6 +431,14 @@ final class MediaLibrary
         if (!$saved) {
             throw new \RuntimeException('Écriture du média impossible : ' . $target);
         }
+    }
+
+    /** @param array<string, mixed> $row fichier, variantes et fiche */
+    private function remove(array $row): void
+    {
+        $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
+        @unlink($this->absolute((string) $row['path']));
+        $this->media->delete((int) $row['id']);
     }
 
     private function removeVariants(string $path, ?int $width): void

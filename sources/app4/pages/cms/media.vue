@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { CmsAlbum, CmsMedia } from '~/types/cms'
+import type { CmsAlbum, CmsMedia, CmsMediaBulkDeleteResult } from '~/types/cms'
 import { formatBytes, mediaSrc, validationErrors } from '~/utils/cms'
 
 // Media library (PAGE_CMS.md § 4, CMS-04): grid, drag and drop upload through a dialog (album, alt texts, credit, photo
-// reduction: ADM-CMS-22/23), details with alt text, replace, albums, multiple selection with bulk edit (ADM-CMS-24).
+// reduction: ADM-CMS-22/23), details with alt text, replace, albums, multiple selection with bulk edit (ADM-CMS-24)
+// and bulk delete (ADM-CMS-25).
 definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'] })
 
 const { t, locale } = useI18n()
@@ -107,6 +108,14 @@ function onTileClick(media: CmsMedia) {
 async function onBulkSaved() {
   await Promise.all([load(), loadAlbums()])
   if (selected.value) selected.value = { ...(items.value.find(media => media.id === selected.value?.id) ?? selected.value) }
+}
+
+/** After a bulk delete, only the media kept because in use stay checked. */
+async function onBulkDeleted({ in_use: inUse }: CmsMediaBulkDeleteResult) {
+  const deleted = [...checked.value.keys()].filter(id => !inUse.includes(id))
+  checked.value = new Map([...checked.value].filter(([id]) => inUse.includes(id)))
+  if (selected.value && deleted.includes(selected.value.id)) selected.value = null
+  await Promise.all([load(), loadAlbums()])
 }
 
 async function saveDetails() {
@@ -229,7 +238,7 @@ onMounted(() => Promise.all([load(), loadAlbums()]))
         <CmsPager v-if="pages > 1" v-model:page="page" :pages="pages" class="mt-4" />
       </div>
 
-      <CmsMediaBulkPanel v-if="checked.size > 0" :selection="selection" :albums="albums" @saved="onBulkSaved" @clear="clearSelection" />
+      <CmsMediaBulkPanel v-if="checked.size > 0" :selection="selection" :albums="albums" @saved="onBulkSaved" @clear="clearSelection" @deleted="onBulkDeleted" />
       <aside v-else-if="selected" class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="media-details">
         <img v-if="selected.mime.startsWith('image/')" :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-48 w-full rounded object-contain">
         <p class="break-all text-sm font-medium">{{ selected.name }}</p>
