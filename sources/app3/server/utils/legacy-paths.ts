@@ -29,7 +29,7 @@ const INTEGER = /^\d{1,10}$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const ALL = '*'
 /** Campaign parameters of Matomo and of other tools: kept, so that the visit is attributed on the new page. */
-const CAMPAIGN_PARAMETER = /^(mtm|utm|pk)_[a-z_]{1,20}$/
+const CAMPAIGN_PARAMETER = /^(mtm|utm|pk|matomo|piwik)_[a-z_]{1,20}$/
 const CAMPAIGN_VALUE_MAX_LENGTH = 200
 
 /** Legacy tools replaced by app4 (scoring, TV panel, overlays): nothing to keep (§ 5.2, Q-R8). */

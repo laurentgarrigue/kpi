@@ -72,9 +72,11 @@ describe('legacy results pages (SITE_REDIRECTS.md § 5.1)', () => {
       .toBe('/competitions/2025/N1H/games')
   })
 
-  it('RDR-03: campaign parameters (mtm_*, utm_*) are kept, as the visit is counted on the target page', () => {
+  it('RDR-03: campaign parameters (mtm_*, utm_*, pk_*, matomo_*, piwik_*) are kept, as the visit is counted on the target page', () => {
     expect(location('/kpcalendrier.php?mtm_campaign=qr&mtm_source=pdf&utm_medium=print&Round=2'))
       .toBe('/calendar?mtm_campaign=qr&mtm_source=pdf&utm_medium=print')
+    expect(location('/kpcalendrier.php?pk_campaign=a&matomo_kwd=b&piwik_source=c'))
+      .toBe('/calendar?pk_campaign=a&matomo_kwd=b&piwik_source=c')
   })
 
   it('RDR-04: the « all » value * equals an absent parameter', () => {

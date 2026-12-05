@@ -85,7 +85,7 @@ d'abord remplacée par une réponse 301 ou 410 décidée ici (§ 7).
 5. **Paramètres abandonnés** (retirés sans effet, jamais transmis) : `Round`, `private`, `nbLignes`, `typ`, `Compets`,
    `terrains`, `arbitres`, `intervalle`, `voie`, `navGroup`, `mirror`, `Pg`, `len`, `start`. Ce sont des réglages
    d'écran de gymnase ou de session, sans équivalent sur un site consultatif. **Exception** : `Css`, § 5.3.
-6. **Paramètres de campagne** (`mtm_*`, `utm_*`, `pk_*`, valeur de 200 caractères au plus) : **conservés**, encodés, pour que
+6. **Paramètres de campagne** (`mtm_*`, `utm_*`, `pk_*`, `matomo_*`, `piwik_*`, les mêmes que [FEATURE_ANALYTICS.md](FEATURE_ANALYTICS.md) § 6.6 ; valeur de 200 caractères au plus) : **conservés**, encodés, pour que
    la visite soit attribuée à sa campagne sur la page d'arrivée (QR codes et liens marqués, chantier Matomo).
    **Paramètres inconnus** : retirés. La redirection ne produit jamais de paramètre que l'ancien lien ne
    contenait pas (hors saison active, règle 2). Pas de chaîne de redirections : la cible est **directement**
