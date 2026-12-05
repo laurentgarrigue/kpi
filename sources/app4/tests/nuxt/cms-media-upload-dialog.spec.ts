@@ -102,4 +102,9 @@ describe('CmsMediaUploadDialog', () => {
     await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[1]]))
     expect(api.uploadMedia).toHaveBeenCalledTimes(2)
   })
+
+  it('renders the album list inside the dialog, so that it opens above the modal instead of under it', async () => {
+    const wrapper = await mount([photo()])
+    expect(wrapper.findComponent({ name: 'USelect' }).props('portal')).toBe(false)
+  })
 })
