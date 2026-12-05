@@ -77,7 +77,7 @@ Quatre colonnes (empilées sur mobile) sur fond marine `#20265b`, texte blanc :
 | **Kayak-polo** | Logo CNA Kayak-Polo (fichier existant, sur pastille blanche), « Commission Nationale d'Activité Kayak-Polo », lien vers le site de la FFCK (`https://www.ffck.org`) |
 | **Suivre** | Page Facebook officielle (`https://www.facebook.com/ffckkp/`) ; « Suivre un événement en direct » → app2 (`NUXT_PUBLIC_APP2_BASE_URL`) |
 | **Partenaire** | KIP Sport (logo existant sur pastille blanche) → `https://www.facebook.com/KIPsport` |
-| **Liens** | Site actuel (legacy), Administration (`{legacy}/admin2/`) |
+| **Liens** | Administration (`{legacy}/admin2/`) ; le lien « Site actuel » est retiré à la bascule de `www` (phase 5) |
 
 Ligne inférieure : « © {année} FFCK — Commission Nationale d'Activité Kayak-Polo » et numéro de version d'app3.
 ### 2.6 Ouverture des liens externes
@@ -85,10 +85,10 @@ Ligne inférieure : « © {année} FFCK — Commission Nationale d'Activité Kay
   direct ») s'ouvrent **dans un nouvel onglet** (`target="_blank"`, `rel="noopener"`), avec la mention
   accessible « (nouvel onglet) ». Un composant unique (`SiteExternalLink`) porte cette règle.
 - Facebook et KIP Sport : nouvel onglet également.
-- Site actuel (legacy) et administration : même onglet.
+- Administration : même onglet.
 
 ### 2.5 Page d'erreur
-Même enveloppe. Pour une 404 : titre « Page introuvable », lien vers l'accueil et lien vers le site actuel.
+Même enveloppe. Pour une 404 : titre « Page introuvable » et lien vers l'accueil. Pour une 410 (anciens outils legacy, [SITE_REDIRECTS.md](SITE_REDIRECTS.md) § 5.2) : titre « Page supprimée », même lien. Plus de lien vers le site actuel depuis la bascule de `www`.
 Pour une autre erreur : « Une erreur est survenue », même liens. Aucune trace technique affichée.
 
 ## 3. Identité visuelle
@@ -139,7 +139,7 @@ Jetons définis dans `kpi-layer` d'après la charte FFCK, univers Compétition
 - **LAY-01** — Le layout rend, dans l'ordre : lien d'évitement, (bandeau beta), `header`, `nav`, `main#content`, `footer`.
 - **LAY-02** — Le bandeau beta est présent si et seulement si `NUXT_PUBLIC_BETA` vaut `true`, et son lien pointe vers l'URL legacy.
 - **LAY-03** — L'en-tête affiche le logo FFCK avec un texte alternatif et un lien vers l'accueil de la langue courante, ainsi que le lien « Administration » vers `{legacy}/admin2/`.
-- **LAY-04** — Le pied de page contient les liens Facebook FFCK, app2, KIP Sport, site actuel et Administration (`{legacy}/admin2/`), et l'année courante.
+- **LAY-04** — Le pied de page contient les liens Facebook FFCK, app2, KIP Sport et Administration (`{legacy}/admin2/`), et l'année courante. Depuis la bascule de `www` (phase 5), plus de lien « Site actuel ».
 - **LAY-09** — Tout lien vers app2 porte `target="_blank"`, `rel="noopener"` et la mention accessible « (nouvel onglet) ».
 - **LAY-05** — Le titre de document suit le gabarit `{titre} — kayak-polo.info`.
 - **LAY-06** — Le document porte `lang="fr-FR"` sur les pages françaises et `lang="en-GB"` sous `/en`, ainsi que les liens `hreflang` et l'URL canonique.

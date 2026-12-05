@@ -29,7 +29,7 @@ API2_CONTAINER_NAME = $(APPLICATION_NAME)_api2
 WORKER_CONTAINER_NAME = $(APPLICATION_NAME)_event_cache_worker
 NODE_CONTAINER_NAME = $(APPLICATION_NAME)_node_app2
 NODE3_CONTAINER_NAME = kpi_node_app3
-# Serveur SSR du site public en préprod/prod (beta.${KPI_DOMAIN_NAME}), cf. DOC/specs/public/SITE_PLATFORM.md
+# Serveur SSR du site public en préprod/prod (www.${KPI_DOMAIN_NAME} depuis la phase 5), cf. DOC/specs/public/SITE_PLATFORM.md
 APP3_CONTAINER_NAME = $(APPLICATION_NAME)_app3
 NODE4_CONTAINER_NAME = kpi_node_app4
 DB_CONTAINER_NAME = $(APPLICATION_NAME)_db
@@ -1312,14 +1312,14 @@ version: ## Affiche les versions actuelles de chaque brique + le dernier tag de 
 	@echo
 	@echo "Versions servies (ce que voient les utilisateurs) :"
 	@echo "  app2  → pied de page de l'accueil"
-	@echo "  app3  → <meta name=\"app-version\"> du site public beta (rien d'affiché)"
+	@echo "  app3  → <meta name=\"app-version\"> du site public (rien d'affiché)"
 	@echo "  app4  → page de login + pied de page (layouts/admin.vue)"
 	@echo "  api2  → /api2/doc, champ info.version"
 	@echo "  (app2/app4 exposent aussi <meta name=\"app-version\"> dans leur index.html, lu ci-dessous)"
 	@echo
 	@echo "Versions DÉPLOYÉES (lu en direct) :"
-	@for env in "préprod|https://preprod.kayak-polo.info|https://app.preprod.kayak-polo.info|https://beta.preprod.kayak-polo.info" \
-	           "prod   |https://kayak-polo.info|https://app.kayak-polo.info|https://beta.kayak-polo.info"; do \
+	@for env in "préprod|https://preprod.kayak-polo.info|https://app.preprod.kayak-polo.info|https://preprod.kayak-polo.info" \
+	           "prod   |https://kayak-polo.info|https://app.kayak-polo.info|https://www.kayak-polo.info"; do \
 		name="$${env%%|*}"; rest="$${env#*|}"; url="$${rest%%|*}"; rest="$${rest#*|}"; app2url="$${rest%%|*}"; app3url="$${rest#*|}"; \
 		semver='[0-9]+\.[0-9]+\.[0-9]+'; \
 		api2=$$(curl -fsS --max-time 8 "$$url/api2/doc.json" 2>/dev/null \

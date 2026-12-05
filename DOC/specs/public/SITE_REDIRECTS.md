@@ -1,6 +1,6 @@
 # Redirections 301 de la bascule de `www`
 
-**Phase** : 5 — **Statut** : 📝 Brouillon — **Périmètre** : `www.kayak-polo.info` et `kayak-polo.info` —
+**Phase** : 5 — **Statut** : ✅ Implémenté le 05/12/2026 (bascule prévue le lundi 07/12/2026) — **Périmètre** : `www.kayak-polo.info` et `kayak-polo.info` —
 **Remplace** : les URL publiques du legacy (`kp*.php`) et de WordPress
 
 ## 1. Objectif
@@ -19,10 +19,10 @@ Sources : plan d'URL ([stratégie § 6](../../developer/in-progress/PUBLIC_SITE_
 
 | Famille | Mécanisme | Existant |
 |---|---|---|
-| Legacy `kp*.php` | **Middleware serveur Nitro d'app3** `server/middleware/legacy-paths.ts`, logique pure dans `server/utils/legacy-paths.ts` (table de correspondance, testée) | à créer |
+| Legacy `kp*.php` | **Middleware serveur Nitro d'app3** `server/middleware/legacy-paths.ts`, logique pure dans `server/utils/legacy-paths.ts` (table de correspondance, testée : `tests/unit/legacy-paths.spec.ts`, `tests/e2e/platform.spec.ts`) | ✅ en place |
 | WordPress (permaliens, `?p=`, `?page_id=`, articles non repris) | Middleware `server/middleware/old-paths.ts` → api2 `GET /redirect` → table `kp_cms_redirect` | ✅ en place |
-| WordPress « structurel » (flux, catégories, recherche, sitemaps) | Même middleware que le legacy (règles fixes, § 6.2) | à créer |
-| `kayak-polo.info` → `www` | Traefik (`redirectregex` permanent, chemin et requête conservés) ; déjà en place, à vérifier après l'inversion du routage (§ 7) | existant |
+| WordPress « structurel » (flux, catégories, recherche, sitemaps) | Même middleware que le legacy (règles fixes, § 6.2) | ✅ en place |
+| `kayak-polo.info` → `www` | Traefik : routeur `app3_bare` + middleware `site-to-www` (`redirectregex` permanent, chemin et requête conservés, § 7). Jusqu'à la bascule, c'était **WordPress** qui redirigeait (en-tête `x-redirect-by: WordPress`), pour ses seules pages : le DNS (Hostinger) pointe les deux hôtes sur le VPS, il ne redirige rien | ✅ en place |
 
 Le middleware ne répond qu'à `GET` et `HEAD`. Une URL qui ne correspond à aucune règle continue vers la
 page 404 d'app3. Les redirections sont émises **avant** tout appel de données de page (aucun rendu SSR gaspillé).
@@ -33,12 +33,31 @@ Apache ne reçoit plus qu'une **liste explicite** de préfixes ; tout le reste v
 ([stratégie § 4.2](../../developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)). Les `kp*.php` **ne figurent pas**
 dans cette liste : c'est ce qui les fait atterrir sur le middleware.
 
+**Routeurs Traefik** (`docker/compose.prod.yaml`, même logique en préprod sur son hôte unique) :
+
+| Routeur | Règle | Priorité |
+|---|---|---|
+| `nginx_app4_bare`, `nginx_app4`, `api2` | `/admin2`, `/api2` (inchangés) | 200, 100 |
+| `app3_assets` | `www` : fichiers publics d'app3 rangés sous des préfixes d'Apache (`/img/brand/`, `/img/kip-sport.png`, `/fonts/raleway/`, `/fonts/agency-fb/`) | 70 |
+| `kpi` (Apache) | domaine nu **et** `www` : la liste ci-dessous (app2 appelle `/api` et `/img` du domaine nu en cross-origin : pas de redirection possible) | 60 |
+| `app3_bare` | domaine nu, hors `/api2` et `/admin2` : 301 vers `www` | 20 |
+| `app3` | `www`, hors `/api2` et `/admin2` : tout le reste | 10 |
+
+Le routeur `beta.*` est supprimé. **Retour arrière** : restaurer les labels de la version précédente (`kpi` = hôte
+seul, sans priorité ; `app3` sur `beta.*`), `docker compose up -d` ; aucune donnée n'est touchée.
+
+Liste exacte (`PathPrefix`, préfixe de chaîne) : `/Pdf`, `/kpqr.php`, `/frame_`, `/FeuilleMatchVierge.pdf`, `/favicon.ico`,
+`/api/`, `/img/`, `/media/`, `/css/`, `/fonts/`, `/js/`, `/images/`, `/third_party/`, `/vendor/`, `/node_modules/`, `/doc/`, `/DOC/`,
+`/json-`, `/searchClubs.php`, `/searchEquipes.php`, `/ajax_search_equipe.php`, `/api_players.php`, `/api_stats.php`, `/upload_ics.php`,
+`/admin/`, `/Login.php`, `/AdminChoice.php`, `/wordpress/`, `/wp-login.php`, `/wp-admin`, `/wp-json`, `/xmlrpc.php`, `/wp-cron.php`.
+
 | Reste sur Apache (liste explicite) | Raison |
 |---|---|
 | `/Pdf*.php`, `/kpqr.php` | PDF publics (QR codes imprimés) et générateur de QR : liens externes et documents imprimés ; hors phase 5 (PDF → api2/Gotenberg) |
 | `/frame_*.php` | Écrans de gymnase et iframes tiers, hors phase 5 → **phase 7** (§ 5.3) |
-| `/api/`, `/img/`, `/media/`, `/css/`, `/fonts/`, `/js/` et les scripts de données (`json-clubs.php`, `json-events.php`, `searchClubs.php`, `searchEquipes.php`, `ajax_search_equipe.php`, `api_players.php`, `api_stats.php`, `upload_ics.php`) | Ressources et appels de données du legacy encore utilisés par l'admin et les écrans |
-| `/wordpress/wp-content/uploads/`, `/wp-login.php`, `/wp-admin/`, `/wp-json/` | Médias de contenus non repris, connexion des rédacteurs, jusqu'à la phase 6 (§ 6.4) |
+| `/api/`, `/img/`, `/media/` (dont la médiathèque du site public, `/media/content/`), `/css/`, `/fonts/`, `/js/`, `/images/`, `/third_party/`, `/vendor/`, `/node_modules/`, `/doc/` (manuels), `/DOC/` (DocViewer de l'admin) et les scripts de données (`json-clubs.php`, `json-events.php`, `searchClubs.php`, `searchEquipes.php`, `ajax_search_equipe.php`, `api_players.php`, `api_stats.php`, `upload_ics.php`) | Ressources et appels de données du legacy encore utilisés par l'admin et les écrans |
+| `/wordpress/` (cœur et `wp-content/uploads/`), `/wp-login.php`, `/wp-admin`, `/wp-json`, `/xmlrpc.php`, `/wp-cron.php` | Médias de contenus non repris, connexion des rédacteurs, jusqu'à la phase 6 (§ 6.4) |
+| `/admin/`, `/Login.php`, `/AdminChoice.php` | **Admin legacy**, gardé jusqu'à la phase 6 (décision du 05/12/2026, au lieu de la 410 prévue) : quatre PDF d'app4 passent encore par un lien signé vers `admin/Feuille*.php` (`FeuilleStats`, `FeuilleStatsEN`, `FeuillePoolArbitres`, `FeuilleCltNiveauNiveau`, non repris dans `MIGRATED_LEGACY_PAGES`), et l'admin legacy reste un recours en cas de besoin. Retiré du menu d'app4 ; joignable par son URL `/admin/` (connexion `Login.php`) |
 
 Cette liste est **la checklist de décommissionnement** : chaque entrée qui disparaît en phase 6 ou 7 est
 d'abord remplacée par une réponse 301 ou 410 décidée ici (§ 7).
@@ -55,7 +74,7 @@ d'abord remplacée par une réponse 301 ou 410 décidée ici (§ 7).
 
 | Legacy | App3 | Remarque |
 |---|---|---|
-| `event=E` (entier) | `?event=E` sur une compétition ; chemin `/events/E/…` si aucune compétition n'est désignée | valeur non numérique → ignorée |
+| `event=E` (entier) | `?event=E` sur une compétition ; chemin `/events/E/…` si aucune compétition n'est désignée | valeur non numérique, ou `0` (« aucun événement » dans les liens du legacy) → ignorée |
 | `J=id` (entier) | `?gameday=id` (onglet `games` seulement) | |
 | `filtreJour=AAAA-MM-JJ` | `?day=AAAA-MM-JJ` (onglets `games`, `pitches`) | date invalide → ignorée |
 | `next=next` | `?upcoming=1` (onglet `games`) | |
@@ -66,7 +85,9 @@ d'abord remplacée par une réponse 301 ou 410 décidée ici (§ 7).
 5. **Paramètres abandonnés** (retirés sans effet, jamais transmis) : `Round`, `private`, `nbLignes`, `typ`, `Compets`,
    `terrains`, `arbitres`, `intervalle`, `voie`, `navGroup`, `mirror`, `Pg`, `len`, `start`. Ce sont des réglages
    d'écran de gymnase ou de session, sans équivalent sur un site consultatif. **Exception** : `Css`, § 5.3.
-6. **Paramètres inconnus** : retirés. La redirection ne produit jamais de paramètre que l'ancien lien ne
+6. **Paramètres de campagne** (`mtm_*`, `utm_*`, `pk_*`, valeur de 200 caractères au plus) : **conservés**, encodés, pour que
+   la visite soit attribuée à sa campagne sur la page d'arrivée (QR codes et liens marqués, chantier Matomo).
+   **Paramètres inconnus** : retirés. La redirection ne produit jamais de paramètre que l'ancien lien ne
    contenait pas (hors saison active, règle 2). Pas de chaîne de redirections : la cible est **directement**
    l'URL finale d'app3 (une 301 suivie d'une autre 301 est un défaut).
 7. **Sécurité** — la cible est toujours un chemin relatif construit par la table ; aucune valeur de requête n'est
@@ -103,7 +124,8 @@ selon la règle 1. Les paramètres entre crochets sont ceux du § 4.
 | `/kpstats.php?Saison=S&Compet=C` | `/competitions/S/C/stats[?event]` |
 | `/kpstats.php?event=E` | `/events/E/stats` |
 | `/kphistorique.php?Group=G` | `/history/G` ; sans `Group` : `/history` |
-| `/kpequipes.php?Equipe=N[&Compet=C&Saison=S]` | `/teams/N[?competition=C&season=S]` ; sans `Equipe` : `/teams` |
+| `/kpdetails.php`, `/kpclassement.php`, `/kpchart.php`, `/kpphases.php`, `/kpstats.php` sans compétition ni événement | `/competitions/S[?group=G]` (liste de la saison) |
+| `/kpequipes.php?Equipe=N[&Compet=C&Saison=S]` | `/teams/N[?competition=C&season=S]` ; sans `Equipe` : `/clubs` (`/teams` redirige lui-même vers `/clubs`, RDR-07) |
 | `/kpclubs.php?clubId=C` | `/clubs?club=C` |
 | `/kpclubs.php`, `/kplogos.php` | `/clubs` |
 
@@ -124,7 +146,7 @@ Cas particuliers :
 | `/app/` | 301 → `https://app.kayak-polo.info/` (Q-R9) |
 | `/en/`, `/en/index.php` | 301 → `/en` |
 | `/kpqr.php`, `/Pdf*.php` | Maintenus sur Apache (§ 3) — aucune redirection |
-| `/live/` (pages d'incrustation et de score legacy, remplacées par les overlays d'app4), `/kpadmin.php` (non fonctionnel), `/Login.php`, `/AdminChoice.php`, `/admin/` (repris dans app4), `/kptv.php` + `/kptvscenario.php` + `/scenario.php` (panneau de contrôle TV legacy, remplacé par `/tv` d'app4), `/tv.php` (incrustations legacy), `/feuillemarque.php` et `/gamereport.php` (accès à la feuille de marque en ligne V2 legacy, en français / en anglais) | **410** par le middleware, **sans redirection** : plus rien à garder après la bascule, **à condition que le scoring soit publié aux profils adéquats avant** (prérequis P1, § 11) |
+| `/live/` (pages d'incrustation et de score legacy, remplacées par les overlays d'app4), `/kpadmin.php` (non fonctionnel), `/kptv.php` + `/kptvscenario.php` + `/scenario.php` (panneau de contrôle TV legacy, remplacé par `/tv` d'app4), `/tv.php` (incrustations legacy), `/feuillemarque.php` et `/gamereport.php` (accès à la feuille de marque en ligne V2 legacy, en français / en anglais) | **410** par le middleware, **sans redirection** : plus rien à garder après la bascule, **à condition que le scoring soit publié aux profils adéquats avant** (prérequis P1, § 11 : ✅ validé le 05/12/2026, scoring ouvert aux profils 1 à 6 et 9). La page 410 est rendue dans le gabarit du site (« Page supprimée »). `/admin/`, `/Login.php` et `/AdminChoice.php` restent sur Apache (§ 3) |
 | `/json-*.php`, `/search*.php`, `/ajax_search_equipe.php`, `/api_*.php`, `/upload_ics.php` | Maintenus sur Apache jusqu'à la phase 6, puis **410** (§ 7) |
 | Match isolé (feuille publique) | `/games/{id}` n'est pas livré : tant qu'il ne l'est pas, les liens existants vers app2 (`/game/{id}`) restent valables, aucune redirection |
 
@@ -223,7 +245,7 @@ d'URL `beta.*`). `NUXT_PUBLIC_BETA=false` (non-indexation levée, [SITE_PLATFORM
 
 ## 8. Sitemap, canonique et Search Console
 
-- **Sitemap** : `/sitemap.xml` (app3) liste, en français et en anglais, les pages applicatives et les contenus
+- **Sitemap** (⚠ pages de données stables **pas encore ajoutées** au 05/12/2026 : à faire après la bascule, sans bloquer) : `/sitemap.xml` (app3) liste, en français et en anglais, les pages applicatives et les contenus
   publiés ([PAGE_CONTENT.md § 5](PAGE_CONTENT.md), CNT-07). Au moment de la bascule il doit aussi lister les pages
   de données **stables** (`/competitions/{saison}/{code}` des saisons en cours et les 3 dernières, `/history/{groupe}`,
   `/teams/{n}` des équipes actives, `/clubs`) — aujourd'hui `APPLICATION_PATHS` ne contient que les listes. Il ne
@@ -264,7 +286,7 @@ Chaque critère est couvert par un test nommé d'après lui (`RDR-nn`), unitaire
 
 - **RDR-01** — Pour chaque ligne du tableau § 5.1, une requête `GET` sur l'ancienne URL (avec `Saison`, `Compet`, `event`, `Group`, `Equipe`, `clubId` valides) répond **301** avec la `Location` du tableau. Un test paramétré compte autant de cas que de lignes.
 - **RDR-02** — `lang=en` ajoute le préfixe `/en` à la cible ; `lang=fr`, absent ou `cn` n'en ajoute pas.
-- **RDR-03** — Les paramètres abandonnés (§ 4 règle 5) et inconnus n'apparaissent **pas** dans la `Location` ; `J`, `filtreJour`, `next`, `event`, `Group`, `Equipe` sont convertis selon le tableau § 4.
+- **RDR-03** — Les paramètres abandonnés (§ 4 règle 5) et inconnus n'apparaissent **pas** dans la `Location`, les paramètres de campagne (règle 6) y sont conservés ; `J`, `filtreJour`, `next`, `event`, `Group`, `Equipe` sont convertis selon le tableau § 4.
 - **RDR-04** — `Compet=*`, `J=*`, `Round=*` équivalent à l'absence du paramètre ; `Compet=*` avec `Group` mène à `/groups/S/G/…`.
 - **RDR-05** — Sans `Saison`, la cible utilise la saison active d'api2 ; api2 en panne → repli `/competitions` (statut 301, pas de 5xx).
 - **RDR-06** — Une valeur invalide (code `Compet` hors `[A-Za-z0-9_-]{1,20}`, `Saison` non numérique, `event=abc`, `filtreJour=x`) est ignorée et la requête redirige quand même ; aucune `Location` ne contient `//`, un schéma ou un autre hôte (`Group=//evil.test` reste sur `www`).
@@ -280,7 +302,7 @@ Chaque critère est couvert par un test nommé d'après lui (`RDR-nn`), unitaire
 - **RDR-15** — Domaine : `kayak-polo.info` → `www` en **301**, chemin et requête conservés, un seul saut depuis HTTP ; `/api2` et `/admin2` ne sont pas affectés ; `beta.*` ne répond plus (aucun routeur). Vérifié en préprod avant la production.
 - **RDR-16** — Parité de bascule (préprod, avant la prod) : un script rejoue **la liste des 200 URL legacy et WordPress les plus fréquentes** extraite des journaux Apache des 12 derniers mois ; chacune finit en `200` (ou 410 / 404 listés et validés), **aucune en 5xx ni en boucle**. Le rapport est joint à la PR de la bascule.
 - **RDR-17** — Les chemins du § 3 (`/frame_*.php`, `/Pdf*.php`, `/kpqr.php`…) répondent toujours depuis Apache après l'inversion du routage Traefik, et **aucun `kp*.php` n'y est routé**.
-- **RDR-20** — `/live/…`, `/kptv.php`, `/kptvscenario.php`, `/scenario.php`, `/kpadmin.php`, `/tv.php`, `/feuillemarque.php`, `/gamereport.php`, `/Login.php`, `/AdminChoice.php` et `/admin/…` répondent **410** sur `www` après la bascule, et ne figurent plus dans la liste Apache du § 3.
+- **RDR-20** — `/live/…`, `/kptv.php`, `/kptvscenario.php`, `/scenario.php`, `/kpadmin.php`, `/tv.php`, `/feuillemarque.php` et `/gamereport.php` répondent **410** sur `www` après la bascule, et ne figurent pas dans la liste Apache du § 3. `/admin/…`, `/Login.php` et `/AdminChoice.php` restent servis par Apache jusqu'à la phase 6 (§ 3).
 - **RDR-18** — `/sitemap.xml` ne contient aucune ancienne URL ni aucune URL en 3xx/4xx (test sur un échantillon rendu par l'api2 de fixtures) ; `robots.txt` référence le sitemap et n'interdit aucune ancienne URL.
 - **RDR-19** — Suivi : la page 404 d'app3 émet le titre `404/URL = …/From = …` (ANA-10) ; le tableau de bord Matomo « 404 » existe avant la bascule (checklist M3).
 
@@ -391,11 +413,11 @@ RDR-16 (le script de parité en rejoue chaque chemin sur la préprod).
 
 | # | Question | Proposition par défaut |
 |---|---|---|
-| Q-R1 | La **saison active** (règle 2) : l'API publique l'expose-t-elle déjà de façon stable, ou faut-il l'ajouter à api2 ? | Réutiliser la source de `/competitions` ; sinon ajouter un `GET /seasons/active` |
+| Q-R1 | ✅ La saison active est exposée par api2 `GET /seasons` (`active`), source de `/competitions` : le middleware la lit (05/12/2026) | — |
 | Q-R2 | ✅ Pages WordPress non reprises (29 sur 43) : `/` (20/11/2026), sans table de pages proches à valider | — |
 | Q-R3 | ✅ **Résolue (journaux de prod, 20/11/2026)** : 478 923 requêtes `kp*.php` avec `Css=` (vide presque partout) : 257 147 sans référent, 196 786 internes (navigation du site), 26 609 Google (longue traîne, au plus 7 par URL : ces pages sont **indexées**), 47 sites tiers ; 289 579 sont des robots (60 %). **Sites tiers qui intègrent des pages en iframe** : `paddleworldwide.com` (`kpmatchs` 2018 thème `welland2018`, `frame_matchs` 2022 thème `saintomer2022`), `paddle-europe.eu` (`kpdetails` ECM 2025, `kpmatchs` ECA1 2026), `kayakavranches.fr` (`kpmatchs` ECA1/CE/ECA2, N15, N18), `kayak-iledefrance.fr` (`kpstats` T-R14, REG14) | Règle « iframe » du § 5.3 (en-tête `Sec-Fetch-Dest`) ; les sites sont prévenus avant la bascule (clubs et comité par Laurent, fédérations internationale et européenne à contacter), puis à nouveau en phase 7 |
-| Q-R9 | `paddleworldwide.com` appelle `/app/` (9 requêtes) : le dossier `sources/app/` est vide dans le dépôt (`.gitkeep`). Qu'y a-t-il sur le serveur de production, et où doit mener `/app/` ? | 301 → `https://app.kayak-polo.info/` (app2), à confirmer après `ls` du dossier sur le VPS |
-| Q-R4 | Schéma d'URL anglais de WordPress (WP Multilang) : `/en/…` ou `?lang=en` ? | `/en/` + table de redirection existante, à vérifier sur la base `dbwp` |
+| Q-R9 | ✅ Tranchée le 26/11/2026 : `/app/` → 301 vers `https://app.kayak-polo.info/` (RDR-21) | — |
+| Q-R4 | Schéma d'URL anglais de WordPress (WP Multilang) : `/en/…` ou `?lang=en` ? | Implémenté pour les deux : les URL structurelles en `/en/…` gardent le préfixe (§ 6.2), les permaliens passent par la table. À vérifier dans le suivi des 404 (§ 9) |
 | Q-R5 | ✅ `kayak-polo.info` est aujourd'hui redirigé vers `www` (20/11/2026). **À vérifier après la bascule** : la redirection survit-elle à l'inversion du routage Traefik ? | Test RDR-15 en préprod, puis contrôle en production le jour J |
 | Q-R6 | ✅ Durée de maintien : `beta.*` **non maintenu** dès la bascule (QR codes déjà imprimés perdus, accepté). Autres redirections : 1 an, puis revue sur les `hits` | — |
 | Q-R7 | ✅ Aucun consommateur externe des scripts de données (`json-events.php`, `searchClubs.php`…) | Ils ne restent sur Apache que pour l'admin et les écrans, puis 410 en phase 6 |

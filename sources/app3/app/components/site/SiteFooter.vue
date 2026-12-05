@@ -44,7 +44,6 @@ const KIP_SPORT_URL = 'https://www.facebook.com/KIPsport'
       <section>
         <h2 class="mb-3 text-xl">{{ $t('footer.links') }}</h2>
         <ul class="space-y-2 text-sm">
-          <li><a :href="legacyBaseUrl" class="underline">{{ $t('footer.legacySite') }}</a></li>
           <li><a :href="adminUrl" class="underline">{{ $t('footer.admin') }}</a></li>
         </ul>
       </section>

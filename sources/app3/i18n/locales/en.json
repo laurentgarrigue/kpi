@@ -46,7 +46,6 @@
     "partner": "Partner",
     "kipSportAlt": "KIP Sport",
     "links": "Links",
-    "legacySite": "Current website",
     "admin": "Administration",
     "copyright": "© {year} FFCK — French Canoe Polo National Commission",
     "version": "Version {version}"
@@ -79,8 +78,9 @@
     "notFoundText": "The requested page does not exist or has moved.",
     "genericTitle": "An error occurred",
     "genericText": "Please try again in a few moments.",
-    "backHome": "Back to the home page",
-    "legacySite": "Go to the current website"
+    "goneTitle": "Page removed",
+    "goneText": "This page no longer exists: its features are now in the KPI administration.",
+    "backHome": "Back to the home page"
   },
   "header": {
     "admin": "Administration",
