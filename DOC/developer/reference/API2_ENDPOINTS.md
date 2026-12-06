@@ -1024,7 +1024,7 @@ PATCH  /admin/games/bulk/group                         Bulk change group (profil
 GET    /admin/games/teams                              Get teams for game selects
 GET    /admin/games/journees                           Get journees for game selects
 GET    /admin/games/events                             Get events for game selects
-GET    /admin/games/autocomplete/referees              Autocomplete referees
+GET    /admin/games/autocomplete/referees              Autocomplete referees (teams, players, pool incl. designated officials, others)
 ```
 
 ### Admin Users
