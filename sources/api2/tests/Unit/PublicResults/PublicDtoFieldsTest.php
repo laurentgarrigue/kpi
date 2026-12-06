@@ -7,6 +7,7 @@ use App\PublicResults\Dto\CompetitionSummary;
 use App\PublicResults\Dto\LinkedEvent;
 use App\PublicResults\Dto\RankingRow;
 use App\PublicResults\Dto\TeamRef;
+use App\PublicSite\DisplayProfile;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,11 +52,12 @@ final class PublicDtoFieldsTest extends TestCase
     {
         $header = new CompetitionHeader(
             'N1H', '2026', ['code' => 'N1', 'libelle' => 'Nationale 1', 'libelle_en' => null], 'Nationale 1', null, null,
-            'Nationale 1', 'CHPT', 'ON', 'NAT', null, null, null, 3, 0, true, 1, false,
+            'Nationale 1', 'CHPT', 'ON', 'NAT', null, null, null, 3, 0, true, 1, false, DisplayProfile::Championship,
         );
         self::assertSame([
             'code', 'season', 'group', 'libelle', 'soustitre', 'soustitre2', 'display_title', 'type', 'status', 'level',
             'banner', 'logo', 'web', 'qualified', 'eliminated', 'has_games', 'round', 'final',
+            'display', 'tabs', 'default_tab', 'live',
         ], array_keys($header->jsonSerialize()));
     }
 }

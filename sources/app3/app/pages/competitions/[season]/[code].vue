@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MAIN_EVENT_MIN_SHARE, mainEvent } from '#kpi-layer/utils/results/events'
 import type { CompetitionDetails, EventCompetitions } from '#kpi-layer/utils/results/types'
-import { COMPETITION_TABS, competitionPath, type CompetitionTab } from '~/utils/competitions'
+import { COMPETITION_TABS, competitionPath, shownTab, type CompetitionTab } from '~/utils/competitions'
 
 // Competition page frame: breadcrumb, header, event, siblings, tabs; the tab is the child page (PAGE_COMPETITION.md § 2).
 const route = useRoute()
@@ -34,7 +34,17 @@ const siblings = computed(() => (eventCompetitions.value?.competitions ?? compet
   to: pathTo(sibling.code, current.value),
   current: sibling.code === code.value,
 })))
-const tabs = computed(() => COMPETITION_TABS.map(id => ({ id, to: pathTo(code.value, id) })))
+// Only the tabs of the competition's profile; another tab's URL opens the default one (PUBLIC_DISPLAY_RULES.md AFF-06).
+const tabs = computed(() => (competition.value?.tabs ?? []).map(id => ({ id, to: pathTo(code.value, id) })))
+async function openAllowedTab() {
+  const details = competition.value
+  const tab = details && current.value ? shownTab(details, current.value) : null
+  if (details && tab && tab !== current.value) {
+    await navigateTo({ path: localePath(competitionPath(details.season, details.code, tab)), query: route.query }, { redirectCode: 302 })
+  }
+}
+await openAllowedTab()
+watch([competition, current], openAllowedTab)
 
 const groupName = computed(() => {
   const group = competition.value?.group

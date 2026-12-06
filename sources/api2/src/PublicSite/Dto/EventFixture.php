@@ -12,6 +12,8 @@ final class EventFixture implements \JsonSerializable
         public readonly ?string $logo,
         public readonly ?string $start,
         public readonly ?string $end,
+        /** « Suivre en direct » : événement ouvert dans l'application (PUBLIC_DISPLAY_RULES.md AFF-12). */
+        public readonly bool $live,
     ) {
     }
 
@@ -26,6 +28,7 @@ final class EventFixture implements \JsonSerializable
             'logo' => $this->logo,
             'start' => $this->start,
             'end' => $this->end,
+            'live' => $this->live,
         ];
     }
 }

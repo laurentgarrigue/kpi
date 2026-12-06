@@ -23,6 +23,13 @@
     "has_games": false,
     "round": 10,
     "final": true,
+    "display": "multi",
+    "tabs": [
+      "info",
+      "ranking"
+    ],
+    "default_tab": "ranking",
+    "live": false,
     "siblings": [
       {
         "code": "RCH",

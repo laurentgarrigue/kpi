@@ -7,6 +7,7 @@ use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\Stats\MedalScope;
 use App\MatchMedals\Stats\MedalStatsData;
 use App\PublicResults\Scope\ResultsScope;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -93,7 +94,7 @@ final class MatchMedalReader
     {
         $competitions = $this->connection->fetchFirstColumn(
             "SELECT DISTINCT ce.Code_compet FROM kp_competition_equipe ce INNER JOIN kp_competition c ON (c.Code = ce.Code_compet AND c.Code_saison = ce.Code_saison)
-            WHERE ce.Numero = ? AND ce.Code_saison = ? AND c.Publication = 'O'",
+            WHERE ce.Numero = ? AND ce.Code_saison = ? AND " . SqlFilters::PUBLIC_COMPETITION,
             [$teamNumber, $season],
         );
         $data = new MedalStatsData($this->connection, new MedalScope($season, $competitions), $this->catalog->thresholdsOf($season));
@@ -132,7 +133,7 @@ final class MatchMedalReader
         $journees = $this->connection->fetchAllAssociative(
             "SELECT j.Id, j.Code_saison season, j.Code_competition competition FROM kp_journee j
             INNER JOIN kp_competition c ON (c.Code = j.Code_competition AND c.Code_saison = j.Code_saison) {$scope->join()}
-            WHERE j.Publication = 'O' AND c.Publication = 'O' AND {$scope->condition()}",
+            WHERE j.Publication = 'O' AND " . SqlFilters::PUBLIC_COMPETITION . " AND {$scope->condition()}",
             $scope->parameters(),
         );
         $matchIds = $journees === [] ? [] : array_map('intval', $this->connection->fetchFirstColumn(

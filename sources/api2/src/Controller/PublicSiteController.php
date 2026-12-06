@@ -8,10 +8,11 @@ use App\Cms\PageService;
 use App\Http\UnicodeJsonResponse;
 use App\PublicResults\PublicCompetitionService;
 use App\PublicSite\FixtureScope;
+use App\PublicSite\Ics\IcsCalendar;
+use App\PublicSite\PublicDisplayRules;
 use App\PublicSite\PublicSiteRules;
 use App\PublicSite\PublicSiteService;
 use App\PublicSite\SearchThrottle;
-use App\PublicSite\Ics\IcsCalendar;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -116,7 +117,7 @@ class PublicSiteController extends AbstractController
             return $this->invalidParameter();
         }
         $header = $this->competitions->findHeader($season, $code);
-        if ($header === null) {
+        if ($header === null || !PublicDisplayRules::hasRendezVous($header->display)) {
             return $this->notFound();
         }
 

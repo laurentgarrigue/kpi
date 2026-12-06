@@ -863,3 +863,38 @@ INSERT INTO `kp_match_joueur` (`Id_match`, `Matric`, `Numero`, `Equipe`, `Capita
   (9961, 9961, 5, 'A', 'C'),
   (9962, 9961, 5, 'B', 'C');
 -- ---------------------------------------------------------------- fin cumuls de cartons
+
+-- ---------------------------------------------------------------- section Privé (PUBLIC_DISPLAY_RULES.md AFF-09)
+-- Groupe de la section 999 (modèles, bacs à sable) : sa compétition est publiée, terminée en tour final, avec
+-- journée, équipes engagées (Alpha 101, Bravo 102) et match validé, mais n'apparaît sur AUCUNE surface publique.
+INSERT INTO `kp_groupe` (`section`, `ordre`, `Code_niveau`, `Groupe`, `Libelle`, `Libelle_en`) VALUES
+  (999, 1, 'NAT', 'TSTPRV', 'Groupe Privé', 'Private group');
+INSERT INTO `kp_competition`
+  (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `Soustitre`, `Soustitre2`, `Web`, `BandeauLink`, `LogoLink`, `SponsorLink`,
+   `Titre_actif`, `Bandeau_actif`, `Logo_actif`, `Code_ref`, `GroupOrder`, `Code_typeclt`, `Code_tour`, `Nb_equipes`,
+   `Statut`, `Qualifies`, `Elimines`, `Publication`) VALUES
+  ('PRV', '2999', 'NAT', 'Sauvegarde Privée', NULL, NULL, NULL, '', '', '',
+   'O', 'N', 'N', 'TSTPRV', 1, 'CHPT', 10, 2, 'END', 0, 0, 'O');
+INSERT INTO `kp_journee`
+  (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Libelle`, `Lieu`, `Departement`, `Etat`, `Type`, `Phase`, `Niveau`, `Etape`, `Nbequipes`, `Publication`) VALUES
+  (9281, 'PRV', '2999', '2999-09-05', '2999-09-06', 'Sauvegarde privée', 'PRV J1', 'Lacville', '33', 'O', 'C', 'Journée 1', 1, 1, 2, 'O');
+INSERT INTO `kp_competition_equipe`
+  (`Id`, `Code_compet`, `Code_saison`, `Libelle`, `Code_club`, `logo`, `Numero`, `Poule`, `Tirage`,
+   `Pts_publi`, `Clt_publi`, `J_publi`, `G_publi`, `N_publi`, `P_publi`, `F_publi`, `Plus_publi`, `Moins_publi`, `Diff_publi`,
+   `CltNiveau_publi`) VALUES
+  (9871, 'PRV', '2999', 'Equipe Alpha', 'C001', NULL, 101, '', 0, 3, 1, 1, 1, 0, 0, 0, 2, 0, 2, 1),
+  (9872, 'PRV', '2999', 'Equipe Bravo', 'C002', NULL, 102, '', 0, 0, 2, 1, 0, 0, 1, 0, 0, 2, -2, 2);
+INSERT INTO `kp_match`
+  (`Id`, `Id_journee`, `Libelle`, `Statut`, `Date_match`, `Heure_match`, `Terrain`, `Numero_ordre`, `Periode`,
+   `Id_equipeA`, `Id_equipeB`, `ScoreA`, `ScoreB`, `CoeffA`, `CoeffB`,
+   `Arbitre_principal`, `Arbitre_secondaire`, `Matric_arbitre_principal`, `Matric_arbitre_secondaire`,
+   `Timeshoot`, `Publication`, `Validation`) VALUES
+  (9491, 9281, 'M1', 'END', '2999-09-05', '10:00', '1', 1, 'M2', 9871, 9872, '2', '0', 1, 1,
+   NULL, NULL, NULL, NULL, NULL, 'O', 'O');
+-- ---------------------------------------------------------------- fin section Privé
+
+-- ---------------------------------------------------------------- MULTI avec journée (PUBLIC_DISPLAY_RULES.md AFF-05)
+-- Journée publiée rattachée par erreur à RMU (MULTI, classement seul) : jamais un rendez-vous public.
+INSERT INTO `kp_journee`
+  (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Libelle`, `Lieu`, `Departement`, `Etat`, `Type`, `Phase`, `Niveau`, `Etape`, `Nbequipes`, `Publication`) VALUES
+  (9282, 'RMU', '2999', '2999-10-10', '2999-10-10', 'Journée multi', 'RMU J1', 'Lacville', '33', 'O', 'C', 'Journée 1', 1, 1, 2, 'O');

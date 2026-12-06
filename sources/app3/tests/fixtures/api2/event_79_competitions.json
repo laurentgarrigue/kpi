@@ -8,7 +8,8 @@
       "logo": null,
       "start": "2999-06-01",
       "end": "2999-07-10",
-      "single_group": false
+      "single_group": false,
+      "live": true
     },
     "competitions": [
       {
@@ -19,7 +20,7 @@
         "group": "TSTDIV",
         "type": "CHPT",
         "gamedays": 1,
-        "total_gamedays": 1
+        "total_gamedays": 2
       },
       {
         "code": "RAT",

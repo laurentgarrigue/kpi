@@ -82,7 +82,7 @@ provideCupCompetitions(() => competitions.value)
       :title="event.libelle"
       :subtitle="subtitle"
       :logo="event.logo"
-      :live-url="joinURL(app2BaseUrl, 'event', String(id))"
+      :live-url="event.live ? joinURL(app2BaseUrl, 'event', String(id)) : undefined"
       :competition-count="competitions.length"
     />
     <ResultsCompetitionChips v-if="current !== 'competitions'" :items="chips" :all="all" />

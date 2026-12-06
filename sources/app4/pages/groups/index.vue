@@ -76,7 +76,8 @@ const sections = [
   { value: 3, label: () => t('groups.sections.3') },
   { value: 4, label: () => t('groups.sections.4') },
   { value: 5, label: () => t('groups.sections.5') },
-  { value: 100, label: () => t('groups.sections.100') }
+  { value: 100, label: () => t('groups.sections.100') },
+  { value: 999, label: () => t('groups.sections.999') }
 ]
 
 const niveaux = ['REG', 'NAT', 'INT']

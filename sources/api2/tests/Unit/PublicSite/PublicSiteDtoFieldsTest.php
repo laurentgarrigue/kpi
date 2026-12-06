@@ -80,8 +80,8 @@ final class PublicSiteDtoFieldsTest extends TestCase
 
     public function testFixtureFields(): void
     {
-        $event = new EventFixture(77, 'Tournoi', 'Lieu', null, '2026-01-01', '2026-01-02');
-        self::assertSame(['kind', 'id', 'libelle', 'place', 'logo', 'start', 'end'], array_keys($event->jsonSerialize()));
+        $event = new EventFixture(77, 'Tournoi', 'Lieu', null, '2026-01-01', '2026-01-02', true);
+        self::assertSame(['kind', 'id', 'libelle', 'place', 'logo', 'start', 'end', 'live'], array_keys($event->jsonSerialize()));
 
         $group = new GroupFixture('2026', 'N1H', 'Nationale 1 Hommes', null, 'Lieu', '33', null, '2026-01-01', '2026-01-02');
         self::assertSame(

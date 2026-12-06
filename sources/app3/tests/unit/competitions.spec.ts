@@ -8,11 +8,11 @@ import {
   eventTabPath,
   selectedCompetition,
   defaultGroup,
-  defaultTab,
   groupLabel,
   progressView,
+  shownTab,
 } from '../../app/utils/competitions'
-import type { GroupSection } from '../../../kpi-layer/app/utils/results/types'
+import type { CompetitionTabId, GroupSection } from '../../../kpi-layer/app/utils/results/types'
 
 const sections: GroupSection[] = [
   { section: 1, label: 'Competitions_Internationales', groups: [{ code: 'CM', libelle: 'Championnats du monde', libelle_en: 'World championships' }] },
@@ -47,10 +47,12 @@ describe('tabs', () => {
     expect(EVENT_TABS).toEqual(['competitions', 'info', 'games', 'pitches', 'progress', 'ranking', 'stats'])
   })
 
-  it('CMP-01: ranking for a finished competition, games otherwise', () => {
-    expect(defaultTab('END')).toBe('ranking')
-    expect(defaultTab('ON')).toBe('games')
-    expect(defaultTab('ATT')).toBe('games')
+  it('AFF-06: a tab of the profile is kept, another one gives the default tab from api2', () => {
+    const multi = { tabs: ['info', 'ranking'] as CompetitionTabId[], default_tab: 'ranking' as const }
+    expect(shownTab(multi, 'info')).toBe('info')
+    expect(shownTab(multi, 'games')).toBe('ranking')
+    expect(shownTab(multi, null)).toBe('ranking')
+    expect(shownTab({ tabs: [], default_tab: null }, 'games')).toBeNull()
   })
 
   it('CMP-09: horizontal progress view unless vertical is asked', () => {

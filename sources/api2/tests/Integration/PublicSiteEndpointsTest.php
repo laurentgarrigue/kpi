@@ -151,6 +151,17 @@ final class PublicSiteEndpointsTest extends ApiTestCase
         }
     }
 
+    public function testAff05AMultiCompetitionIsNeverARendezVous(): void
+    {
+        self::mockTime('2999-04-02 08:00:00 Europe/Paris');
+        self::assertSame([], $this->getJson('/calendar?start=2999-10-01&end=2999-10-31'), 'journée 9282 de RMU');
+        self::assertNotContains('competition:RMU', self::fixtureKeys($this->getJson('/fixtures/site')['upcoming']));
+        foreach (['/competition/2999/RMU/calendar.ics', '/gameday/9282.ics'] as $uri) {
+            $this->client->request('GET', $uri);
+            self::assertSame(404, $this->client->getResponse()->getStatusCode(), $uri);
+        }
+    }
+
     // ------------------------------------------------------------------ historique
 
     public function testApi03HistoryListsGroupsHavingFinishedFinalsBySection(): void
@@ -365,9 +376,11 @@ final class PublicSiteEndpointsTest extends ApiTestCase
             array_slice($fixtures['upcoming'], 4),
         );
         self::assertSame(
-            ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02'],
+            ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02', 'live' => true],
             $fixtures['upcoming'][0],
         );
+        // AFF-12 : 9003 n'est pas ouvert dans l'application (app = 'N') : pas de « Suivre en direct ».
+        self::assertFalse($fixtures['upcoming'][1]['live']);
         // 9201 (RCH, CHPT) appartient à l'événement 78, non publié : elle compte comme hors événement, au nom de la
         // journée, vers sa compétition ; RCP 2998 et MED sont des CP : par leur groupe. Fin décroissante.
         self::assertSame(['competition:RCH', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));

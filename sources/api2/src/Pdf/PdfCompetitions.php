@@ -3,6 +3,7 @@
 namespace App\Pdf;
 
 use App\PublicResults\CompetitionRules;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -110,7 +111,7 @@ class PdfCompetitions
              WHERE EXISTS (SELECT 1 FROM kp_journee j JOIN kp_evenement_journee ej ON ej.Id_journee = j.Id
                            WHERE ej.Id_evenement = ? AND j.Code_competition = c.Code AND j.Code_saison = c.Code_saison'
                 . ($publishedOnly ? " AND j.Publication = 'O'" : '') . ')'
-                . ($publishedOnly ? " AND c.Publication = 'O'" : '') . '
+                . ($publishedOnly ? " AND " . SqlFilters::PUBLIC_COMPETITION : '') . '
              ORDER BY c.GroupOrder, c.Code_tour, c.Code',
             [$event],
         );

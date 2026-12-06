@@ -4,6 +4,8 @@ import type { PublicEvent } from './events'
 /** Fixture of the home page « Coming up » / « Recently » (PAGE_HOME.md § 2, API_PUBLIC_TRANSVERSE.md § 3.7). */
 export interface EventFixture extends PublicEvent {
   kind: 'event'
+  /** Open in the app: « Follow live » shown (PUBLIC_DISPLAY_RULES.md AFF-12). */
+  live: boolean
 }
 
 /** Gamedays outside any event, of one competition group, on the same dates and place. */
@@ -77,9 +79,13 @@ export function fixtureKey(fixture: Fixture): string {
     : `${fixture.kind}-${fixture.season}-${fixture.code}-${fixture.start}-${fixture.place}`
 }
 
-/** Everything can be followed live in app2 but a « Divers » meeting, which has no game (HOME-09b). */
+/** Followed live in app2: an event open in the app (AFF-12), any group or gameday but a « Divers » meeting (HOME-09b). */
 export function hasLiveView(fixture: Fixture): boolean {
-  return fixture.kind !== 'competition' || !fixture.misc
+  switch (fixture.kind) {
+    case 'event': return fixture.live
+    case 'group': return true
+    case 'competition': return !fixture.misc
+  }
 }
 
 /** When the next fixture takes place, relative to today (HOME-11). */

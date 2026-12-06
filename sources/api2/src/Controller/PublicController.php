@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\MatchMedalReader;
+use App\PublicResults\SqlFilters;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -255,7 +256,7 @@ class PublicController extends AbstractController
             INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             WHERE m.Id = ?
             AND m.Statut IN ('ATT', 'ON', 'END')
-            AND c.Publication = 'O'
+            AND " . SqlFilters::PUBLIC_COMPETITION . "
             AND j.Publication = 'O'
             AND m.Publication = 'O'
         ";

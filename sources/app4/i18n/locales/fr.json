@@ -285,7 +285,8 @@
       "3": "Régional",
       "4": "Tournoi",
       "5": "Continental",
-      "100": "Divers"
+      "100": "Divers",
+      "999": "Privé (jamais public)"
     },
     "niveaux": {
       "REG": "Régional",

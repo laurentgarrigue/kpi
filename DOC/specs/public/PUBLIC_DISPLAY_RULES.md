@@ -1,6 +1,6 @@
 # Règles d'affichage public des compétitions
 
-**Phase** : transverse — **Statut** : ✅ Validée (06/12/2026, § 6 à confirmer) — **Surfaces** : site public (app3),
+**Phase** : transverse — **Statut** : ✅ Validée (06/12/2026) — 🛠 Implémentée (06/12/2026), à déployer — **Surfaces** : site public (app3),
 application bord de terrain (app2), documents publics — **Catalogue** : `public-display`
 ([FEATURE_RULES_CATALOG_PDF.md](../FEATURE_RULES_CATALOG_PDF.md))
 
@@ -44,7 +44,9 @@ Chaque compétition reçoit **un seul profil**, le premier qui s'applique :
 
 Pour les rendez-vous (accueil, calendrier), **l'événement passe avant le profil** : une journée rattachée à un
 événement retenu pour la surface (site : `Publication`, application : `app`) n'apparaît **que par cet événement**.
-Les profils `private` et `multi` font exception : jamais affichés comme rendez-vous, même dans un événement.
+Les profils `private` et `multi` font exception : jamais affichés comme rendez-vous, même dans un événement. Une
+journée d'une compétition de **type MULTI** est une erreur de saisie : elle est ignorée partout en public, quelle que
+soit la section (filtre `SqlFilters::PUBLISHED_GAMEDAYS`).
 
 ## 4. Règles par profil
 
@@ -107,24 +109,31 @@ leur lien suivant l'onglet par défaut du § 4.2.
 
 ### 5.2 Catalogue `public-display` (api2)
 
-- Classe `final` `src/PublicSite/PublicDisplayRules.php` : profil (`display(type, section)`), onglets et onglet par
-  défaut par profil, présence par surface (accueil, calendrier, ICS, « Suivre en direct », application). Elle
-  reprend `isRankingPublished` par délégation, sans copie.
+- Classe `final` `src/PublicSite/PublicDisplayRules.php` et enum `DisplayProfile` : profil (`profile(type, section)`),
+  onglets (`tabs`) et onglet par défaut (`defaultTab`) par profil, direct (`hasLiveView`), rendez-vous
+  (`hasRendezVous`), application (`isInApp`), direct d'un événement (`eventHasLiveView`). La publication du
+  classement reste dans `CompetitionRules::isRankingPublished`.
+- Filtres SQL communs (`App\PublicResults\SqlFilters`) : `PUBLIC_COMPETITION` (publiée et hors section Privé),
+  `PUBLISHED_GAMEDAYS` (sans les journées de MULTI), `outsidePrivateSection()` pour les tables sans alias de
+  compétition (classement des clubs).
 - Descripteur `PublicDisplayRulesDescriber` (code `public-display`, sans dépendance à la saison) : les tableaux des
   §§ 3 et 4 sont **lus dans la classe**, jamais recopiés, et figurent dans l'état PDF `rules-catalog`
   (admin2 › Opérations › Système › Règles métier). La ligne est ajoutée au § 2 de
   [FEATURE_RULES_CATALOG_PDF.md](../FEATURE_RULES_CATALOG_PDF.md) et au tableau de l'ADR 0004.
-- api2 expose le résultat ; les clients ne le recalculent pas : `display` et `tabs` dans le détail d'une compétition
-  (`GET /competition/{season}/{code}`), `display` dans les rendez-vous de `/fixtures/*` (le champ `misc` actuel en
-  devient une conséquence), `live` (booléen) dans le détail d'un événement.
+- api2 expose le résultat ; les clients ne le recalculent pas :
+  - `display`, `tabs`, `default_tab`, `live` dans chaque en-tête de compétition (`GET /competition/{season}/{code}`,
+    `GET /group/{season}/{code}/competitions`) ;
+  - `group: { code, libelle, libelle_en, misc }` dans `GET /group/{season}/{code}/competitions` (le nom d'un groupe
+    Divers, absent de `/groups/{season}`) ;
+  - `live` dans `event` de `GET /event/{id}/competitions` et dans les rendez-vous « événement » de `/fixtures/*` ;
+  - le champ `misc` des rendez-vous « compétition » de `/fixtures/site` reste calculé en SQL sur la même section.
 
-## 6. Questions ouvertes
+## 6. Décisions
 
-- **Q-AFF-1** — « Suivre en direct » d'un événement dont `app != 'O'` : aujourd'hui le bouton est **toujours**
-  affiché sur `/events/{id}`, et l'application ouvre l'événement par son identifiant même s'il n'est pas listé.
-  Proposé : bouton masqué (AFF-12). À confirmer.
-- **Q-AFF-2** — « Suivre en direct » d'une compétition **terminée** (statut END) : il est affiché aujourd'hui (ex.
-  N2H 2026 « Terminé »). Le garder (consultation des résultats dans l'application) ou le masquer ?
+- **Q-AFF-1** (06/12/2026) — « Suivre en direct » d'un événement dont `app != 'O'` : **masqué** (AFF-12). Le bouton
+  était jusque-là toujours affiché sur `/events/{id}`.
+- **Q-AFF-2** (06/12/2026) — « Suivre en direct » d'une compétition **terminée** (statut END) : **gardé**
+  (consultation des résultats dans l'application).
 
 ## 7. Critères d'acceptation
 
@@ -136,8 +145,9 @@ leur lien suivant l'onglet par défaut du § 4.2.
   `/competitions/{saison}/{code}` ; une journée `phased` donne une carte de groupe au libellé du groupe vers
   `/groups/{saison}/{groupe}`.
 - **AFF-04** — Une journée rattachée à un événement publié n'apparaît sur l'accueil que par cet événement.
-- **AFF-05** — Une compétition `multi` n'apparaît ni sur l'accueil, ni dans le calendrier, ni dans un ICS, même si
-  une journée lui est rattachée par erreur.
+- **AFF-05** — Une compétition de type MULTI n'apparaît ni sur l'accueil, ni dans le calendrier, ni dans un ICS
+  (`/competition/{s}/{c}/calendar.ics` et `/gameday/{id}.ics` répondent 404), même si une journée lui est rattachée
+  par erreur.
 - **AFF-06** — Page compétition : les onglets affichés sont exactement ceux du § 4.2 pour chacun des profils ; l'URL
   d'un onglet absent redirige vers l'onglet par défaut.
 - **AFF-07** — Page compétition `misc` ou `multi` : pas de bouton « Suivre en direct ».
@@ -148,20 +158,22 @@ leur lien suivant l'onglet par défaut du § 4.2.
   classement des clubs, PDF publics.
 - **AFF-10** — Application bord de terrain : aucun groupe Divers ou Privé n'est listé ni ouvert par URL directe.
 - **AFF-11** — La migration range le groupe `M` en section 999 et peut être rejouée sans effet.
-- **AFF-12** — Page événement : « Suivre en direct » n'est affiché que si l'événement a `app = 'O'` (sous réserve de
-  Q-AFF-1).
+- **AFF-12** — Page événement : « Suivre en direct » n'est affiché que si l'événement a `app = 'O'` ; une
+  compétition terminée garde le sien (Q-AFF-2).
 - **AFF-13** — L'état PDF `rules-catalog` contient le catalogue `public-display`, avec la table des profils et la
   matrice des onglets lues dans `PublicDisplayRules`.
 
-## 8. Écarts avec l'existant (à implémenter)
+## 8. Implémentation (06/12/2026, branche `feature/public-display-rules`)
 
-| Règle | Aujourd'hui | Cible |
+| Règle | Où | Tests |
 |---|---|---|
-| AFF-02 | ✅ fait le 06/12/2026 (branche `fix/accueil-libelle-journee-chpt`), via `misc` calculé en SQL | profil lu dans le catalogue |
-| AFF-05 | les MULTI ne sont pas filtrées | exclues des rendez-vous |
-| AFF-06/07 | les six onglets et « Suivre en direct » pour tous les profils | selon § 4.2 |
-| AFF-08 | page groupe F avec « Suivre en direct », Matchs, Terrains | selon § 4.3 |
-| AFF-09/11 | groupe M en section 100, `MCP` 2027 publiée donc visible | section 999, exclue partout |
-| AFF-10 | Divers absent des listes de l'application, ouvert par URL directe | introuvable |
-| AFF-12 | bouton toujours affiché | selon Q-AFF-1 |
-| AFF-13 | `CompetitionRules` / `PublicSiteRules` sans descripteur | catalogue `public-display` décrit |
+| AFF-01 | `PublicDisplayRules::profile` | `tests/Unit/PublicSite/PublicDisplayRulesTest.php` |
+| AFF-02/03/04 | `PublicSiteRepository` (rendez-vous), app3 `utils/fixtures.ts` | `PublicSiteEndpointsTest` (api10), app3 `fixtures.spec.ts` |
+| AFF-05 | `SqlFilters::PUBLISHED_GAMEDAYS`, `PublicSiteController::competitionIcs` | `PublicSiteEndpointsTest::testAff05…` (journée 9282 de RMU) |
+| AFF-06/07 | en-tête de compétition (api2), app3 `pages/competitions/[season]/[code].vue`, `index.vue`, `ResultsCompetitionHeader` | `PublicCompetitionEndpointsTest::testAff06…`, app3 `display-rules.spec.ts` |
+| AFF-08 | `GET /group/{s}/{c}/competitions` (`group`), app3 `pages/groups/[season]/[code].vue` | `PublicCompetitionEndpointsTest::testAff08…`, app3 `display-rules.spec.ts` |
+| AFF-09 | `SqlFilters::PUBLIC_COMPETITION` (toutes les requêtes publiques), `SeasonDataLoader` (classement des clubs) | `PublicPrivateSectionTest`, `ClubRankingPrivateSectionTest` |
+| AFF-10 | `GroupController` (vues de groupe de l'application : 404 hors sections publiques) | `PublicCompetitionEndpointsTest::testAff10…` |
+| AFF-11 | migration `Version20261206200000`, section « Privé » dans admin2 | `AdminGroupsTest::testAff11…` |
+| AFF-12 | `live` des événements (api2), app3 `ResultsScopeHeader`, `HomeNext` | `PublicCompetitionEndpointsTest::testAff12…`, `PublicSiteEndpointsTest` (api10), app3 `display-rules.spec.ts` |
+| AFF-13 | `PublicDisplayRulesDescriber` | `RuleCatalogDescribersTest::testAff13…`, `RulesCatalogPdfTest` (RCAT-01) |

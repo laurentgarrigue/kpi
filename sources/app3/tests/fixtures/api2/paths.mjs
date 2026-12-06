@@ -19,6 +19,10 @@ export const FIXTURE_PATHS = [
   '/event/79/competitions',
   '/event/79/games',
   '/competition/2999/NOPE',
+  // PUBLIC_DISPLAY_RULES.md: a « Divers » group and meeting (info tab only, no live).
+  '/group/2999/TSTDIV/competitions',
+  '/competition/2999/RDV',
+  '/competition/2999/RDV/info',
   ...COMPETITIONS.flatMap(code => [`/competition/2999/${code}`, ...TABS.map(tab => `/competition/2999/${code}/${tab}`)]),
   // Phase 3 (API_PUBLIC_TRANSVERSE.md): requests of the calendar, history, team, club and search pages tested.
   '/calendar?start=2999-04-01&end=2999-05-05',

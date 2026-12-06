@@ -9,7 +9,7 @@ const { api2 } = vi.hoisted(() => ({ api2: vi.fn() }))
 mockNuxtImport('useApi2', () => () => api2)
 
 const event = (id: number, start: string, end: string = start, logo: string | null = null): EventFixture => ({
-  kind: 'event', id, libelle: `Event ${id}`, place: 'Paris', logo, start, end,
+  kind: 'event', id, libelle: `Event ${id}`, place: 'Paris', logo, start, end, live: true,
 })
 const group = (code: string, start: string, end: string = start): GroupFixture => ({
   kind: 'group', season: '2026', code, libelle: `Groupe ${code}`, libelle_en: `Group ${code}`,

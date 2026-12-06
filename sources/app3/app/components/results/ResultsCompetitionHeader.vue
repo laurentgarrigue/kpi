@@ -3,7 +3,8 @@ import { joinURL } from 'ufo'
 import type { CompetitionHeader } from '#kpi-layer/utils/results/types'
 import { NEW_TAB_ATTRS } from '~/utils/links'
 
-// Compact competition header (CMP-02, CMP-18): title, season, written status, « Follow live »; the banner when the
+// Compact competition header (CMP-02, CMP-18): title, season, written status, « Follow live » when api2 says the
+// profile is followed live (AFF-07); the banner when the
 // organiser gave one (else the logo), the subtitle only when it differs from the title.
 const props = defineProps<{ competition: CompetitionHeader }>()
 const { legacyBaseUrl, app2BaseUrl } = useRuntimeConfig().public
@@ -33,7 +34,7 @@ const liveUrl = computed(() => joinURL(app2BaseUrl, 'group', props.competition.s
       <h1 class="text-[2.5rem] leading-none text-navy md:text-[3.25rem] dark:text-ink">{{ competition.display_title }}</h1>
       <span class="font-display text-2xl leading-none text-kpi-blue-500 md:text-3xl">{{ competition.season }}</span>
       <span class="text-sm font-semibold text-muted" data-testid="status-badge">{{ $t(`results.competitionStatus.${competition.status}`) }}</span>
-      <ResultsLiveButton :href="liveUrl" class="self-center md:ml-auto" data-testid="competition-live" />
+      <ResultsLiveButton v-if="competition.live" :href="liveUrl" class="self-center md:ml-auto" data-testid="competition-live" />
     </div>
     <p v-if="subtitle || competition.web" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-muted">
       <span v-if="subtitle" class="text-lg" data-testid="competition-subtitle">{{ subtitle }}</span>
