@@ -637,14 +637,14 @@ Chaque champ arbitre dispose de :
 
    - **ARB-POOL-01** : un juge arbitre, un resp. contrôle matériel et un arbitre non-joueur désignés sur la journée du
      match apparaissent dans « Pool Arbitres » quand la recherche correspond à leur nom ou à leur licence, avec le type
-     `pool`, leur matricule et la valeur `NOM Prénom (Club) NIVEAU` (club au PCE, comme « Autres arbitres »).
+     `pool`, leur matricule et la valeur `NOM Prénom (Pool) NIVEAU` : « Pool » remplace leur club d'appartenance.
    - **ARB-POOL-02** : le libellé affiché ajoute le rôle (libellé du niveau de la compétition, dans la langue demandée) ;
      une personne titulaire de plusieurs de ces rôles n'apparaît qu'une fois, avec ses rôles séparés par « / ».
    - **ARB-POOL-03** : une Désignation sur l'événement ou la compétition de la journée vaut pour toutes ses journées ;
      une Désignation sur une autre journée, ou d'un autre rôle (ex. R1, délégué), n'ajoute personne.
    - **ARB-POOL-04** : un officiel désigné également membre actif du groupe `POOL` n'apparaît qu'une fois, en tant
      qu'officiel désigné.
-2. **Sélecteur d'équipe** (visible uniquement si un arbitre nominatif est sélectionné) : Permet de changer l'équipe entre parenthèses sans modifier le nom de l'arbitre. L'équipe associée est son équipe d'appartenance par défaut (sa nation pour le pool arbitre, son club pour les autres).
+2. **Sélecteur d'équipe** (visible uniquement si un arbitre nominatif est sélectionné) : Permet de changer l'équipe entre parenthèses sans modifier le nom de l'arbitre. L'équipe associée est son équipe d'appartenance par défaut (sa nation pour le pool arbitre, « Pool » pour un officiel désigné sur la journée, son club pour les autres).
 
 Le format stocké est : `"NOM Prénom (Club) NIVEAU"` avec le matricule séparé dans `Matric_arbitre_principal` / `Matric_arbitre_secondaire`.
 

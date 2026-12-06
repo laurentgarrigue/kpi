@@ -30,6 +30,9 @@ class AdminGamesController extends AbstractController
 {
     use AdminLoggableTrait;
 
+    /** Équipe affichée entre parenthèses pour un officiel désigné proposé dans le pool (ARB-POOL-01). */
+    private const DESIGNATED_POOL_LABEL = 'Pool';
+
     public function __construct(
         private readonly Connection $connection,
         private readonly EventCacheService $eventCache,
@@ -2293,8 +2296,8 @@ class AdminGamesController extends AbstractController
 
     /**
      * Officiels d'arbitrage désignés sur la journée (juge arbitre, resp. contrôle matériel, arbitres non-joueurs)
-     * dont la licence ou le nom correspond à la recherche, au format des suggestions d'arbitre ; le libellé ajoute
-     * leurs rôles (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 03).
+     * dont la licence ou le nom correspond à la recherche, au format des suggestions d'arbitre avec « Pool » à la
+     * place du club ; le libellé ajoute leurs rôles (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 03).
      *
      * @return list<array<string, string>>
      */
@@ -2307,10 +2310,9 @@ class AdminGamesController extends AbstractController
 
         $matrics = array_keys($roleLabels);
         $sql = sprintf(
-            "SELECT lc.Matric, lc.Nom, lc.Prenom, c.Libelle, b.arbitre, b.niveau
+            "SELECT lc.Matric, lc.Nom, lc.Prenom, b.arbitre, b.niveau
              FROM kp_licence lc
              LEFT JOIN kp_arbitre b ON lc.Matric = b.Matric
-             LEFT JOIN kp_club c ON lc.Numero_club = c.Code
              WHERE lc.Matric IN (%s)
              AND (lc.Matric LIKE ? OR UPPER(CONCAT_WS(' ', lc.Nom, lc.Prenom)) LIKE UPPER(?)
                   OR UPPER(CONCAT_WS(' ', lc.Prenom, lc.Nom)) LIKE UPPER(?))",
@@ -2327,20 +2329,19 @@ class AdminGamesController extends AbstractController
             if ($row === null) {
                 continue;
             }
-            $club = mb_convert_case(mb_strtolower($row['Libelle'] ?? ''), MB_CASE_TITLE, 'UTF-8');
             $arb = strtoupper($row['arbitre'] ?? '');
             if (!empty($row['niveau'])) {
                 $arb .= '-' . $row['niveau'];
             }
             $nom = mb_strtoupper($row['Nom'] ?? '');
             $prenom = mb_convert_case(mb_strtolower($row['Prenom'] ?? ''), MB_CASE_TITLE, 'UTF-8');
-            $value = "$nom $prenom" . ($club !== '' ? " ($club)" : '') . ($arb !== '' ? " $arb" : '');
+            $value = "$nom $prenom (" . self::DESIGNATED_POOL_LABEL . ')' . ($arb !== '' ? " $arb" : '');
             $results[] = [
                 'type' => 'pool',
                 'matric' => (string) $matric,
                 'nom' => $nom,
                 'prenom' => $prenom,
-                'libelle' => $club,
+                'libelle' => self::DESIGNATED_POOL_LABEL,
                 'arbitre' => $arb,
                 'label' => $value . ' — ' . implode(' / ', $labels),
                 'value' => $value,

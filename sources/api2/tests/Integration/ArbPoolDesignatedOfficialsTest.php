@@ -5,7 +5,7 @@ namespace App\Tests\Integration;
 /**
  * Officiels d'arbitrage désignés dans le groupe « Pool Arbitres » de l'autocomplétion des arbitres (PAGE_MATCHS.md
  * § 7.2, ARB-POOL-01 à 04). Fixtures « désignations » : NDES 2998 (nationale), journées 9801 et 9802 dans
- * l'événement 9801 ; licenciés 9812 DESIGNE Arbitre (C002 Club Bravo), 9813 DESIGNE Sansclub (sans club),
+ * l'événement 9801 ; licenciés 9812 DESIGNE Arbitre (C002), 9813 DESIGNE Sansclub (sans club),
  * 9814 DESIGNE Profilsept (C003) ; 9514 SCRUT Arbitre (C001, NAT-B), membre actif du groupe POOL « France ».
  */
 final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
@@ -26,8 +26,9 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
 
         self::assertSame(['9812', '9813', '9814'], array_column($pool, 'matric'));
         self::assertSame(['pool'], array_values(array_unique(array_column($pool, 'type'))));
-        self::assertSame('DESIGNE Arbitre (Club Bravo)', $pool[0]['value']);
-        self::assertSame('DESIGNE Sansclub', $pool[1]['value']);
+        self::assertSame(['Pool'], array_values(array_unique(array_column($pool, 'libelle'))));
+        self::assertSame('DESIGNE Arbitre (Pool)', $pool[0]['value']);
+        self::assertSame('DESIGNE Sansclub (Pool)', $pool[1]['value']);
     }
 
     public function testArbPool01TheSearchFiltersDesignatedOfficialsByLicence(): void
@@ -46,8 +47,8 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
         $pool = $this->pool(9801, 'DESIGNE');
 
         self::assertCount(1, $pool);
-        self::assertSame('DESIGNE Arbitre (Club Bravo) — Juge arbitre / Arbitre non-joueur', $pool[0]['label']);
-        self::assertSame('DESIGNE Arbitre (Club Bravo) — Referee Manager / Non-playing Referee', $this->pool(9801, 'DESIGNE', 'en')[0]['label']);
+        self::assertSame('DESIGNE Arbitre (Pool) — Juge arbitre / Arbitre non-joueur', $pool[0]['label']);
+        self::assertSame('DESIGNE Arbitre (Pool) — Referee Manager / Non-playing Referee', $this->pool(9801, 'DESIGNE', 'en')[0]['label']);
     }
 
     public function testArbPool03AnEventDesignationCoversEachOfItsGamedaysOnly(): void
@@ -74,8 +75,8 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
         $pool = array_values(array_filter($this->pool(9801, 'SCRUT'), static fn (array $item): bool => $item['matric'] === '9514'));
 
         self::assertCount(1, $pool);
-        self::assertSame('SCRUT Arbitre (Club Alpha Lacville) NAT-B — Arbitre non-joueur', $pool[0]['label']);
-        self::assertSame('SCRUT Arbitre (Club Alpha Lacville) NAT-B', $pool[0]['value']);
+        self::assertSame('SCRUT Arbitre (Pool) NAT-B — Arbitre non-joueur', $pool[0]['label']);
+        self::assertSame('SCRUT Arbitre (Pool) NAT-B', $pool[0]['value']);
     }
 
     private function designate(string $role, string $scopeType, string $scopeId, int $matric): void
