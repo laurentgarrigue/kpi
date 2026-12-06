@@ -25,7 +25,7 @@ async function add() {
   try {
     await cms.createCategory(draft.value)
     draft.value = { label_fr: '', label_en: '', slug: '' }
-    toast.add({ title: t('cms.categories.added'), color: 'success', duration: 2000 })
+    toast.add({ title: t('cms.category_admin.added'), color: 'success', duration: 2000 })
     await load()
   } catch (failure) {
     errors.value = validationErrors(failure)
@@ -36,7 +36,7 @@ async function save(category: CmsManagedCategory) {
   rowErrors.value = { ...rowErrors.value, [category.id]: {} }
   try {
     await cms.updateCategory(category.id, { label_fr: category.label_fr, label_en: category.label_en })
-    toast.add({ title: t('cms.categories.saved'), color: 'success', duration: 2000 })
+    toast.add({ title: t('cms.category_admin.saved'), color: 'success', duration: 2000 })
   } catch (failure) {
     rowErrors.value = { ...rowErrors.value, [category.id]: validationErrors(failure) }
   }
@@ -55,9 +55,9 @@ async function remove() {
   if (!category) return
   try {
     await cms.deleteCategory(category.id)
-    toast.add({ title: t('cms.categories.deleted'), color: 'success', duration: 2000 })
+    toast.add({ title: t('cms.category_admin.deleted'), color: 'success', duration: 2000 })
   } catch {
-    toast.add({ title: t('cms.categories.in_use'), color: 'error' })
+    toast.add({ title: t('cms.category_admin.in_use'), color: 'error' })
   }
   await load()
 }
@@ -67,39 +67,39 @@ onMounted(load)
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ t('cms.categories.title') }}</h1>
-    <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.categories.help') }}</p>
+    <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ t('cms.category_admin.title') }}</h1>
+    <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.category_admin.help') }}</p>
 
     <form class="flex flex-wrap items-start gap-2 rounded-lg bg-white dark:bg-header-900 p-3 shadow" data-testid="category-add" @submit.prevent="add">
-      <UFormField :label="t('cms.categories.label_fr')" required :error="errorText(errors.label_fr)">
+      <UFormField :label="t('cms.category_admin.label_fr')" required :error="errorText(errors.label_fr)">
         <UInput v-model="draft.label_fr" class="w-64" />
       </UFormField>
-      <UFormField :label="t('cms.categories.label_en')" :error="errorText(errors.label_en)">
+      <UFormField :label="t('cms.category_admin.label_en')" :error="errorText(errors.label_en)">
         <UInput v-model="draft.label_en" class="w-64" />
       </UFormField>
-      <UFormField :label="t('cms.categories.slug')" :help="t('cms.categories.slug_help')" :error="errorText(errors.slug)" class="max-w-80">
+      <UFormField :label="t('cms.category_admin.slug')" :help="t('cms.category_admin.slug_help')" :error="errorText(errors.slug)" class="max-w-80">
         <UInput v-model="draft.slug" class="w-64 font-mono" />
       </UFormField>
-      <UButton type="submit" icon="heroicons:plus" class="mt-6">{{ t('cms.categories.add') }}</UButton>
+      <UButton type="submit" icon="heroicons:plus" class="mt-6">{{ t('cms.category_admin.add') }}</UButton>
     </form>
 
     <div class="overflow-x-auto rounded-lg bg-white dark:bg-header-900 shadow">
       <table class="min-w-full divide-y divide-header-200 dark:divide-header-700 text-sm">
         <thead class="bg-header-50 dark:bg-header-900">
           <tr>
-            <th class="px-3 py-2 text-left">{{ t('cms.categories.order') }}</th>
-            <th class="px-3 py-2 text-left">{{ t('cms.categories.label_fr') }}</th>
-            <th class="px-3 py-2 text-left">{{ t('cms.categories.label_en') }}</th>
-            <th class="px-3 py-2 text-left">{{ t('cms.categories.slug') }}</th>
-            <th class="px-3 py-2 text-right">{{ t('cms.categories.articles') }}</th>
+            <th class="px-3 py-2 text-left">{{ t('cms.category_admin.order') }}</th>
+            <th class="px-3 py-2 text-left">{{ t('cms.category_admin.label_fr') }}</th>
+            <th class="px-3 py-2 text-left">{{ t('cms.category_admin.label_en') }}</th>
+            <th class="px-3 py-2 text-left">{{ t('cms.category_admin.slug') }}</th>
+            <th class="px-3 py-2 text-right">{{ t('cms.category_admin.articles') }}</th>
             <th class="px-3 py-2"><span class="sr-only">{{ t('common.actions') }}</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-header-200 dark:divide-header-700">
           <tr v-for="(category, index) in categories" :key="category.id" data-testid="category-row">
             <td class="whitespace-nowrap px-3 py-2">
-              <UButton size="xs" variant="ghost" icon="heroicons:arrow-up" :disabled="index === 0" :aria-label="t('cms.categories.move_up', { label: category.label_fr })" @click="move(index, -1)" />
-              <UButton size="xs" variant="ghost" icon="heroicons:arrow-down" :disabled="index === categories.length - 1" :aria-label="t('cms.categories.move_down', { label: category.label_fr })" @click="move(index, 1)" />
+              <UButton size="xs" variant="ghost" icon="heroicons:arrow-up" :disabled="index === 0" :aria-label="t('cms.category_admin.move_up', { label: category.label_fr })" @click="move(index, -1)" />
+              <UButton size="xs" variant="ghost" icon="heroicons:arrow-down" :disabled="index === categories.length - 1" :aria-label="t('cms.category_admin.move_down', { label: category.label_fr })" @click="move(index, 1)" />
             </td>
             <td class="px-3 py-2">
               <UFormField :error="errorText(rowErrors[category.id]?.label_fr)"><UInput v-model="category.label_fr" class="w-full min-w-48" /></UFormField>
@@ -117,7 +117,7 @@ onMounted(load)
                 color="error"
                 icon="heroicons:trash"
                 :disabled="category.articles > 0"
-                :title="category.articles > 0 ? t('cms.categories.in_use') : undefined"
+                :title="category.articles > 0 ? t('cms.category_admin.in_use') : undefined"
                 :aria-label="t('common.delete')"
                 @click="toDelete = category"
               />
@@ -130,7 +130,7 @@ onMounted(load)
     <AdminConfirmModal
       :open="toDelete !== null"
       :title="t('common.delete')"
-      :message="t('cms.categories.delete_confirm', { label: toDelete?.label_fr ?? '' })"
+      :message="t('cms.category_admin.delete_confirm', { label: toDelete?.label_fr ?? '' })"
       @close="toDelete = null"
       @confirm="remove"
     />

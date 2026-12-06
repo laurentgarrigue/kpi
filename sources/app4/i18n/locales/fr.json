@@ -3235,7 +3235,8 @@
     "back_to": "Retour : {label}",
     "all_categories": "Toutes les catégories",
     "all_statuses": "Tous les statuts",
-    "categories": {
+    "categories": "Catégories",
+    "category_admin": {
       "title": "Catégories des actualités",
       "help": "Les articles se rangent dans une ou plusieurs catégories, proposées comme filtre sur la page Actualités du site.",
       "label_fr": "Libellé (FR)",

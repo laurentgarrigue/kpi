@@ -3223,7 +3223,8 @@
     "back_to": "Back: {label}",
     "all_categories": "All categories",
     "all_statuses": "All statuses",
-    "categories": {
+    "categories": "Categories",
+    "category_admin": {
       "title": "News categories",
       "help": "Articles are filed in one or more categories, offered as a filter on the News page of the website.",
       "label_fr": "Label (FR)",

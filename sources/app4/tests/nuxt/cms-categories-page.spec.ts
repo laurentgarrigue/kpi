@@ -49,8 +49,8 @@ describe('News categories page', () => {
 
   it('moves a category down by sending the whole new order', async () => {
     const wrapper = await mount()
-    expect(button(rows(wrapper)[0]!, t('cms.categories.move_up', { label: 'Catégorie 1' })).attributes('disabled')).toBeDefined()
-    await button(rows(wrapper)[0]!, t('cms.categories.move_down', { label: 'Catégorie 1' })).trigger('click')
+    expect(button(rows(wrapper)[0]!, t('cms.category_admin.move_up', { label: 'Catégorie 1' })).attributes('disabled')).toBeDefined()
+    await button(rows(wrapper)[0]!, t('cms.category_admin.move_down', { label: 'Catégorie 1' })).trigger('click')
     expect(api.reorderCategories).toHaveBeenCalledWith([2, 1, 3])
   })
 
@@ -59,7 +59,7 @@ describe('News categories page', () => {
     expect(button(rows(wrapper)[0]!, t('common.delete')).attributes('disabled')).toBeDefined()
     await button(rows(wrapper)[1]!, t('common.delete')).trigger('click')
     await nextTick()
-    expect(document.body.textContent).toContain(t('cms.categories.delete_confirm', { label: 'Catégorie 2' }))
+    expect(document.body.textContent).toContain(t('cms.category_admin.delete_confirm', { label: 'Catégorie 2' }))
     wrapper.findComponent({ name: 'AdminConfirmModal' }).vm.$emit('confirm')
     await vi.waitFor(() => expect(api.deleteCategory).toHaveBeenCalledWith(2))
   })
