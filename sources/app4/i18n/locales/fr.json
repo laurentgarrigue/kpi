@@ -2851,7 +2851,9 @@
       "stop": "Arrêt",
       "short": "Tir",
       "adjust": "Corriger le chrono de tir",
-      "adjust_locked": "Arrêtez le chrono de jeu pour corriger le chrono de tir"
+      "adjust_locked": "Arrêtez le chrono de jeu pour corriger le chrono de tir",
+      "start60_left": "60 s — ballon à l'équipe de gauche ({team})",
+      "start60_right": "60 s — ballon à l'équipe de droite ({team})"
     },
     "break": {
       "title": "Pause",
@@ -2864,7 +2866,8 @@
       "press_key": "Pressez…",
       "reset": "Valeurs par défaut",
       "gameClockToggle": "Chrono : départ / arrêt",
-      "shotclockStart60": "Chrono de tir : départ/reset 60 s",
+      "shotclockStart60Left": "Chrono de tir : 60 s, ballon à l'équipe de gauche",
+      "shotclockStart60Right": "Chrono de tir : 60 s, ballon à l'équipe de droite",
       "shotclockStart40": "Chrono de tir : départ/reset 40 s",
       "shotclockStop": "Chrono de tir : arrêt (--)",
       "penaltiesClearExpired": "Pénalités échues (00:00) : retirer",
@@ -2872,7 +2875,9 @@
       "factGreen": "Fait de jeu : carton vert",
       "factYellow": "Fait de jeu : carton jaune",
       "factRed": "Fait de jeu : carton rouge",
-      "factBlack": "Fait de jeu : carton noir"
+      "factBlack": "Fait de jeu : carton noir",
+      "statShot": "Statistique : tir (non marqué, non arrêté)",
+      "statSave": "Statistique : arrêt du gardien"
     },
     "sound_test": "Tester le son",
     "penalty": {
@@ -2899,6 +2904,9 @@
       "remote_change": "Modification reçue d’un autre terminal"
     },
     "settings": {
+      "entry": "Saisie",
+      "shot_stats": "Tirs et arrêts",
+      "shot_stats_hint": "Réglage de cet appareil.",
       "type": "Type de match",
       "type_ranking": "Classement",
       "type_elimination": "Élimination",
@@ -2982,6 +2990,10 @@
     "history_recent": "Les {n} derniers seulement",
     "history_newest_first": "Plus récents en haut — cliquer pour inverser",
     "history_oldest_first": "Plus anciens en haut — cliquer pour inverser",
+    "history_layout_sheet": "Feuille A{'|'}B",
+    "history_layout_sheet_title": "Comme la feuille de marque : A à gauche, B à droite",
+    "history_layout_pitch": "Terrain {left}{'|'}{right}",
+    "history_layout_pitch_title": "Comme la console et le tableau de score : chaque équipe de son côté du terrain",
     "close": {
       "action": "Clore le match…",
       "title": "Clore le match",
@@ -3050,6 +3062,52 @@
       "scoreboard_shotclock": "Afficher le chronomètre de tir",
       "shotclock_clock": "Afficher le chrono principal",
       "open": "Ouvrir"
+    },
+    "sides": {
+      "button": "Côtés",
+      "button_title": "Inverser les côtés gauche / droite (chrono arrêté)",
+      "button_locked": "Arrêtez le chrono pour inverser les côtés",
+      "unchecked": "à vérifier",
+      "left": "Gauche",
+      "right": "Droite",
+      "seen_from": "Vu de la table de marque et de l'arbitre principal",
+      "check_title": "Vérifiez les côtés",
+      "check_message": "Avant de lancer le chrono, vérifiez quelle équipe est à gauche et laquelle est à droite, vues de la table.",
+      "check_swap": "Inverser",
+      "check_confirm": "Les côtés sont bons",
+      "swap_title": "Inverser les côtés ?",
+      "swap_message": "Les côtés de la période {period} seront inversés sur la console et le tableau de score. Après inversion :",
+      "swap_confirm": "Inverser les côtés",
+      "cancel": "Annuler",
+      "changed": "Changement de côté — {period}",
+      "conflict": "Ballon attribué à {team} avant le but de {scorer} : côtés inversés ?",
+      "conflict_swap": "Inverser les côtés",
+      "conflict_ignore": "Ignorer",
+      "start_blocked": "Vérifiez les côtés avant de lancer le chrono de la première période"
+    },
+    "shots": {
+      "title": "Tirs et arrêts",
+      "shot": "Tir",
+      "save": "Arrêt",
+      "shots_total": "Tirs : {n}",
+      "saves_total": "Arrêts : {n}",
+      "unknown_team": "équipe ?",
+      "set_team": "Attribuer à l'équipe {team}",
+      "switch_team": "Passer à l'équipe {team}",
+      "unknown_count": "sans équipe : {n}",
+      "number_prompt": "n° ?",
+      "number_hint": "chiffres puis Entrée · Échap pour ignorer",
+      "number_unknown": "n° {n} inconnu",
+      "edit_number": "Modifier le n° du joueur (vide = aucun)",
+      "remove": "Supprimer",
+      "empty": "Aucun tir saisi",
+      "shot_button_title": "Tir non marqué et non arrêté par le gardien (à côté, cadre, contré)",
+      "save_button_title": "Tir arrêté par le gardien",
+      "unofficial": "Statistiques non officielles (hors feuille de match)",
+      "show_all": "Tout voir ({n})",
+      "show_recent": "Derniers seulement",
+      "hide": "Masquer",
+      "show": "Afficher"
     }
   },
   "competition": {

@@ -214,3 +214,20 @@ describe('ScoringSettingsPanel — compositions', () => {
     expect(teamSection(w, 'Lyon').classes()).toContain('max-md:hidden')
   })
 })
+
+describe('ScoringSettingsPanel — Saisie (§0.19 T9)', () => {
+  const shotSwitch = (w: Awaited<ReturnType<typeof mountSuspended>>) => w.find('[data-setting="shot-stats"] button[role="switch"]')
+
+  it('shows the shots-and-saves switch in a Saisie block, off when the console says so', async () => {
+    const w = await mountSuspended(SettingsPanel, { props: { ...base(), shotStats: false } })
+    expect(w.text()).toContain(t('scoring.settings.entry'))
+    expect(w.text()).toContain(t('scoring.settings.shot_stats'))
+    expect(shotSwitch(w).attributes('aria-checked')).toBe('false')
+  })
+
+  it('asks the console to switch them on (SHOT-17)', async () => {
+    const w = await mountSuspended(SettingsPanel, { props: { ...base(), shotStats: false } })
+    await shotSwitch(w).trigger('click')
+    expect(w.emitted('update:shotStats')).toEqual([[true]])
+  })
+})

@@ -4,21 +4,29 @@
  *   second (some focus moves — devtools, an embedded frame — send no `blur`);
  * - `fieldFocused`: the active element is an editable field (re-read every second as well:
  *   an element removed while focused sends no `focusout`);
+ * - `clockFieldFocused`: that field keeps the clock keys live (`data-clock-keys`, SHOT-20);
  * - `keyboardLikely`: fine pointer (mouse) or a key already pressed — a tablet without keyboard
  *   has nothing to be warned about.
  */
-import { isEditableTarget } from '~/utils/scoringKeyboard'
+import { CLOCK_KEYS_ATTRIBUTE, isEditableTarget } from '~/utils/scoringKeyboard'
 
 const FOCUS_CHECK_MS = 1000
 
 export function useKeyboardFocus() {
   const windowFocused = ref(true)
   const fieldFocused = ref(false)
+  const clockFieldFocused = ref(false)
   const keyboardLikely = ref(false)
 
   const syncWindow = () => { windowFocused.value = document.hasFocus() }
   // focusout fires before the next focusin: read the active element once both have run.
-  const syncField = () => { setTimeout(() => { fieldFocused.value = isEditableTarget(document.activeElement) }) }
+  const syncField = () => {
+    setTimeout(() => {
+      const active = document.activeElement
+      fieldFocused.value = isEditableTarget(active)
+      clockFieldFocused.value = fieldFocused.value && !!active?.hasAttribute(CLOCK_KEYS_ATTRIBUTE)
+    })
+  }
   const onKeydown = () => { keyboardLikely.value = true }
 
   let timer: ReturnType<typeof setInterval> | null = null
@@ -44,5 +52,5 @@ export function useKeyboardFocus() {
     if (timer) clearInterval(timer)
   })
 
-  return { windowFocused, fieldFocused, keyboardLikely }
+  return { windowFocused, fieldFocused, clockFieldFocused, keyboardLikely }
 }

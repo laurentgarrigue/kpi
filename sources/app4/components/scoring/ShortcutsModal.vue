@@ -11,6 +11,8 @@ import { SHORTCUT_ACTIONS, SHORTCUT_LOCALES, shortcutKeyLabel, type ShortcutActi
 const props = defineProps<{
   open: boolean
   bindings: Record<ShortcutAction, string>
+  /** Shots and saves switched on (§0.19 T9): otherwise their keys are not listed. */
+  shotStats?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -20,6 +22,9 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const SHOT_STATS_ACTIONS: ShortcutAction[] = ['statShot', 'statSave']
+const actions = computed(() => (props.shotStats ? SHORTCUT_ACTIONS : SHORTCUT_ACTIONS.filter(a => !SHOT_STATS_ACTIONS.includes(a))))
 
 // Action awaiting its new key (capture mode).
 const capturing = ref<ShortcutAction | null>(null)
@@ -64,7 +69,7 @@ onUnmounted(() => {
 
         <div class="p-4 space-y-1">
           <div
-            v-for="action in SHORTCUT_ACTIONS"
+            v-for="action in actions"
             :key="action"
             class="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-header-50 dark:hover:bg-header-800"
           >

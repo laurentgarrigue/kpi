@@ -1,0 +1,7 @@
+# Thresholds of the extended game statistics (DOC/specs/FEATURE_EXTENDED_STATS.md § 5): one place, like the
+# match medals thresholds. Unofficial statistics, computed after the match from what the scoring table enters.
+parameters:
+    extended_stats.thresholds:
+        maxConflictsPerPeriod: 1       # P8 — goals scored outside a possession of the scorer, per period
+        shotCoverageThreshold: 0.8     # S3 — share of 40 s starts preceded by a shot or a save (to implement)
+        shotCoverageWindowSeconds: 5   # S3 — game time between the shot entry and the 40 s start

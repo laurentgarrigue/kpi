@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keyboardState, keyboardFrameShown, keyboardKeysActive } from '../../utils/scoringKeyboard'
+import { clockKeysActive, keyboardState, keyboardFrameShown, keyboardKeysActive } from '../../utils/scoringKeyboard'
 
 /**
  * Le clavier répond-il ? (PAGE_SCORING.md §0.14) — état calculé pour le liseré, les touches
@@ -43,5 +43,21 @@ describe('keyboardKeysActive — touches affichées sur les boutons', () => {
   it('ne sont actives que dans l’état prêt', () => {
     expect(keyboardKeysActive('ready')).toBe(true)
     for (const state of ['window', 'off', 'field'] as const) expect(keyboardKeysActive(state)).toBe(false)
+  })
+})
+
+describe('clockKeysActive — touches des chronos affichées actives (SHOT-20)', () => {
+  it('sont actives dans l’état prêt', () => {
+    expect(clockKeysActive('ready', false)).toBe(true)
+  })
+
+  it('restent actives dans le champ du n° d’un tir, pas dans un autre champ', () => {
+    expect(clockKeysActive('field', true)).toBe(true)
+    expect(clockKeysActive('field', false)).toBe(false)
+  })
+
+  it('sont coupées fenêtre sans focus ou raccourcis coupés', () => {
+    expect(clockKeysActive('window', true)).toBe(false)
+    expect(clockKeysActive('off', true)).toBe(false)
   })
 })
