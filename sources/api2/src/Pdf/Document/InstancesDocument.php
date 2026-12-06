@@ -2,6 +2,9 @@
 
 namespace App\Pdf\Document;
 
+use App\Designation\Designation;
+use App\Designation\DesignationRepository;
+use App\Designation\EffectiveDesignations;
 use App\Pdf\InvalidPdfRequest;
 use App\Pdf\PdfAccessChecker;
 use App\Pdf\PdfAccessDenied;
@@ -12,6 +15,7 @@ use App\Pdf\PdfDocumentProvider;
 use App\Pdf\PdfLabels;
 use App\Pdf\PdfPlace;
 use App\Pdf\PdfRequest;
+use App\Pdf\PdfTextOptions;
 use App\Pdf\PdfTheme;
 use App\PublicResults\CompetitionRules;
 use Doctrine\DBAL\Connection;
@@ -20,14 +24,29 @@ use Doctrine\DBAL\Connection;
  * Officials of a gameday (`instances`, ex-FeuilleInstances, PDF_GOTENBERG.md § 7.2): competition committee and appeal
  * jury, with blank lines for what is decided on site. `gameday` is required and must belong to the competition and
  * season of the request, whose perimeter is checked before; a gameday out of the filter of the mandate → 403.
+ *
+ * The appeal jury (RG 12.2) is proposed from the Designations of the gameday (INST-02) and may be replaced by the
+ * `juryN_role` / `juryN_name` options (INST-04), edited in app4 before printing.
  */
-final class InstancesDocument implements PdfDocumentProvider
+final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
 {
+    /** Members of the appeal jury: three, four at the French championships (RG 12.2). */
+    public const JURY_SIZE = 4;
+
+    /** Proposed jury: Designation role and legacy column of each of the first lines, in order (INST-02). */
+    private const PROPOSED_JURY = [
+        ['instances.jury_president', 'DELEGUE_CNA', 'Delegue'],
+        ['instances.r1', 'R1', 'Responsable_R1'],
+        ['instances.athletes_representative', 'REP_EQUIPES', 'Rep_athletes'],
+    ];
+    private const JURY_MEMBER_ROLE = 'JURY_APPEL';
+
     public function __construct(
         private readonly Connection $connection,
         private readonly PdfCompetitions $competitions,
         private readonly PdfAccessChecker $access,
         private readonly PdfLabels $labels,
+        private readonly DesignationRepository $designations,
     ) {
     }
 
@@ -46,26 +65,44 @@ final class InstancesDocument implements PdfDocumentProvider
         return [];
     }
 
+    public function textOptions(): array
+    {
+        $names = [];
+        foreach (range(1, self::JURY_SIZE) as $line) {
+            array_push($names, "jury{$line}_role", "jury{$line}_name");
+        }
+
+        return $names;
+    }
+
+    /**
+     * Proposed appeal jury of the gameday (INST-02, INST-03), null when the gameday is not found.
+     *
+     * @return list<array{role: string, name: string}>|null
+     *
+     * @throws InvalidPdfRequest
+     * @throws PdfAccessDenied
+     */
+    public function proposedJury(PdfRequest $request): ?array
+    {
+        $gameday = $this->gameday($request);
+
+        return $gameday === null ? null : $this->proposedJuryOf($gameday, $this->labels->forLanguage($request->lang));
+    }
+
     public function content(PdfRequest $request, PdfTheme $theme, ?array $allowedClubs): ?PdfContent
     {
         $code = $request->requireCompetition();
-        $gamedayId = $request->gameday ?? throw new InvalidPdfRequest('Parameter "gameday" is required.');
-        $gameday = $this->connection->fetchAssociative(
-            'SELECT Id, Nom, Date_debut, Date_fin, Lieu, Departement, Responsable_insc, Responsable_R1, Delegue, ChefArbitre
-             FROM kp_journee WHERE Id = ? AND Code_competition = ? AND Code_saison = ?',
-            [$gamedayId, $code, $request->season],
-        );
+        $gameday = $this->gameday($request);
         $header = $this->competitions->header($request->season, $code);
-        if ($gameday === false || $header === null) {
+        if ($gameday === null || $header === null) {
             return null;
         }
-        $allowed = $this->access->allowedGamedays();
-        if ($allowed !== null && !in_array($gamedayId, $allowed, true)) {
-            throw new PdfAccessDenied('Gameday out of the perimeter.');
-        }
+        $gamedayId = (int) $gameday['Id'];
 
         $labels = $this->labels->forLanguage($request->lang);
         $person = static fn (string $column): string => CompetitionRules::personName($gameday[$column]) ?? '';
+        $jury = self::requestedJury($request) ?? $this->proposedJuryOf($gameday, $labels);
 
         return new PdfContent(
             template: 'sections.html.twig',
@@ -93,17 +130,99 @@ final class InstancesDocument implements PdfDocumentProvider
                     ],
                     [
                         'title' => $labels['instances.appeal_jury'],
-                        'pairs' => [
-                            [$labels['instances.jury_president'], $person('Delegue')],
-                            [$labels['instances.r1'], $person('Responsable_R1')],
-                            [$labels['instances.athletes_representative'], ''],
-                        ],
+                        'pairs' => array_map(static fn (array $member): array => [$member['role'], $member['name']], $jury),
                     ],
                 ],
                 'internal' => true,
             ],
             images: $header['images'],
         );
+    }
+
+    /**
+     * The gameday of the request, in the perimeter of the active mandate; null when it is not in the competition and
+     * season of the request.
+     *
+     * @return array<string, mixed>|null
+     *
+     * @throws InvalidPdfRequest
+     * @throws PdfAccessDenied
+     */
+    private function gameday(PdfRequest $request): ?array
+    {
+        $code = $request->requireCompetition();
+        $gamedayId = $request->gameday ?? throw new InvalidPdfRequest('Parameter "gameday" is required.');
+        $gameday = $this->connection->fetchAssociative(
+            'SELECT Id, Nom, Date_debut, Date_fin, Lieu, Departement, Responsable_insc, Responsable_R1, Delegue, ChefArbitre, Rep_athletes
+             FROM kp_journee WHERE Id = ? AND Code_competition = ? AND Code_saison = ?',
+            [$gamedayId, $code, $request->season],
+        );
+        if ($gameday === false) {
+            return null;
+        }
+        $allowed = $this->access->allowedGamedays();
+        if ($allowed !== null && !in_array($gamedayId, $allowed, true)) {
+            throw new PdfAccessDenied('Gameday out of the perimeter.');
+        }
+
+        return $gameday;
+    }
+
+    /**
+     * Effective Designation holder of each line (D9), else the legacy column; then the first appeal jury member,
+     * his quality as his role (INST-02).
+     *
+     * @param array<string, mixed>  $gameday
+     * @param array<string, string> $labels
+     *
+     * @return list<array{role: string, name: string}>
+     */
+    private function proposedJuryOf(array $gameday, array $labels): array
+    {
+        $scope = $this->designations->gameday((int) $gameday['Id']);
+        $effective = $scope === null ? null : EffectiveDesignations::of($scope, $this->designations->ofSeason($scope->season));
+        $holder = static fn (string $role): ?Designation => $effective?->holders($role)[0] ?? null;
+        $names = $this->designations->personLabels(array_values(array_filter(array_map(
+            static fn (string $role): ?int => $holder($role)?->matric,
+            [...array_column(self::PROPOSED_JURY, 1), self::JURY_MEMBER_ROLE],
+        ))));
+        $nameOf = static fn (?Designation $designation, ?string $legacy): string => CompetitionRules::personName(
+            $designation === null ? $legacy : ($names[$designation->matric] ?? null),
+        ) ?? '';
+
+        $jury = [];
+        foreach (self::PROPOSED_JURY as [$label, $role, $column]) {
+            $jury[] = ['role' => $labels[$label], 'name' => $nameOf($holder($role), $gameday[$column])];
+        }
+        $member = $holder(self::JURY_MEMBER_ROLE);
+        $jury[] = [
+            'role' => $member?->quality !== null && $member->quality !== '' ? $member->quality : $labels['instances.jury_member'],
+            'name' => $nameOf($member, null),
+        ];
+
+        return $jury;
+    }
+
+    /**
+     * Jury given in the query (INST-04): null when none of its options is given; a line without role nor name is
+     * not printed.
+     *
+     * @return list<array{role: string, name: string}>|null
+     */
+    private static function requestedJury(PdfRequest $request): ?array
+    {
+        $jury = [];
+        $given = false;
+        foreach (range(1, self::JURY_SIZE) as $line) {
+            $role = $request->option("jury{$line}_role");
+            $name = $request->option("jury{$line}_name");
+            $given = $given || $role !== null || $name !== null;
+            if (trim(($role ?? '') . ($name ?? '')) !== '') {
+                $jury[] = ['role' => trim($role ?? ''), 'name' => trim($name ?? '')];
+            }
+        }
+
+        return $given ? $jury : null;
     }
 
     private static function period(?string $start, ?string $end): string

@@ -122,7 +122,7 @@ final class ReportTypeCatalog
                 ]),
                 new ReportSection('representatives', 'Représentants', 'Representatives', [
                     new ReportField('rep_clubs', ReportField::TEXT, 'Représentant des clubs', 'Clubs representative'),
-                    new ReportField('rep_teams', ReportField::TEXT, 'Représentant des équipes', 'Teams representative'),
+                    new ReportField('rep_teams', ReportField::TEXT, 'Représentant des compétiteurs', 'Athletes representative'),
                     $text('rep_remarks', 'Remarques des représentants', 'Representatives remarks'),
                 ]),
                 new ReportSection('general', 'Bilan général', 'General report', [

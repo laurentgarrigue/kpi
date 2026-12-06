@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canGetAdminPdf, legacyAdminPdf, migratedLegacyPdf, publicPdfHref, publicPdfUrl } from '../../utils/pdf'
+import { canGetAdminPdf, INSTANCES_JURY_SIZE, instancesJuryQuery, legacyAdminPdf, migratedLegacyPdf, publicPdfHref, publicPdfUrl } from '../../utils/pdf'
 
 const LEGACY = 'https://kpi.localhost'
 
@@ -99,5 +99,25 @@ describe('publicPdfHref (public legacy PDF replaced by api2)', () => {
   it('keeps the other URLs unchanged', () => {
     expect(publicPdfHref(`${LEGACY}/PdfCltNiveauNiveau.php?S=2026`, LEGACY, API2)).toBe(`${LEGACY}/PdfCltNiveauNiveau.php?S=2026`)
     expect(publicPdfHref('https://evil.example/PdfCltChpt.php?S=2026', LEGACY, API2)).toBe('https://evil.example/PdfCltChpt.php?S=2026')
+  })
+})
+
+describe('instancesJuryQuery (PDF_GOTENBERG.md § 7.2, INST-04)', () => {
+  it('sends the 4 lines of the appeal jury, trimmed, empty lines included', () => {
+    expect(instancesJuryQuery([
+      { role: ' Président du jury ', name: 'MARTIN Élodie ' },
+      { role: 'R1', name: '' },
+      { role: '', name: '' },
+    ])).toEqual({
+      jury1_role: 'Président du jury', jury1_name: 'MARTIN Élodie',
+      jury2_role: 'R1', jury2_name: '',
+      jury3_role: '', jury3_name: '',
+      jury4_role: '', jury4_name: '',
+    })
+  })
+
+  it('keeps 4 members at most', () => {
+    const member = { role: 'Membre', name: 'X' }
+    expect(Object.keys(instancesJuryQuery([member, member, member, member, member]))).toHaveLength(2 * INSTANCES_JURY_SIZE)
   })
 })

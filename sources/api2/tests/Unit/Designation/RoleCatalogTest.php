@@ -30,6 +30,8 @@ final class RoleCatalogTest extends TestCase
             'CHEF_CONTROLE' => ['Resp. contrôle matériel', 'Resp. contrôle matériel', 'Chief Scrutineer'],
             'RESP_TABLES' => ['Resp. tables de marque', 'Resp. tables de marque', 'Chief Table Official'],
             'JURY_APPEL' => ["Membre du jury d'appel", 'Membre du jury', 'Jury of Appeal member'],
+            // RG 12.2 : représentant des chefs d'équipe, entraîneurs ou compétiteurs (ex « des équipes », 2026-12-06)
+            'REP_EQUIPES' => ['Représentant des compétiteurs', 'Représentant des compétiteurs', "Athletes' Representative"],
         ];
         foreach ($expected as $code => [$national, $other, $en]) {
             $role = RoleCatalog::get($code);

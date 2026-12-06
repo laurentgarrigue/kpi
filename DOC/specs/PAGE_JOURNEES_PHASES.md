@@ -426,7 +426,8 @@ Les champs Délégué et R1 du Jury d'appel sont des **copies en lecture seule**
 
 #### Lien PDF
 
-Un bouton "Exporter PDF Instances" génère le document `FeuilleInstances.php` pour impression.
+Le bouton « Imprimer feuille d'instances » de la fenêtre « Officiels » ouvre le formulaire du jury d'appel (4 membres,
+fonction et nom modifiables) puis le document api2 `instances` ([PDF_GOTENBERG.md](PDF_GOTENBERG.md) § 7.2, INST-01 à 05).
 
 ### 7.4 Options de duplication (dans le formulaire)
 

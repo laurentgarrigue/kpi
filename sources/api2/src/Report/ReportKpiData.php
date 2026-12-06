@@ -19,7 +19,7 @@ final class ReportKpiData
 {
     /** Rôles listés dans les officiels d'un bilan, dans cet ordre. */
     private const OFFICIAL_ROLES = ['DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'ARBITRE_NJ', 'REP_EQUIPES', 'JURY_APPEL', 'RC'];
-    /** Composition du jury d'appel (D27) : délégué CNA (président), R1, représentant des équipes, membres désignés. */
+    /** Composition du jury d'appel (D27) : délégué CNA (président), R1, représentant des compétiteurs, membres désignés. */
     private const JURY_ROLES = ['DELEGUE_CNA', 'R1', 'REP_EQUIPES', 'JURY_APPEL'];
     private const CARD_CODES = ['V' => 'green', 'J' => 'yellow', 'R' => 'red', 'D' => 'black'];
     private const PLAYED_STATUS = 'END';
