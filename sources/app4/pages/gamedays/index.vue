@@ -656,16 +656,8 @@ const onOrganiserSaved = async (organiser: { code: string, label: string }) => {
   await loadGamedays()
 }
 
-// Officials of the gameday: api2 `instances` (PDF_GOTENBERG.md § 7.2)
-const { openDocument } = usePdf()
-const printJurySheet = (gameday: Gameday | null) => {
-  if (!gameday) return
-  void openDocument('instances', {
-    season: gameday.codeSaison,
-    competition: gameday.codeCompetition,
-    gameday: gameday.id,
-  })
-}
+// Officials of the gameday: api2 `instances`, appeal jury edited before printing (PDF_GOTENBERG.md § 7.2, INST-05)
+const instancesPrintOpen = ref(false)
 
 </script>
 
@@ -1588,7 +1580,7 @@ const printJurySheet = (gameday: Gameday | null) => {
           <button
             type="button"
             class="px-4 py-2 text-sm font-medium text-danger-700 dark:text-danger-200 bg-white dark:bg-header-900 border border-danger-300 dark:border-danger-400 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950"
-            @click="printJurySheet(officialsGameday)"
+            @click="instancesPrintOpen = true"
           >
             <UIcon name="heroicons:document-text" class="w-5 h-5 inline mr-1" />
             {{ t('gamedays.officials_print') }}
@@ -1605,6 +1597,12 @@ const printJurySheet = (gameday: Gameday | null) => {
         </div>
       </div>
     </AdminModal>
+
+    <GamedaysInstancesPrintModal
+      :open="instancesPrintOpen"
+      :gameday="officialsGameday"
+      @close="instancesPrintOpen = false"
+    />
 
     <!-- Scroll to top -->
     <AdminScrollToTop :title="t('common.scroll_to_top')" />

@@ -208,3 +208,22 @@ export function publicPdfUrl(api2BaseUrl: string, document: string, query: Recor
 
   return `${api2BaseUrl}/pdf/${document}?${params.toString()}`
 }
+
+/** Members of the appeal jury on the instances sheet: three, four at the French championships (RG 12.2). */
+export const INSTANCES_JURY_SIZE = 4
+/** Longest role or name api2 accepts on a line of the jury (free text option). */
+export const INSTANCES_JURY_TEXT_MAX = 80
+
+export interface JuryMember { role: string, name: string }
+
+/** Options `juryN_role` / `juryN_name` of the `instances` document (PDF_GOTENBERG.md § 7.2, INST-04). */
+export function instancesJuryQuery(jury: JuryMember[]): Record<string, string> {
+  const query: Record<string, string> = {}
+  for (let line = 1; line <= INSTANCES_JURY_SIZE; line++) {
+    const member = jury[line - 1]
+    query[`jury${line}_role`] = member?.role.trim() ?? ''
+    query[`jury${line}_name`] = member?.name.trim() ?? ''
+  }
+
+  return query
+}
