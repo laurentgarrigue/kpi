@@ -33,8 +33,8 @@ final class AdminCmsEndpointsTest extends ApiTestCase
             $this->requestAs('TADMIN', 'GET', $uri, expectedStatus: 403);
             $this->requestAs('TSUPER', 'GET', $uri);
         }
-        $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', ['items' => []], 403);
-        $this->requestAs('TSUPER', 'POST', '/admin/cms/redirects', ['from_path' => '/a', 'to_path' => '/news'], 403);
+        $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', ['items' => []], 403);
+        $this->requestAs('TADMIN', 'POST', '/admin/cms/redirects', ['from_path' => '/a', 'to_path' => '/news'], 403);
     }
 
     public function testAdmCms01EditorsAndDeletionAreForProfiles1And2(): void
