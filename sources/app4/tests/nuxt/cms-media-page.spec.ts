@@ -1,5 +1,6 @@
 // PAGE_CMS.md § 4 — media library page: chosen files open the upload dialog (ADM-CMS-22), checked media open the bulk
-// edit instead of the details (ADM-CMS-24); after a bulk delete, only the media kept because in use stay checked (ADM-CMS-25).
+// edit instead of the details (ADM-CMS-24); after a bulk delete, only the media kept because in use stay checked (ADM-CMS-25);
+// keywords in the details (ADM-CMS-27), search and filters (ADM-CMS-28), icon of the type of a document (ADM-CMS-32).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
@@ -10,10 +11,10 @@ import { t } from './helpers'
 
 const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
   id: 1, url: '/media/content/a.jpg', thumbnail: '/media/content/a-320.webp', name: 'a.jpg', mime: 'image/jpeg',
-  width: 800, height: 600, size: 1000, alt_fr: 'A', alt_en: '', credit: '', album_id: null, created_at: '', updated_at: '', ...overrides,
+  width: 800, height: 600, size: 1000, alt_fr: 'A', alt_en: '', credit: '', album_id: null, keywords: [], created_at: '', updated_at: '', ...overrides,
 })
 
-const api = vi.hoisted(() => ({ media: vi.fn(), albums: vi.fn(), uploadMedia: vi.fn(), bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn() }))
+const api = vi.hoisted(() => ({ media: vi.fn(), albums: vi.fn(), uploadMedia: vi.fn(), updateMedia: vi.fn(), bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn(), mediaKeywords: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
 
 const mount = async () => {
@@ -26,6 +27,8 @@ const checks = (wrapper: Awaited<ReturnType<typeof mount>>) => wrapper.findAll<H
 beforeEach(() => {
   api.media.mockReset().mockResolvedValue({ items: [media(), media({ id: 2, name: 'b.jpg' })], pages: 1 })
   api.albums.mockReset().mockResolvedValue([])
+  api.mediaKeywords.mockReset().mockResolvedValue([{ keyword: 'jeunes', count: 1 }, { keyword: 'arbitres', count: 0 }])
+  api.updateMedia.mockReset().mockImplementation((id: number, meta: Partial<CmsMedia>) => Promise.resolve(media({ id, ...meta })))
 })
 
 describe('Media library page', () => {
@@ -68,5 +71,43 @@ describe('Media library page', () => {
     wrapper.findComponent({ name: 'UCheckbox' }).vm.$emit('update:modelValue', false)
     await nextTick()
     expect(checks(wrapper).map(check => check.element.checked)).toEqual([false, false])
+  })
+
+  // ADM-CMS-28
+  it('searches the library from page 1 once typing pauses', async () => {
+    const wrapper = await mount()
+    api.media.mockClear()
+    await wrapper.find<HTMLInputElement>('[data-testid="media-search"] input, input[data-testid="media-search"]').setValue('  finale  ')
+    await vi.waitFor(() => expect(api.media).toHaveBeenCalledWith({ page: 1, q: 'finale', type: '', album: '', keyword: '' }))
+    expect(api.media).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells that nothing matches the search, rather than that the library is empty', async () => {
+    const wrapper = await mount()
+    api.media.mockResolvedValue({ items: [], pages: 1 })
+    await wrapper.find<HTMLInputElement>('[data-testid="media-search"] input, input[data-testid="media-search"]').setValue('zzz')
+    await vi.waitFor(() => expect(wrapper.text()).toContain(t('cms.media.no_result')))
+  })
+
+  // ADM-CMS-27
+  it('saves the keywords of the media in its details', async () => {
+    api.media.mockResolvedValue({ items: [media({ keywords: ['jeunes'] }), media({ id: 2, name: 'b.jpg' })], pages: 1 })
+    const wrapper = await mount()
+    await wrapper.findAll('ul li button').find(button => button.text().includes('a.jpg'))!.trigger('click')
+    const details = wrapper.find('[data-testid="media-details"]')
+    expect(details.find('[data-testid="media-keywords"]').text()).toContain('jeunes')
+    await details.findAll('button').find(button => button.text() === 'arbitres')!.trigger('click')
+    await details.findAll('button').find(button => button.text() === t('common.save'))!.trigger('click')
+    await vi.waitFor(() => expect(api.updateMedia).toHaveBeenCalledWith(1, expect.objectContaining({ keywords: ['jeunes', 'arbitres'] })))
+    expect(api.mediaKeywords).toHaveBeenCalledTimes(2)
+  })
+
+  // ADM-CMS-32
+  it('shows a document by the icon of its type', async () => {
+    api.media.mockResolvedValue({ items: [media(), media({ id: 2, name: 'classement.ods', mime: 'application/vnd.oasis.opendocument.spreadsheet' })], pages: 1 })
+    const wrapper = await mount()
+    const badge = wrapper.find('[data-testid="document-badge"]')
+    expect(badge.text()).toBe('ods')
+    expect(badge.classes()).toContain('kpi-doc-badge--sheet')
   })
 })

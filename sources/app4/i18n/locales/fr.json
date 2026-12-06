@@ -3273,7 +3273,9 @@
       "image_replace": "Remplacer l'image",
       "image_width": "Largeur",
       "width_original": "Taille d'origine",
-      "width_px": "{px} px"
+      "width_px": "{px} px",
+      "link_browse": "Choisir dans la médiathèque",
+      "link_change_document": "Changer le document"
     },
     "articles": {
       "title": "Articles",
@@ -3324,7 +3326,7 @@
       "credit": "Crédit",
       "upload": "Envoyer",
       "drop": "Déposez des fichiers ici ou cliquez pour choisir",
-      "limits": "JPEG, PNG, WebP ou PDF, 20 Mo au plus. Les métadonnées des photos (position GPS…) sont supprimées.",
+      "limits": "Images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV ; 20 Mo au plus. Les métadonnées des photos (position GPS…) sont supprimées.",
       "empty": "Aucun média.",
       "type": "Type",
       "all_types": "Tous les types",
@@ -3355,7 +3357,21 @@
       "delete_confirm": "Supprimer {n} média ? | Supprimer {n} médias ?",
       "delete_confirm_help": "Les médias utilisés dans un contenu sont gardés.",
       "bulk_deleted": "{n} média supprimé | {n} médias supprimés",
-      "bulk_in_use": "{n} média gardé car utilisé : retirez-le des contenus avant de le supprimer. | {n} médias gardés car utilisés : retirez-les des contenus avant de les supprimer."
+      "bulk_in_use": "{n} média gardé car utilisé : retirez-le des contenus avant de le supprimer. | {n} médias gardés car utilisés : retirez-les des contenus avant de les supprimer.",
+      "keywords": "Mots clés",
+      "keyword": "Mot clé",
+      "keywords_help": "Pour retrouver les médias (non publiés). Entrée ou virgule pour valider.",
+      "keyword_placeholder": "Ajouter un mot clé…",
+      "keyword_add": "Ajouter le mot clé {keyword}",
+      "keyword_remove": "Retirer le mot clé {keyword}",
+      "keyword_remove_all": "Retirer le mot clé {keyword} de la sélection",
+      "keyword_keep": "Garder le mot clé {keyword}",
+      "keywords_add": "Mots clés à ajouter à la sélection",
+      "all_keywords": "Tous les mots clés",
+      "search": "Rechercher",
+      "search_placeholder": "Nom, texte alternatif, album, mot clé…",
+      "no_result": "Aucun média ne correspond.",
+      "upload_files": "Envoyer des fichiers"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",
@@ -3538,7 +3554,7 @@
       "categories_invalid": "Catégorie inconnue",
       "options_required": "Ajoutez au moins un choix.",
       "options_invalid": "Choix vide ou en double",
-      "file_type": "Type de fichier refusé (JPEG, PNG, WebP ou PDF).",
+      "file_type": "Type de fichier refusé (images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV).",
       "file_too_large": "Fichier trop lourd (20 Mo au plus).",
       "file_type_mismatch": "Le remplaçant doit être du même type.",
       "file_required": "Choisissez un fichier.",

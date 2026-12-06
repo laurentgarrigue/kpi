@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   canAdministerContent, canEditContent, commonValue, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
-  canHaveMenuChildren, isReservedPageSlug, opensInNewTab, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
+  canHaveMenuChildren, documentType, fileNameOf, isMediaDocument, isReservedPageSlug, linkToMedia, MEDIA_ACCEPT, normalizeKeyword, opensInNewTab, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
 describe('editorial rights', () => {
@@ -111,6 +111,7 @@ describe('links of the rich text editor (ADM-CMS-17)', () => {
     ['http://example.org/page', true],
     ['/media/content/2026/11/reglement.pdf', true],
     ['/docs/Reglement.PDF?v=2', true],
+    ['/docs/classement.xlsx', true],
     ['/media/content/2026/11/photo.jpg', false],
     ['/competitions/2026/N1H', false],
     ['#regles', false],
@@ -136,5 +137,64 @@ describe('media bulk edit (PAGE_CMS.md § 4, ADM-CMS-24)', () => {
 
   it('gives undefined for an empty selection', () => {
     expect(commonValue([] as { credit: string }[], 'credit')).toBeUndefined()
+  })
+})
+
+describe('documents of the media library (ADM-CMS-30, ADM-CMS-32)', () => {
+  it.each([
+    ['reglement.pdf', { extension: 'pdf', family: 'pdf' }],
+    ['/media/content/2026/12/Classement.XLSX?v=3', { extension: 'xlsx', family: 'sheet' }],
+    ['inscrits.csv', { extension: 'csv', family: 'sheet' }],
+    ['ods.ods#feuille', { extension: 'ods', family: 'sheet' }],
+    ['compte-rendu.docx', { extension: 'docx', family: 'text' }],
+    ['convocation.odt', { extension: 'odt', family: 'text' }],
+    ['presentation.pptx', { extension: 'pptx', family: 'slides' }],
+    ['ancien.ppt', { extension: 'ppt', family: 'slides' }],
+    ['photo.jpg', null],
+    ['/competitions/2026', null],
+  ])('%s is a document of type %o', (name, expected) => {
+    expect(documentType(name)).toEqual(expected)
+  })
+
+  it('accepts the images and every document type in the file choosers', () => {
+    expect(MEDIA_ACCEPT.split(',')).toEqual(expect.arrayContaining(['image/jpeg', 'image/png', 'image/webp', '.pdf', '.xls', '.xlsx', '.ods', '.csv', '.docx', '.odp']))
+  })
+
+  it.each([
+    ['/media/content/2026/11/reglement.pdf', true],
+    ['/media/content/2026/11/tableau.ods?v=2', true],
+    ['/media/content/2026/11/photo.jpg', false],
+    ['https://example.org/doc.pdf', false],
+  ])('%s is a document of the media library: %s', (href, expected) => {
+    expect(isMediaDocument(href)).toBe(expected)
+  })
+
+  it('gives the file name of an address, decoded and without its query', () => {
+    expect(fileNameOf('/media/content/2026/11/r%C3%A8glement.pdf?v=2#p3')).toBe('règlement.pdf')
+    expect(fileNameOf('')).toBe('')
+  })
+})
+
+describe('link to a media of the library (ADM-CMS-31)', () => {
+  const media = { url: '/media/content/2026/12/nouveau.pdf?v=abc', name: 'nouveau.pdf' }
+
+  it('points the link at the media, without its version, in a new tab', () => {
+    expect(linkToMedia({ text: 'Le règlement', href: '/competitions', newTab: false }, media))
+      .toEqual({ text: 'Le règlement', href: '/media/content/2026/12/nouveau.pdf', newTab: true })
+  })
+
+  it('names the link after the new file when it had no text or the name of the former file', () => {
+    expect(linkToMedia({ text: '', href: '', newTab: false }, media).text).toBe('nouveau.pdf')
+    expect(linkToMedia({ text: 'ancien.pdf', href: '/media/content/2026/11/ancien.pdf', newTab: true }, media).text).toBe('nouveau.pdf')
+  })
+})
+
+describe('media keywords (ADM-CMS-27)', () => {
+  it.each([
+    ['  Situation   de JEU ', 'situation de jeu'],
+    ['Féminines', 'féminines'],
+    ['   ', ''],
+  ])('%j is written %j', (typed, expected) => {
+    expect(normalizeKeyword(typed)).toBe(expected)
   })
 })

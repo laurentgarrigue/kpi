@@ -3261,7 +3261,9 @@
       "image_replace": "Replace image",
       "image_width": "Width",
       "width_original": "Original size",
-      "width_px": "{px} px"
+      "width_px": "{px} px",
+      "link_browse": "Pick from the media library",
+      "link_change_document": "Change the document"
     },
     "articles": {
       "title": "Articles",
@@ -3312,7 +3314,7 @@
       "credit": "Credit",
       "upload": "Upload",
       "drop": "Drop files here or click to choose",
-      "limits": "JPEG, PNG, WebP or PDF, 20 MB at most. Photo metadata (GPS position…) is removed.",
+      "limits": "JPEG, PNG, WebP images; PDF, Word, Excel, PowerPoint, OpenDocument, CSV documents; 20 MB at most. Photo metadata (GPS position…) is removed.",
       "empty": "No media.",
       "type": "Type",
       "all_types": "All types",
@@ -3343,7 +3345,21 @@
       "delete_confirm": "Delete {n} media? | Delete {n} media?",
       "delete_confirm_help": "Media used in a content are kept.",
       "bulk_deleted": "{n} media deleted | {n} media deleted",
-      "bulk_in_use": "{n} media kept because in use: remove it from the contents before deleting it. | {n} media kept because in use: remove them from the contents before deleting them."
+      "bulk_in_use": "{n} media kept because in use: remove it from the contents before deleting it. | {n} media kept because in use: remove them from the contents before deleting them.",
+      "keywords": "Keywords",
+      "keyword": "Keyword",
+      "keywords_help": "To find the media again (not published). Enter or comma to add.",
+      "keyword_placeholder": "Add a keyword…",
+      "keyword_add": "Add the keyword {keyword}",
+      "keyword_remove": "Remove the keyword {keyword}",
+      "keyword_remove_all": "Remove the keyword {keyword} from the selection",
+      "keyword_keep": "Keep the keyword {keyword}",
+      "keywords_add": "Keywords to add to the selection",
+      "all_keywords": "All keywords",
+      "search": "Search",
+      "search_placeholder": "Name, alternative text, album, keyword…",
+      "no_result": "No media matches.",
+      "upload_files": "Upload files"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",
@@ -3526,7 +3542,7 @@
       "categories_invalid": "Unknown category",
       "options_required": "Add at least one choice.",
       "options_invalid": "Empty or duplicate choice",
-      "file_type": "File type refused (JPEG, PNG, WebP or PDF).",
+      "file_type": "File type refused (JPEG, PNG, WebP images; PDF, Word, Excel, PowerPoint, OpenDocument, CSV documents).",
       "file_too_large": "File too large (20 MB at most).",
       "file_type_mismatch": "The replacement must have the same type.",
       "file_required": "Pick a file.",

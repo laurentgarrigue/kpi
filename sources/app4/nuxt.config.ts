@@ -257,5 +257,5 @@ export default defineNuxtConfig({
     ]
   },
 
-  css: ['@/assets/css/admin.css']
+  css: ['@/assets/css/admin.css', '@/assets/css/document-links.css']
 })

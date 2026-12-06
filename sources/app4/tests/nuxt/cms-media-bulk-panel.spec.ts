@@ -1,5 +1,5 @@
 // PAGE_CMS.md § 4, ADM-CMS-24 — bulk edit of the checked media: shared values shown, only changed fields sent;
-// ADM-CMS-25 — bulk delete, confirmed, for content administrators only.
+// ADM-CMS-25 — bulk delete, confirmed, for content administrators only; ADM-CMS-27 — keywords added to or removed from all.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
@@ -8,17 +8,17 @@ import type { CmsAlbum, CmsMedia } from '../../types/cms'
 import { t } from './helpers'
 import { bodyButton, track } from './modal-helpers'
 
-const api = vi.hoisted(() => ({ bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn() }))
+const api = vi.hoisted(() => ({ bulkUpdateMedia: vi.fn(), bulkDeleteMedia: vi.fn(), mediaKeywords: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
 const authStore = vi.hoisted(() => ({ canAdministerContent: true }))
 mockNuxtImport('useAuthStore', () => () => authStore)
 
 const media = (overrides: Partial<CmsMedia> = {}): CmsMedia => ({
   id: 1, url: '/media/content/a.jpg', thumbnail: '/media/content/a-320.webp', name: 'a.jpg', mime: 'image/jpeg',
-  width: 800, height: 600, size: 1000, alt_fr: 'Finale', alt_en: '', credit: 'A', album_id: 3, created_at: '', updated_at: '', ...overrides,
+  width: 800, height: 600, size: 1000, alt_fr: 'Finale', alt_en: '', credit: 'A', album_id: 3, keywords: ['jeunes', 'national'], created_at: '', updated_at: '', ...overrides,
 })
 const albums: CmsAlbum[] = [{ id: 3, slug: 'cdf', title_fr: 'Championnat de France', title_en: '', cover_media_id: null, media_count: 2 }]
-const selection = [media(), media({ id: 2, name: 'b.jpg', credit: 'B', album_id: null })]
+const selection = [media(), media({ id: 2, name: 'b.jpg', credit: 'B', album_id: null, keywords: ['national'] })]
 
 const mount = async (items = selection) => track(await mountSuspended(MediaBulkPanel, { props: { selection: items, albums } }))
 const field = (wrapper: Awaited<ReturnType<typeof mount>>, name: string) => wrapper.find<HTMLInputElement>(`[data-testid="media-bulk-${name}"] input, input[data-testid="media-bulk-${name}"]`)
@@ -99,5 +99,30 @@ describe('CmsMediaBulkPanel', () => {
     const wrapper = await mount()
     await wrapper.findAll('button').find(button => button.text() === t('cms.media.clear_selection'))!.trigger('click')
     expect(wrapper.emitted('clear')).toHaveLength(1)
+  })
+
+  // ADM-CMS-27
+  it('lists the keywords of the selection with how many media bear each', async () => {
+    const wrapper = await mount()
+    expect(wrapper.findAll('[data-testid="media-bulk-keywords"] button').map(button => button.text())).toEqual(['jeunes (1/2)', 'national (2/2)'])
+  })
+
+  it('adds keywords to and removes keywords from every checked media, keeping the others', async () => {
+    const wrapper = await mount()
+    await wrapper.find('[data-testid="media-bulk-keywords"] button').trigger('click')
+    expect(wrapper.find('[data-testid="media-bulk-keywords"] button').attributes('aria-pressed')).toBe('true')
+    await wrapper.find<HTMLInputElement>('[data-testid="media-bulk-keywords-add"] [data-testid="keywords-field"] input, [data-testid="media-bulk-keywords-add"] input[data-testid="keywords-field"]').setValue('Arbitres,')
+    expect(saveButton(wrapper).attributes('disabled')).toBeUndefined()
+    await saveButton(wrapper).trigger('click')
+    await vi.waitFor(() => expect(api.bulkUpdateMedia).toHaveBeenCalledWith({ ids: [1, 2], keywords_add: ['arbitres'], keywords_remove: ['jeunes'] }))
+  })
+
+  it('keeps a keyword whose removal is undone', async () => {
+    const wrapper = await mount()
+    const chip = () => wrapper.find('[data-testid="media-bulk-keywords"] button')
+    await chip().trigger('click')
+    await chip().trigger('click')
+    expect(chip().attributes('aria-pressed')).toBe('false')
+    expect(saveButton(wrapper).attributes('disabled')).toBeDefined()
   })
 })

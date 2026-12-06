@@ -53,11 +53,35 @@ vérifié (réservés : FEATURE_CMS.md § 6). Liste arborescente (indentation pa
 
 ## 4. Médiathèque
 
-Grille de vignettes (filtre : images / PDF / album), envoi par glisser-déposer ou sélection (JPEG, PNG, WebP, PDF,
-20 Mo max), fiche du média : aperçu, texte alternatif FR / EN (obligatoire pour une image), crédit, album, URL à
-copier, **Remplacer le fichier** (même URL), suppression (profils 1–2, refusée si le média est utilisé).
-Albums : créer, renommer, choisir la couverture. Le sélecteur de médias de l'éditeur réutilise cette grille dans
-une fenêtre modale.
+Grille de vignettes (recherche, filtres : images / documents, album, mot clé), envoi par glisser-déposer ou
+sélection (images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV ; 20 Mo max), fiche du
+média : aperçu (icône du type pour un document), texte alternatif FR / EN (obligatoire pour une image), crédit, album,
+**mots clés**, URL à copier, **Remplacer le fichier** (même URL), suppression (profils 1–2, refusée si le média est
+utilisé). Albums : créer, renommer, choisir la couverture. Le sélecteur de médias de l'éditeur réutilise cette grille
+dans une fenêtre modale.
+
+**Mots clés (06/12/2026)** : étiquettes libres d'un média (« international », « jeunes », « arbitres », « situation
+de jeu »…), saisies à l'envoi, dans la fiche et sur une sélection. Le champ propose les mots clés déjà utilisés et
+une liste de départ (international, national, régional, jeunes, féminines, arbitres, coachs, bénévoles, gardiens,
+situation de jeu, table de marque, supporters) ; on peut en créer d'autres (Entrée ou virgule). Ils sont enregistrés
+en minuscules, sans espaces superflus ni doublons. Ils servent à retrouver les médias, ils ne sont pas publiés. Ce
+ne sont pas les « étiquettes » écartées pour les articles (FEATURE_CMS.md § 3.1).
+
+**Recherche (06/12/2026)** : un champ « Rechercher » (nom du fichier, texte alternatif FR / EN, titre de l'album, mot
+clé) et les filtres type, album, mot clé, dans la médiathèque **et** dans la fenêtre de choix d'un média (image ou
+document du corps, image de une, logo d'un partenaire, document d'un lien). Chaque mot saisi doit être trouvé ; les
+majuscules et les accents sont ignorés.
+
+**Fenêtre de choix d'un média (06/12/2026)** : recherche et filtres ci-dessus, grille, et un bouton **« Envoyer des
+fichiers »** qui ouvre **la même fenêtre d'envoi** que la médiathèque (album, textes alternatifs, crédit, mots clés,
+réduction des photos). Un seul fichier envoyé est choisi aussitôt ; pour plusieurs, la grille est rechargée
+(recherche effacée) : ils apparaissent en tête, pour qu'on en choisisse un.
+
+**Documents dans le corps (06/12/2026)** : un document choisi dans la médiathèque devient un lien (texte = nom du
+fichier, nouvel onglet). Dans l'éditeur, un lien vers un document de la médiathèque est précédé de l'icône de son
+type, comme sur le site ; sa popover « Lien » rappelle le document (icône, nom) et propose **« Changer le
+document »**, qui rouvre la fenêtre de choix sur les documents ; toute autre popover « Lien » propose **« Choisir dans
+la médiathèque »**.
 
 **Envoi (06/12/2026)** : déposer ou choisir un ou plusieurs fichiers ouvre la fenêtre **« Envoyer N fichiers »** :
 liste des fichiers (nom, poids), **album** (par défaut l'album filtré, sinon aucun), **texte alternatif FR**
@@ -194,6 +218,41 @@ réinsérer l'image (ADM-CMS-18).
 - **ADM-CMS-26** — L'image api2 (`docker/config/Dockerfile.api2`) installe `php-uploads.ini`, dont
   `upload_max_filesize` et `post_max_size` sont au moins égaux à la limite d'envoi de la médiathèque (20 Mo,
   `MediaLibrary::MAX_BYTES`) : une photo de 3 Mo est acceptée (`scripts/ci/api2-php-uploads.test.mjs`).
+- **ADM-CMS-27** — **Mots clés.** `POST /admin/cms/media` (`keywords[]`) et `PUT /admin/cms/media/{id}`
+  (`keywords`, liste qui remplace la précédente) enregistrent les mots clés du média ; `PUT /admin/cms/media/bulk`
+  accepte `keywords_add` (ajoutés à chaque média) et `keywords_remove` (retirés de chaque média). Un mot clé est
+  ramené en minuscules, ses espaces réduits, les doublons et les vides retirés ; plus de 50 caractères →
+  `keywords: too_long`, plus de 20 mots clés → `keywords: too_many`. La fiche d'un média renvoie `keywords` (ordre
+  alphabétique). `GET /admin/cms/media/keywords` renvoie `[{keyword, count}]` : les mots clés utilisés (nombre de
+  médias) et ceux de la liste de départ (0 s'ils ne sont pas utilisés), du plus utilisé au moins utilisé. Supprimer
+  un média supprime ses mots clés.
+- **ADM-CMS-28** — **Recherche.** `GET /admin/cms/media?q=…` ne renvoie que les médias dont le nom de fichier, un
+  texte alternatif, le titre de l'album ou un mot clé contient **chaque** mot de `q` (majuscules et accents ignorés) ;
+  `keyword=…` ne garde que les médias qui ont ce mot clé ; les deux se combinent avec `type` et `album`. La
+  médiathèque et la fenêtre de choix d'un média ont le champ « Rechercher » et les filtres type, album, mot clé ;
+  changer la recherche revient à la page 1.
+- **ADM-CMS-29** — **Envoi depuis la fenêtre de choix.** Le bouton « Envoyer des fichiers » de la fenêtre de choix
+  ouvre la fenêtre d'envoi de la médiathèque (même composant : album, textes alternatifs, crédit, mots clés,
+  réduction). Un seul fichier envoyé est choisi directement ; plusieurs → la grille est rechargée, recherche et
+  filtres effacés (le type imposé par l'appelant reste).
+- **ADM-CMS-30** — **Types de documents.** Sont acceptés, d'après leur contenu réel : PDF, Word (`doc`, `docx`),
+  Excel (`xls`, `xlsx`), PowerPoint (`ppt`, `pptx`), OpenDocument (`odt`, `ods`, `odp`) et CSV. L'extension du nom
+  d'origine est gardée si elle correspond au contenu (un fichier Office ancien est reconnu par son extension) ; le
+  type enregistré (`mime`) est celui de l'extension. Un autre fichier (archive ZIP, HTML, SVG, exécutable…) →
+  `file: type`.
+- **ADM-CMS-31** — **Lien vers un document.** Quand le curseur est dans un lien vers un document de la médiathèque
+  (`/media/…` qui n'est pas une image), la popover « Lien » affiche l'icône et le nom du fichier et un bouton
+  « Changer le document » (fenêtre de choix filtrée sur les documents) ; pour un autre lien, et dans la fenêtre
+  « Lien » de la barre, le bouton s'appelle « Choisir dans la médiathèque » (tous types). Choisir un média remplace
+  l'adresse du lien entier par celle du média et coche « nouvel onglet » ; le texte du lien devient le nom du fichier
+  s'il était vide ou égal au nom de l'ancien fichier, sinon il est gardé.
+- **ADM-CMS-32** — **Icône du type de document.** Dans l'éditeur comme sur le site (CNT-11), un lien dont l'adresse
+  se termine par `.pdf`, `.doc`, `.docx`, `.odt`, `.xls`, `.xlsx`, `.ods`, `.csv`, `.ppt`, `.pptx` ou `.odp`
+  (majuscules ignorées, `?…` permis) est précédé d'une icône : pastille de la couleur de sa famille, PDF (rouge), texte
+  (bleu), tableur (vert), présentation (orange), qui porte l'extension en majuscules. Les vignettes de document de la
+  médiathèque et de la fenêtre de choix montrent la même icône. Une seule feuille de style,
+  `kpi-layer/app/assets/css/document-links.css`, copiée telle quelle dans app4 (test d'identité). Le libellé « (PDF) » ajouté après le lien disparaît. L'icône est
+  décorative : le texte du lien suffit (pas de texte ajouté pour les lecteurs d'écran).
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.
