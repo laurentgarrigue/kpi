@@ -699,14 +699,31 @@ export const useScoringStore = defineStore('scoring', {
       return shot.uid
     },
 
-    /** Attach the shooter / goalkeeper typed after the key (T5). */
-    async setShotPlayer(uid: string, player: { matric: number, numero: number }, apiInstance?: ReturnType<typeof useApi>) {
+    /** Attach the shooter / goalkeeper typed after the key (T5), change it or remove it (null, SHOT-19). */
+    async setShotPlayer(uid: string, player: { matric: number, numero: number } | null, apiInstance?: ReturnType<typeof useApi>) {
+      const patch = player ? { player: String(player.matric), number: player.numero } : { player: null, number: null }
+      await this.patchShot(uid, patch, apiInstance)
+    },
+
+    /**
+     * Give its team to a shot entered without a known possession (SHOT-18), or switch it to the other
+     * team (SHOT-21) with the player of the same number there (`null`: no player; omitted: unchanged).
+     */
+    async setShotTeam(uid: string, team: TeamSide, apiInstance?: ReturnType<typeof useApi>, player?: { matric: number, numero: number } | null) {
+      const playerPatch = player === undefined
+        ? {}
+        : player ? { player: String(player.matric), number: player.numero } : { player: null, number: null }
+      await this.patchShot(uid, { team, ...playerPatch }, apiInstance)
+    },
+
+    /** Update one shot statistic, optimistic + rollback. */
+    async patchShot(uid: string, patch: Partial<Omit<ScoringShot, 'uid'>>, apiInstance?: ReturnType<typeof useApi>) {
       const index = this.shots.findIndex(s => s.uid === uid)
       if (!this.match || index === -1) return
       this.lastMutationAt = Date.now()
       const api = apiInstance ?? sharedApi ?? useApi()
       const previous = this.shots[index]!
-      const updated: ScoringShot = { ...previous, player: String(player.matric), number: player.numero }
+      const updated: ScoringShot = { ...previous, ...patch }
       this.shots.splice(index, 1, updated)
       try {
         await api.put(`/admin/scoring/shots/${this.match.id}`, { action: 'update', ...updated })

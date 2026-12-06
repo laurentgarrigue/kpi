@@ -6,9 +6,9 @@ import type { DisplayKind, DisplayOptions } from '~/utils/scoringDisplayOptions'
 import { closureWarnings, type ClosureWarning } from '~/utils/scoringClosure'
 import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
-import { isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
+import { clockKeysActive, isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
 import { CARD_REASONS } from '~/utils/scoringCardReasons'
-import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockCommand } from '~/utils/scoringShots'
+import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockHistoryCommand } from '~/utils/scoringShots'
 import { possessionConflict, startForSides, teamOnSide, toggleSidesForPeriod, type LastPossession, type PitchSide, type Sides } from '~/utils/scoringSides'
 
 definePageMeta({
@@ -269,7 +269,7 @@ const shotclock = useShotclock({ onExpired: () => buzzer.playShotclock() })
  * `command`: a command typed at the console (60 s / 40 s / stop) — kept by api2 with the period and the game
  * time to rebuild the possession (FEATURE_EXTENDED_STATS § 7). Automatic suspensions and fine adjusts send none.
  */
-const persistShotclock = (action: 'run' | 'stop' | 'RAZ', possession?: PitchSide, command?: ShotclockCommand) => {
+const persistShotclock = (action: 'run' | 'stop' | 'RAZ', possession?: PitchSide, command?: ShotclockHistoryCommand) => {
   void scoringStore.setTimer(action, {
     kind: 'SHOTCLOCK',
     startTime: action === 'RAZ' ? 0 : shotclock.elapsedSeconds.value,
@@ -287,7 +287,7 @@ const shotclockStart = (seconds: number, possession?: PitchSide) => {
   // stopped must NOT make it count down — it waits, suspended, until the game restarts.
   // The auto-follow watcher below only sees game-clock *transitions*, so a start issued
   // while already stopped has to be suspended here.
-  const command: ShotclockCommand = possession ? 'start60' : 'start40'
+  const command: ShotclockHistoryCommand = possession ? 'start60' : 'start40'
   if (!isRunning.value) {
     shotclock.suspend()
     persistShotclock('stop', possession, command)
@@ -371,8 +371,12 @@ const ignorePossessionAlert = () => {
 }
 
 // ─── Shots and saves: two keys of the secretary, team from the possession (§0.19) ───
-// Live, match in progress, the console as active source; never with the score-only entry.
-const canEnterShots = computed(() => canScore.value && isLive.value && matchOn.value && !scoreOnly.value
+// Switched on for this device (T9, off by default); live, match in progress, the console as active
+// source; never with the score-only entry. Off, nothing of them shows and their keys do nothing.
+const shotStatsPreference = useShotStatsPreference()
+const shotStatsEnabled = shotStatsPreference.enabled
+onMounted(shotStatsPreference.load)
+const canEnterShots = computed(() => shotStatsEnabled.value && canScore.value && isLive.value && matchOn.value && !scoreOnly.value
   && scoringStore.activeSource === 'MANUAL')
 /** Line just entered (highlighted) and the optional number typed after the key (T5). */
 const shotHighlight = ref<string | null>(null)
@@ -437,6 +441,19 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onShotNumberKey, { capture: true })
   clearShotNumberTimer()
 })
+/** Player of a line changed or removed afterwards (SHOT-19). */
+const setShotPlayer = (uid: string, player: ScoringPlayer | null) => {
+  if (shotNumber.value?.uid === uid) closeShotNumber()
+  void scoringStore.setShotPlayer(uid, player).catch(() => { /* useApi already toasts */ })
+}
+/**
+ * Team given afterwards to a line entered without possession (SHOT-18) or switched (SHOT-21), with the
+ * player of the same number in that team; a number being typed follows it.
+ */
+const setShotTeam = (uid: string, team: TeamSide, player: ScoringPlayer | null) => {
+  if (shotNumber.value?.uid === uid) shotNumber.value = { ...shotNumber.value, team }
+  void scoringStore.setShotTeam(uid, team, undefined, player).catch(() => { /* useApi already toasts */ })
+}
 const removeShot = (uid: string) => {
   if (shotNumber.value?.uid === uid) closeShotNumber()
   void scoringStore.removeShot(uid).catch(() => { /* useApi already toasts */ })
@@ -760,6 +777,9 @@ const KEYBOARD_BADGE_COLOR: Record<KeyboardState, 'success' | 'neutral' | 'warni
 // only a lost window or an open dialog silences it.
 const escKbdClass = computed(() => kbState.value === 'window' || kbState.value === 'off' ? 'opacity-30 line-through' : 'opacity-80')
 const kbdClass = computed(() => kbKeysActive.value ? 'opacity-80' : 'opacity-30 line-through')
+// Clock keys stay live in the number field of a shot (SHOT-20): their printed keys too.
+const clockKbdClass = computed(() => clockKeysActive(kbState.value, keyboardFocus.clockFieldFocused.value)
+  ? 'opacity-80' : 'opacity-30 line-through')
 
 // The fact time follows the clock until an entry starts: the moment a fact or a player is
 // picked, it freezes — on some matches the clock keeps running after a goal, and the time
@@ -1542,6 +1562,8 @@ const toggleLock = async () => {
         :can-score="canScore"
         :can-manage-players="canScore"
         :suggest-officials="suggestOfficials"
+        :shot-stats="shotStatsEnabled"
+        @update:shot-stats="shotStatsPreference.setEnabled"
         @update-player="updatePlayer"
         @remove-player="removePlayer"
         @reload-players="reloadPlayers"
@@ -1663,7 +1685,7 @@ const toggleLock = async () => {
               <kbd
                 v-if="bindings.gameClockToggle"
                 class="rounded border border-current/40 px-1.5 text-sm font-mono leading-5"
-                :class="kbdClass"
+                :class="clockKbdClass"
               >{{ shortcutKeyLabel(bindings.gameClockToggle) }}</kbd>
             </UButton>
             <UButton
@@ -1687,7 +1709,7 @@ const toggleLock = async () => {
             :right="halfTeam('R')"
             :can-score="canScore"
             :keys="{ start60Left: bindings.shotclockStart60Left, start60Right: bindings.shotclockStart60Right, start40: bindings.shotclockStart40, stop: bindings.shotclockStop }"
-            :kbd-class="kbdClass"
+            :kbd-class="clockKbdClass"
             @start60="shotclockStart60"
             @start40="shotclockStart40"
             @stop="shotclockStop"
@@ -1948,18 +1970,24 @@ const toggleLock = async () => {
                 <kbd v-if="bindings.statSave" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(bindings.statSave) }}</kbd>
               </UButton>
             </div>
-            <ScoringShotLog
-              :shots="scoringStore.shots"
-              :team-a="match.equipeA ?? 'A'"
-              :team-b="match.equipeB ?? 'B'"
-              :can-score="canScore"
-              :highlight-uid="shotHighlight"
-              :number-prompt="shotNumber ? { uid: shotNumber.uid, digits: shotNumber.digits, unknown: shotNumber.unknown } : null"
-              @remove="removeShot"
-            />
           </template>
         </section>
       </div>
+
+      <!-- Shots and saves (§0.19 T6), out of the entry panel: totals on each pitch side, last facts in the middle -->
+      <ScoringShotLog
+        v-if="canEnterShots"
+        class="border-t pt-4"
+        :shots="scoringStore.shots"
+        :left-team="halfTeam('L').team"
+        :players="{ A: scoringStore.playersA, B: scoringStore.playersB }"
+        :can-score="canScore"
+        :highlight-uid="shotHighlight"
+        :number-prompt="shotNumber ? { uid: shotNumber.uid, digits: shotNumber.digits, unknown: shotNumber.unknown } : null"
+        @remove="removeShot"
+        @set-team="setShotTeam"
+        @set-player="setShotPlayer"
+      />
 
       <!-- Delete a fact (entry panel or timeline bin) -->
       <AdminConfirmModal
@@ -2036,6 +2064,7 @@ const toggleLock = async () => {
         :recent-count="isLive ? HISTORY_RECENT_COUNT : 0"
         :team-a="`A — ${match.equipeA ?? 'A'}`"
         :team-b="`B — ${match.equipeB ?? 'B'}`"
+        :left-team="halfTeam('L').team"
         @edit="startEdit"
         @remove="askDelete"
       />
@@ -2114,6 +2143,7 @@ const toggleLock = async () => {
       <ScoringShortcutsModal
         :open="shortcutsOpen"
         :bindings="bindings"
+        :shot-stats="shotStatsEnabled"
         @close="shortcutsOpen = false"
         @set="setBinding"
         @reset="resetDefaults"

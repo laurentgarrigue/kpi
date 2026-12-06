@@ -2892,6 +2892,9 @@
       "remote_change": "Change received from another terminal"
     },
     "settings": {
+      "entry": "Entry",
+      "shot_stats": "Shots and saves",
+      "shot_stats_hint": "Setting of this device.",
       "type": "Match type",
       "type_ranking": "Ranking",
       "type_elimination": "Elimination",
@@ -2975,6 +2978,10 @@
     "history_recent": "Only the last {n}",
     "history_newest_first": "Newest at the top — click to reverse",
     "history_oldest_first": "Oldest at the top — click to reverse",
+    "history_layout_sheet": "Sheet A{'|'}B",
+    "history_layout_sheet_title": "As on the score sheet: A left, B right",
+    "history_layout_pitch": "Pitch {left}{'|'}{right}",
+    "history_layout_pitch_title": "As on the console and the scoreboard: each team on its side of the pitch",
     "close": {
       "action": "Close the game…",
       "title": "Close the game",
@@ -3073,15 +3080,22 @@
       "shots_total": "Shots: {n}",
       "saves_total": "Saves: {n}",
       "unknown_team": "team?",
+      "set_team": "Give to team {team}",
+      "switch_team": "Switch to team {team}",
       "unknown_count": "no team: {n}",
       "number_prompt": "no.?",
       "number_hint": "digits then Enter · Esc to skip",
       "number_unknown": "no. {n} unknown",
+      "edit_number": "Change the player number (empty = none)",
       "remove": "Remove",
       "empty": "No shot entered",
       "shot_button_title": "Shot neither scored nor saved by the goalkeeper (wide, frame, blocked)",
       "save_button_title": "Shot saved by the goalkeeper",
-      "unofficial": "Unofficial statistics (not on the game sheet)"
+      "unofficial": "Unofficial statistics (not on the game sheet)",
+      "show_all": "See all ({n})",
+      "show_recent": "Latest only",
+      "hide": "Hide",
+      "show": "Show"
     }
   },
   "competition": {

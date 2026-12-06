@@ -54,13 +54,13 @@ export function shotTotals(shots: readonly ScoringShot[]): ShotTotals {
 }
 
 /** Shot-clock command typed at the console (not an automatic suspension nor a fine adjust). */
-export type ShotclockCommand = 'start60' | 'start40' | 'stop'
+export type ShotclockHistoryCommand = 'start60' | 'start40' | 'stop'
 
 /**
  * What api2 keeps of a shot-clock command to rebuild the possession after the match
  * (FEATURE_EXTENDED_STATS.md § 7): the command, the period and the REMAINING time of the game clock, in ms —
  * the convention of the match facts, so durations are differences and a stopped clock never counts.
  */
-export function shotclockHistory(command: ShotclockCommand, period: Period, periodSeconds: number, elapsedSeconds: number) {
+export function shotclockHistory(command: ShotclockHistoryCommand, period: Period, periodSeconds: number, elapsedSeconds: number) {
   return { command, period, remainingMs: Math.max(0, Math.round((periodSeconds - elapsedSeconds) * 1000)) }
 }

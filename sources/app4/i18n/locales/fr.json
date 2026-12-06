@@ -2904,6 +2904,9 @@
       "remote_change": "Modification reçue d’un autre terminal"
     },
     "settings": {
+      "entry": "Saisie",
+      "shot_stats": "Tirs et arrêts",
+      "shot_stats_hint": "Réglage de cet appareil.",
       "type": "Type de match",
       "type_ranking": "Classement",
       "type_elimination": "Élimination",
@@ -2987,6 +2990,10 @@
     "history_recent": "Les {n} derniers seulement",
     "history_newest_first": "Plus récents en haut — cliquer pour inverser",
     "history_oldest_first": "Plus anciens en haut — cliquer pour inverser",
+    "history_layout_sheet": "Feuille A{'|'}B",
+    "history_layout_sheet_title": "Comme la feuille de marque : A à gauche, B à droite",
+    "history_layout_pitch": "Terrain {left}{'|'}{right}",
+    "history_layout_pitch_title": "Comme la console et le tableau de score : chaque équipe de son côté du terrain",
     "close": {
       "action": "Clore le match…",
       "title": "Clore le match",
@@ -3085,15 +3092,22 @@
       "shots_total": "Tirs : {n}",
       "saves_total": "Arrêts : {n}",
       "unknown_team": "équipe ?",
+      "set_team": "Attribuer à l'équipe {team}",
+      "switch_team": "Passer à l'équipe {team}",
       "unknown_count": "sans équipe : {n}",
       "number_prompt": "n° ?",
       "number_hint": "chiffres puis Entrée · Échap pour ignorer",
       "number_unknown": "n° {n} inconnu",
+      "edit_number": "Modifier le n° du joueur (vide = aucun)",
       "remove": "Supprimer",
       "empty": "Aucun tir saisi",
       "shot_button_title": "Tir non marqué et non arrêté par le gardien (à côté, cadre, contré)",
       "save_button_title": "Tir arrêté par le gardien",
-      "unofficial": "Statistiques non officielles (hors feuille de match)"
+      "unofficial": "Statistiques non officielles (hors feuille de match)",
+      "show_all": "Tout voir ({n})",
+      "show_recent": "Derniers seulement",
+      "hide": "Masquer",
+      "show": "Afficher"
     }
   },
   "competition": {

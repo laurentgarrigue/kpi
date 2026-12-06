@@ -7,11 +7,12 @@
  * after the interface language (FR B V J R N, EN O G Y R B). The defaults of either language
  * can be restored whatever the interface language.
  *
- * Shortcuts are neutralized while the focus is in an editable field, and can be globally
+ * Shortcuts are neutralized while the focus is in an editable field (except the clocks in a field
+ * marked `data-clock-keys`, SHOT-20), and can be globally
  * disabled through the `enabled` ref (post-match mode, capture modal open…).
  */
 
-import { isEditableTarget } from '~/utils/scoringKeyboard'
+import { shortcutReaches } from '~/utils/scoringKeyboard'
 import { SHORTCUT_ACTIONS, mergeStoredBindings, shortcutDefaults, type ShortcutAction } from '~/utils/scoringShortcuts'
 
 // v2 (2026-11-08): the shot clock left `Entrée` / `.` / `0`. v3 (2026-11-28, §0.18): one 60 s per
@@ -56,7 +57,7 @@ export function useScoringShortcuts(
 
   const onKeydown = (event: KeyboardEvent) => {
     if (options.enabled && !options.enabled.value) return
-    if (event.repeat || isEditableTarget(event.target)) return
+    if (event.repeat) return
     // Browser/OS combinations (Ctrl+N, Cmd+…) keep their meaning.
     if (event.ctrlKey || event.metaKey || event.altKey) return
     // A letter works whatever the case (Caps Lock, Shift).
@@ -65,7 +66,7 @@ export function useScoringShortcuts(
       const bound = bindings.value[a]
       return bound !== '' && (bound.length === 1 ? bound.toLowerCase() : bound) === pressed
     })
-    if (!action) return
+    if (!action || !shortcutReaches(event.target, action, event.key)) return
     const handler = handlers[action]
     if (!handler) return
     event.preventDefault()
