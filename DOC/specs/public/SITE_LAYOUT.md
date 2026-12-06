@@ -4,7 +4,7 @@
 
 ## 1. Objectif
 
-Définir l'enveloppe commune à toutes les pages : en-tête, bandeau beta, navigation, zone de contenu, pied
+Définir l'enveloppe commune à toutes les pages : en-tête, navigation, zone de contenu, pied
 de page, identité visuelle, accessibilité et métadonnées par défaut. Les pages ne décrivent ensuite que leur
 contenu.
 
@@ -13,8 +13,6 @@ contenu.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ [lien d'évitement « Aller au contenu »] (visible au focus)    │
-├──────────────────────────────────────────────────────────────┤
-│ Bandeau beta (si NUXT_PUBLIC_BETA)                            │  bleu clair #69b9e6, texte #1e1e1c
 ├──────────────────────────────────────────────────────────────┤
 │ EN-TÊTE  [logo FFCK] kayak-polo.info  [🔍] [⚙ Administration] [FR | EN] │  fond blanc
 │          Commission Nationale d'Activité Kayak-Polo           │
@@ -31,11 +29,10 @@ contenu.
 └──────────────────────────────────────────────────────────────┘
 ```
 
-### 2.1 Bandeau beta
-- Affiché quand `NUXT_PUBLIC_BETA` vaut `true`, sur toutes les pages, non masquable.
-- Texte : « Version bêta du nouveau site kayak-polo.info. Le site actuel reste disponible : *[accéder au site actuel]* »
-  (FR/EN). Le lien pointe vers `NUXT_PUBLIC_LEGACY_BASE_URL`.
-- Rôle `region` avec un libellé accessible.
+### 2.1 Bandeau beta (retiré)
+Retiré le 06/12/2026, avec la bascule de `www` (phase 5) : le site n'est plus une bêta et le site legacy n'est plus
+accessible comme un site à part. `NUXT_PUBLIC_BETA` ne pilote plus que la non-indexation
+([SITE_PLATFORM.md](SITE_PLATFORM.md) § 4.2), qui reste active en préprod.
 
 ### 2.2 En-tête
 - **Logo FFCK** couleur (fichier existant `LOGO_FFCK.png`, jamais modifié), sur fond blanc conformément à la
@@ -98,7 +95,7 @@ Jetons définis dans `kpi-layer` d'après la charte FFCK, univers Compétition
 | Jeton | Valeur | Usage |
 |---|---|---|
 | `primary` | `#357b9c` | liens, boutons, titres de section |
-| `primary-light` | `#69b9e6` | aplats, bandeau beta (texte noir uniquement) |
+| `primary-light` | `#69b9e6` | aplats (texte noir uniquement) |
 | `accent` | `#c94a4c` (survol `#882831`) | live, alertes, appels à l'action |
 | `ink` | `#1e1e1c` | texte courant |
 | `line` | `#c6c7c7` | bordures, séparateurs |
@@ -135,8 +132,8 @@ Jetons définis dans `kpi-layer` d'après la charte FFCK, univers Compétition
 
 ## 6. Critères d'acceptation
 
-- **LAY-01** — Le layout rend, dans l'ordre : lien d'évitement, (bandeau beta), `header`, `nav`, `main#content`, `footer`.
-- **LAY-02** — Le bandeau beta est présent si et seulement si `NUXT_PUBLIC_BETA` vaut `true`, et son lien pointe vers l'URL legacy.
+- **LAY-01** — Le layout rend, dans l'ordre : lien d'évitement, `header`, `nav`, `main#content`, `footer`.
+- **LAY-02** — Aucun bandeau beta n'est rendu, même quand `NUXT_PUBLIC_BETA` vaut `true` (préprod).
 - **LAY-03** — L'en-tête affiche le logo FFCK avec un texte alternatif et un lien vers l'accueil de la langue courante, ainsi que le lien « Administration » vers `{legacy}/admin2/`.
 - **LAY-04** — Le pied de page contient les liens Facebook FFCK, app2 et Administration (`{legacy}/admin2/`), et l'année courante ; il n'affiche aucun partenaire (les partenaires sont gérés dans le bloc d'accueil « Partenaires », PAGE_CONTENT.md § 4). Depuis la bascule de `www` (phase 5), plus de lien « Site actuel ».
 - **LAY-09** — Tout lien vers app2 porte `target="_blank"`, `rel="noopener"` et la mention accessible « (nouvel onglet) ».

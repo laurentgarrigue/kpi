@@ -20,7 +20,23 @@ export interface GroupFixture {
   end: string | null
 }
 
-export type Fixture = EventFixture | GroupFixture
+/** Gamedays outside any event of one « Divers » competition (training course, meeting…): a meeting with no game. */
+export interface CompetitionFixture {
+  kind: 'competition'
+  season: string
+  code: string
+  libelle: string
+  place: string | null
+  department: string | null
+  logo: string | null
+  start: string | null
+  end: string | null
+}
+
+export type Fixture = EventFixture | GroupFixture | CompetitionFixture
+
+/** Fixtures shown under the next event, on its very dates (HOME-12). */
+export type ProgrammeFixture = GroupFixture | CompetitionFixture
 
 /** api2 `GET /fixtures/site`: split on api2's « today » (Europe/Paris), sorted, 9 at most each. */
 export interface HomeFixtures {
@@ -29,26 +45,35 @@ export interface HomeFixtures {
   recent: Fixture[]
 }
 
-/** Site page of the fixture: the event page, or the group page. */
+/** Site page of the fixture: the event page, the group page, or the Infos page of a « Divers » competition. */
 export function fixturePath(fixture: Fixture): string {
-  return fixture.kind === 'event' ? `/events/${fixture.id}` : `/groups/${fixture.season}/${fixture.code}`
+  switch (fixture.kind) {
+    case 'event': return `/events/${fixture.id}`
+    case 'group': return `/groups/${fixture.season}/${fixture.code}`
+    case 'competition': return `/competitions/${fixture.season}/${fixture.code}/info`
+  }
 }
 
-/** Event name, or group label in the page language (French label when there is no English one). */
+/** Event or competition name, or group label in the page language (French label when there is no English one). */
 export function fixtureTitle(fixture: Fixture, locale: string): string {
   return fixture.kind === 'group' && locale === 'en' && fixture.libelle_en ? fixture.libelle_en : fixture.libelle
 }
 
-/** Place, with the department of a group day when known (« Saint-Omer (62) »). */
+/** Place, with the department of a gameday when known (« Saint-Omer (62) »). */
 export function fixturePlace(fixture: Fixture): string {
   const place = fixture.place ?? ''
-  return fixture.kind === 'group' && fixture.department ? `${place} (${fixture.department})` : place
+  return fixture.kind !== 'event' && fixture.department ? `${place} (${fixture.department})` : place
 }
 
 export function fixtureKey(fixture: Fixture): string {
   return fixture.kind === 'event'
     ? `event-${fixture.id}`
-    : `group-${fixture.season}-${fixture.code}-${fixture.start}-${fixture.place}`
+    : `${fixture.kind}-${fixture.season}-${fixture.code}-${fixture.start}-${fixture.place}`
+}
+
+/** Events and groups can be followed live in app2; a « Divers » competition has no game (HOME-09b). */
+export function hasLiveView(fixture: Fixture): fixture is EventFixture | GroupFixture {
+  return fixture.kind !== 'competition'
 }
 
 /** When the next fixture takes place, relative to today (HOME-11). */
@@ -71,22 +96,22 @@ export function relativeWhen(start: string, end: string | null, today: string): 
 }
 
 /**
- * Upcoming fixtures as the home page shows them (HOME-12): the next one leads; group days held on its very dates are
- * its programme, not repeated in the rest of the agenda.
+ * Upcoming fixtures as the home page shows them (HOME-12): the next one leads; group and competition days held on
+ * its very dates are its programme, not repeated in the rest of the agenda.
  */
-export function homeAgenda(upcoming: readonly Fixture[]): { next: Fixture | null, programme: GroupFixture[], after: Fixture[] } {
+export function homeAgenda(upcoming: readonly Fixture[]): { next: Fixture | null, programme: ProgrammeFixture[], after: Fixture[] } {
   const [next, ...rest] = upcoming
   if (!next) {
     return { next: null, programme: [], after: [] }
   }
   const programme = next.kind === 'event'
-    ? rest.filter((item): item is GroupFixture => item.kind === 'group' && item.start === next.start && item.end === next.end)
+    ? rest.filter((item): item is ProgrammeFixture => item.kind !== 'event' && item.start === next.start && item.end === next.end)
     : []
-  return { next, programme, after: rest.filter(item => !programme.includes(item as GroupFixture)) }
+  return { next, programme, after: rest.filter(item => !programme.includes(item as ProgrammeFixture)) }
 }
 
 /** Live view of a fixture in app2. */
-export function liveUrl(fixture: Fixture, app2BaseUrl: string): string {
+export function liveUrl(fixture: EventFixture | GroupFixture, app2BaseUrl: string): string {
   return fixture.kind === 'event'
     ? joinURL(app2BaseUrl, 'event', String(fixture.id))
     : joinURL(app2BaseUrl, 'group', fixture.season, fixture.code)

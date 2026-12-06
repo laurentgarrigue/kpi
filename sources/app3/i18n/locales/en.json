@@ -17,11 +17,6 @@
     "scrollTop": "Back to top",
     "scrollBottom": "Go to bottom"
   },
-  "beta": {
-    "message": "Beta version of the new kayak-polo.info website.",
-    "legacyPrefix": "The current website is still available:",
-    "legacyLink": "go to the current website"
-  },
   "nav": {
     "menu": "Menu",
     "home": "Home",
@@ -64,6 +59,7 @@
     },
     "programme": "On the programme:",
     "seeProgramme": "See the programme",
+    "seeInfo": "See the details",
     "addToCalendar": "Add to my calendar",
     "gamesAndResults": "Games and results",
     "news": "News",

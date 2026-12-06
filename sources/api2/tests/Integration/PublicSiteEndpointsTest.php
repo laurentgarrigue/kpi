@@ -345,19 +345,23 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     // ------------------------------------------------------------------ /fixtures
 
-    public function testApi10SiteFixturesMixPublishedEventsAndGroupsOutsideEventsSplitOnToday(): void
+    public function testApi10SiteFixturesMixPublishedEventsGroupsAndMiscCompetitionsOutsideEventsSplitOnToday(): void
     {
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/site');
 
         self::assertSame('2999-04-02', $fixtures['today']);
         // Événements publiés (9002/9004 non publiés exclus) ; 9221 et 9261 n'apparaissent que par leur événement 79.
-        self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'group:TSTDIV'], self::fixtureKeys($fixtures['upcoming']));
-        // RDV et RDX, mêmes dates et lieu : un seul rendez-vous, avec le seul logo actif.
+        // Section « Divers » (TSTDIV) : un rendez-vous par compétition (RDV, RDX), avec son titre et son logo.
+        self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'competition:RDV', 'competition:RDX'], self::fixtureKeys($fixtures['upcoming']));
         self::assertSame(
-            ['kind' => 'group', 'season' => '2999', 'code' => 'TSTDIV', 'libelle' => 'Groupe Divers', 'libelle_en' => 'Misc group',
-                'place' => 'Lacville', 'department' => '33', 'logo' => 'logo/logo-rdx.png', 'start' => '2999-08-01', 'end' => '2999-08-01'],
-            $fixtures['upcoming'][4],
+            [
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDV', 'libelle' => 'Rencontre Divers',
+                    'place' => 'Lacville', 'department' => '33', 'logo' => null, 'start' => '2999-08-01', 'end' => '2999-08-01'],
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDX', 'libelle' => 'Rencontre Libre',
+                    'place' => 'Lacville', 'department' => '33', 'logo' => 'logo/logo-rdx.png', 'start' => '2999-08-01', 'end' => '2999-08-01'],
+            ],
+            array_slice($fixtures['upcoming'], 4),
         );
         self::assertSame(
             ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02'],
@@ -376,7 +380,7 @@ final class PublicSiteEndpointsTest extends ApiTestCase
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/app');
 
-        // app = 'O' : 9002 (non publié) entre, 9003 sort ; groupe « Divers » (section 100) exclu.
+        // app = 'O' : 9002 (non publié) entre, 9003 sort ; rendez-vous « Divers » (section 100) exclus.
         self::assertSame(['event:77', 'event:9002', 'event:79', 'event:9001'], self::fixtureKeys($fixtures['upcoming']));
         // 9201 appartient à l'événement 78, activé pour app2 : elle n'apparaît que par lui.
         self::assertSame(['event:78', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
@@ -390,7 +394,7 @@ final class PublicSiteEndpointsTest extends ApiTestCase
     /**
      * @param list<array<string, mixed>> $fixtures
      *
-     * @return list<string> « event:{id} » ou « group:{code} »
+     * @return list<string> « event:{id} », « group:{code} » ou « competition:{code} »
      */
     private static function fixtureKeys(array $fixtures): array
     {

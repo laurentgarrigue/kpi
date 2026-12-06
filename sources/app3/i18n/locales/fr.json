@@ -17,11 +17,6 @@
     "scrollTop": "Retour en haut",
     "scrollBottom": "Aller en bas"
   },
-  "beta": {
-    "message": "Version bêta du nouveau site kayak-polo.info.",
-    "legacyPrefix": "Le site actuel reste disponible :",
-    "legacyLink": "accéder au site actuel"
-  },
   "nav": {
     "menu": "Menu",
     "home": "Accueil",
@@ -64,6 +59,7 @@
     },
     "programme": "Au programme :",
     "seeProgramme": "Voir le programme",
+    "seeInfo": "Voir les infos",
     "addToCalendar": "Ajouter à mon agenda",
     "gamesAndResults": "Matchs et résultats",
     "news": "Actualités",

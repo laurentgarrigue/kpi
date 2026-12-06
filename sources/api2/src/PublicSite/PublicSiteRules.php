@@ -127,12 +127,12 @@ final class PublicSiteRules
     }
 
     /**
-     * Rendez-vous de l'accueil (API_PUBLIC_TRANSVERSE.md § 3.7) : événements et groupes mêlés, à venir par date de
-     * début croissante ou récents par date de fin décroissante ; à date égale, l'événement d'abord. Chaque liste
-     * d'entrée est déjà triée ; `limit` borne le résultat.
+     * Rendez-vous de l'accueil (API_PUBLIC_TRANSVERSE.md § 3.7) : événements, groupes et compétitions « Divers »
+     * mêlés, à venir par date de début croissante ou récents par date de fin décroissante ; à date égale,
+     * l'événement d'abord, puis l'ordre d'entrée des autres (tri stable) ; `limit` borne le résultat.
      *
      * @param list<array<string, mixed>> $events lignes avec kind, start, end
-     * @param list<array<string, mixed>> $groups lignes avec kind, start, end
+     * @param list<array<string, mixed>> $groups autres rendez-vous (groupes puis compétitions), mêmes clés
      *
      * @return list<array<string, mixed>>
      */

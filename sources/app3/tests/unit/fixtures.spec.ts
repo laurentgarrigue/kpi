@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { fixtureKey, fixturePath, fixturePlace, fixtureTitle, homeAgenda, liveUrl, relativeWhen, type EventFixture, type GroupFixture } from '../../app/utils/fixtures'
+import { fixtureKey, fixturePath, fixturePlace, fixtureTitle, hasLiveView, homeAgenda, liveUrl, relativeWhen, type CompetitionFixture, type EventFixture, type GroupFixture } from '../../app/utils/fixtures'
 
 const group: GroupFixture = {
   kind: 'group', season: '2026', code: 'N1H', libelle: 'Nationale 1 Hommes', libelle_en: 'National 1 Men',
   place: 'Saint-Omer', department: '62', logo: null, start: '2026-10-17', end: '2026-10-18',
 }
 const event: EventFixture = { kind: 'event', id: 77, libelle: 'Tournoi', place: 'Rivecity', logo: null, start: '2026-10-17', end: '2026-10-18' }
+const meeting: CompetitionFixture = {
+  kind: 'competition', season: '2027', code: 'FORM', libelle: 'Formation arbitres', place: 'Lille', department: '59',
+  logo: null, start: '2027-01-16', end: '2027-01-17',
+}
 
 describe('fixtures (PAGE_HOME.md § 2)', () => {
   it('HOME-04 / HOME-09: an event leads to its event page, a group to its group page', () => {
@@ -26,9 +30,22 @@ describe('fixtures (PAGE_HOME.md § 2)', () => {
     expect(fixturePlace(event)).toBe('Rivecity')
   })
 
-  it('keys tell events and group days apart', () => {
+  it('HOME-09b: a « Divers » competition is titled by itself, placed with its department, and leads to its Infos page', () => {
+    expect(fixturePath(meeting)).toBe('/competitions/2027/FORM/info')
+    expect(fixtureTitle(meeting, 'en')).toBe('Formation arbitres')
+    expect(fixturePlace(meeting)).toBe('Lille (59)')
+  })
+
+  it('HOME-09b: only events and groups have a live view in app2', () => {
+    expect(hasLiveView(event)).toBe(true)
+    expect(hasLiveView(group)).toBe(true)
+    expect(hasLiveView(meeting)).toBe(false)
+  })
+
+  it('keys tell events, group days and competition days apart', () => {
     expect(fixtureKey(event)).toBe('event-77')
     expect(fixtureKey(group)).toBe('group-2026-N1H-2026-10-17-Saint-Omer')
+    expect(fixtureKey(meeting)).toBe('competition-2027-FORM-2027-01-16-Lille')
   })
 })
 
@@ -53,6 +70,8 @@ describe('next fixture of the home page (PAGE_HOME.md § 2 bis)', () => {
     expect(agenda.programme).toEqual([sameDates])
     expect(agenda.after).toEqual([later])
     expect(homeAgenda([sameDates, later])).toEqual({ next: sameDates, programme: [], after: [later] })
+    const meetingSameDates = { ...meeting, start: '2026-10-24', end: '2026-10-25' }
+    expect(homeAgenda([next, sameDates, meetingSameDates, later]).programme).toEqual([sameDates, meetingSameDates])
     expect(homeAgenda([])).toEqual({ next: null, programme: [], after: [] })
   })
 
