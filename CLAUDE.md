@@ -179,6 +179,7 @@ make backend_npm_add package=flatpickr
 - `make api2_jwt_generate_keys` - Generate the Lexik JWT key pair
 - `make api2_restart` - **Restart the FrankenPHP container** (required in prod after deploying code)
 - `make api2_logs` / `make api2_logs_errors` - **API2 logs** (accept `lines=200`)
+- `make api2_phpstan` - **PHPStan** static analysis of API2, same as the CI job `phpstan-api2`
 - `make mercure_generate_secret` - Print a fresh `MERCURE_JWT_SECRET` line (does not write `.env`)
 - `make pdf_tokens_sync` - Copy the app4/app3 charter (colour tokens, fonts, logos) used by the PDFs into `sources/api2/assets/pdf/`, then commit
 - `make gotenberg_logs` - Logs of the Gotenberg (PDF rendering) container

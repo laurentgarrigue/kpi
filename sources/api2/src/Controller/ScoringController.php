@@ -174,6 +174,18 @@ class ScoringController extends AbstractController
      * Journal a scoring action for the match resolved by the last assertMatchAuthorized() call.
      * No-op (silent) if no context — never breaks the main operation, like the trait itself.
      */
+    /**
+     * Join the non-empty parts of a journal line (scalars from the request body).
+     *
+     * @param list<mixed> $parts
+     */
+    private function joinNonEmpty(string $glue, array $parts): string
+    {
+        $texts = array_map(static fn (mixed $part): string => is_scalar($part) ? trim((string) $part) : '', $parts);
+
+        return implode($glue, array_filter($texts, static fn (string $text): bool => $text !== ''));
+    }
+
     private function logScoring(string $action, int $matchId, ?string $details = null): void
     {
         $ctx = $this->matchContext;
@@ -400,10 +412,9 @@ class ScoringController extends AbstractController
         }
 
         $number = isset($data->number) ? '#' . $data->number : '';
-        $this->logScoring('Scoring tir', $matchId, trim(implode(' ', array_filter(
-            [$action, $data->kind ?? '', $data->team ?? '', $number, $data->period ?? '', $data->tpsJeu ?? '', $action === 'add' ? '' : (string) $data->uid],
-            'strlen'
-        ))));
+        $this->logScoring('Scoring tir', $matchId, $this->joinNonEmpty(' ', [
+            $action, $data->kind ?? '', $data->team ?? '', $number, $data->period ?? '', $data->tpsJeu ?? '', $action === 'add' ? '' : $data->uid,
+        ]));
 
         return new JsonResponse(['success' => true]);
     }
@@ -707,7 +718,7 @@ class ScoringController extends AbstractController
         if ($err = $this->assertMatchAuthorized($matchId)) return $err;
 
         $data = json_decode($request->getContent());
-        $start = isset($data->start) && $data->start !== null ? (string) $data->start : null;
+        $start = isset($data->start) ? (string) $data->start : null;
         $overrides = is_array($data->overrides ?? null) ? $data->overrides : [];
 
         $locked = $this->connection->fetchOne(
@@ -724,12 +735,12 @@ class ScoringController extends AbstractController
             return new JsonResponse(['error' => $e->getMessage()], 400);
         }
 
-        $at = trim(implode(' ', array_filter([(string) ($data->period ?? ''), (string) ($data->time ?? '')], 'strlen')));
-        $this->logScoring('Scoring côtés', $matchId, implode(' — ', array_filter([
+        $at = $this->joinNonEmpty(' ', [$data->period ?? '', $data->time ?? '']);
+        $this->logScoring('Scoring côtés', $matchId, $this->joinNonEmpty(' — ', [
             'départ ' . ($start ?? 'non vérifié'),
             $overrides === [] ? 'aucune inversion' : 'inversées : ' . implode(', ', $overrides),
             $at,
-        ], 'strlen')));
+        ]));
 
         return new JsonResponse(['success' => true, 'tick' => $tick]);
     }

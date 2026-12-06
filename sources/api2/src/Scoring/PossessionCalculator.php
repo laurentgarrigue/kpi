@@ -112,6 +112,7 @@ final class PossessionCalculator
     private function segments(array $commands, string $sides): array
     {
         $segments = [];
+        /** @var array{team:string, from:int}|null $current set by the loop below, closed by $close (by reference) */
         $current = null;
         $close = static function (int $at) use (&$current, &$segments): void {
             if ($current !== null) {

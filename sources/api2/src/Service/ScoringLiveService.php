@@ -160,7 +160,7 @@ class ScoringLiveService
      * any source may write it (a console in supervision follows the hardware's periods, D12).
      * Returns the new tick; the score block carries the sides to the other terminals.
      *
-     * @param list<string> $overrides
+     * @param array<mixed> $overrides periods from the request body, checked here
      */
     public function setSides(int $matchId, ?string $start, array $overrides): int
     {
