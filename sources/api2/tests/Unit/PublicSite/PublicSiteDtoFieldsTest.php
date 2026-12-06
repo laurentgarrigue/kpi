@@ -89,10 +89,10 @@ final class PublicSiteDtoFieldsTest extends TestCase
             array_keys($group->jsonSerialize()),
         );
 
-        $competition = new CompetitionFixture('2026', 'FORM', 'Formation', 'Lille', '59', null, '2027-01-16', '2027-01-17');
+        $competition = new CompetitionFixture('2026', 'FORM', 'F', 'Formation', true, 'Lille', '59', null, '2027-01-16', '2027-01-17');
         self::assertSame(
-            ['kind' => 'competition', 'season' => '2026', 'code' => 'FORM', 'libelle' => 'Formation', 'place' => 'Lille',
-                'department' => '59', 'logo' => null, 'start' => '2027-01-16', 'end' => '2027-01-17'],
+            ['kind' => 'competition', 'season' => '2026', 'code' => 'FORM', 'group' => 'F', 'libelle' => 'Formation', 'misc' => true,
+                'place' => 'Lille', 'department' => '59', 'logo' => null, 'start' => '2027-01-16', 'end' => '2027-01-17'],
             $competition->jsonSerialize(),
         );
     }

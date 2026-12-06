@@ -86,7 +86,9 @@ final class PublicSiteService
             'competition' => new CompetitionFixture(
                 (string) $row['Code_saison'],
                 (string) $row['Code'],
-                (string) PublicSiteRules::decodedText(self::displayTitle($row)),
+                (string) $row['Groupe'],
+                PublicSiteRules::decodedText($row['Nom']) ?? (string) PublicSiteRules::decodedText(self::displayTitle($row)),
+                (bool) $row['misc'],
                 PublicSiteRules::decodedText($row['Lieu']),
                 PublicSiteRules::decodedText($row['Departement']),
                 $row['logo'],

@@ -19,6 +19,9 @@ final class PublicSiteRepository
     /** Logo d'une compétition s'il est actif (`logo/{LogoLink}`), sinon NULL. */
     private const ACTIVE_LOGO = "CASE WHEN c.LogoLink != '' AND c.Logo_actif = 'O' THEN CONCAT('logo/', c.LogoLink) END";
 
+    /** Type de classement des tournois à phases, présentés par groupe sur l'accueil du site. */
+    private const PHASED_TYPE = 'CP';
+
     private const COMPETITION_TITLE_COLUMNS = 'c.Code, c.Code_saison, c.Libelle, c.Soustitre, c.Soustitre2, c.Titre_actif';
 
     /** Premier événement publié de la journée `j` (alias `e`), s'il existe. */
@@ -96,43 +99,47 @@ final class PublicSiteRepository
     }
 
     /**
-     * Journées publiées (hors pauses) de compétitions publiées des sections publiques, rattachées à aucun événement
-     * retenu pour le scope, fusionnées par saison, groupe, dates et lieu ; à venir ou récentes comme
-     * {@see findFixtureEvents()}.
+     * Journées publiées (hors pauses) de compétitions publiées rattachées à aucun événement retenu pour le scope,
+     * fusionnées par saison, groupe, dates et lieu : compétitions CP pour le site, toutes celles des sections
+     * publiques pour app2 ; à venir ou récentes comme {@see findFixtureEvents()}.
      *
      * @return list<array<string, mixed>>
      */
     public function findFixtureGroups(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
+        $filter = $scope->listsGamedaysByCompetition()
+            ? "c.Code_typeclt = '" . self::PHASED_TYPE . "'"
+            : 'g.section < ' . GroupSections::PUBLIC_MAX;
+
         return $this->connection->fetchAllAssociative(
             "SELECT 'group' kind, c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, j.Lieu, MIN(j.Departement) Departement,
             MIN(" . self::ACTIVE_LOGO . ') logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
-            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section < ' . GroupSections::PUBLIC_MAX . '
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . " AND {$filter}
             GROUP BY c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, g.section, g.ordre, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
-            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre
+            ORDER BY " . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre
             LIMIT ' . $limit,
             [$today],
         );
     }
 
     /**
-     * Mêmes journées pour les compétitions de la section « Divers » (stages, formations, plénières : des rendez-vous
-     * sans match), fusionnées par saison, compétition, dates et lieu ; aucune hors du scope `site`.
+     * Mêmes journées, pour le site, des compétitions d'un autre type que CP (championnats, « Divers » : stages,
+     * formations, plénières), fusionnées par saison, compétition, nom de journée, dates et lieu ; aucune pour app2.
      *
      * @return list<array<string, mixed>>
      */
     public function findFixtureCompetitions(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
-        if (!$scope->listsMiscCompetitions()) {
+        if (!$scope->listsGamedaysByCompetition()) {
             return [];
         }
 
         return $this->connection->fetchAllAssociative(
-            "SELECT 'competition' kind, " . self::COMPETITION_TITLE_COLUMNS . ', j.Lieu, MIN(j.Departement) Departement,
-            ' . self::ACTIVE_LOGO . ' logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
-            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section >= ' . GroupSections::PUBLIC_MAX . '
-            GROUP BY ' . self::COMPETITION_TITLE_COLUMNS . ', c.LogoLink, c.Logo_actif, c.GroupOrder, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
-            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', c.GroupOrder, c.Code
+            "SELECT 'competition' kind, " . self::COMPETITION_TITLE_COLUMNS . ', g.Groupe, j.Nom, g.section >= ' . GroupSections::PUBLIC_MAX . ' misc,
+            j.Lieu, MIN(j.Departement) Departement, ' . self::ACTIVE_LOGO . ' logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . " AND c.Code_typeclt != '" . self::PHASED_TYPE . "'
+            GROUP BY " . self::COMPETITION_TITLE_COLUMNS . ', g.Groupe, g.section, g.ordre, c.LogoLink, c.Logo_actif, c.GroupOrder, j.Nom, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
+            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre, c.GroupOrder, c.Code
             LIMIT ' . $limit,
             [$today],
         );

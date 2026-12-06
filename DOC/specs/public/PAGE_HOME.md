@@ -106,13 +106,17 @@ ou d'indisponibilité, cartes événement / groupe) sont inchangées.
 - **HOME-07** — « À venir » précède « Récemment » : au plus 9 rendez-vous en cours ou à venir, du plus proche au
   plus lointain ; ceux en cours portent le badge « En cours ».
 - **HOME-08** — `/events/{mode}` expose `start` et `end` sans modifier les autres champs (test d'intégration api2).
-- **HOME-09** — Les journées publiées rattachées à aucun événement publié apparaissent, une carte par groupe,
-  dates et lieu, avec le libellé du groupe dans la langue de la page et le badge « Compétition » ; la carte
-  mène à `/groups/{saison}/{code}`. Une journée d'un événement publié n'apparaît que par son événement.
-- **HOME-09b** — Exception : une compétition de la section « Divers » (stage, formation, plénière) est un rendez-vous
-  sans match. Sa carte porte le **titre de la compétition** (pas celui du groupe) et mène
-  à la page Infos de la compétition `/competitions/{saison}/{code}/info` (bouton « Voir les infos ») ; pas de
-  « Suivre en direct » ni d’ICS ; aux dates du prochain événement, elle figure dans son « Au programme ».
+- **HOME-09** — Les journées publiées rattachées à aucun événement publié apparaissent avec leurs dates et lieu :
+  - compétition **CP** (tournoi à phases) : une carte par groupe, au libellé du groupe dans la langue de la page,
+    qui mène à `/groups/{saison}/{code}` ;
+  - autre type (**CHPT**) : une carte par journée, au **nom de la journée** (à défaut le titre de la compétition),
+    qui mène aux matchs de la compétition `/competitions/{saison}/{code}` ; « Suivre en direct » ouvre le groupe
+    dans app2.
+  Une journée d'un événement publié n'apparaît que par son événement.
+- **HOME-09b** — Exception : une compétition CHPT de la section « Divers » (stage, formation, plénière) est un
+  rendez-vous sans match : sa carte mène à la page Infos de la compétition `/competitions/{saison}/{code}/info`
+  (bouton « Voir les infos »), sans « Suivre en direct » ni ICS. Aux dates du prochain événement, groupes et
+  journées figurent dans son « Au programme ».
 - **HOME-10** — app2 : sous un QR code réduit, la rubrique « À venir » (`GET /fixtures/app`) mène à
   `/event/{id}` ou `/group/{saison}/{code}` d'app2 (§ 7).
 

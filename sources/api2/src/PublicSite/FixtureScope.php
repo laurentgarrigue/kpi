@@ -4,8 +4,8 @@ namespace App\PublicSite;
 
 /**
  * Public des rendez-vous de l'accueil (API_PUBLIC_TRANSVERSE.md § 3.7) : le site (app3) retient les événements
- * publiés et les compétitions « Divers », app2 les événements qu'il sait ouvrir (`app = 'O'`) ; tous deux
- * les groupes des sections publiques.
+ * publiés, les groupes des compétitions CP et les journées des autres ; app2 les événements qu'il sait ouvrir
+ * (`app = 'O'`) et les groupes de ses sections publiques.
  */
 enum FixtureScope: string
 {
@@ -21,8 +21,11 @@ enum FixtureScope: string
         };
     }
 
-    /** Les compétitions « Divers » (stages, formations, plénières) sont des rendez-vous du site seulement. */
-    public function listsMiscCompetitions(): bool
+    /**
+     * Le site présente par groupe les seules compétitions CP (tournois à phases) et par journée les autres
+     * (championnats, « Divers ») ; app2 présente tout par groupe, sections publiques seulement.
+     */
+    public function listsGamedaysByCompetition(): bool
     {
         return $this === self::Site;
     }

@@ -345,20 +345,20 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     // ------------------------------------------------------------------ /fixtures
 
-    public function testApi10SiteFixturesMixPublishedEventsGroupsAndMiscCompetitionsOutsideEventsSplitOnToday(): void
+    public function testApi10SiteFixturesMixPublishedEventsCpGroupsAndChptGamedaysOutsideEventsSplitOnToday(): void
     {
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/site');
 
         self::assertSame('2999-04-02', $fixtures['today']);
         // Événements publiés (9002/9004 non publiés exclus) ; 9221 et 9261 n'apparaissent que par leur événement 79.
-        // Section « Divers » (TSTDIV) : un rendez-vous par compétition (RDV, RDX), avec son titre et son logo.
+        // TSTDIV (CHPT, section « Divers ») : un rendez-vous par journée, au nom de la journée, avec le logo de sa compétition.
         self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'competition:RDV', 'competition:RDX'], self::fixtureKeys($fixtures['upcoming']));
         self::assertSame(
             [
-                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDV', 'libelle' => 'Rencontre Divers',
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDV', 'group' => 'TSTDIV', 'libelle' => 'Rencontre estivale', 'misc' => true,
                     'place' => 'Lacville', 'department' => '33', 'logo' => null, 'start' => '2999-08-01', 'end' => '2999-08-01'],
-                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDX', 'libelle' => 'Rencontre Libre',
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDX', 'group' => 'TSTDIV', 'libelle' => 'Rencontre libre', 'misc' => true,
                     'place' => 'Lacville', 'department' => '33', 'logo' => 'logo/logo-rdx.png', 'start' => '2999-08-01', 'end' => '2999-08-01'],
             ],
             array_slice($fixtures['upcoming'], 4),
@@ -367,12 +367,15 @@ final class PublicSiteEndpointsTest extends ApiTestCase
             ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02'],
             $fixtures['upcoming'][0],
         );
-        // 9201 appartient à l'événement 78, non publié : elle compte comme hors événement. Fin décroissante.
-        // TSTMED (2998-05-02) : fixtures des médailles de match, la plus ancienne.
-        self::assertSame(['group:TSTRES', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
-        self::assertSame(['2999', '2999-03-02', '2998', '2998-05-11'], [
-            $fixtures['recent'][0]['season'], $fixtures['recent'][0]['end'], $fixtures['recent'][2]['season'], $fixtures['recent'][2]['end'],
-        ]);
+        // 9201 (RCH, CHPT) appartient à l'événement 78, non publié : elle compte comme hors événement, au nom de la
+        // journée, vers sa compétition ; RCP 2998 et MED sont des CP : par leur groupe. Fin décroissante.
+        self::assertSame(['competition:RCH', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
+        self::assertSame(
+            ['kind' => 'competition', 'season' => '2999', 'code' => 'RCH', 'group' => 'TSTRES', 'libelle' => 'RCH J1', 'misc' => false,
+                'place' => 'Lacville', 'department' => '33', 'logo' => null, 'start' => '2999-03-01', 'end' => '2999-03-02'],
+            $fixtures['recent'][0],
+        );
+        self::assertSame(['2998', '2998-05-11'], [$fixtures['recent'][2]['season'], $fixtures['recent'][2]['end']]);
     }
 
     public function testApi10AppFixturesUseApp2EventsAndPublicSectionsOnly(): void

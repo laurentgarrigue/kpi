@@ -20,12 +20,18 @@ export interface GroupFixture {
   end: string | null
 }
 
-/** Gamedays outside any event of one « Divers » competition (training course, meeting…): a meeting with no game. */
+/**
+ * Gamedays outside any event of one competition other than CP (championship, « Divers » meeting…), with the same
+ * name, dates and place; `misc` = « Divers » section, a meeting with no game.
+ */
 export interface CompetitionFixture {
   kind: 'competition'
   season: string
   code: string
+  group: string
+  /** Gameday name, or the competition title when it has none. */
   libelle: string
+  misc: boolean
   place: string | null
   department: string | null
   logo: string | null
@@ -45,12 +51,12 @@ export interface HomeFixtures {
   recent: Fixture[]
 }
 
-/** Site page of the fixture: the event page, the group page, or the Infos page of a « Divers » competition. */
+/** Site page of the fixture: the event page, the group page, the competition games, or the Infos page of a « Divers » meeting. */
 export function fixturePath(fixture: Fixture): string {
   switch (fixture.kind) {
     case 'event': return `/events/${fixture.id}`
     case 'group': return `/groups/${fixture.season}/${fixture.code}`
-    case 'competition': return `/competitions/${fixture.season}/${fixture.code}/info`
+    case 'competition': return `/competitions/${fixture.season}/${fixture.code}${fixture.misc ? '/info' : ''}`
   }
 }
 
@@ -71,9 +77,9 @@ export function fixtureKey(fixture: Fixture): string {
     : `${fixture.kind}-${fixture.season}-${fixture.code}-${fixture.start}-${fixture.place}`
 }
 
-/** Events and groups can be followed live in app2; a « Divers » competition has no game (HOME-09b). */
-export function hasLiveView(fixture: Fixture): fixture is EventFixture | GroupFixture {
-  return fixture.kind !== 'competition'
+/** Everything can be followed live in app2 but a « Divers » meeting, which has no game (HOME-09b). */
+export function hasLiveView(fixture: Fixture): boolean {
+  return fixture.kind !== 'competition' || !fixture.misc
 }
 
 /** When the next fixture takes place, relative to today (HOME-11). */
@@ -110,9 +116,11 @@ export function homeAgenda(upcoming: readonly Fixture[]): { next: Fixture | null
   return { next, programme, after: rest.filter(item => !programme.includes(item as ProgrammeFixture)) }
 }
 
-/** Live view of a fixture in app2. */
-export function liveUrl(fixture: EventFixture | GroupFixture, app2BaseUrl: string): string {
-  return fixture.kind === 'event'
-    ? joinURL(app2BaseUrl, 'event', String(fixture.id))
-    : joinURL(app2BaseUrl, 'group', fixture.season, fixture.code)
+/** Live view of a fixture in app2: its event, or the group of its competitions. */
+export function liveUrl(fixture: Fixture, app2BaseUrl: string): string {
+  switch (fixture.kind) {
+    case 'event': return joinURL(app2BaseUrl, 'event', String(fixture.id))
+    case 'group': return joinURL(app2BaseUrl, 'group', fixture.season, fixture.code)
+    case 'competition': return joinURL(app2BaseUrl, 'group', fixture.season, fixture.group)
+  }
 }
