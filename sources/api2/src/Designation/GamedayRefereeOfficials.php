@@ -16,12 +16,11 @@ final class GamedayRefereeOfficials
     }
 
     /**
-     * Libellés des rôles de chaque licence désignée, par ordre de rôle puis de Désignation ; vide si la journée
-     * n'existe pas.
+     * Licences désignées, sans doublon, par ordre de rôle puis de Désignation ; vide si la journée n'existe pas.
      *
-     * @return array<int, list<string>> matric => libellés des rôles (niveau de la compétition, langue demandée)
+     * @return list<int>
      */
-    public function of(int $gamedayId, string $locale): array
+    public function of(int $gamedayId): array
     {
         $gameday = $this->repository->gameday($gamedayId);
         if ($gameday === null) {
@@ -29,14 +28,13 @@ final class GamedayRefereeOfficials
         }
 
         $effective = EffectiveDesignations::of($gameday, $this->repository->ofSeason($gameday->season));
-        $officials = [];
+        $matrics = [];
         foreach (self::ROLES as $role) {
-            $label = RoleCatalog::get($role)->labelFor($gameday->isNational(), $locale);
             foreach ($effective->holders($role) as $holder) {
-                $officials[$holder->matric][] = $label;
+                $matrics[] = $holder->matric;
             }
         }
 
-        return array_map(static fn (array $labels): array => array_values(array_unique($labels)), $officials);
+        return array_values(array_unique($matrics));
     }
 }

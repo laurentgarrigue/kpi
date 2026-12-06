@@ -28,6 +28,7 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
         self::assertSame(['pool'], array_values(array_unique(array_column($pool, 'type'))));
         self::assertSame(['Pool'], array_values(array_unique(array_column($pool, 'libelle'))));
         self::assertSame('DESIGNE Arbitre (Pool)', $pool[0]['value']);
+        self::assertSame('DESIGNE Arbitre (Pool)', $pool[0]['label']);
         self::assertSame('DESIGNE Sansclub (Pool)', $pool[1]['value']);
     }
 
@@ -39,16 +40,12 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
         self::assertSame(['9814'], array_column($this->pool(9801, '9814'), 'matric'));
     }
 
-    public function testArbPool02TheLabelShowsEveryRoleOfAPersonListedOnce(): void
+    public function testArbPool02APersonHoldingSeveralRolesIsListedOnce(): void
     {
         $this->designate('JUGE_ARBITRE', 'JOURNEE', '9801', 9812);
         $this->designate('ARBITRE_NJ', 'JOURNEE', '9801', 9812);
 
-        $pool = $this->pool(9801, 'DESIGNE');
-
-        self::assertCount(1, $pool);
-        self::assertSame('DESIGNE Arbitre (Pool) — Juge arbitre / Arbitre non-joueur', $pool[0]['label']);
-        self::assertSame('DESIGNE Arbitre (Pool) — Referee Manager / Non-playing Referee', $this->pool(9801, 'DESIGNE', 'en')[0]['label']);
+        self::assertSame(['9812'], array_column($this->pool(9801, 'DESIGNE'), 'matric'));
     }
 
     public function testArbPool03AnEventDesignationCoversEachOfItsGamedaysOnly(): void
@@ -75,7 +72,7 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
         $pool = array_values(array_filter($this->pool(9801, 'SCRUT'), static fn (array $item): bool => $item['matric'] === '9514'));
 
         self::assertCount(1, $pool);
-        self::assertSame('SCRUT Arbitre (Pool) NAT-B — Arbitre non-joueur', $pool[0]['label']);
+        self::assertSame('SCRUT Arbitre (Pool) NAT-B', $pool[0]['label']);
         self::assertSame('SCRUT Arbitre (Pool) NAT-B', $pool[0]['value']);
     }
 
@@ -91,9 +88,9 @@ final class ArbPoolDesignatedOfficialsTest extends ApiTestCase
      *
      * @return list<array<string, mixed>>
      */
-    private function pool(int $gamedayId, string $query, string $lang = 'fr'): array
+    private function pool(int $gamedayId, string $query): array
     {
-        $results = $this->requestAs('TADMIN', 'GET', '/admin/games/autocomplete/referees?' . http_build_query(['q' => $query, 'journeeId' => $gamedayId, 'lang' => $lang]));
+        $results = $this->requestAs('TADMIN', 'GET', '/admin/games/autocomplete/referees?' . http_build_query(['q' => $query, 'journeeId' => $gamedayId]));
 
         $pool = [];
         $separators = 0;

@@ -637,9 +637,9 @@ Chaque champ arbitre dispose de :
 
    - **ARB-POOL-01** : un juge arbitre, un resp. contrôle matériel et un arbitre non-joueur désignés sur la journée du
      match apparaissent dans « Pool Arbitres » quand la recherche correspond à leur nom ou à leur licence, avec le type
-     `pool`, leur matricule et la valeur `NOM Prénom (Pool) NIVEAU` : « Pool » remplace leur club d'appartenance.
-   - **ARB-POOL-02** : le libellé affiché ajoute le rôle (libellé du niveau de la compétition, dans la langue demandée) ;
-     une personne titulaire de plusieurs de ces rôles n'apparaît qu'une fois, avec ses rôles séparés par « / ».
+     `pool`, leur matricule et le libellé (= valeur) `NOM Prénom (Pool) NIVEAU` : « Pool » remplace leur club
+     d'appartenance, le niveau d'arbitrage suit s'ils en ont un ; le rôle n'est pas affiché.
+   - **ARB-POOL-02** : une personne titulaire de plusieurs de ces rôles n'apparaît qu'une fois.
    - **ARB-POOL-03** : une Désignation sur l'événement ou la compétition de la journée vaut pour toutes ses journées ;
      une Désignation sur une autre journée, ou d'un autre rôle (ex. R1, délégué), n'ajoute personne.
    - **ARB-POOL-04** : un officiel désigné également membre actif du groupe `POOL` n'apparaît qu'une fois, en tant

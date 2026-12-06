@@ -2218,7 +2218,7 @@ class AdminGamesController extends AbstractController
         // 3. Pool Arbitres
         // D'abord les officiels d'arbitrage désignés sur la journée (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 04).
         $results[] = ['type' => 'separator', 'label' => $sepPool];
-        $designated = $this->designatedRefereeOfficials($journeeId, $lang, $likeQ);
+        $designated = $this->designatedRefereeOfficials($journeeId, $likeQ);
         array_push($results, ...$designated);
 
         // Puis le groupe POOL. Capitaine = 'X' ⇒ membre inactif du groupe pool : exclu des suggestions.
@@ -2297,18 +2297,17 @@ class AdminGamesController extends AbstractController
     /**
      * Officiels d'arbitrage désignés sur la journée (juge arbitre, resp. contrôle matériel, arbitres non-joueurs)
      * dont la licence ou le nom correspond à la recherche, au format des suggestions d'arbitre avec « Pool » à la
-     * place du club ; le libellé ajoute leurs rôles (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 03).
+     * place du club (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 03).
      *
      * @return list<array<string, string>>
      */
-    private function designatedRefereeOfficials(int $journeeId, string $lang, string $likeQ): array
+    private function designatedRefereeOfficials(int $journeeId, string $likeQ): array
     {
-        $roleLabels = $this->gamedayRefereeOfficials->of($journeeId, $lang);
-        if ($roleLabels === []) {
+        $matrics = $this->gamedayRefereeOfficials->of($journeeId);
+        if ($matrics === []) {
             return [];
         }
 
-        $matrics = array_keys($roleLabels);
         $sql = sprintf(
             "SELECT lc.Matric, lc.Nom, lc.Prenom, b.arbitre, b.niveau
              FROM kp_licence lc
@@ -2324,7 +2323,7 @@ class AdminGamesController extends AbstractController
         }
 
         $results = [];
-        foreach ($roleLabels as $matric => $labels) {
+        foreach ($matrics as $matric) {
             $row = $rows[$matric] ?? null;
             if ($row === null) {
                 continue;
@@ -2343,7 +2342,7 @@ class AdminGamesController extends AbstractController
                 'prenom' => $prenom,
                 'libelle' => self::DESIGNATED_POOL_LABEL,
                 'arbitre' => $arb,
-                'label' => $value . ' — ' . implode(' / ', $labels),
+                'label' => $value,
                 'value' => $value,
             ];
         }
