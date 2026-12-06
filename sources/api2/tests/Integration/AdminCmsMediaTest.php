@@ -4,7 +4,11 @@ namespace App\Tests\Integration;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-/** CMS-04 : médiathèque (contrôle du type réel, suppression des métadonnées, variantes WebP, remplacement à URL constante). */
+/**
+ * CMS-04 : médiathèque (contrôle du type réel, suppression des métadonnées, variantes WebP, remplacement à URL constante) ;
+ * ADM-CMS-22 à 25 : métadonnées à l'envoi, réduction des grandes photos, édition et suppression groupées ;
+ * ADM-CMS-27, 28, 30 : mots clés, recherche, types de documents (PAGE_CMS.md § 4).
+ */
 final class AdminCmsMediaTest extends ApiTestCase
 {
     private string $root;
@@ -70,8 +74,188 @@ final class AdminCmsMediaTest extends ApiTestCase
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/9502');
     }
 
+    public function testCms22UploadStoresAlbumAlternativeTextsAndCredit(): void
+    {
+        $album = $this->requestAs('TEDIT', 'POST', '/admin/cms/albums', ['title_fr' => 'Championnat de France', 'slug' => 'cdf-test-22'], 201)['id'];
+
+        $media = $this->upload($this->jpegWithExif(200, 100), 'match.jpg', [
+            'album_id' => (string) $album, 'alt_fr' => 'Championnat de France', 'alt_en' => 'French championship', 'credit' => 'J. Dupont',
+        ]);
+
+        self::assertSame(
+            [$album, 'Championnat de France', 'French championship', 'J. Dupont'],
+            [$media['album_id'], $media['alt_fr'], $media['alt_en'], $media['credit']],
+        );
+    }
+
+    public function testCms23LargeImageIsReducedTo2560PixelsUnlessAskedOtherwise(): void
+    {
+        $reduced = $this->upload($this->jpegWithExif(3000, 1500), 'grande.jpg');
+        self::assertSame([2560, 1280], [$reduced['width'], $reduced['height']], 'plus grand côté ramené à 2560 px, proportions gardées');
+
+        $portrait = $this->upload($this->jpegWithExif(1000, 3200), 'portrait.jpg');
+        self::assertSame([800, 2560], [$portrait['width'], $portrait['height']], 'le plus grand côté est la hauteur');
+
+        $original = $this->upload($this->jpegWithExif(3000, 1500), 'originale.jpg', ['resize' => '0']);
+        self::assertSame([3000, 1500], [$original['width'], $original['height']], 'resize=0 garde la taille d\'origine');
+
+        $replaced = $this->upload($this->jpegWithExif(2800, 1400), 'autre.jpg', uri: '/admin/cms/media/' . $original['id'] . '/file', expectedStatus: 200);
+        self::assertSame([2560, 1280], [$replaced['width'], $replaced['height']], 'le remplacement réduit aussi');
+    }
+
+    public function testCms24BulkUpdateChangesOnlyTheFieldsSent(): void
+    {
+        $album = $this->requestAs('TEDIT', 'POST', '/admin/cms/albums', ['title_fr' => 'Coupe', 'slug' => 'coupe-test-24'], 201)['id'];
+        $first = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['alt_fr' => 'Un', 'alt_en' => 'One', 'credit' => 'A']);
+        $second = $this->upload($this->jpegWithExif(100, 100), 'deux.jpg', ['alt_fr' => 'Deux', 'alt_en' => 'Two', 'credit' => 'B']);
+
+        $result = $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id'], $second['id']], 'credit' => 'C. Martin', 'album_id' => $album]);
+
+        self::assertSame(['updated' => 2], $result);
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        $rows = $connection->fetchAllAssociative('SELECT alt_fr, alt_en, credit, album_id FROM kp_cms_media WHERE id IN (?, ?) ORDER BY id', [$first['id'], $second['id']]);
+        self::assertSame([
+            ['alt_fr' => 'Un', 'alt_en' => 'One', 'credit' => 'C. Martin', 'album_id' => $album],
+            ['alt_fr' => 'Deux', 'alt_en' => 'Two', 'credit' => 'C. Martin', 'album_id' => $album],
+        ], array_map(static fn (array $row): array => array_merge($row, ['album_id' => (int) $row['album_id']]), $rows));
+
+        $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id']], 'album_id' => null]);
+        self::assertNull($connection->fetchOne('SELECT album_id FROM kp_cms_media WHERE id = ?', [$first['id']]), 'album_id null retire de l\'album');
+    }
+
+    public function testCms24BulkUpdateRejectsInvalidSelectionsWithoutChangingAnything(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['credit' => 'A']);
+
+        self::assertSame(['ids' => 'required'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [], 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id'], 999999], 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => range(1, 201), 'credit' => 'X'], 400)['errors']);
+        self::assertSame(['album_id' => 'invalid'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id']], 'credit' => 'X', 'album_id' => 999999], 400)['errors']);
+        self::assertSame(['credit' => 'too_long'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$media['id']], 'credit' => str_repeat('x', 256)], 400)['errors']);
+
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame('A', $connection->fetchOne('SELECT credit FROM kp_cms_media WHERE id = ?', [$media['id']]));
+    }
+
+    public function testCms25BulkDeleteRemovesUnusedMediaAndKeepsThoseInUse(): void
+    {
+        $first = $this->upload($this->jpegWithExif(1000, 600), 'un.jpg');
+        $second = $this->upload($this->jpegWithExif(100, 100), 'deux.jpg');
+        $stored = $this->root . '/' . substr((string) parse_url($first['url'], PHP_URL_PATH), strlen('/media/content/'));
+
+        $result = $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$first['id'], 9501, $second['id']]]);
+
+        self::assertSame(['deleted' => 2, 'in_use' => [9501]], $result);
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame([9501], array_map('intval', $connection->fetchFirstColumn('SELECT id FROM kp_cms_media WHERE id IN (?, ?, 9501)', [$first['id'], $second['id']])));
+        self::assertFileDoesNotExist($stored, 'fichier supprimé');
+        self::assertFileDoesNotExist(str_replace('.jpg', '-320.webp', $stored), 'variantes supprimées');
+    }
+
+    public function testCms25BulkDeleteIsReservedToContentAdministratorsAndRejectsInvalidSelections(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'un.jpg');
+
+        $this->requestAs('TEDIT', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$media['id']]], 403);
+        self::assertSame(['ids' => 'required'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => []], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => [$media['id'], 999999]], 400)['errors']);
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/bulk', ['ids' => range(1, 201)], 400)['errors']);
+
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM kp_cms_media WHERE id = ?', [$media['id']]), 'rien supprimé en cas d\'erreur');
+    }
+
+    public function testCms27KeywordsAreStoredAtUploadAndReplacedOnUpdate(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'equipe.jpg', ['alt_fr' => 'Équipe', 'keywords' => ['Jeunes', ' Situation  de jeu ', 'jeunes']]);
+        self::assertSame(['jeunes', 'situation de jeu'], $media['keywords']);
+
+        $updated = $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/' . $media['id'], ['alt_fr' => 'Équipe', 'keywords' => ['Arbitres']]);
+        self::assertSame(['arbitres'], $updated['keywords'], 'la liste remplace la précédente');
+
+        $listed = $this->requestAs('TEDIT', 'GET', '/admin/cms/media?q=equipe');
+        self::assertSame([['arbitres']], array_column($listed['items'], 'keywords'), 'la liste renvoie aussi les mots clés');
+
+        self::assertSame(['keywords' => 'too_long'], $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/' . $media['id'], ['keywords' => [str_repeat('x', 51)]], 400)['errors']);
+    }
+
+    public function testCms27BulkAddsAndRemovesKeywords(): void
+    {
+        $first = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['keywords' => ['national', 'jeunes']]);
+        $second = $this->upload($this->jpegWithExif(100, 100), 'deux.jpg', ['keywords' => ['régional']]);
+
+        $result = $this->requestAs('TEDIT', 'PUT', '/admin/cms/media/bulk', ['ids' => [$first['id'], $second['id']], 'keywords_add' => ['Arbitres'], 'keywords_remove' => ['jeunes', 'régional']]);
+
+        self::assertSame(['updated' => 2], $result);
+        $items = $this->requestAs('TEDIT', 'GET', '/admin/cms/media?keyword=arbitres')['items'];
+        self::assertSame([['arbitres'], ['arbitres', 'national']], array_column($items, 'keywords'), 'les autres mots clés sont gardés');
+    }
+
+    public function testCms27KeywordListMergesUsedAndSuggestedKeywords(): void
+    {
+        $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['keywords' => ['jeunes', 'kayak-polo']]);
+        $this->upload($this->jpegWithExif(100, 100), 'deux.jpg', ['keywords' => ['jeunes']]);
+
+        $keywords = array_column($this->requestAs('TEDIT', 'GET', '/admin/cms/media/keywords'), 'count', 'keyword');
+
+        self::assertSame(2, $keywords['jeunes']);
+        self::assertSame(1, $keywords['kayak-polo']);
+        self::assertSame(0, $keywords['table de marque'], 'liste de départ');
+        self::assertSame('jeunes', array_key_first($keywords), 'du plus utilisé au moins utilisé');
+    }
+
+    public function testCms27DeletingAMediaDeletesItsKeywords(): void
+    {
+        $media = $this->upload($this->jpegWithExif(100, 100), 'un.jpg', ['keywords' => ['éphémère']]);
+
+        $this->requestAs('TADMIN', 'DELETE', '/admin/cms/media/' . $media['id']);
+
+        $connection = static::getContainer()->get(\Doctrine\DBAL\Connection::class);
+        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM kp_cms_media_keyword WHERE media_id = ?', [$media['id']]));
+    }
+
+    public function testCms28SearchMatchesEveryWordInNameAlternativeTextAlbumOrKeyword(): void
+    {
+        $album = $this->requestAs('TEDIT', 'POST', '/admin/cms/albums', ['title_fr' => 'Coupe d\'Europe', 'slug' => 'coupe-europe-test-28'], 201)['id'];
+        $byName = $this->upload($this->jpegWithExif(100, 100), 'Finale-Été.jpg');
+        $byAlt = $this->upload($this->jpegWithExif(100, 100), 'a.jpg', ['alt_fr' => 'Gardien plongeant']);
+        $byAlbum = $this->upload($this->jpegWithExif(100, 100), 'b.jpg', ['album_id' => (string) $album]);
+        $byKeyword = $this->upload($this->jpegWithExif(100, 100), 'c.jpg', ['keywords' => ['Table de marque']]);
+
+        $ids = fn (string $query): array => array_column($this->requestAs('TEDIT', 'GET', '/admin/cms/media?' . $query)['items'], 'id');
+
+        self::assertSame([$byName['id']], $ids('q=finale+ete'), 'nom du fichier, accents ignorés');
+        self::assertSame([$byAlt['id']], $ids('q=GARDIEN'), 'texte alternatif, majuscules ignorées');
+        self::assertSame([$byAlbum['id']], $ids('q=europe'), 'titre de l\'album');
+        self::assertSame([$byKeyword['id']], $ids('q=marque'), 'mot clé');
+        self::assertSame([], $ids('q=gardien+europe'), 'chaque mot doit être trouvé');
+        self::assertSame([$byKeyword['id']], $ids('keyword=table+de+marque&type=image'), 'filtre exact sur un mot clé');
+        self::assertSame([], $ids('q=marque&type=document'), 'combiné au type');
+        self::assertSame([$byAlbum['id']], $ids('q=b&album=' . $album), 'combiné à l\'album');
+    }
+
+    public function testCms30OfficeDocumentsAreAcceptedWithTheirExtension(): void
+    {
+        $xlsx = $this->upload($this->zip(['[Content_Types].xml' => '<Types/>', '_rels/.rels' => '<x/>', 'xl/workbook.xml' => '<x/>']), 'Classement 2026.XLSX');
+        self::assertMatchesRegularExpression('~/classement-2026\.xlsx\?v=~', $xlsx['url']);
+        self::assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $xlsx['mime']);
+
+        $ods = $this->upload($this->zip(['mimetype' => 'application/vnd.oasis.opendocument.spreadsheet', 'content.xml' => '<x/>']), 'tableau.ods');
+        self::assertSame('application/vnd.oasis.opendocument.spreadsheet', $ods['mime']);
+
+        $xls = $this->upload($this->temporaryFile("\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1" . str_repeat("\0", 504)), 'ancien.xls');
+        self::assertMatchesRegularExpression('~/ancien\.xls\?v=~', $xls['url'], 'fichier Office ancien reconnu par son extension');
+        self::assertSame('application/vnd.ms-excel', $xls['mime']);
+
+        $csv = $this->upload($this->temporaryFile("nom;club\nDupont;Acigné\n"), 'inscrits.csv');
+        self::assertSame('text/csv', $csv['mime']);
+
+        $this->upload($this->zip(['a.txt' => 'archive']), 'archive.zip', expectedStatus: 400);
+        self::assertSame(['file' => 'type'], $this->upload($this->temporaryFile('texte'), 'notes.txt', expectedStatus: 400)['errors'], 'texte brut hors CSV');
+    }
+
     /**
-     * @param array<string, string> $fields
+     * @param array<string, mixed> $fields
      *
      * @return array<mixed>
      */
@@ -107,6 +291,23 @@ final class AdminCmsMediaTest extends ApiTestCase
         imagepng($image);
 
         return (string) ob_get_clean();
+    }
+
+    /** @param array<string, string> $entries archive ZIP (les entrées `mimetype` ne sont pas compressées, comme OpenDocument) */
+    private function zip(array $entries): string
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'kpi-upload-');
+        $zip = new \ZipArchive();
+        $zip->open($path, \ZipArchive::OVERWRITE);
+        foreach ($entries as $name => $content) {
+            $zip->addFromString($name, $content);
+            if ($name === 'mimetype') {
+                $zip->setCompressionName($name, \ZipArchive::CM_STORE);
+            }
+        }
+        $zip->close();
+
+        return $path;
     }
 
     private function temporaryFile(string $content): string

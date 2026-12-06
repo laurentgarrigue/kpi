@@ -1,3 +1,5 @@
+import type { ShortcutAction } from './scoringShortcuts'
+
 /**
  * Does the keyboard reach the scoring console? (PAGE_SCORING.md §0.14). Pure — the focus
  * tracking lives in composables/useKeyboardFocus.
@@ -27,9 +29,30 @@ export function keyboardKeysActive(state: KeyboardState): boolean {
   return state === 'ready'
 }
 
+/** Keys of the game clock and the shot clock: also live in a field keeping them (number of a shot, SHOT-20). */
+export function clockKeysActive(state: KeyboardState, clockFieldFocused: boolean): boolean {
+  return state === 'ready' || (state === 'field' && clockFieldFocused)
+}
+
 /** Inputs, text areas, selects and contenteditable: keys there type text, not shortcuts. */
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) return false
   const tag = target.tagName
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
+
+/**
+ * Fields marked with this attribute (the number of a shot or save, SHOT-20) keep the clock keys
+ * live: the table types the number without losing the game clock nor the shot clock.
+ */
+export const CLOCK_KEYS_ATTRIBUTE = 'data-clock-keys'
+const CLOCK_ACTIONS: readonly ShortcutAction[] = [
+  'gameClockToggle', 'shotclockStart60Left', 'shotclockStart60Right', 'shotclockStart40', 'shotclockStop'
+]
+const DIGIT = /^\d$/
+
+/** Does a shortcut answer from this target? Everywhere outside fields; in a marked field, the clocks only. */
+export function shortcutReaches(target: EventTarget | null, action: ShortcutAction, key: string): boolean {
+  if (!isEditableTarget(target)) return true
+  return (target as HTMLElement).hasAttribute(CLOCK_KEYS_ATTRIBUTE) && CLOCK_ACTIONS.includes(action) && !DIGIT.test(key)
 }

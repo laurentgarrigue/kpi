@@ -83,6 +83,10 @@ jobs:
               - 'sources/connector/**'
               - 'sources/live/*'
               - 'sources/commun/ArchivedEndpoint.php'
+              # + limite d'envoi PHP d'api2 = celle de la médiathèque, gardée par api2-php-uploads.test.mjs (ADM-CMS-26).
+              - 'docker/config/Dockerfile.api2'
+              - 'docker/config/php-uploads.ini'
+              - 'sources/api2/src/Cms/MediaLibrary.php'
 
   # ---------------------------------------------------------------------------
   # 2. Lint ESLint des apps Nuxt (app2 / app3 / app4).
@@ -211,15 +215,23 @@ jobs:
         working-directory: sources/${{ matrix.app }}
         run: npm ci
 
-      - name: Build (nuxt build)
+      # app2/app4 sont servies en statique : `nuxt generate` (build + prérendu des coquilles HTML), comme en prod.
+      # app3 est SSR : `nuxt build`.
+      - name: Build (nuxt build / generate)
         if: steps.relevant.outputs.changed == 'true'
         working-directory: sources/${{ matrix.app }}
-        run: npm run build
+        run: npx nuxt ${{ matrix.app == 'app3' && 'build' || 'generate' }}
 
       # PWA-05 (DOC/specs/PWA_AUTO_UPDATE.md) : le worker d'app2/app4 ne s'active que sur le bandeau « Recharger ».
       - name: Service worker en prompt-to-update
         if: steps.relevant.outputs.changed == 'true' && matrix.app != 'app3'
         run: node scripts/ci/check-sw-prompt.mjs sources/${{ matrix.app }}/.output/public/sw.js
+
+      # Nuxt 4.7.0 écrivait index.html deux fois en parallèle : un résidu de window.__NUXT__.config restait après
+      # </html> et s'affichait en texte brut au chargement d'app2 en prod.
+      - name: Coquilles HTML terminées par </html>
+        if: steps.relevant.outputs.changed == 'true' && matrix.app != 'app3'
+        run: node scripts/ci/check-html-shell.mjs sources/${{ matrix.app }}/.output/public
 
   # ---------------------------------------------------------------------------
   # 3. api2 — checks statiques Symfony SANS outils tiers à installer.
@@ -263,7 +275,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 3bis. api2 — analyse statique PHPStan (Phase 2).
-  #    Level 3 sans dette (voir sources/api2/phpstan.dist.neon). Ne nécessite
+  #    Sans dette au level de sources/api2/phpstan.dist.neon. Ne nécessite
   #    AUCUNE base de données : l'extension Doctrine lit les métadonnées de
   #    mapping (attributs), pas une connexion. On réchauffe seulement le
   #    container `dev` pour que l'extension Symfony résolve les services.
@@ -1111,7 +1123,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: command -v nginx >/dev/null || (sudo apt-get update && sudo apt-get install -y nginx-light)
-      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs
+      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs
 
   ci-summary:
     needs: [changes, lint-nuxt, build-nuxt, tests-app3, tests-ci-scripts, lint-api2, phpstan-api2, smoke-api2, tests-api2, lint-legacy, lint-docker, audit-composer, audit-npm, secrets-scan, trivy-config]

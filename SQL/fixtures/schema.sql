@@ -258,7 +258,7 @@ CREATE TABLE `kp_competition_equipe_joueur` (
 
 DROP TABLE IF EXISTS `kp_match`;
 CREATE TABLE `kp_match` (
-  `Id` int(10) UNSIGNED NOT NULL,
+  `Id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,  -- comme la prod (kpi_structure.sql) : la copie de compétition insère sans Id
   `Id_journee` int(11) NOT NULL DEFAULT 0,
   `Libelle` varchar(30) DEFAULT NULL,
   `Type` char(1) NOT NULL DEFAULT 'C',
@@ -882,6 +882,8 @@ CREATE TABLE `scoring_live_state` (
   `periode` varchar(4) NOT NULL DEFAULT 'M1',
   `statut` enum('ATT','ON','END') NOT NULL DEFAULT 'ATT',
   `heure_fin` time DEFAULT NULL,
+  `sides_start` enum('A_LEFT','A_RIGHT') DEFAULT NULL,
+  `sides_overrides` varchar(255) NOT NULL DEFAULT '',
   `active_source` enum('MANUAL','HARDWARE','SCORE_ONLY','IMPORT') NOT NULL DEFAULT 'MANUAL',
   `promoted_at` datetime(3) DEFAULT NULL,
   `tick` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
@@ -904,6 +906,34 @@ CREATE TABLE `scoring_live_event` (
   `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
   PRIMARY KEY (`uid`),
   KEY `idx_scoring_event_match` (`id_match`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_live_shotclock_log`;
+CREATE TABLE `scoring_live_shotclock_log` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `periode` varchar(4) NOT NULL,
+  `remaining_ms` int(10) UNSIGNED NOT NULL,
+  `command` enum('START60','START40','STOP') NOT NULL,
+  `side` enum('L','R') DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  PRIMARY KEY (`id`),
+  KEY `idx_scoring_shotclock_log_match` (`id_match`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `scoring_live_stat`;
+CREATE TABLE `scoring_live_stat` (
+  `uid` varchar(32) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `id_match` int(10) UNSIGNED NOT NULL,
+  `kind` enum('SHOT','SAVE') NOT NULL,
+  `periode` varchar(4) DEFAULT NULL,
+  `temps` time DEFAULT NULL,
+  `team` char(1) NOT NULL DEFAULT '',
+  `id_player` varchar(25) DEFAULT NULL,
+  `numero` varchar(4) DEFAULT NULL,
+  `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3),
+  PRIMARY KEY (`uid`),
+  KEY `idx_scoring_stat_match` (`id_match`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 DROP TABLE IF EXISTS `scoring_live_clock`;
@@ -981,3 +1011,24 @@ WHERE d.role = 'RC';
 ALTER TABLE `kp_user_mandat` ADD CONSTRAINT `chk_fixture_rename_failure` CHECK (`filtre_competition` NOT LIKE '%|TSTFAIL|%');
 SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------- fin ticket RSF-03
+
+-- ---------------------------------------------------------------- pupitre TV (PAGE_TV_CONTROL_PANEL.md)
+-- Consommé par tests/Integration/AdminTvTest.php. kp_tv : SQL/kpi_structure.sql ; kp_tv_label :
+-- SQL/20260304_create_kp_tv_label.sql.
+DROP TABLE IF EXISTS `kp_tv`;
+CREATE TABLE `kp_tv` (
+  `Voie` int(11) NOT NULL,
+  `Url` varchar(1024) NOT NULL,
+  `intervalle` int(11) NOT NULL DEFAULT 10000,
+  PRIMARY KEY (`Voie`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+DROP TABLE IF EXISTS `kp_tv_label`;
+CREATE TABLE `kp_tv_label` (
+  `id`     int(11)                    NOT NULL AUTO_INCREMENT,
+  `type`   enum('channel','scenario') NOT NULL,
+  `number` int(11)                    NOT NULL,
+  `label`  varchar(100)               NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `type_number` (`type`, `number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

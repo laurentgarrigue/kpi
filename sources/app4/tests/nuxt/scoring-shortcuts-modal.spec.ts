@@ -11,7 +11,8 @@ const bindings = shortcutDefaults('fr')
 
 const openModal = async () => {
   // Capture mode listens to the keyboard from the moment `open` turns true (not from the mount).
-  const wrapper = track(await mountSuspended(ShortcutsModal, { props: { open: false, bindings } }))
+  // Shots and saves on: every action is listed (§0.19 T9).
+  const wrapper = track(await mountSuspended(ShortcutsModal, { props: { open: false, bindings, shotStats: true } }))
   await wrapper.setProps({ open: true })
   return wrapper
 }
@@ -109,5 +110,21 @@ describe('ScoringShortcutsModal — reset and close', () => {
     const wrapper = await openModal()
     bodyButton(t('common.close'))!.click()
     expect(wrapper.emitted('close')).toHaveLength(1)
+  })
+})
+
+describe('ScoringShortcutsModal — shots and saves switched off (§0.19 T9)', () => {
+  it('lists no shot or save key when they are off', async () => {
+    const wrapper = track(await mountSuspended(ShortcutsModal, { props: { open: false, bindings, shotStats: false } }))
+    await wrapper.setProps({ open: true })
+    expect(document.body.textContent).not.toContain(t('scoring.shortcuts.statShot'))
+    expect(document.body.textContent).not.toContain(t('scoring.shortcuts.statSave'))
+    expect(document.body.textContent).toContain(t('scoring.shortcuts.factGoal'))
+  })
+
+  it('lists them when they are on', async () => {
+    const wrapper = track(await mountSuspended(ShortcutsModal, { props: { open: false, bindings, shotStats: true } }))
+    await wrapper.setProps({ open: true })
+    expect(document.body.textContent).toContain(t('scoring.shortcuts.statShot'))
   })
 })

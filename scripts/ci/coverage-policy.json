@@ -1,9 +1,9 @@
 {
   "floors": {
-    "app2": 2.9,
+    "app2": 74.1,
     "app3": 91,
     "app4": 27.6,
-    "api2": 50.9
+    "api2": 69.5
   },
   "diffThresholds": {
     "app2": 80,

@@ -37,7 +37,6 @@ class AdminScoringDisplayController extends AbstractController
 
     public function __construct(
         EntityManagerInterface $entityManager,
-        private readonly ScoringProgramService $program,
     ) {
         $this->connection = $entityManager->getConnection();
     }
@@ -97,11 +96,13 @@ class AdminScoringDisplayController extends AbstractController
              VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? DAY))',
             [$token, $event, $pitch, $label, $days]
         );
+        // Read before logging: the journal insert below moves lastInsertId() to kp_journal.
+        $id = (int) $this->connection->lastInsertId();
 
         $this->logDisplayAction($event, 'Incrustation jeton créé', "pitch=" . ($pitch ?? '*') . " label={$label} jours={$days}");
 
         return new JsonResponse([
-            'id' => (int) $this->connection->lastInsertId(),
+            'id' => $id,
             'token' => $token,
             'pitch' => $pitch,
             'label' => $label,

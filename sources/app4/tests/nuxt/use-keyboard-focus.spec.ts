@@ -26,4 +26,27 @@ describe('useKeyboardFocus', () => {
     await vi.advanceTimersByTimeAsync(1100)
     expect(state.fieldFocused.value).toBe(false)
   })
+
+  it('tells when the focused field keeps the clock keys live (SHOT-20)', async () => {
+    let state!: ReturnType<typeof useKeyboardFocus>
+    const Host = defineComponent({
+      setup() { state = useKeyboardFocus(); return () => h('div') },
+    })
+    track(await mountSuspended(Host))
+
+    const plain = document.createElement('input')
+    const clock = document.createElement('input')
+    clock.setAttribute('data-clock-keys', '')
+    document.body.append(plain, clock)
+    plain.focus()
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(state.clockFieldFocused.value).toBe(false)
+
+    clock.focus()
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(state.fieldFocused.value).toBe(true)
+    expect(state.clockFieldFocused.value).toBe(true)
+    plain.remove()
+    clock.remove()
+  })
 })

@@ -8,6 +8,7 @@ use App\Service\ScoringDisplayAccessService;
 use App\Security\ScoringVoter;
 use App\Service\ScoringLiveService;
 use App\Service\ScoringProgramService;
+use App\Service\ScoringStatsService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -69,6 +70,7 @@ class ScoringController extends AbstractController
         private ScoringLiveService $live,
         private ScoringProgramService $program,
         private ScoringDisplayAccessService $displayAccess,
+        private ScoringStatsService $stats,
         /** Browser-facing Mercure subscribe URL (never the JWT secret). */
         private string $mercurePublicUrl = ''
     ) {
@@ -172,6 +174,18 @@ class ScoringController extends AbstractController
      * Journal a scoring action for the match resolved by the last assertMatchAuthorized() call.
      * No-op (silent) if no context — never breaks the main operation, like the trait itself.
      */
+    /**
+     * Join the non-empty parts of a journal line (scalars from the request body).
+     *
+     * @param list<mixed> $parts
+     */
+    private function joinNonEmpty(string $glue, array $parts): string
+    {
+        $texts = array_map(static fn (mixed $part): string => is_scalar($part) ? trim((string) $part) : '', $parts);
+
+        return implode($glue, array_filter($texts, static fn (string $text): bool => $text !== ''));
+    }
+
     private function logScoring(string $action, int $matchId, ?string $details = null): void
     {
         $ctx = $this->matchContext;
@@ -339,6 +353,98 @@ class ScoringController extends AbstractController
         $this->logScoring('Scoring événement', $matchId, $detail);
 
         return new JsonResponse(['success' => true]);
+    }
+
+    #[Route('/shots/{matchId}', name: 'shots_put', methods: ['PUT'])]
+    #[OA\Put(
+        path: '/admin/scoring/shots/{matchId}',
+        summary: 'Add, update or remove a shot statistic: shot not scored nor saved, or goalkeeper save (PAGE_SCORING §0.19, unofficial)',
+        tags: ['6. Scoring'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['action', 'uid'],
+                properties: [
+                    new OA\Property(property: 'action', type: 'string', enum: ['add', 'update', 'remove']),
+                    new OA\Property(property: 'uid', type: 'string'),
+                    new OA\Property(property: 'kind', type: 'string', enum: ['SHOT', 'SAVE']),
+                    new OA\Property(property: 'period', type: 'string', example: 'M1'),
+                    new OA\Property(property: 'tpsJeu', type: 'string', example: '06:42'),
+                    new OA\Property(property: 'team', type: 'string', enum: ['A', 'B', ''], description: "'' = possession unknown"),
+                    new OA\Property(property: 'player', type: 'string', nullable: true),
+                    new OA\Property(property: 'number', type: 'integer', nullable: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Statistic written (tick bumped, journalized)'),
+            new OA\Response(response: 400, description: 'Invalid payload or locked game')
+        ]
+    )]
+    public function putShots(int $matchId, Request $request): JsonResponse
+    {
+        if ($err = $this->assertMatchAuthorized($matchId)) return $err;
+
+        $data = json_decode($request->getContent());
+
+        $locked = $this->connection->fetchOne(
+            "SELECT COUNT(Id) FROM kp_match WHERE Id = ? AND Validation != 'O'",
+            [$matchId]
+        );
+        if ($locked != 1) {
+            return new JsonResponse(['error' => 'Game locked'], 400);
+        }
+        if ($err = $this->assertSourceAllowed($matchId, 'shot ' . ($data->action ?? ''))) return $err;
+
+        $action = (string) ($data->action ?? '');
+        try {
+            $this->live->writeStat($matchId, $action, [
+                'uid' => $data->uid ?? null,
+                'kind' => $data->kind ?? null,
+                'period' => $data->period ?? null,
+                'temps' => isset($data->tpsJeu) ? $this->normalizeTemps((string) $data->tpsJeu) : null,
+                'team' => (string) ($data->team ?? ''),
+                'player' => isset($data->player) && $data->player !== '' ? (string) $data->player : null,
+                'number' => $data->number ?? null,
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        $number = isset($data->number) ? '#' . $data->number : '';
+        $this->logScoring('Scoring tir', $matchId, $this->joinNonEmpty(' ', [
+            $action, $data->kind ?? '', $data->team ?? '', $number, $data->period ?? '', $data->tpsJeu ?? '', $action === 'add' ? '' : $data->uid,
+        ]));
+
+        return new JsonResponse(['success' => true]);
+    }
+
+    #[Route('/possession/{matchId}', name: 'possession_get', methods: ['GET'])]
+    #[OA\Get(
+        path: '/admin/scoring/possession/{matchId}',
+        summary: 'Possession rebuilt from the shot-clock commands, the sides and the goals (FEATURE_EXTENDED_STATS § 3, unofficial)',
+        tags: ['6. Scoring'],
+        responses: [new OA\Response(response: 200, description: 'Per team (ms, count, averageMs, share) and per period (flipped, goalsChecked, conflicts); published + reasons')]
+    )]
+    public function getPossession(int $matchId): JsonResponse
+    {
+        if ($err = $this->assertMatchAuthorized($matchId)) return $err;
+
+        return new JsonResponse($this->stats->possession($matchId));
+    }
+
+    #[Route('/shots/{matchId}', name: 'shots_get', methods: ['GET'])]
+    #[OA\Get(
+        path: '/admin/scoring/shots/{matchId}',
+        summary: 'Shot statistics of a match, newest first (PAGE_SCORING §0.19)',
+        tags: ['6. Scoring'],
+        responses: [new OA\Response(response: 200, description: '{ shots: [...] }')]
+    )]
+    public function getShots(int $matchId): JsonResponse
+    {
+        if ($err = $this->assertMatchAuthorized($matchId)) return $err;
+
+        return new JsonResponse(['shots' => $this->live->listStats($matchId)]);
     }
 
     #[Route('/events/{matchId}', name: 'game_events_get', methods: ['GET'])]
@@ -555,10 +661,88 @@ class ScoringController extends AbstractController
             $shown = ScoringRules::clockDisplay($initMs - $elapsedMs);
         }
 
+        // Shot-clock command typed at the console (not an automatic suspension nor a fine adjust): kept in
+        // the history the possession is rebuilt from (FEATURE_EXTENDED_STATS.md § 7). Never blocks the clock.
+        $command = (string) ($data->params->command ?? '');
+        if ($kind === 'SHOTCLOCK' && isset(ScoringLiveService::SHOTCLOCK_COMMANDS[$command], $data->params->period, $data->params->remainingMs)) {
+            try {
+                $this->live->logShotclockCommand(
+                    $matchId,
+                    (string) $data->params->period,
+                    (int) round((float) $data->params->remainingMs),
+                    $command,
+                    isset($data->params->possession) ? (string) $data->params->possession : null
+                );
+            } catch (\InvalidArgumentException) {
+                // Malformed history entry: the clock itself was written, the statistic loses one command.
+            }
+        }
+
         $target = $slot > 0 ? "{$team}{$slot}" : $team;
-        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter([$kind, $data->params->action, $target, $shown], 'strlen')));
+        // A shot clock 60 s start names the half of the team given the ball (§0.18 D7/D10).
+        $possession = $kind === 'SHOTCLOCK' && in_array($data->params->possession ?? '', ['L', 'R'], true)
+            ? 'possession ' . $data->params->possession
+            : '';
+        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter(
+            [$kind, (string) ($data->params->action ?? ''), $target, $possession, $shown],
+            static fn (string $part): bool => $part !== ''
+        )));
 
         return new JsonResponse(['success' => true]);
+    }
+
+    #[Route('/sides/{matchId}', name: 'sides_put', methods: ['PUT'])]
+    #[OA\Put(
+        path: '/admin/scoring/sides/{matchId}',
+        summary: 'Record the pitch sides: starting side of team A and periods swapped by hand (PAGE_SCORING §0.18)',
+        tags: ['6. Scoring'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['start', 'overrides'],
+                properties: [
+                    new OA\Property(property: 'start', type: 'string', enum: ['A_LEFT', 'A_RIGHT'], nullable: true),
+                    new OA\Property(property: 'overrides', type: 'array', items: new OA\Items(type: 'string', example: 'M2')),
+                    new OA\Property(property: 'period', type: 'string', example: 'M2', description: 'Period of the action, for the journal'),
+                    new OA\Property(property: 'time', type: 'string', example: '10:00', description: 'Game time shown, for the journal'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Sides recorded (tick bumped, journalized)'),
+            new OA\Response(response: 400, description: 'Unknown side or period, or locked game')
+        ]
+    )]
+    public function putSides(int $matchId, Request $request): JsonResponse
+    {
+        if ($err = $this->assertMatchAuthorized($matchId)) return $err;
+
+        $data = json_decode($request->getContent());
+        $start = isset($data->start) ? (string) $data->start : null;
+        $overrides = is_array($data->overrides ?? null) ? $data->overrides : [];
+
+        $locked = $this->connection->fetchOne(
+            "SELECT COUNT(Id) FROM kp_match WHERE Id = ? AND Validation != 'O'",
+            [$matchId]
+        );
+        if ($locked != 1) {
+            return new JsonResponse(['error' => 'Game locked'], 400);
+        }
+
+        try {
+            $tick = $this->live->setSides($matchId, $start, $overrides);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+
+        $at = $this->joinNonEmpty(' ', [$data->period ?? '', $data->time ?? '']);
+        $this->logScoring('Scoring côtés', $matchId, $this->joinNonEmpty(' — ', [
+            'départ ' . ($start ?? 'non vérifié'),
+            $overrides === [] ? 'aucune inversion' : 'inversées : ' . implode(', ', $overrides),
+            $at,
+        ]));
+
+        return new JsonResponse(['success' => true, 'tick' => $tick]);
     }
 
     #[Route('/state/{matchId}', name: 'state_get', methods: ['GET'])]

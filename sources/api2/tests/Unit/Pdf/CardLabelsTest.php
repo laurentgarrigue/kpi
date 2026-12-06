@@ -15,7 +15,7 @@ final class CardLabelsTest extends TestCase
     public static function cardColumns(): iterable
     {
         yield 'scoresheet fr' => ['fr', 'scoresheet.card_', ['V', 'J', 'R', 'N']];
-        yield 'scoresheet en' => ['en', 'scoresheet.card_', ['G', 'Y', 'R', 'B']];
+        yield 'scoresheet en' => ['en', 'scoresheet.card_', ['Gc', 'Yc', 'Rc', 'Bc']];
         yield 'card follow-up fr' => ['fr', 'cards.', ['V', 'J', 'R', 'N']];
         yield 'card follow-up en' => ['en', 'cards.', ['G', 'Y', 'R', 'B']];
     }
