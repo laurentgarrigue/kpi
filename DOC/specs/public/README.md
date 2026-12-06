@@ -21,7 +21,7 @@ Une évolution d'une page livrée commence par la mise à jour de sa spec (crit�
 | Spec | Objet | Phase | Statut |
 |---|---|---|---|
 | [SITE_PLATFORM.md](SITE_PLATFORM.md) | Socle technique : app3 SSR, `kpi-layer`, environnements, domaines beta, non-indexation, santé, déploiement | 1 | ✅ Validée (retours du 08/10/2026 intégrés) — 🚀 Livrée (beta) |
-| [SITE_LAYOUT.md](SITE_LAYOUT.md) | Template général : en-tête, bandeau beta, contenu, pied de page, thème, accessibilité, SEO par défaut | 1 | ✅ Validée (retours du 08/10/2026 intégrés) — 🚀 Livrée (beta) |
+| [SITE_LAYOUT.md](SITE_LAYOUT.md) | Template général : en-tête, contenu, pied de page, thème, accessibilité, SEO par défaut | 1 | ✅ Validée (retours du 08/10/2026 intégrés) — 🚀 Livrée (beta) |
 | [SITE_NAVIGATION.md](SITE_NAVIGATION.md) | Menus et sous-menus, repli vers le legacy, navigation mobile, langue | 1 | ✅ Validée (retours du 08/10/2026 intégrés) — 🚀 Livrée (beta) |
 | [PAGE_HOME.md](PAGE_HOME.md) | Page d'accueil (version phase 1, évolutions phase 4a) | 1 | ✅ Validée (retours du 08/10/2026 intégrés) — 🚀 Livrée (beta) |
 | [API_PUBLIC_RESULTS.md](API_PUBLIC_RESULTS.md) | api2 : endpoints publics des résultats, refactorisation sans régression pour app2 | 2 | ✅ Validée — 🚀 Livrée (beta) |

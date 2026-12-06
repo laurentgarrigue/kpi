@@ -2,6 +2,7 @@
 import type { Gameday, GamedayFormData, GamedayBulkCalendarData } from '~/types/gamedays'
 import type { PaginatedResponse } from '~/types'
 import { canShowSchemaView, gamedaysViewQuery, parseGamedaysView, type GamedaysView } from '~/utils/gamedaysView'
+import { officialsSummary, registrationManagersLabel } from '~/utils/gamedayOfficials'
 
 definePageMeta({
   layout: 'admin',
@@ -632,16 +633,6 @@ const sortOptions = computed(() => [
   { value: 'level', label: t('gamedays.sort.level') },
 ])
 
-// ─── Officials summary ───
-const getOfficialsSummary = (g: Gameday): string => {
-  const parts: string[] = []
-  if (g.responsableInsc) parts.push(`RC: ${g.responsableInsc}`)
-  if (g.responsableR1) parts.push(`R1: ${g.responsableR1}`)
-  if (g.delegue) parts.push(`Del: ${g.delegue}`)
-  if (g.chefArbitre) parts.push(`Ref: ${g.chefArbitre}`)
-  return parts.length > 0 ? parts.join(', ') : '-'
-}
-
 // ─── Officials Modal (Feature 2) : bloc Désignations de la journée ───
 const openOfficialsModal = (g: Gameday) => {
   officialsGameday.value = g
@@ -1132,10 +1123,10 @@ const instancesPrintOpen = ref(false)
               <td v-if="showOfficials" class="px-2 py-2 text-sm text-header-900 dark:text-header-50 max-w-48" @click.stop>
                 <button
                   class="text-left hover:text-primary-600 dark:hover:text-primary-300 truncate max-w-full"
-                  :title="getOfficialsSummary(g)"
+                  :title="officialsSummary(g)"
                   @click="openOfficialsModal(g)"
                 >
-                  {{ getOfficialsSummary(g) }}
+                  {{ officialsSummary(g) }}
                 </button>
               </td>
               <!-- Delete -->
@@ -1208,8 +1199,8 @@ const instancesPrintOpen = ref(false)
             <span>{{ g.type === 'C' ? t('gamedays.field.type_c') : t('gamedays.field.type_e') }}</span>
             <span v-if="g.matchCount > 0">{{ g.matchCount }} {{ t('gamedays.field.matches').toLowerCase() }}</span>
           </div>
-          <button v-if="g.responsableInsc" class="text-sm text-header-900 dark:text-header-50 hover:text-primary-600 dark:hover:text-primary-300" @click.stop="openOfficialsModal(g)">
-            RC: {{ g.responsableInsc }}
+          <button v-if="registrationManagersLabel(g)" class="text-sm text-header-900 dark:text-header-50 hover:text-primary-600 dark:hover:text-primary-300" @click.stop="openOfficialsModal(g)">
+            RC: {{ registrationManagersLabel(g) }}
           </button>
         </div>
 
@@ -1573,7 +1564,7 @@ const instancesPrintOpen = ref(false)
           :label="`${officialsGameday.codeCompetition} - ${officialsGameday.phase}`"
           @changed="loadGamedays"
         />
-        <p v-else class="text-sm">{{ getOfficialsSummary(officialsGameday) || '—' }}</p>
+        <p v-else class="text-sm">{{ officialsSummary(officialsGameday) || '—' }}</p>
 
         <!-- Actions -->
         <div class="flex justify-between pt-4 border-t">

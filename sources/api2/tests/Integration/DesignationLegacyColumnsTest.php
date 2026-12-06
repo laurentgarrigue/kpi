@@ -86,6 +86,20 @@ final class DesignationLegacyColumnsTest extends ApiTestCase
         self::assertNull($this->gamedayColumn(9803, 'Delegue'));
     }
 
+    public function testGdyOff01TheGamedaysListGivesEveryRcOfTheCompetitionNotOnlyTheCopiedOne(): void
+    {
+        $this->designate(['role' => 'RC', 'scopeType' => 'COMPETITION', 'scopeId' => 'NDES', 'matric' => 9812, 'order' => 2]);
+        $this->designate(['role' => 'RC', 'scopeType' => 'COMPETITION', 'scopeId' => 'NDES', 'matric' => 9811, 'order' => 1]);
+        $this->connection->executeStatement("UPDATE kp_journee SET Responsable_insc = 'SAISI Main' WHERE Id = 9803");
+
+        $items = array_column($this->requestAs('TADMIN', 'GET', '/admin/gamedays?season=2998&competitions=NDES,REGDES&limit=0')['items'], null, 'id');
+
+        self::assertSame('DESIGNE Délégué (9811)', $items[9801]['responsableInsc'], 'colonne legacy : le premier RC seulement');
+        self::assertSame(['DESIGNE Délégué (9811)', 'DESIGNE Arbitre (9812)'], $items[9801]['responsablesInsc']);
+        self::assertSame(['DESIGNE Délégué (9811)', 'DESIGNE Arbitre (9812)'], $items[9802]['responsablesInsc']);
+        self::assertSame(['SAISI Main'], $items[9803]['responsablesInsc'], 'sans Désignation RC : la valeur saisie');
+    }
+
     /**
      * @param array<string, mixed> $body
      *

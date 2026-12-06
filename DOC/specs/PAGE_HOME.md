@@ -171,10 +171,11 @@ Ces pages ne peuvent travailler qu'avec une seule compétition à la fois :
 │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐              │
 │  │ 📄 Documents │ │ ⚽ Matchs    │ │ 📈 Stats     │              │
 │  └──────────────┘ └──────────────┘ └──────────────┘              │
-│                                                                 │
-│  ⚠️ Version Beta                                                │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+L'avertissement « Version Beta » sous les tuiles (et celui de la page de connexion) est retiré depuis la bascule de
+`www` (06/12/2026) : admin2 est l'interface d'administration officielle.
 
 ### 4.2 Vue Mobile (1 colonne)
 

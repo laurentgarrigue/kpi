@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import IndexPage from '~/pages/index.vue'
-import type { EventFixture, GroupFixture, HomeFixtures } from '~/utils/fixtures'
+import type { CompetitionFixture, EventFixture, GroupFixture, HomeFixtures } from '~/utils/fixtures'
 import type { HomeBlock } from '~/utils/home'
 import { api2Fixture } from '../fixtures/api2'
 
@@ -14,6 +14,9 @@ const event = (id: number, start: string, end: string = start, logo: string | nu
 const group = (code: string, start: string, end: string = start): GroupFixture => ({
   kind: 'group', season: '2026', code, libelle: `Groupe ${code}`, libelle_en: `Group ${code}`,
   place: 'Lacville', department: '33', logo: null, start, end,
+})
+const meeting = (code: string, start: string, end: string = start): CompetitionFixture => ({
+  kind: 'competition', season: '2027', code, libelle: `Formation ${code}`, place: 'Lille', department: '59', logo: null, start, end,
 })
 
 // api2 `GET /fixtures/site`: already split on its « today » (15 June 2026), sorted and capped (API_PUBLIC_TRANSVERSE.md § 3.7).
@@ -80,6 +83,20 @@ describe('home page (PAGE_HOME.md § 2 bis)', () => {
     expect(after.find('a').text()).toContain('Groupe N1H')
     expect(after.find('a').text()).toContain('Lacville (33)')
     expect(after.find('a').text()).toMatch(/20\s?–\s?21 juin/)
+  })
+
+  it('HOME-09b: an ongoing « Divers » competition is titled by itself and leads to its Infos page, with no live link', async () => {
+    const wrapper = await mountHome(async () => ({ ...fixtures, upcoming: [meeting('FORM', '2026-06-14', '2026-06-16'), meeting('PLEN', '2026-07-04')] }))
+    const next = wrapper.find('[data-testid="home-next"]')
+    expect(next.find('h2').text()).toBe('Formation FORM')
+    expect(next.find('[data-testid="live-cta"]').exists()).toBe(false)
+    expect(next.find('[data-testid="home-next-ics"]').exists()).toBe(false)
+    const link = next.find('[data-testid="home-next-link"]')
+    expect(link.attributes('href')).toBe('/competitions/2027/FORM/info')
+    expect(link.text()).toBe('Voir les infos')
+    const after = wrapper.find('[data-testid="upcoming-fixtures"]')
+    expect(cardLinks(after)).toEqual(['/competitions/2027/PLEN/info'])
+    expect(after.find('a').text()).toContain('Lille (59)')
   })
 
   it('HOME-03: shows the finished fixtures of api2, most recent first', async () => {

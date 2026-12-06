@@ -5,6 +5,7 @@ namespace App\Tests\Unit\PublicSite;
 use App\PublicSite\Dto\CalendarEntry;
 use App\PublicSite\Dto\ClubSheet;
 use App\PublicSite\Dto\ClubSummary;
+use App\PublicSite\Dto\CompetitionFixture;
 use App\PublicSite\Dto\EventFixture;
 use App\PublicSite\Dto\GroupFixture;
 use App\PublicSite\Dto\Honour;
@@ -86,6 +87,13 @@ final class PublicSiteDtoFieldsTest extends TestCase
         self::assertSame(
             ['kind', 'season', 'code', 'libelle', 'libelle_en', 'place', 'department', 'logo', 'start', 'end'],
             array_keys($group->jsonSerialize()),
+        );
+
+        $competition = new CompetitionFixture('2026', 'FORM', 'Formation', 'Lille', '59', null, '2027-01-16', '2027-01-17');
+        self::assertSame(
+            ['kind' => 'competition', 'season' => '2026', 'code' => 'FORM', 'libelle' => 'Formation', 'place' => 'Lille',
+                'department' => '59', 'logo' => null, 'start' => '2027-01-16', 'end' => '2027-01-17'],
+            $competition->jsonSerialize(),
         );
     }
 }

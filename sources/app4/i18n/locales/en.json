@@ -127,8 +127,6 @@
     "error_invalid_credentials": "Invalid username or password",
     "error_profile_restricted": "Access restricted to profile 1 during beta phase",
     "error_generic": "Login error. Please try again.",
-    "beta_title": "Beta Version",
-    "beta_message": "Please report any difficulties to the developer.",
     "forgot_password": "Forgot password?",
     "request_access": "Request access",
     "or": "or",
@@ -174,9 +172,7 @@
     "manage_games": "Manage games",
     "manage_matches": "Manage games",
     "view_statistics": "View statistics",
-    "system_operations": "System operations",
-    "beta_notice_title": "Beta Version",
-    "beta_notice_message": "This new administration interface is under development. Thanks for reporting any issue to"
+    "system_operations": "System operations"
   },
   "events": {
     "title": "Event Management",

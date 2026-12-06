@@ -178,6 +178,19 @@ Le mode Association événements a été **déplacé** sur une page dédiée : v
 └──────────────────────────────────┘
 ```
 
+### 3.3 bis Colonne « Officiels »
+
+Résumé cliquable (ouvre la fenêtre « Officiels ») : `RC: …, R1: …, Del: …, Ref: …`. Une compétition peut avoir
+**plusieurs RC** ([FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md), rôle `RC`) alors que la colonne legacy
+`Responsable_insc` n'en recopie que le premier : la liste renvoie donc `responsablesInsc`, les libellés « NOM Prénom
+(licence) » de **tous** les RC effectifs de la journée (D9 : compétition, sinon niveau national), dans l'ordre de
+Désignation ; sans Désignation RC, la valeur saisie dans `Responsable_insc` (ou une liste vide).
+
+| ID | Critère d'acceptation |
+|----|----|
+| GDY-OFF-01 | Une journée dont la compétition a deux RC désignés les renvoie tous deux dans `responsablesInsc`, dans l'ordre de Désignation ; une journée sans Désignation RC renvoie `[Responsable_insc]` s'il est renseigné, sinon `[]`. |
+| GDY-OFF-02 | La colonne affiche tous les RC séparés par « / » (`RC: A / B, R1: …`), sur desktop comme sur mobile. |
+
 ### 3.4 Colonnes conditionnelles (Type CP)
 
 Les colonnes **Niveau**, **Tour** et **Équipes** ne sont affichées que lorsqu'une compétition **unique** de type `Code_typeclt = 'CP'` (système de jeu à phases) est sélectionnée. Sinon, ces colonnes sont masquées.
@@ -554,6 +567,7 @@ L'action d'association des journées à un événement n'est plus accessible dep
       "planEau": "",
       "departement": "91",
       "responsableInsc": "Michel PREVOST",
+      "responsablesInsc": ["PREVOST Michel (12345)"],
       "responsableR1": "",
       "organisateur": "Organisation: Michel PREVOST",
       "delegue": "",

@@ -107,10 +107,14 @@ d'api2). `Fixture` est l'un de :
 - `{ kind: "group", season, code, libelle, libelle_en, place, department, logo, start, end }` : journées publiées
   (hors pauses) de compétitions publiées **rattachées à aucun événement retenu pour le scope**, fusionnées par
   saison, groupe (`kp_groupe`, obligatoire), dates et lieu ; `logo` = `logo/{LogoLink}` d'une compétition du
-  groupe au logo actif, sinon `null`. En scope `app`, groupes des sections publiques seulement (hors « Divers »,
-  comme `/groups/{season}`).
+  groupe au logo actif, sinon `null`. Groupes des sections publiques seulement (hors « Divers », comme
+  `/groups/{season}`), quel que soit le scope ;
+- `{ kind: "competition", season, code, libelle, place, department, logo, start, end }` (scope `site` seulement) :
+  les mêmes journées pour les compétitions de la section « Divers » (100 : stages, formations, plénières), qui sont
+  des rendez-vous sans match à afficher. Fusion par saison, **compétition**, dates et lieu ; `libelle` = titre
+  affiché de la compétition (`display_title`) ; `logo` = `logo/{LogoLink}` si le logo est actif, sinon `null`.
 
-`upcoming` : fin ≥ `today`, début croissant (à égalité : événement d'abord) ; `recent` : fin < `today`, fin
+`upcoming` : fin ≥ `today`, début croissant (à égalité : événement d'abord, puis groupes, puis compétitions) ; `recent` : fin < `today`, fin
 décroissante ; **9 au plus** chacune. Un rendez-vous sans fin prend son début pour fin. `scope` inconnu → 404.
 `Cache-Control: public`, 300 s.
 
