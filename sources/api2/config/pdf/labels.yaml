@@ -142,11 +142,11 @@ scoresheet.period: { fr: 'Période', en: 'Period' }
 scoresheet.overtime_short: { fr: 'PRL', en: 'OVT' }
 scoresheet.time: { fr: 'Temps', en: 'Time' }
 scoresheet.goal: { fr: 'But', en: 'Goal' }
-scoresheet.card_green: { fr: 'V', en: 'G' }
-scoresheet.card_yellow: { fr: 'J', en: 'Y' }
-scoresheet.card_red: { fr: 'R', en: 'R' }
+scoresheet.card_green: { fr: 'V', en: 'Gc' }
+scoresheet.card_yellow: { fr: 'J', en: 'Yc' }
+scoresheet.card_red: { fr: 'R', en: 'Rc' }
 scoresheet.card_reason: { fr: 'Motif carton', en: 'Offence' }
-scoresheet.card_black: { fr: 'N', en: 'B' }
+scoresheet.card_black: { fr: 'N', en: 'Bc' }
 scoresheet.half_time: { fr: 'mi-temps', en: 'half time' }
 scoresheet.provisional: { fr: 'Provisoire', en: 'Provisional' }
 scoresheet.final: { fr: 'Final', en: 'Final' }
