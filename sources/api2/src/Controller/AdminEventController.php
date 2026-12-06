@@ -281,7 +281,7 @@ class AdminEventController extends AbstractController
         $this->logActionForEvent('Modif Evenement', null, "Id $id: $libelle");
 
         if ($natureGiven && $this->updateNature($id, $nature)) {
-            $this->logActionForEvent('Nature Evenement', $id, $nature?->value ?? 'non confirmée');
+            $this->logActionForEvent('Nature Evenement', $id, $nature === null ? 'non confirmée' : $nature->value);
         }
 
         return $this->json([

@@ -13,12 +13,12 @@ use Doctrine\DBAL\Connection;
 final class EventNatureTest extends ApiTestCase
 {
     private const SEASON = '2996';
-    private const INTERNATIONAL = 9961;
-    private const FINALS = 9962;
-    private const CUP_FINAL = 9963;
-    private const NATIONAL_DAYS = 9964;
-    private const REGIONAL = 9965;
-    private const EMPTY = 9966;
+    private const INTERNATIONAL = 99961;
+    private const FINALS = 99962;
+    private const CUP_FINAL = 99963;
+    private const NATIONAL_DAYS = 99964;
+    private const REGIONAL = 99965;
+    private const EMPTY = 99966;
 
     public function testNat01TheCatalogueIsServedInPriorityOrder(): void
     {
@@ -102,7 +102,7 @@ final class EventNatureTest extends ApiTestCase
             self::REGIONAL => ['REGX'],
             self::EMPTY => [],
         ];
-        $gamedayId = 99610;
+        $gamedayId = 999610;
         foreach ($gamedays as $eventId => $codes) {
             $db->executeStatement(
                 "INSERT INTO kp_evenement (Id, Libelle, Lieu, Date_debut, Date_fin, Publication, logo, app) VALUES (?, ?, 'Testville', '2996-05-01', '2996-05-02', 'N', NULL, 'N')",
