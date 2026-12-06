@@ -318,6 +318,8 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     public function testApi08SearchIsRateLimitedPerPublicIp(): void
     {
+        // Frozen clock: the 31 requests stay in one window of the fixed-window throttle, even across a minute change.
+        self::mockTime('2026-12-01 10:00:00');
         /** @var CacheItemPoolInterface $cache */
         $cache = static::getContainer()->get('cache.app');
         $cache->clear();
