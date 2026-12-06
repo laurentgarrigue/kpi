@@ -20,6 +20,8 @@ export interface Gameday {
   /** Club organisateur identifié comme dans le classement national des clubs (code, sinon libellé). */
   clubOrganisateur: { code: string, label: string }
   responsableInsc: string | null
+  /** Tous les RC effectifs de la journée (PAGE_JOURNEES_PHASES.md § 3.3 bis) ; `responsableInsc` n'a que le premier. */
+  responsablesInsc: string[]
   responsableR1: string | null
   delegue: string | null
   chefArbitre: string | null
