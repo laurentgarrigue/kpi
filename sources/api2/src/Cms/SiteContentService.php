@@ -41,7 +41,9 @@ final class SiteContentService
         // Entrées publiées d'un niveau, avec leurs sous-entrées publiées (jusqu'à CmsRules::MENU_MAX_DEPTH niveaux).
         $build = function (int $parent) use (&$build, $byParent, $tree, $now, $language): array {
             return array_values(array_filter(array_map(
-                fn (array $item): ?MenuEntry => $this->menuEntry($item, $build((int) $item['id']), $tree, $now, $language),
+                fn (array $item): ?MenuEntry => (int) ($item['published'] ?? 1) === 1
+                    ? $this->menuEntry($item, $build((int) $item['id']), $tree, $now, $language)
+                    : null,
                 $byParent[$parent] ?? [],
             )));
         };
@@ -63,6 +65,7 @@ final class SiteContentService
                 'featured' => $this->articlesBlock('featured', $this->news->byIds(array_map('intval', $config['articles'] ?? []), $language)),
                 'latest_news' => $this->articlesBlock('latest_news', $this->news->latest((int) ($config['count'] ?? self::DEFAULT_LATEST_NEWS), $language)),
                 'partners' => $this->partners($config, $language),
+                'photo_of_day' => $this->photoOfDay($config, $language),
                 default => null,
             };
             if ($block !== null) {
@@ -163,6 +166,9 @@ final class SiteContentService
      */
     private function menuEntry(array $item, array $children, PageTree $tree, string $now, string $language): ?MenuEntry
     {
+        if ((int) ($item['published'] ?? 1) !== 1) {
+            return null; // masque l'entrée et tout son sous-menu
+        }
         $label = CmsRules::localized($item, 'label', $language);
         $ref = (string) $item['target_ref'];
         $path = match ((string) $item['target_kind']) {
@@ -218,6 +224,31 @@ final class SiteContentService
         ], $partners);
 
         return $items === [] ? null : new HomeBlock('partners', ['partners' => $items]);
+    }
+
+    /**
+     * Une image des albums activés, tirée au hasard une fois par jour (heure de Paris) : la même toute la journée,
+     * cohérente avec le cache de l'accueil (CNT-10). Pas de bloc sans album ou sans image.
+     *
+     * @param array<string, mixed> $config
+     */
+    private function photoOfDay(array $config, string $language): ?HomeBlock
+    {
+        $albums = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
+        $count = $this->media->countImagesOfAlbums($albums);
+        if ($count === 0) {
+            return null;
+        }
+        $photo = $this->media->imageOfAlbumsAt($albums, crc32(substr($this->now(), 0, 10)) % $count);
+        $album = $photo === null ? null : $this->media->findAlbum((int) $photo['album_id']);
+        if ($photo === null || $album === null) {
+            return null;
+        }
+
+        return new HomeBlock('photo_of_day', [
+            'photo' => MediaView::fromRow($photo, $language),
+            'album' => CmsRules::localized($album, 'title', $language),
+        ]);
     }
 
     private function now(): string

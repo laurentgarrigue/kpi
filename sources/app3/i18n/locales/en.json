@@ -43,8 +43,6 @@
     "follow": "Follow",
     "facebook": "Official Facebook page",
     "liveApp": "Follow an event live",
-    "partner": "Partner",
-    "kipSportAlt": "KIP Sport",
     "links": "Links",
     "legacySite": "Current website",
     "admin": "Administration",
@@ -58,6 +56,7 @@
     "fixturesUnavailable": "Fixtures are temporarily unavailable.",
     "allNews": "All news",
     "partners": "Partners",
+    "photoOfDay": "Photo of the day",
     "when": {
       "now": "Happening now",
       "tomorrow": "Tomorrow",
@@ -128,6 +127,7 @@
     "partOfEvent": "{scope} is part of the event",
     "seeEvent": "See the event",
     "alsoInEvents": "Also in:",
+    "eventLinkTitle": "Event: {event}",
     "events": "Played during:",
     "competitions": "Competitions",
     "allCompetitions": "All",
@@ -404,7 +404,7 @@
       "green": "Green cards",
       "yellow": "Yellow cards",
       "red": "Red cards",
-      "redFinal": "Definitive red cards"
+      "black": "Black cards"
     },
     "roster": "Roster",
     "rosterCaption": "Roster of {team} — {competition} {season}",
@@ -417,6 +417,7 @@
     "pageDescription": "Honours and roster of the canoe polo team {team}.",
     "clubLine": "Team of {club}",
     "honoursSince": "Honours since {season}",
+    "bestRank": { "label": "Best ranking" },
     "tally": {
       "1": {
         "label": "titles",

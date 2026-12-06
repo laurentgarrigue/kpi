@@ -5,8 +5,8 @@ namespace App\Cms;
 /** Menu « Le kayak-polo », blocs d'accueil et redirections, réservés aux profils 1–2 (PAGE_CMS.md § 5). */
 final class SiteEditor
 {
-    private const MENU_TARGETS = ['page', 'article', 'url'];
-    private const HOME_KINDS = ['alert', 'featured', 'latest_news', 'partners'];
+    private const GROUP_TARGET = 'group';
+    private const MENU_TARGETS = ['page', 'article', 'url', 'group'];
     private const ALERT_LEVELS = ['info', 'important'];
     private const MAX_FEATURED = 3;
     private const MAX_LATEST = 12;
@@ -76,13 +76,31 @@ final class SiteEditor
     /** @return list<array<string, mixed>> */
     public function homeBlocks(): array
     {
-        return array_map(static fn (array $row): array => [
+        return array_map(fn (array $row): array => [
             'id' => (int) $row['id'],
             'kind' => $row['kind'],
             'position' => (int) $row['position'],
             'enabled' => (int) $row['enabled'] === 1,
-            'config' => json_decode((string) $row['config'], true) ?: new \stdClass(),
+            'config' => $this->editedHomeConfig((string) $row['kind'], json_decode((string) $row['config'], true) ?: []),
         ], $this->site->homeBlocks());
+    }
+
+    /**
+     * Configuration d'un bloc telle qu'app4 l'édite : chaque partenaire porte la vignette de son logo (ADM-CMS-20),
+     * en lecture seule (homeConfig ne la garde pas).
+     *
+     * @param array<string, mixed> $config
+     */
+    private function editedHomeConfig(string $kind, array $config): array|\stdClass
+    {
+        if ($kind === 'partners' && is_array($config['partners'] ?? null)) {
+            $logos = $this->media->findByIds(array_map(static fn (array $partner): int => (int) ($partner['media_id'] ?? 0), $config['partners']));
+            $config['partners'] = array_map(static fn (array $partner): array => $partner + [
+                'logo' => isset($logos[(int) ($partner['media_id'] ?? 0)]) ? MediaLibrary::summary($logos[(int) $partner['media_id']])['thumbnail'] : null,
+            ], $config['partners']);
+        }
+
+        return $config === [] ? new \stdClass() : $config;
     }
 
     /** @param mixed $input liste `{ id, enabled, config }` dans l'ordre voulu */
@@ -153,16 +171,18 @@ final class SiteEditor
             'label_en' => $row['label_en'],
             'target_kind' => $row['target_kind'],
             'target_ref' => $row['target_ref'],
+            'published' => (int) ($row['published'] ?? 1) === 1,
         ];
     }
 
-    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string} */
+    /** @return array{label_fr: string, label_en: string, target_kind: string, target_ref: string, published: bool} */
     private function menuEntry(mixed $item, string $field, ValidationErrors $errors): array
     {
         $item = is_array($item) ? $item : [];
         $label = $errors->maxLength("$field.label_fr", (string) ($item['label_fr'] ?? ''), 150);
         $kind = (string) ($item['target_kind'] ?? '');
-        $ref = trim((string) ($item['target_ref'] ?? ''));
+        // « group » : simple libellé qui déroule son sous-menu, sans destination.
+        $ref = $kind === self::GROUP_TARGET ? '' : trim((string) ($item['target_ref'] ?? ''));
         if ($label === '') {
             $errors->add("$field.label_fr", 'required');
         }
@@ -170,6 +190,7 @@ final class SiteEditor
             'page' => ctype_digit($ref) && $this->pages->find((int) $ref) !== null,
             'article' => ctype_digit($ref) && $this->articles->find((int) $ref) !== null,
             'url' => self::isHttpUrl($ref) || self::isPath($ref),
+            self::GROUP_TARGET => true,
             default => false,
         };
         if (!in_array($kind, self::MENU_TARGETS, true) || !$validTarget) {
@@ -181,6 +202,7 @@ final class SiteEditor
             'label_en' => $errors->maxLength("$field.label_en", (string) ($item['label_en'] ?? ''), 150),
             'target_kind' => $kind,
             'target_ref' => $ref,
+            'published' => (bool) ($item['published'] ?? true),
         ];
     }
 
@@ -196,6 +218,7 @@ final class SiteEditor
             'featured' => $this->featuredConfig($config, $field, $errors),
             'latest_news' => ['count' => max(1, min(self::MAX_LATEST, (int) ($config['count'] ?? 3)))],
             'partners' => $this->partnersConfig($config, $field, $errors),
+            'photo_of_day' => $this->photoOfDayConfig($config, $field, $errors),
             default => [],
         };
     }
@@ -246,7 +269,7 @@ final class SiteEditor
         foreach (is_array($config['partners'] ?? null) ? $config['partners'] : [] as $index => $partner) {
             $name = trim((string) ($partner['name'] ?? ''));
             $url = trim((string) ($partner['url'] ?? ''));
-            $mediaId = isset($partner['media_id']) && $partner['media_id'] !== null && $partner['media_id'] !== '' ? (int) $partner['media_id'] : null;
+            $mediaId = isset($partner['media_id']) && $partner['media_id'] !== '' ? (int) $partner['media_id'] : null;
             if ($name === '') {
                 $errors->add("$field.partners.$index.name", 'required');
             }
@@ -260,6 +283,19 @@ final class SiteEditor
         }
 
         return ['partners' => $partners];
+    }
+
+    /** @param array<string, mixed> $config albums dont la photo du jour est tirée (ADM-CMS-21) */
+    private function photoOfDayConfig(array $config, string $field, ValidationErrors $errors): array
+    {
+        $ids = array_values(array_unique(array_map('intval', is_array($config['albums'] ?? null) ? $config['albums'] : [])));
+        foreach ($ids as $id) {
+            if ($this->media->findAlbum($id) === null) {
+                $errors->add("$field.albums", 'invalid');
+            }
+        }
+
+        return ['albums' => $ids];
     }
 
     private static function isPath(string $value): bool

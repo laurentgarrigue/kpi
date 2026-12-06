@@ -43,8 +43,6 @@
     "follow": "Suivre",
     "facebook": "Page Facebook officielle",
     "liveApp": "Suivre un événement en direct",
-    "partner": "Partenaire",
-    "kipSportAlt": "KIP Sport",
     "links": "Liens",
     "legacySite": "Site actuel",
     "admin": "Administration",
@@ -58,6 +56,7 @@
     "fixturesUnavailable": "Les rendez-vous sont momentanément indisponibles.",
     "allNews": "Toutes les actualités",
     "partners": "Partenaires",
+    "photoOfDay": "Photo du jour",
     "when": {
       "now": "En ce moment",
       "tomorrow": "Demain",
@@ -128,6 +127,7 @@
     "partOfEvent": "{scope} fait partie de l'événement",
     "seeEvent": "Voir l'événement",
     "alsoInEvents": "Également dans :",
+    "eventLinkTitle": "Événement : {event}",
     "events": "Joué pendant :",
     "competitions": "Compétitions",
     "allCompetitions": "Toutes",
@@ -404,7 +404,7 @@
       "green": "Cartons verts",
       "yellow": "Cartons jaunes",
       "red": "Cartons rouges",
-      "redFinal": "Rouges définitifs"
+      "black": "Cartons noirs"
     },
     "roster": "Composition",
     "rosterCaption": "Composition de {team} — {competition} {season}",
@@ -417,6 +417,7 @@
     "pageDescription": "Palmarès et composition de l'équipe de kayak-polo {team}.",
     "clubLine": "Équipe du {club}",
     "honoursSince": "Palmarès depuis {season}",
+    "bestRank": { "label": "Meilleur classement" },
     "tally": {
       "1": {
         "label": "titres",

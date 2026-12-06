@@ -5,13 +5,17 @@ import type { ChecklistCompetition } from '~/types'
  * AdminCompetitionSectionPicker — choix de compétitions d'une saison : une liste « section » à part, puis une liste
  * déroulante de compétitions à cocher (AdminCompetitionChecklist, celle du formulaire de mandat). Même source que le
  * filtre des mandats. Aucune compétition choisie = toutes (de la section choisie, s'il y en a une).
+ * `allowedCodes` (facultatif) restreint les sections et les compétitions proposées, par exemple au contexte de travail.
  */
-const props = defineProps<{ modelValue: string[], season: string, storageKey?: string }>()
+const props = defineProps<{ modelValue: string[], season: string, storageKey?: string, allowedCodes?: string[] }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const api = useApi()
 
-const competitions = ref<ChecklistCompetition[]>([])
+const seasonCompetitions = ref<ChecklistCompetition[]>([])
+const competitions = computed(() => (props.allowedCodes
+  ? seasonCompetitions.value.filter(c => props.allowedCodes!.includes(c.code))
+  : seasonCompetitions.value))
 const loading = ref(false)
 /** Section mémorisée dans le navigateur quand `storageKey` est fourni (les compétitions cochées le sont par la page). */
 const loadSection = (): number | '' => {
@@ -28,19 +32,30 @@ const sections = computed(() => [...new Map(competitions.value.map(c => [c.secti
 const inSection = computed(() => competitions.value.filter(c => section.value === '' || c.section === section.value))
 const summary = computed(() => (props.modelValue.length === 0 ? t('competition_picker.all') : t('competition_picker.count', { n: props.modelValue.length })))
 
+/** Libellé traduit de la section, celui de la page Compétitions ; l'API n'envoie qu'un code (« Competitions_Internationales »). */
+const sectionName = (group: { section: number, sectionLabel: string }) => {
+  const key = `groups.sections.${group.section}`
+  return te(key) ? t(key) : group.sectionLabel
+}
+
 const load = async () => {
   if (!props.season) return
   loading.value = true
   try {
     const data = await api.get<{ groups: { section: number, sectionLabel: string, competitions: { code: string, libelle: string }[] }[] }>('/admin/filters/competitions', { seasons: props.season })
-    competitions.value = (data.groups ?? []).flatMap(group => group.competitions.map(c => ({ ...c, section: group.section, sectionLabel: group.sectionLabel })))
-    if (section.value !== '' && !sections.value.some(([id]) => id === section.value)) section.value = ''
-    const valid = new Set(competitions.value.map(c => c.code))
-    if (props.modelValue.some(code => !valid.has(code))) {
-      emit('update:modelValue', props.modelValue.filter(code => valid.has(code)))
-    }
+    seasonCompetitions.value = (data.groups ?? []).flatMap(group => group.competitions.map(c => ({ ...c, section: group.section, sectionLabel: sectionName(group) })))
+    dropUnavailable()
   } finally {
     loading.value = false
+  }
+}
+
+/** Retire la section et les compétitions cochées qui ne sont plus proposées (autre saison, autre contexte). */
+const dropUnavailable = () => {
+  if (section.value !== '' && !sections.value.some(([id]) => id === section.value)) section.value = ''
+  const valid = new Set(competitions.value.map(c => c.code))
+  if (props.modelValue.some(code => !valid.has(code))) {
+    emit('update:modelValue', props.modelValue.filter(code => valid.has(code)))
   }
 }
 
@@ -54,6 +69,9 @@ const onSection = () => {
 const selectShown = () => emit('update:modelValue', [...new Set([...props.modelValue, ...(checklist.value?.shown ?? [])])])
 
 watch(() => props.season, load, { immediate: true })
+watch(() => props.allowedCodes?.join(','), () => {
+  if (!loading.value) dropUnavailable()
+})
 </script>
 
 <template>

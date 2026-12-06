@@ -66,10 +66,13 @@ Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
 [MENU_REORGANIZATION.md](specs/MENU_REORGANIZATION.md), [DARK_MODE.md](specs/DARK_MODE.md),
 [PWA_AUTO_UPDATE.md](specs/PWA_AUTO_UPDATE.md), [TUTORIEL_ADMIN2.md](specs/TUTORIEL_ADMIN2.md),
 [PDF_GOTENBERG.md](specs/PDF_GOTENBERG.md) (génération PDF modernisée, api2 + Gotenberg).
+App2 (application bord de terrain) : [APP2_RATING.md](specs/APP2_RATING.md) (note de l'application, page « À propos »).
 État PDF des valeurs des catalogues de règles métier (profil 1, validation bureau CNA) :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :
 [PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon).
+Carton noir et carton rouge simple (règlement 2027) sur toutes les surfaces non legacy :
+[FEATURE_CARTON_NOIR.md](specs/FEATURE_CARTON_NOIR.md).
 Statistiques de jeu étendues (possession, tirs, arrêts), calculées après le match à partir de la console Scoring :
 [FEATURE_EXTENDED_STATS.md](specs/FEATURE_EXTENDED_STATS.md).
 
@@ -90,6 +93,7 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[API2_ENDPOINTS.md](developer/reference/API2_ENDPOINTS.md)** - Référence complète des endpoints API2
 - **[APP4_STRUCTURE.md](developer/reference/APP4_STRUCTURE.md)** - Architecture app4 (stores, composants, patterns)
 - **[APP2_TECHNICAL_ARCHITECTURE.md](developer/reference/APP2_TECHNICAL_ARCHITECTURE.md)** - Architecture app2 (PWA, erreurs, API)
+- **[LEGACY_ARCHIVED_ENDPOINTS.md](developer/reference/LEGACY_ARCHIVED_ENDPOINTS.md)** - `connector/` et `live/` legacy fermés en HTTP (410), conservés pour archive
 - **[PROFILE_ROLES.md](developer/reference/PROFILE_ROLES.md)** - Profils ↔ rôles Symfony, mandats, piège `#[IsGranted]`
 - **[PLAYER_ELIGIBILITY_RULES.md](developer/reference/PLAYER_ELIGIBILITY_RULES.md)** - Règles « joueur en règle »
 - **[LIVE_MATCH_WEBSOCKET_ARCHITECTURE.md](developer/reference/LIVE_MATCH_WEBSOCKET_ARCHITECTURE.md)** - Chaîne temps réel d'un match (existant)

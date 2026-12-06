@@ -60,8 +60,6 @@ app3_dev app3_dev_restart app3_logs app3_test app3_lint app3_bash app3_npm_ci ap
 app3_generate_preprod app3_generate_production app3_generate_prod app3_restart \
 app4_dev app4_dev_restart app4_build app4_generate_dev app4_generate_preprod app4_generate_prod app4_generate_production app4_lint app4_test \
 app4_npm_install app4_npm_ls app4_npm_clean app4_npm_update app4_npm_add app4_npm_add_dev app4_bash \
-app_wsm_generate_dev app_wsm_generate_preprod app_wsm_generate_prod \
-app_live_generate_dev app_live_generate_preprod app_live_generate_prod \
 backend_npm_install backend_npm_add backend_npm_update backend_npm_ls backend_npm_clean backend_npm_init \
 backend_composer_install backend_composer_update backend_composer_require backend_composer_require_dev backend_composer_dump backend_bash api2_bash \
 api2_composer_install api2_composer_update api2_composer_require api2_cache_clear api2_cache_warmup api2_migrations_diff api2_migrations_migrate \
@@ -72,7 +70,7 @@ api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
-media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore \
+media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore sync_from_prod \
 docker_networks_create docker_networks_list docker_networks_clean favicons_generate \
 wt_new wt_list wt_sync wt_rm pr_push pr_create pr_web pr_status pr_checks pr_close pr_merge \
 last_merge_sha preprod_rollback release release_tag feature version \
@@ -682,66 +680,6 @@ app4_npm_add_dev: ## Ajoute un package npm de dev à app4 (usage: make app4_npm_
 	$(DOCKER_EXEC_NODE4) sh -c "npm install -D $(package)"
 
 
-## APP_WSM / APP_LIVE (Vue CLI - build statique servi par Apache sous /app_wsm et /app_live)
-# Build via container Node temporaire (node:22-alpine), puis copie du dist/ vers le dossier
-# servi (sources/app_wsm, sources/app_live) qui est monté dans le container PHP (DocumentRoot).
-# Aucun container Node permanent requis : idéal pour preprod/prod.
-
-app_wsm_generate_dev: ## Build app_wsm (Vue CLI) en mode development et déploie dans sources/app_wsm
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_wsm_dev/package-lock.json
-	@echo "Building app_wsm (development) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_wsm_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:dev"
-	@echo "Déploiement du build vers sources/app_wsm..."
-	rm -rf sources/app_wsm/* && cp -r sources/app_wsm_dev/dist/. sources/app_wsm/
-	@echo "App_wsm déployée dans sources/app_wsm (servie sous /app_wsm)."
-
-app_wsm_generate_preprod: ## Build app_wsm (Vue CLI) en mode preprod et déploie dans sources/app_wsm
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_wsm_dev/package-lock.json
-	@echo "Building app_wsm (preprod) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_wsm_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:preprod"
-	@echo "Déploiement du build vers sources/app_wsm..."
-	rm -rf sources/app_wsm/* && cp -r sources/app_wsm_dev/dist/. sources/app_wsm/
-	@echo "App_wsm déployée dans sources/app_wsm (servie sous /app_wsm)."
-
-app_wsm_generate_prod: ## Build app_wsm (Vue CLI) en mode production et déploie dans sources/app_wsm
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_wsm_dev/package-lock.json
-	@echo "Building app_wsm (production) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_wsm_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:prod"
-	@echo "Déploiement du build vers sources/app_wsm..."
-	rm -rf sources/app_wsm/* && cp -r sources/app_wsm_dev/dist/. sources/app_wsm/
-	@echo "App_wsm déployée dans sources/app_wsm (servie sous /app_wsm)."
-
-app_live_generate_dev: ## Build app_live (Vue CLI) en mode development et déploie dans sources/app_live
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_live_dev/package-lock.json
-	@echo "Building app_live (development) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_live_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:dev"
-	@echo "Déploiement du build vers sources/app_live..."
-	rm -rf sources/app_live/* && cp -r sources/app_live_dev/dist/. sources/app_live/
-	@echo "App_live déployée dans sources/app_live (servie sous /app_live)."
-
-app_live_generate_preprod: ## Build app_live (Vue CLI) en mode preprod et déploie dans sources/app_live
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_live_dev/package-lock.json
-	@echo "Building app_live (preprod) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_live_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:preprod"
-	@echo "Déploiement du build vers sources/app_live..."
-	rm -rf sources/app_live/* && cp -r sources/app_live_dev/dist/. sources/app_live/
-	@echo "App_live déployée dans sources/app_live (servie sous /app_live)."
-
-app_live_generate_prod: ## Build app_live (Vue CLI) en mode production et déploie dans sources/app_live
-	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
-	git checkout -- sources/app_live_dev/package-lock.json
-	@echo "Building app_live (production) using temporary Node.js container..."
-	docker run --rm -v "$(CURDIR)/sources/app_live_dev:/app" -w /app node:22-alpine sh -c "npm ci && npm run build:prod"
-	@echo "Déploiement du build vers sources/app_live..."
-	rm -rf sources/app_live/* && cp -r sources/app_live_dev/dist/. sources/app_live/
-	@echo "App_live déployée dans sources/app_live (servie sous /app_live)."
-
-
 ## BACKEND - COMPOSER (PHP)
 backend_composer_install: ## Installe les dépendances Composer (sources/vendor/)
 	@echo "Installation des dépendances Composer (container: $(PHP_CONTAINER_NAME))..."
@@ -971,10 +909,9 @@ api2_migrations_diff: ## Génère une migration Doctrine pour API2 (détecte les
 
 api2_migrations_migrate: ## Exécute les migrations Doctrine pour API2
 	@echo "Exécution des migrations Doctrine pour API2 (container: $(API2_CONTAINER_NAME))..."
-	@# --allow-no-migration : api2 n'a AUCUNE migration enregistrée (migrations/ est
-	@# vide, le schéma vient de la base legacy partagée). Sans cette option, Doctrine
-	@# sort en ERREUR ("The version latest couldn't be reached"), ce qui ferait
-	@# échouer — et rollback — chaque déploiement automatisé (Phase 5).
+	@# Les nouvelles évolutions de schéma sont des migrations Doctrine (sources/api2/migrations/), jouées ici à chaque
+	@# déploiement. --allow-no-migration garde la commande sans erreur si le dossier est un jour vidé (sans cette
+	@# option Doctrine sort en ERREUR "The version latest couldn't be reached" et ferait rollback le déploiement).
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 	@echo "Migrations exécutées pour API2"
 
@@ -1048,7 +985,7 @@ api2_test_unit: ## Lance la suite PHPUnit `unit` d'API2 (logique pure, sans base
 	@$(DOCKER_EXEC_API2_NON_INTERACTIVE) composer test-unit \
 		&& echo "✅ Suite unit passée"
 
-db_migrate: ## Applique un script SQL/migrations/*.sql à la base de l'environnement (make db_migrate file=SQL/migrations/<fichier>.sql)
+db_migrate: ## [HISTORIQUE] Applique un script SQL/migrations/*.sql (dossier gelé : le nouveau schéma passe par une migration Doctrine, make api2_migrations_migrate)
 	@[ -n "$(file)" ] && [ -f "$(file)" ] || { echo "⛔ Usage : make db_migrate file=SQL/migrations/<fichier>.sql"; exit 1; }
 	@[ -n "$(DB_ROOT_PASSWORD)" ] && [ -n "$(DB_NAME)" ] || { \
 		echo "⛔ DB_ROOT_PASSWORD ou DB_NAME non défini. Vérifie docker/.env."; exit 1; }
@@ -1068,6 +1005,12 @@ api2_test_fixtures: ## (Re)charge les fixtures SQL dans la base de test dédiée
 	@for f in SQL/migrations/*_public_site_*.sql SQL/migrations/*_club_ranking*.sql; do \
 		docker exec -i $(DB_CONTAINER_NAME) mariadb -uroot -p'$(DB_ROOT_PASSWORD)' $(API2_TEST_DB_NAME) < "$$f" || exit 1; \
 	done
+	@echo "Migrations Doctrine d'api2..."
+	@docker exec \
+		-e APP_ENV=test \
+		-e DATABASE_URL='mysql://root:$(DB_ROOT_PASSWORD)@$(DB_CONTAINER_NAME):3306/$(API2_TEST_DB_BASE)?serverVersion=11.5.2-MariaDB&charset=utf8mb4' \
+		$(API2_CONTAINER_NAME) php bin/console doctrine:migrations:migrate --no-interaction \
+		|| { echo "⛔ Migrations Doctrine en échec sur $(API2_TEST_DB_NAME)."; exit 1; }
 	@docker exec -i $(DB_CONTAINER_NAME) mariadb -uroot -p'$(DB_ROOT_PASSWORD)' $(API2_TEST_DB_NAME) < SQL/fixtures/data.sql
 	@echo "✅ Fixtures chargées dans $(API2_TEST_DB_NAME)"
 
@@ -1098,8 +1041,8 @@ api2_coverage: api2_test_fixtures ## Tests api2 (unit + integration) + couvertur
 test: app2_test app3_test app4_test api2_test ci_scripts_test ## TOUS les tests (app2, app3, app4, api2, scripts de CI) — équivalent local de la CI
 	@echo "✅ Tous les tests sont passés"
 
-ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; le test Nginx demande le binaire nginx local)
-	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/nginx-static.test.mjs
+ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; binaires nginx et php locaux)
+	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs
 
 ## ACCÈS SHELLS
 db_bash: ## Ouvre un shell dans le container MySQL
@@ -1176,6 +1119,13 @@ media_backup_check: ## Vérifie l'intégrité du dépôt restic (lit 5% des donn
 
 media_restore: ## Restaure À CÔTÉ du stockage (usage: make media_restore snapshot=latest [path=img/logo/x.png])
 	@scripts/media/media.sh restore "$(or $(snapshot),latest)" "$(path)"
+
+# Préprod ou dev = copie de la prod : dernier dump nocturne, migrations SQL/Doctrine que la prod
+# n'a pas encore, médias en miroir. Sur le VPS : `make sync-preprod` (vps-manager). En dev :
+# PROD_SYNC_SSH=<hôte ssh> dans docker/.env. Détail en tête de scripts/sync-from-prod.sh.
+sync_from_prod: ## Base + médias depuis la prod (préprod ou dev). Options : yes=1 dump=<fichier> db=0 media=0 migrations=0
+	@SYNC_YES="$(yes)" SYNC_DUMP="$(dump)" SYNC_DB="$(or $(db),1)" SYNC_MEDIA="$(or $(media),1)" \
+		SYNC_MIGRATIONS="$(or $(migrations),1)" scripts/sync-from-prod.sh
 
 wordpress_backup: ## Crée une sauvegarde du dossier WordPress
 	@echo "Création d'une sauvegarde de WordPress..."
@@ -1382,7 +1332,7 @@ version: ## Affiche les versions actuelles de chaque brique + le dernier tag de 
 			| grep -oE "<meta[^>]*app-version[^>]*>" | head -1 | grep -oE "$$semver"); \
 		printf "  %s  api2 %-8s app2 %-8s app3 %-8s app4 %s\n" "$$name" "$${api2:-?}" "$${app2:-?}" "$${app3:-?}" "$${app4:-?}"; \
 		case "$$name" in pré*) k=pre ;; *) k=prod ;; esac; \
-		for b in api2 app2 app3 app4; do eval "$${k}_$$b=\$$b"; done; \
+		for b in api2 app2 app3 app4; do eval "$${k}_$$b=\$$$$b"; done; \
 	done; \
 	echo "  (? = injoignable, ou build antérieur à la balise app-version)"; \
 	echo; \

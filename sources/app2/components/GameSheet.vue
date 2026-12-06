@@ -24,7 +24,7 @@
       <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:gap-4 items-center">
         <!-- Team A -->
         <div class="text-center">
-          <img v-if="matchData.team_a.logo" :src="getLogoUrl(matchData.team_a.logo)" class="h-12 w-12 sm:h-16 sm:w-16 object-contain mx-auto mb-2" alt="" />
+          <img v-if="matchData.team_a.logo" :src="getLogoUrl(matchData.team_a.logo)" class="h-12 w-12 sm:h-16 sm:w-16 object-contain mx-auto mb-2" alt="" >
           <NuxtLink
             :to="`/team/${matchData.team_a.id}`"
             class="inline-block max-w-full break-words font-bold text-sm sm:text-lg bg-gray-200 text-gray-900 px-2 sm:px-3 py-1 rounded hover:opacity-80 cursor-pointer"
@@ -52,7 +52,7 @@
 
         <!-- Team B -->
         <div class="text-center">
-          <img v-if="matchData.team_b.logo" :src="getLogoUrl(matchData.team_b.logo)" class="h-12 w-12 sm:h-16 sm:w-16 object-contain mx-auto mb-2" alt="" />
+          <img v-if="matchData.team_b.logo" :src="getLogoUrl(matchData.team_b.logo)" class="h-12 w-12 sm:h-16 sm:w-16 object-contain mx-auto mb-2" alt="" >
           <NuxtLink
             :to="`/team/${matchData.team_b.id}`"
             class="inline-block max-w-full break-words font-bold text-sm sm:text-lg bg-gray-200 text-gray-900 px-2 sm:px-3 py-1 rounded hover:opacity-80 cursor-pointer"
@@ -98,19 +98,16 @@
               <template v-if="!isPending">
                 <th class="px-2 py-1 text-center">{{ t('MatchSheet.Goals') }}</th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-green-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="V" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="J" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="relative inline-block">
-                    <div class="absolute bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-3 translate-x-0.5 translate-y-0.5"></div>
-                    <div class="relative bg-red-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
-                  </div>
+                  <GameEventIcon type="R" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-red-600 text-white w-3 h-4 rounded-sm transform -rotate-12">E</div>
+                  <GameEventIcon type="D" size="sm" />
                 </th>
               </template>
             </tr>
@@ -150,19 +147,16 @@
               <template v-if="!isPending">
                 <th class="px-2 py-1 text-center">{{ t('MatchSheet.Goals') }}</th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-green-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="V" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-12"></div>
+                  <GameEventIcon type="J" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="relative inline-block">
-                    <div class="absolute bg-yellow-400 w-3 h-4 rounded-sm transform -rotate-3 translate-x-0.5 translate-y-0.5"></div>
-                    <div class="relative bg-red-500 w-3 h-4 rounded-sm transform -rotate-12"></div>
-                  </div>
+                  <GameEventIcon type="R" size="sm" />
                 </th>
                 <th class="px-2 py-1 text-center">
-                  <div class="inline-block bg-red-600 text-white w-3 h-4 rounded-sm transform -rotate-12">E</div>
+                  <GameEventIcon type="D" size="sm" />
                 </th>
               </template>
             </tr>
@@ -243,7 +237,7 @@
 
   <!-- Loading state -->
   <div v-else-if="loading" class="text-center py-8">
-    <div class="animate-spin inline-block w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full"></div>
+    <div class="animate-spin inline-block w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full" />
     <p class="mt-2 text-gray-500">{{ t('MatchSheet.Loading') }}</p>
   </div>
 

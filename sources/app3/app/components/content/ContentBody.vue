@@ -38,7 +38,7 @@ function onClick(event: MouseEvent) {
 <template>
   <div>
     <!-- eslint-disable-next-line vue/no-v-html -- HTML filtered by the api2 whitelist (FEATURE_CMS.md § 3.2, CMS-02) -->
-    <div class="kpi-prose" data-testid="content-body" @click="onClick" v-html="html" />
+    <div class="kpi-prose kpi-doc-links" data-testid="content-body" @click="onClick" v-html="html" />
     <ContentGallery v-if="images.length > 0" v-model="opened" :images="images" />
   </div>
 </template>

@@ -155,7 +155,6 @@ export const useApi = () => {
     } = options
 
     let response = null
-    let error = null
 
     try {
       // Add timeout wrapper (10 seconds)
@@ -179,8 +178,7 @@ export const useApi = () => {
       }
 
       return response
-    } catch (err) {
-      error = err
+    } catch (error) {
       const errorType = detectErrorType(error, response)
 
       // Show appropriate error toast (if not HTTP error already handled)
@@ -209,5 +207,18 @@ export const useApi = () => {
     return handleApiResponse(responsePromise, options)
   }
 
-  return { getApi, showCacheToast }
+  /**
+   * POST of a JSON body, with the same error handling as getApi (DOC/specs/APP2_RATING.md RATE-01)
+   */
+  const postApi = (url, data, options = {}) => {
+    const responsePromise = fetch(`${apiBaseUrl}${url}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+
+    return handleApiResponse(responsePromise, options)
+  }
+
+  return { getApi, postApi, showCacheToast }
 }

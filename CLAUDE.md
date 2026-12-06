@@ -62,6 +62,16 @@ See [DOC/README.md](DOC/README.md) for the complete index.
   (public website specs: [DOC/specs/public/](DOC/specs/public/README.md)).
 - **TDD**: write the failing test from the acceptance criteria, then the code, then refactor.
 - **Clean code**: DRY, KISS, SOLID, YAGNI, explicit naming, small functions, no magic values, no dead code.
+- **Schema changes = Doctrine migration** in `sources/api2/migrations/` (`Version<YYYYMMDDHHMMSS>.php`, idempotent
+  `IF NOT EXISTS` SQL), played automatically at every deployment and by CI / `make api2_test_fixtures`. `SQL/migrations/*.sql`
+  is frozen history (see its README): never add a file there.
+  **Every time you create a migration, tell the owner the command to run it locally** so they can test the feature in
+  dev (`make api2_migrations_migrate`, plus `make api2_restart` if api2 code changed), in your final message.
+- **Every time you add or bump a dependency, tell the owner the command to install it locally** (final message), so
+  they can test in dev: app2 `make app2_npm_install`; app3 / app4 / kpi-layer `make app3_bash` / `make app4_bash`
+  then `npm install` (or `docker exec -it ${APPLICATION_NAME}_node_app4 npm install`); api2 `make api2_composer_install`
+  then `make api2_restart`; legacy PHP `make backend_composer_install`. Add `make app4_dev_restart` (or app3) if the
+  dev server stays in error.
 - **Definition of Done** and per-brick rules (Nuxt, api2, legacy): [DOC/developer/guides/CLEAN_CODE.md](DOC/developer/guides/CLEAN_CODE.md).
 
 ## Project Overview
@@ -244,7 +254,8 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   - `app2/` - Nuxt 4 application (public results/charts PWA, no authentication)
   - `app3/` - Public website (Nuxt 4 SSR, beta) - see [DOC/specs/public/](DOC/specs/public/README.md)
   - `kpi-layer/` - Shared Nuxt layer (charter, fonts, api2 client), used by app3
-  - `app_dev/`, `app_live_dev/`, `app_wsm_dev/` - Legacy Vue.js applications
+  - `app_dev/`, `app_live_dev/`, `app_wsm_dev/` - Legacy Vue CLI sources, **removed on 2026-11-28** (kept at git tag
+    `archive/vue-cli-sources`); their builds `app/`, `app_live/`, `app_wsm/` (git-ignored) stay on the servers
   - `commun/` - Shared PHP utilities and database classes
   - `api/` - Legacy PHP REST API endpoints
   - `api2/` - Modern REST API (Symfony 7.4 LTS + API Platform 4.3, served by FrankenPHP)
@@ -424,7 +435,9 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
   ⚠️ Lots 1–3 were tried in dev (Aug/Oct 2026) but never validated end to end; lot 4 never ran in OBS.
   **Reloading the dev database from a prod dump drops the `scoring_live_*` tables** — re-run the 7
   scoring migrations (checklist R0.2) or the console answers 500. Do not open a new lot before R1/R2.
-- Legacy Vue.js applications in `app_dev/`, `app_live_dev/`, `app_wsm_dev/` are maintained but not primary focus
+- Legacy Vue CLI sources (`app_dev/`, `app_live_dev/`, `app_wsm_dev/`) were removed on 2026-11-28 (git tag
+  `archive/vue-cli-sources`), and `connector/` and `live/` are closed over HTTP: see
+  [LEGACY_ARCHIVED_ENDPOINTS.md](DOC/developer/reference/LEGACY_ARCHIVED_ENDPOINTS.md)
 - Configuration files are mounted from Docker directory to avoid committing sensitive data
 - The project uses Traefik for reverse proxy in production environments
 - ESLint configuration is managed by Nuxt for app2 and app4

@@ -105,8 +105,10 @@ onMounted(load)
   <div v-if="!loading" class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <NuxtLink to="/cms/articles" class="text-sm text-primary-700 dark:text-primary-300 hover:underline">← {{ t('cms.articles.title') }}</NuxtLink>
-        <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ article.title_fr || t('cms.articles.new') }}</h1>
+        <div class="flex items-center gap-3">
+          <CmsBackLink to="/cms/articles" :label="t('cms.articles.title')" />
+          <h1 class="text-2xl font-bold text-header-900 dark:text-header-50">{{ article.title_fr || t('cms.articles.new') }}</h1>
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <CmsStatusBadge v-if="article.display_status" :status="article.display_status" />
@@ -143,6 +145,7 @@ v-if="restorable" color="info" variant="subtle" :title="t('cms.draft_found', { d
       </section>
 
       <aside class="space-y-4">
+        <CmsRevisionInfo v-if="article.id" :updated-at="article.updated_at" :updated-by="article.updated_by_name" :published-at="article.published_at" />
         <UFormField :label="t('cms.status_label')" :error="error('status')">
           <USelect v-model="article.status" :items="statusItems" class="w-full" />
         </UFormField>

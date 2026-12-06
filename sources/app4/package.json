@@ -1,6 +1,6 @@
 {
   "name": "kpi-admin",
-  "version": "1.43.1",
+  "version": "1.45.13",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,7 @@
     "@nuxt/eslint": "^1.9.0",
     "@nuxt/kit": "^4.4.8",
     "@nuxt/test-utils": "^4.4.0",
-    "@nuxt/ui": "^4.11.1",
+    "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.1.0",
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@pinia/nuxt": "^0.11.2",
@@ -32,7 +32,7 @@
     "dayjs": "^1.11.18",
     "eslint": "^9.36.0",
     "happy-dom": "^21.0.4",
-    "nuxt": "4.6.4",
+    "nuxt": "^4.7.1",
     "pinia": "^3.0.3",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.1.13",
@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@tiptap/extension-table": "^3.31.3",
+    "@tiptap/extension-text-align": "^3.35.1",
     "@tiptap/extension-youtube": "^3.31.3",
     "driver.js": "^1.6.0",
     "easytimer.js": "^4.6.0",

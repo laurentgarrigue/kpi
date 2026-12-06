@@ -1,5 +1,5 @@
 import type {
-  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsHomeBlock, CmsMedia, CmsMenuItem, CmsPage,
+  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsHomeBlock, CmsMedia, CmsMediaBulkUpdate, CmsMediaKeyword, CmsMediaBulkDeleteResult, CmsMenuItem, CmsPage,
   CmsPageSummary, CmsRedirect, EntryStatus, FormDefinition, FormEntries, FormMail, FormSummary, Paginated,
 } from '~/types/cms'
 
@@ -28,19 +28,26 @@ export const useCmsApi = () => {
     pagePreviewToken: (id: number) => api.get<{ token: string }>(`${base}/pages/${id}/preview-token`),
 
     media: (params: Record<string, string | number>) => api.get<Paginated<CmsMedia>>(`${base}/media`, params),
-    uploadMedia: (file: File, meta: Record<string, string>) => {
+    /** A list (the keywords) is sent as `name[]` fields, which PHP reads as an array. */
+    uploadMedia: (file: File, meta: Record<string, string | string[]>) => {
       const data = new FormData()
       data.append('file', file)
-      Object.entries(meta).forEach(([key, value]) => data.append(key, value))
+      Object.entries(meta).forEach(([key, value]) => {
+        if (Array.isArray(value)) value.forEach(item => data.append(`${key}[]`, item))
+        else data.append(key, value)
+      })
       return api.upload<CmsMedia>(`${base}/media`, data)
     },
+    mediaKeywords: () => api.get<CmsMediaKeyword[]>(`${base}/media/keywords`),
     replaceMedia: (id: number, file: File) => {
       const data = new FormData()
       data.append('file', file)
       return api.upload<CmsMedia>(`${base}/media/${id}/file`, data)
     },
     updateMedia: (id: number, meta: Partial<CmsMedia>) => api.put<CmsMedia>(`${base}/media/${id}`, meta),
+    bulkUpdateMedia: (update: CmsMediaBulkUpdate) => api.put<{ updated: number }>(`${base}/media/bulk`, update),
     deleteMedia: (id: number) => api.del(`${base}/media/${id}`),
+    bulkDeleteMedia: (ids: number[]) => api.del<CmsMediaBulkDeleteResult>(`${base}/media/bulk`, { ids }),
     albums: () => api.get<CmsAlbum[]>(`${base}/albums`),
     saveAlbum: (album: Partial<CmsAlbum>) => album.id
       ? api.put<{ id: number }>(`${base}/albums/${album.id}`, album)

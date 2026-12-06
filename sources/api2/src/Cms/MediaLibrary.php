@@ -8,14 +8,51 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Médiathèque éditoriale (FEATURE_CMS.md § 5.3, PAGE_CMS.md § 4, CMS-04) : envoi, remplacement à URL constante,
- * variantes WebP, albums. Les images sont réencodées avec GD, ce qui supprime leurs métadonnées (EXIF : position GPS,
- * appareil) ; l'orientation EXIF est appliquée avant. Fichiers sous `{racine}/AAAA/MM/`.
+ * variantes WebP, albums, mots clés (ADM-CMS-27), recherche (ADM-CMS-28). Les images sont réencodées avec GD, ce qui supprime leurs métadonnées (EXIF : position GPS,
+ * appareil) ; l'orientation EXIF est appliquée avant, et une photo plus grande que {@see MAX_DIMENSION} est réduite.
+ * Fichiers sous `{racine}/AAAA/MM/`.
  */
 final class MediaLibrary
 {
     public const MAX_BYTES = 20 * 1024 * 1024;
     public const PAGE_SIZE = 48;
-    public const ALLOWED_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+    /** Type MIME enregistré de chaque extension acceptée (ADM-CMS-30). */
+    public const EXTENSION_TYPES = [
+        'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
+        'pdf' => 'application/pdf',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'odt' => 'application/vnd.oasis.opendocument.text',
+        'xls' => 'application/vnd.ms-excel',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
+        'csv' => 'text/csv',
+        'ppt' => 'application/vnd.ms-powerpoint',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'odp' => 'application/vnd.oasis.opendocument.presentation',
+    ];
+    /**
+     * Extensions admises pour chaque type MIME réel (contenu lu par finfo), la première par défaut. Un fichier Office
+     * ancien (conteneur OLE) et un texte brut ne disent pas ce qu'ils sont : l'extension d'origine tranche.
+     */
+    private const DETECTED_TYPES = [
+        'image/jpeg' => ['jpg'], 'image/png' => ['png'], 'image/webp' => ['webp'],
+        'application/pdf' => ['pdf'],
+        'application/msword' => ['doc'], 'application/vnd.ms-excel' => ['xls'], 'application/vnd.ms-powerpoint' => ['ppt'],
+        'application/x-ole-storage' => ['doc', 'xls', 'ppt'], 'application/CDFV2' => ['doc', 'xls', 'ppt'],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['xlsx'],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['pptx'],
+        'application/vnd.oasis.opendocument.text' => ['odt'],
+        'application/vnd.oasis.opendocument.spreadsheet' => ['ods'],
+        'application/vnd.oasis.opendocument.presentation' => ['odp'],
+        'text/csv' => ['csv'], 'text/plain' => ['csv'],
+    ];
+    /** Types réels qui ne sont acceptés qu'avec une de leurs extensions (sinon tout texte deviendrait un CSV). */
+    private const ONLY_WITH_EXTENSION = ['application/x-ole-storage', 'application/CDFV2', 'text/plain'];
+    /** Plus grand côté d'une photo enregistrée (ADM-CMS-23) : plein écran haute densité ; variante max 1920. */
+    public const MAX_DIMENSION = 2560;
+    public const BULK_MAX = 200;
     private const MAX_PIXELS = 40_000_000;
     private const JPEG_QUALITY = 88;
     private const WEBP_QUALITY = 82;
@@ -29,8 +66,12 @@ final class MediaLibrary
     ) {
     }
 
-    /** @return array<string, mixed> fiche d'un média pour app4 */
-    public static function summary(array $row): array
+    /**
+     * @param list<string> $keywords
+     *
+     * @return array<string, mixed> fiche d'un média pour app4
+     */
+    public static function summary(array $row, array $keywords = []): array
     {
         $path = (string) $row['path'];
         $version = substr(md5((string) $row['updated_at']), 0, 8);
@@ -50,18 +91,21 @@ final class MediaLibrary
             'alt_en' => $row['alt_en'],
             'credit' => $row['credit'],
             'album_id' => $row['album_id'] === null ? null : (int) $row['album_id'],
+            'keywords' => $keywords,
             'created_at' => $row['created_at'],
             'updated_at' => $row['updated_at'],
         ];
     }
 
     /** @return array{items: list<array<string, mixed>>, page: int, pages: int, total: int} */
-    public function list(?string $type, ?int $albumId, int $page): array
+    public function list(MediaFilter $filter, int $page): array
     {
-        $total = $this->media->count($type, $albumId);
+        $total = $this->media->count($filter);
+        $rows = $this->media->list($filter, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
+        $keywords = $this->media->keywordsOf(array_map(static fn (array $row): int => (int) $row['id'], $rows));
 
         return [
-            'items' => array_map(self::summary(...), $this->media->list($type, $albumId, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE)),
+            'items' => array_map(static fn (array $row): array => self::summary($row, $keywords[(int) $row['id']] ?? []), $rows),
             'page' => $page,
             'pages' => max(1, (int) ceil($total / self::PAGE_SIZE)),
             'total' => $total,
@@ -69,19 +113,21 @@ final class MediaLibrary
     }
 
     /**
-     * @param array<string, mixed> $meta alt_fr, alt_en, credit, album_id
+     * @param array<string, mixed> $meta alt_fr, alt_en, credit, album_id, keywords ; resize = '0' garde la taille d'origine
      *
      * @return array<string, mixed> fiche du média créé
      */
     public function upload(UploadedFile $file, array $meta, string $userCode): array
     {
-        $mime = $this->checkFile($file);
+        [$mime, $extension] = $this->checkFile($file);
         $errors = new ValidationErrors();
         $values = $this->metadata($meta, $errors);
+        $keywords = MediaKeywords::normalize($meta['keywords'] ?? null, 'keywords', $errors);
         $errors->throwIfAny();
 
-        $path = $this->uniquePath($file->getClientOriginalName(), self::ALLOWED_TYPES[$mime]);
-        $dimensions = $this->store($file->getPathname(), $mime, $path);
+        $path = $this->uniquePath($file->getClientOriginalName(), $extension);
+        $reduce = (string) ($meta['resize'] ?? '1') !== '0';
+        $dimensions = $this->store($file->getPathname(), $mime, $path, $reduce);
         $now = $this->now();
         $id = $this->media->insert($values + $dimensions + [
             'path' => $path,
@@ -91,8 +137,9 @@ final class MediaLibrary
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+        $this->media->setKeywords($id, $keywords);
 
-        return self::summary((array) $this->media->find($id));
+        return $this->card($id);
     }
 
     /**
@@ -106,7 +153,7 @@ final class MediaLibrary
     {
         $existing = $this->media->findByLegacyUrl($legacyUrl);
         if ($existing !== null) {
-            return self::summary($existing);
+            return $this->card((int) $existing['id']);
         }
         $media = $this->upload(new UploadedFile($localPath, $originalName, null, null, true), $meta, $userCode);
         $this->media->update((int) $media['id'], ['legacy_url' => $legacyUrl]);
@@ -121,18 +168,18 @@ final class MediaLibrary
         if ($row === null) {
             return null;
         }
-        $mime = $this->checkFile($file);
+        [$mime] = $this->checkFile($file);
         if ($mime !== $row['mime']) {
             throw (new ValidationErrors())->add('file', 'type_mismatch');
         }
         $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
-        $dimensions = $this->store($file->getPathname(), $mime, (string) $row['path']);
+        $dimensions = $this->store($file->getPathname(), $mime, (string) $row['path'], true);
         $this->media->update($id, $dimensions + ['size' => (int) filesize($this->absolute((string) $row['path'])), 'updated_at' => $this->now()]);
 
-        return self::summary((array) $this->media->find($id));
+        return $this->card($id);
     }
 
-    /** @param array<string, mixed> $meta */
+    /** @param array<string, mixed> $meta `keywords`, s'il est présent, remplace les mots clés du média */
     public function updateMetadata(int $id, array $meta): ?array
     {
         if ($this->media->find($id) === null) {
@@ -140,10 +187,69 @@ final class MediaLibrary
         }
         $errors = new ValidationErrors();
         $values = $this->metadata($meta, $errors);
+        $keywords = array_key_exists('keywords', $meta) ? MediaKeywords::normalize($meta['keywords'], 'keywords', $errors) : null;
         $errors->throwIfAny();
         $this->media->update($id, $values + ['updated_at' => $this->now()]);
+        if ($keywords !== null) {
+            $this->media->setKeywords($id, $keywords);
+        }
 
-        return self::summary((array) $this->media->find($id));
+        return $this->card($id);
+    }
+
+    /**
+     * Édition groupée (ADM-CMS-24, ADM-CMS-27) : seuls les champs présents dans `$input` changent, sur tous les médias
+     * de `ids` ; `keywords_add` et `keywords_remove` ajoutent et retirent des mots clés sans toucher aux autres.
+     *
+     * @param array<string, mixed> $input ids + alt_fr, alt_en, credit, album_id, keywords_add, keywords_remove
+     *
+     * @return int nombre de médias modifiés
+     */
+    public function bulkUpdate(array $input): int
+    {
+        $errors = new ValidationErrors();
+        $ids = $this->bulkIds($input['ids'] ?? null, $errors);
+        $values = array_intersect_key($this->metadata($input, $errors), array_flip(array_keys($input)));
+        $added = MediaKeywords::normalize($input['keywords_add'] ?? null, 'keywords_add', $errors);
+        $removed = MediaKeywords::normalize($input['keywords_remove'] ?? null, 'keywords_remove', $errors);
+        $errors->throwIfAny();
+        if ($values === [] && $added === [] && $removed === []) {
+            return 0;
+        }
+        $this->media->updateMany($ids, $values + ['updated_at' => $this->now()]);
+        $this->media->removeKeywords($ids, $removed);
+        $this->media->addKeywords($ids, $added);
+
+        return count($ids);
+    }
+
+    /**
+     * Mots clés proposés à la saisie : ceux des médias et la liste de départ, du plus utilisé au moins utilisé.
+     *
+     * @return list<array{keyword: string, count: int}>
+     */
+    public function keywords(): array
+    {
+        $counts = $this->media->keywordCounts() + array_fill_keys(MediaKeywords::SUGGESTED, 0);
+        $keywords = array_map(static fn (string|int $keyword, int $count): array => ['keyword' => (string) $keyword, 'count' => $count], array_keys($counts), $counts);
+        $collator = new \Collator('fr_FR');
+        usort($keywords, static fn (array $a, array $b): int => $b['count'] <=> $a['count'] ?: (int) $collator->compare($a['keyword'], $b['keyword']));
+
+        return $keywords;
+    }
+
+    /**
+     * @return array{int, int} dimensions après réduction : le plus grand côté ne dépasse pas {@see MAX_DIMENSION},
+     *                         proportions gardées ; une image plus petite garde sa taille
+     */
+    public static function reducedSize(int $width, int $height): array
+    {
+        $ratio = self::MAX_DIMENSION / max($width, $height);
+        if ($ratio >= 1) {
+            return [$width, $height];
+        }
+
+        return [max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio))];
     }
 
     /** Supprime un média inutilisé ; false s'il n'existe pas. */
@@ -156,11 +262,35 @@ final class MediaLibrary
         if ($this->media->isUsed($id, (string) $row['path'])) {
             throw (new ValidationErrors())->add('media', 'in_use');
         }
-        $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
-        @unlink($this->absolute((string) $row['path']));
-        $this->media->delete($id);
+        $this->remove($row);
 
         return true;
+    }
+
+    /**
+     * Suppression groupée (ADM-CMS-25) : supprime les médias inutilisés de `ids`, garde ceux qui sont utilisés.
+     *
+     * @param array<string, mixed> $input ids
+     *
+     * @return array{deleted: int, in_use: list<int>}
+     */
+    public function bulkDelete(array $input): array
+    {
+        $errors = new ValidationErrors();
+        $ids = $this->bulkIds($input['ids'] ?? null, $errors);
+        $errors->throwIfAny();
+
+        $inUse = [];
+        foreach ($this->media->findByIds($ids) as $id => $row) {
+            if ($this->media->isUsed($id, (string) $row['path'])) {
+                $inUse[] = $id;
+            } else {
+                $this->remove($row);
+            }
+        }
+        sort($inUse);
+
+        return ['deleted' => count($ids) - count($inUse), 'in_use' => $inUse];
     }
 
     /** @return list<array<string, mixed>> */
@@ -190,7 +320,7 @@ final class MediaLibrary
         } elseif ($this->media->albumSlugExists($slug, $id)) {
             $errors->add('slug', 'taken');
         }
-        $cover = isset($input['cover_media_id']) && $input['cover_media_id'] !== null ? (int) $input['cover_media_id'] : null;
+        $cover = isset($input['cover_media_id']) ? (int) $input['cover_media_id'] : null;
         if ($cover !== null && $this->media->find($cover) === null) {
             $errors->add('cover_media_id', 'invalid');
         }
@@ -217,22 +347,62 @@ final class MediaLibrary
 
     // ---------------------------------------------------------------- privé
 
-    /** @return string type MIME réel (contenu, pas l'extension) */
-    private function checkFile(UploadedFile $file): string
+    /** @return array<string, mixed> fiche à jour d'un média existant, avec ses mots clés */
+    private function card(int $id): array
+    {
+        return self::summary((array) $this->media->find($id), $this->media->keywordsOf([$id])[$id] ?? []);
+    }
+
+    /**
+     * Type d'après le contenu, pas d'après l'extension (ADM-CMS-30).
+     *
+     * @return array{string, string} type MIME enregistré et extension du fichier
+     */
+    private function checkFile(UploadedFile $file): array
     {
         $errors = new ValidationErrors();
         if (!$file->isValid() || $file->getSize() === false || $file->getSize() > self::MAX_BYTES) {
             throw $errors->add('file', 'too_large');
         }
-        $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($file->getPathname());
-        if (!isset(self::ALLOWED_TYPES[$mime])) {
-            throw $errors->add('file', 'type'); // SVG, HTML, executables…
+        $detected = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($file->getPathname());
+        $extension = self::extension($detected, $file->getClientOriginalName());
+        if ($extension === null) {
+            throw $errors->add('file', 'type'); // SVG, HTML, ZIP, executables…
         }
 
-        return $mime;
+        return [self::EXTENSION_TYPES[$extension], $extension];
     }
 
-    /** @param array<string, mixed> $meta */
+    /** Extension du fichier : celle d'origine si elle correspond au contenu, sinon celle du contenu ; null si refusé. */
+    private static function extension(string $detected, string $originalName): ?string
+    {
+        $allowed = self::DETECTED_TYPES[$detected] ?? [];
+        $original = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        if (in_array($original, $allowed, true)) {
+            return $original;
+        }
+
+        return $allowed === [] || in_array($detected, self::ONLY_WITH_EXTENSION, true) ? null : $allowed[0];
+    }
+
+    /** @return list<int> identifiants existants, sans doublon */
+    private function bulkIds(mixed $raw, ValidationErrors $errors): array
+    {
+        $ids = is_array($raw) ? array_values(array_unique(array_map('intval', $raw))) : [];
+        if ($ids === []) {
+            $errors->add('ids', 'required');
+        } elseif (count($ids) > self::BULK_MAX || count($this->media->findByIds($ids)) !== count($ids)) {
+            $errors->add('ids', 'invalid');
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     *
+     * @return array{alt_fr: string, alt_en: string, credit: string, album_id: ?int} valeurs nettoyées
+     */
     private function metadata(array $meta, ValidationErrors $errors): array
     {
         $album = $meta['album_id'] ?? null;
@@ -263,7 +433,7 @@ final class MediaLibrary
     }
 
     /** @return array{width: ?int, height: ?int} */
-    private function store(string $source, string $mime, string $path): array
+    private function store(string $source, string $mime, string $path, bool $reduce): array
     {
         $target = $this->absolute($path);
         if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0775, true) && !is_dir(dirname($target))) {
@@ -284,6 +454,9 @@ final class MediaLibrary
         $previousLimit = ini_set('memory_limit', self::PROCESSING_MEMORY);
         try {
             $image = $this->load($source, $mime);
+            if ($reduce) {
+                $image = $this->reduce($image);
+            }
             $this->save($image, $mime, $target);
             $width = imagesx($image);
             foreach (MediaUrls::variantWidths($width) as $variant) {
@@ -322,6 +495,18 @@ final class MediaLibrary
         return $image;
     }
 
+    private function reduce(\GdImage $image): \GdImage
+    {
+        [$width, $height] = self::reducedSize(imagesx($image), imagesy($image));
+        if ([$width, $height] === [imagesx($image), imagesy($image)]) {
+            return $image;
+        }
+        imagepalettetotruecolor($image);
+        imagealphablending($image, false);
+
+        return imagescale($image, $width, $height, IMG_BICUBIC) ?: $image;
+    }
+
     /** Réencode l'image : le fichier écrit ne contient plus aucune métadonnée. */
     private function save(\GdImage $image, string $mime, string $target): void
     {
@@ -335,6 +520,14 @@ final class MediaLibrary
         if (!$saved) {
             throw new \RuntimeException('Écriture du média impossible : ' . $target);
         }
+    }
+
+    /** @param array<string, mixed> $row fichier, variantes et fiche */
+    private function remove(array $row): void
+    {
+        $this->removeVariants((string) $row['path'], $row['width'] === null ? null : (int) $row['width']);
+        @unlink($this->absolute((string) $row['path']));
+        $this->media->delete((int) $row['id']);
     }
 
     private function removeVariants(string $path, ?int $width): void

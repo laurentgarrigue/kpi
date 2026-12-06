@@ -28,9 +28,27 @@ export interface CmsMedia {
   alt_en: string
   credit: string
   album_id: number | null
+  /** Lowercase, in alphabetical order (ADM-CMS-27). */
+  keywords: string[]
   created_at: string
   updated_at: string
 }
+
+/**
+ * PUT /admin/cms/media/bulk: only the fields present change, on every media of `ids` (ADM-CMS-24); keywords are
+ * added to or removed from each media, the others are kept (ADM-CMS-27).
+ */
+export type CmsMediaBulkUpdate = { ids: number[], keywords_add?: string[], keywords_remove?: string[] }
+  & Partial<Pick<CmsMedia, 'alt_fr' | 'alt_en' | 'credit' | 'album_id'>>
+
+/** GET /admin/cms/media/keywords: used keywords and the starting list, most used first (ADM-CMS-27). */
+export interface CmsMediaKeyword { keyword: string, count: number }
+
+/** Search and filters of the media library and of the media picker (ADM-CMS-28); '' = no filter. */
+export interface CmsMediaFilters { q: string, type: '' | 'image' | 'document', album: string, keyword: string }
+
+/** Bulk delete (ADM-CMS-25): media in use are kept. */
+export interface CmsMediaBulkDeleteResult { deleted: number, in_use: number[] }
 
 export interface CmsAlbum {
   id: number
@@ -86,6 +104,7 @@ export interface CmsArticle extends CmsSeoFields {
   links: CmsArticleLink[]
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
@@ -114,25 +133,30 @@ export interface CmsPage extends CmsSeoFields {
   status: ContentStatus
   updated_at?: string
   updated_by?: string
+  updated_by_name?: string | null
   imported?: boolean
 }
 
-export type CmsMenuTarget = 'page' | 'article' | 'url'
+export type CmsMenuTarget = 'page' | 'article' | 'url' | 'group'
 
 export interface CmsMenuItem {
   label_fr: string
   label_en: string
   target_kind: CmsMenuTarget
   target_ref: string
+  /** false: the entry and its whole sub-menu are hidden on the public site. Default true. */
+  published: boolean
   children?: CmsMenuItem[]
 }
 
-export type CmsHomeBlockKind = 'alert' | 'featured' | 'latest_news' | 'partners'
+export type CmsHomeBlockKind = 'alert' | 'featured' | 'latest_news' | 'partners' | 'photo_of_day'
 
 export interface CmsPartner {
   name: string
   url: string
   media_id: number | null
+  /** Thumbnail of the logo, read only (ADM-CMS-20). */
+  logo?: string | null
 }
 
 export interface CmsHomeBlock {
@@ -149,6 +173,7 @@ export interface CmsHomeBlock {
     articles?: number[]
     count?: number
     partners?: CmsPartner[]
+    albums?: number[]
   }
 }
 
@@ -241,6 +266,8 @@ export interface FormDefinition {
   counts?: FormCounts
   archived_entries?: number
   imported?: boolean
+  updated_at?: string
+  updated_by_name?: string | null
 }
 
 export interface FormEntry {

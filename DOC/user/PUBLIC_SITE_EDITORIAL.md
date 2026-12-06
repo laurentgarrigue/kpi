@@ -42,6 +42,23 @@ public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique �
 Le site public est mis à jour **immédiatement** à chaque publication. Un brouillon est sauvegardé automatiquement dans
 le navigateur toutes les 30 secondes et proposé à la réouverture.
 
+## Tableaux, images, liens et source HTML dans l'éditeur
+
+- **Tableau** : dans un tableau, une seconde barre apparaît (ligne ou colonne avant / après, supprimer la ligne, la
+  colonne ou le tableau, fusionner / scinder les cellules, ligne d'en-tête).
+- **Image** : cliquez sur une image pour choisir sa largeur (100 à 600 px, ou taille d'origine) ; la hauteur suit.
+- **Lien** : cliquez dans un lien pour modifier, dans la fenêtre qui s'ouvre à côté, son texte, son adresse et
+  « Ouvrir dans un nouvel onglet », puis **Appliquer** (ou **Retirer le lien**). La case est cochée d'office pour un
+  site externe ou un document (PDF, tableur…), décochée pour une page du site. Le bouton « Lien » de la barre crée un
+  lien sur le texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un
+  nouvel onglet. **Choisir dans la médiathèque** fait pointer le lien vers un média (recherche comprise) ; pour un
+  lien vers un document de la médiathèque, la fenêtre rappelle le document (icône, nom) et propose **Changer le
+  document**. Le texte du lien prend le nom du nouveau fichier s'il était vide ou portait le nom de l'ancien.
+- **Icône des documents** : un lien vers un PDF, un document Word / OpenDocument, un tableur (Excel, ODS, CSV) ou une
+  présentation est précédé d'une petite pastille colorée portant son extension, dans l'éditeur comme sur le site.
+- **Source HTML** (dernier bouton de la barre) : affiche le HTML du contenu pour le copier, le coller ou le corriger,
+  puis **Appliquer**. Ce qui n'est pas autorisé (styles, scripts, balises inconnues) est retiré à l'enregistrement.
+
 ## Pages
 
 Mêmes outils que les articles, sans catégories ni signature, avec une **page parente** : l'adresse suit
@@ -50,9 +67,33 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 
 ## Médiathèque
 
-- Envoi par glisser-déposer : JPEG, PNG, WebP, PDF (20 Mo maximum). Les photos sont redimensionnées
-  automatiquement et leurs métadonnées (position GPS…) supprimées.
-- **Texte alternatif** obligatoire pour une image (accessibilité).
+- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : images JPEG, PNG, WebP ; documents
+  PDF, Word (doc, docx), Excel (xls, xlsx), PowerPoint (ppt, pptx), OpenDocument (odt, ods, odp), CSV (20 Mo
+  maximum). Une fenêtre demande alors l'**album**, le **texte alternatif** FR / EN (pré-rempli avec le titre de
+  l'album, modifiable), le **crédit** et les **mots clés**, appliqués à tous les fichiers envoyés. La même fenêtre
+  s'ouvre quand on envoie un fichier depuis un article, une page ou l'accueil (bouton « Envoyer des fichiers » de la
+  fenêtre « Médiathèque ») : un seul fichier envoyé y est choisi directement. La case **« Réduire les photos trop
+  grandes »** (cochée par défaut) ramène le plus grand côté d'une photo à 2560 px : largement assez pour un affichage
+  plein écran, pour un poids de 0,5 à 2 Mo au lieu de 4 à 12 Mo. Les métadonnées des photos (position GPS…) sont
+  toujours supprimées, et les variantes affichées par le site (jusqu'à 1920 px) générées automatiquement.
+- **Mots clés** : étiquettes libres pour retrouver les médias (« international », « jeunes », « arbitres »,
+  « situation de jeu », « table de marque »…). Tapez-les et validez par Entrée ou une virgule, ou cliquez sur un mot
+  clé proposé (déjà utilisés ou liste de départ). Ils ne sont pas affichés sur le site.
+- **Rechercher** : le champ de recherche trouve les médias par nom de fichier, texte alternatif, album ou mot clé
+  (tous les mots tapés doivent être trouvés, sans tenir compte des majuscules ni des accents) ; les filtres type,
+  album et mot clé s'y ajoutent. Les mêmes outils sont dans la fenêtre « Médiathèque » de l'éditeur, de l'image de
+  une, des logos de partenaires et des liens.
+- **Sélection multiple** : cochez des vignettes (ou « Tout sélectionner » pour la page) ; la colonne de droite permet
+  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection, d'**ajouter des mots
+  clés** à tous les médias cochés ou d'en **retirer** un (cliquez sur sa pastille, qui indique combien de médias de
+  la sélection le portent ; recliquez pour annuler). Seuls les champs que
+  vous modifiez sont enregistrés (« Valeurs multiples » signale un champ qui diffère d'un média à l'autre).
+  **Supprimer la sélection** (profils 1–2) supprime, après confirmation, les médias cochés qui ne sont utilisés
+  nulle part ; ceux qui sont utilisés sont gardés et restent cochés, avec un message qui les compte.
+- **Texte alternatif** obligatoire pour une image (accessibilité) : c'est lui que lisent les lecteurs d'écran et
+  qui s'affiche si l'image ne se charge pas. Le **crédit** saisi s'affiche sous l'image (« © … »), dans le corps des
+  articles et des pages, sous l'image de une et dans la visionneuse. Le site reprend toujours la fiche **actuelle** :
+  corriger le texte alternatif ou le crédit dans la médiathèque suffit, sans réinsérer l'image (une minute au plus).
 - **Remplacer le fichier** garde la même adresse : les articles qui l'utilisent sont mis à jour.
 - **Albums** : les médias utilisés par les articles et les pages sont rangés automatiquement dans les albums
   « Articles » et « Pages ».
@@ -62,7 +103,13 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Menu « Le kayak-polo »** : jusqu'à **trois niveaux** (entrée, sous-entrée, sous-sous-entrée), chaque entrée
   menant à une page, un article ou une adresse ; ordre avec les flèches haut / bas.
 - **Accueil** : bandeau d'alerte (information ou important, avec dates d'affichage), articles à la une, dernières
-  actualités, partenaires ; chaque bloc s'active et s'ordonne.
+  actualités, partenaires, photo du jour ; chaque bloc s'active et s'ordonne.
+  - **Partenaires** : nom, site et logo (la vignette du logo s'affiche à côté du bouton « Changer le logo ») ; sur
+    le site, le nom apparaît centré sous le logo.
+  - **Photo du jour** : choisissez un ou plusieurs albums de la médiathèque. Chaque jour, une photo de ces albums est
+    tirée au hasard et affichée sous les dernières actualités, avec sa légende (le texte alternatif de la fiche) et
+    son crédit : renseignez-les dans la médiathèque. Sans album choisi, ou si les albums ne contiennent aucune image,
+    rien n'est affiché.
 - **Redirections** : anciennes adresses (notamment celles de WordPress) renvoyées vers les nouvelles pages.
 
 ## Formulaires d'inscription

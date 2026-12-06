@@ -2,6 +2,8 @@
  * Pure helpers of the editorial section (DOC/specs/PAGE_CMS.md). No Nuxt import: unit-tested with Vitest.
  */
 
+import type { CmsMedia } from '../types/cms'
+
 export const EDITOR_CAPABILITY = 'editor'
 const ADMIN_MAX_PROFILE = 2
 
@@ -110,6 +112,24 @@ export function mediaSrc(url: string, legacyBaseUrl: string): string {
   return url.startsWith('/') ? `${legacyBaseUrl.replace(/\/$/, '')}${url}` : url
 }
 
+/** Body images shown by the editor: `/media/…` paths are served by the legacy host, not by app4 (display only). */
+export function absolutizeBodyMedia(html: string, legacyBaseUrl: string): string {
+  return html.replace(/(<img\b[^>]*?\ssrc=")(\/media\/)/g, `$1${legacyBaseUrl.replace(/\/$/, '')}$2`)
+}
+
+/** Reverse of {@link absolutizeBodyMedia}: the stored body keeps the host-independent `/media/…` paths. */
+export function relativizeBodyMedia(html: string, legacyBaseUrl: string): string {
+  const base = legacyBaseUrl.replace(/\/$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return html.replace(new RegExp(`(<img\\b[^>]*?\\ssrc=")${base}(/media/)`, 'g'), '$1$2')
+}
+
+/** SQL date-time (`YYYY-MM-DD HH:MM:SS`) → readable date and time in the given locale, '' when empty. */
+export function formatSqlDateTime(sql: string | null | undefined, locale: string): string {
+  if (!sql) return ''
+  const date = new Date(sql.replace(' ', 'T'))
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' })
+}
+
 /** SQL date-time (`YYYY-MM-DD HH:MM:SS`) → value of an `<input type="datetime-local">`. */
 export function toDateTimeLocal(sql: string | null | undefined): string {
   return sql ? sql.replace(' ', 'T').slice(0, 16) : ''
@@ -127,6 +147,87 @@ export function validationErrors(error: unknown): Record<string, string> {
 }
 
 /** Browser storage key of the local draft of a content being edited. */
+/** Value shared by every item, or undefined when they differ or there is none (media bulk edit, ADM-CMS-24). */
+export function commonValue<T, K extends keyof T>(items: readonly T[], key: K): T[K] | undefined {
+  const first = items[0]
+  return first !== undefined && items.every(item => item[key] === first[key]) ? first[key] : undefined
+}
+
 export function draftStorageKey(kind: 'article' | 'page', id: number | 'new'): string {
   return `kpi-cms-draft-${kind}-${id}`
+}
+
+/** Widths offered for an image of a body (px, written in the `width` attribute that the api2 filter keeps, ADM-CMS-10). */
+export const IMAGE_WIDTHS = [100, 150, 200, 300, 450, 600] as const
+
+const EXTERNAL_LINK = /^https?:\/\//i
+const MEDIA_LINK = /^\/media\//
+const IMAGE_FILE = /\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i
+
+/** Family of a document, which gives the colour of its icon (ADM-CMS-32). */
+export type DocumentFamily = 'pdf' | 'text' | 'sheet' | 'slides'
+
+/** Document types of the media library (ADM-CMS-30): extension → family. */
+export const DOCUMENT_EXTENSIONS: Readonly<Record<string, DocumentFamily>> = {
+  pdf: 'pdf',
+  doc: 'text', docx: 'text', odt: 'text',
+  xls: 'sheet', xlsx: 'sheet', ods: 'sheet', csv: 'sheet',
+  ppt: 'slides', pptx: 'slides', odp: 'slides',
+}
+
+/** `accept` of the file choosers of the media library: images and documents. */
+export const MEDIA_ACCEPT = ['image/jpeg', 'image/png', 'image/webp', ...Object.keys(DOCUMENT_EXTENSIONS).map(extension => `.${extension}`)].join(',')
+
+/** Type of a document from its name or address (`?…` and `#…` ignored), or null for anything else. */
+export function documentType(nameOrHref: string): { extension: string, family: DocumentFamily } | null {
+  const extension = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(nameOrHref.trim())?.[1]?.toLowerCase()
+  const family = extension ? DOCUMENT_EXTENSIONS[extension] : undefined
+  return extension && family ? { extension, family } : null
+}
+
+/** Whether the address is a file of the media library that is not an image (ADM-CMS-31). */
+export function isMediaDocument(href: string): boolean {
+  const url = href.trim()
+  return MEDIA_LINK.test(url) && !IMAGE_FILE.test(url)
+}
+
+/** Last segment of an address, decoded, without its query or anchor. */
+export function fileNameOf(href: string): string {
+  const name = href.split(/[?#]/)[0]?.split('/').pop() ?? ''
+  try {
+    return decodeURIComponent(name)
+  } catch {
+    return name
+  }
+}
+
+/**
+ * The link pointed at a media of the library (ADM-CMS-31): its address without version, a new tab, and the name of
+ * the file as text when the link had none or bore the name of the former file.
+ */
+export function linkToMedia(draft: LinkDraft, media: Pick<CmsMedia, 'url' | 'name'>): LinkDraft {
+  const text = draft.text.trim()
+  const named = text === '' || (draft.href !== '' && text === fileNameOf(draft.href))
+  return { text: named ? media.name : draft.text, href: media.url.split('?')[0] ?? media.url, newTab: true }
+}
+
+/** A media keyword as api2 stores it (ADM-CMS-27): lowercase, single spaces. */
+export function normalizeKeyword(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/**
+ * Whether a link opens in a new tab by default (ADM-CMS-17): an external address or a document (a PDF, or a file
+ * of the media library that is not an image); a page of the site, an anchor, `mailto:` and `tel:` stay in the tab.
+ */
+export function opensInNewTab(href: string): boolean {
+  const url = href.trim()
+  return EXTERNAL_LINK.test(url) || documentType(url) !== null || isMediaDocument(url)
+}
+
+/** What the link form edits (ADM-CMS-17). */
+export interface LinkDraft {
+  text: string
+  href: string
+  newTab: boolean
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canAdministerContent, canEditContent, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
-  canHaveMenuChildren, isReservedPageSlug, isValidSlug, mediaSrc, moveItem, previewUrl, slugify, statusColor, toDateTimeLocal, validationErrors,
+  canAdministerContent, canEditContent, commonValue, draftStorageKey, fieldKeyFromLabel, formatBytes, fromDateTimeLocal,
+  canHaveMenuChildren, documentType, fileNameOf, isMediaDocument, isReservedPageSlug, linkToMedia, MEDIA_ACCEPT, normalizeKeyword, opensInNewTab, isValidSlug, mediaSrc, absolutizeBodyMedia, relativizeBodyMedia, moveItem, previewUrl, formatSqlDateTime, slugify, statusColor, toDateTimeLocal, validationErrors,
 } from '../../utils/cms'
 
 describe('editorial rights', () => {
@@ -78,6 +78,13 @@ describe('preview and drafts', () => {
     expect(mediaSrc('https://cdn.example/a.jpg', 'https://kpi.localhost')).toBe('https://cdn.example/a.jpg')
   })
 
+  it('CMS-04: the editor shows body images from the legacy host but saves them as /media paths', () => {
+    const stored = '<p>a</p><img src="/media/content/a.jpg" alt=""><a href="/media/content/b.pdf">b</a><img src="https://cdn.example/c.png">'
+    const shown = absolutizeBodyMedia(stored, 'https://kpi.localhost/')
+    expect(shown).toBe('<p>a</p><img src="https://kpi.localhost/media/content/a.jpg" alt=""><a href="/media/content/b.pdf">b</a><img src="https://cdn.example/c.png">')
+    expect(relativizeBodyMedia(shown, 'https://kpi.localhost/')).toBe(stored)
+  })
+
   it('badges and local draft keys', () => {
     expect(statusColor('scheduled')).toBe('info')
     expect(draftStorageKey('article', 'new')).toBe('kpi-cms-draft-article-new')
@@ -87,5 +94,107 @@ describe('preview and drafts', () => {
 describe('editorial menu (PAGE_CMS.md § 5)', () => {
   it('ADM-CMS-08: entries can be nested on three levels, not more', () => {
     expect([1, 2, 3].map(canHaveMenuChildren)).toEqual([true, true, false])
+  })
+})
+
+describe('formatSqlDateTime', () => {
+  it('formats a SQL date-time and tolerates empty or invalid values', () => {
+    expect(formatSqlDateTime('2026-11-30 14:05:00', 'fr')).toContain('2026')
+    expect(formatSqlDateTime(null, 'fr')).toBe('')
+    expect(formatSqlDateTime('not a date', 'fr')).toBe('')
+  })
+})
+
+describe('links of the rich text editor (ADM-CMS-17)', () => {
+  it.each([
+    ['https://www.ffck.org', true],
+    ['http://example.org/page', true],
+    ['/media/content/2026/11/reglement.pdf', true],
+    ['/docs/Reglement.PDF?v=2', true],
+    ['/docs/classement.xlsx', true],
+    ['/media/content/2026/11/photo.jpg', false],
+    ['/competitions/2026/N1H', false],
+    ['#regles', false],
+    ['mailto:contact@kayak-polo.info', false],
+    ['tel:+33100000000', false],
+    ['', false],
+  ])('%s opens in a new tab by default: %s', (href, expected) => {
+    expect(opensInNewTab(href)).toBe(expected)
+  })
+})
+
+describe('media bulk edit (PAGE_CMS.md § 4, ADM-CMS-24)', () => {
+  const items = [{ credit: 'A', album_id: 3 }, { credit: 'A', album_id: null }]
+
+  it('gives the value shared by every item', () => {
+    expect(commonValue(items, 'credit')).toBe('A')
+  })
+
+  it('gives undefined when the items differ, null being a value of its own', () => {
+    expect(commonValue(items, 'album_id')).toBeUndefined()
+    expect(commonValue([{ album_id: null }, { album_id: null }], 'album_id')).toBeNull()
+  })
+
+  it('gives undefined for an empty selection', () => {
+    expect(commonValue([] as { credit: string }[], 'credit')).toBeUndefined()
+  })
+})
+
+describe('documents of the media library (ADM-CMS-30, ADM-CMS-32)', () => {
+  it.each([
+    ['reglement.pdf', { extension: 'pdf', family: 'pdf' }],
+    ['/media/content/2026/12/Classement.XLSX?v=3', { extension: 'xlsx', family: 'sheet' }],
+    ['inscrits.csv', { extension: 'csv', family: 'sheet' }],
+    ['ods.ods#feuille', { extension: 'ods', family: 'sheet' }],
+    ['compte-rendu.docx', { extension: 'docx', family: 'text' }],
+    ['convocation.odt', { extension: 'odt', family: 'text' }],
+    ['presentation.pptx', { extension: 'pptx', family: 'slides' }],
+    ['ancien.ppt', { extension: 'ppt', family: 'slides' }],
+    ['photo.jpg', null],
+    ['/competitions/2026', null],
+  ])('%s is a document of type %o', (name, expected) => {
+    expect(documentType(name)).toEqual(expected)
+  })
+
+  it('accepts the images and every document type in the file choosers', () => {
+    expect(MEDIA_ACCEPT.split(',')).toEqual(expect.arrayContaining(['image/jpeg', 'image/png', 'image/webp', '.pdf', '.xls', '.xlsx', '.ods', '.csv', '.docx', '.odp']))
+  })
+
+  it.each([
+    ['/media/content/2026/11/reglement.pdf', true],
+    ['/media/content/2026/11/tableau.ods?v=2', true],
+    ['/media/content/2026/11/photo.jpg', false],
+    ['https://example.org/doc.pdf', false],
+  ])('%s is a document of the media library: %s', (href, expected) => {
+    expect(isMediaDocument(href)).toBe(expected)
+  })
+
+  it('gives the file name of an address, decoded and without its query', () => {
+    expect(fileNameOf('/media/content/2026/11/r%C3%A8glement.pdf?v=2#p3')).toBe('règlement.pdf')
+    expect(fileNameOf('')).toBe('')
+  })
+})
+
+describe('link to a media of the library (ADM-CMS-31)', () => {
+  const media = { url: '/media/content/2026/12/nouveau.pdf?v=abc', name: 'nouveau.pdf' }
+
+  it('points the link at the media, without its version, in a new tab', () => {
+    expect(linkToMedia({ text: 'Le règlement', href: '/competitions', newTab: false }, media))
+      .toEqual({ text: 'Le règlement', href: '/media/content/2026/12/nouveau.pdf', newTab: true })
+  })
+
+  it('names the link after the new file when it had no text or the name of the former file', () => {
+    expect(linkToMedia({ text: '', href: '', newTab: false }, media).text).toBe('nouveau.pdf')
+    expect(linkToMedia({ text: 'ancien.pdf', href: '/media/content/2026/11/ancien.pdf', newTab: true }, media).text).toBe('nouveau.pdf')
+  })
+})
+
+describe('media keywords (ADM-CMS-27)', () => {
+  it.each([
+    ['  Situation   de JEU ', 'situation de jeu'],
+    ['Féminines', 'féminines'],
+    ['   ', ''],
+  ])('%j is written %j', (typed, expected) => {
+    expect(normalizeKeyword(typed)).toBe(expected)
   })
 })

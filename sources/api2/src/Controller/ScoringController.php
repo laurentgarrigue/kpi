@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Scoring\ScoringRules;
 use App\Service\ScoringDisplayAccessService;
+use App\Security\ScoringVoter;
 use App\Service\ScoringLiveService;
 use App\Service\ScoringProgramService;
 use App\Service\ScoringStatsService;
@@ -33,11 +34,11 @@ use Symfony\Component\Routing\Attribute\Route;
  * end-of-match consolidation (Statut → END). Endpoints and payloads are unchanged, so the
  * console UI did not move. See LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md.
  *
- * ⚠️ Experimentation phase: access restricted to ROLE_ADMIN (profile <= 2). Open up to
- * ROLE_SCORER (profile 9 "Table de marque") once validated — see spec §6.3.
+ * Access: profiles 1 to 6 and profile 9 "Table de marque" (ScoringVoter). Profiles 7-8 inherit
+ * ROLE_SCORER through the hierarchy, hence a voter rather than a role.
  */
 #[Route('/admin/scoring', name: 'scoring_')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(ScoringVoter::ACCESS)]
 class ScoringController extends AbstractController
 {
     use AdminLoggableTrait;
@@ -671,7 +672,10 @@ class ScoringController extends AbstractController
         $possession = $kind === 'SHOTCLOCK' && in_array($data->params->possession ?? '', ['L', 'R'], true)
             ? 'possession ' . $data->params->possession
             : '';
-        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter([$kind, $data->params->action, $target, $possession, $shown], 'strlen')));
+        $this->logScoring('Scoring chrono', $matchId, implode(' ', array_filter(
+            [$kind, (string) ($data->params->action ?? ''), $target, $possession, $shown],
+            static fn (string $part): bool => $part !== ''
+        )));
 
         return new JsonResponse(['success' => true]);
     }
@@ -890,14 +894,15 @@ class ScoringController extends AbstractController
         if ($err = $this->assertMatchAuthorized($matchId)) return $err;
 
         // Same date + pitch, after the current one by (time, number). Scope: the KPI event
-        // when the gameday belongs to one, else the gameday itself.
+        // when the gameday belongs to one, else the gameday itself. A pitch left blank (NULL or
+        // '') is one pitch like another: the games without pitch chain together, never with a named one.
         $id = $this->connection->fetchOne(
             "SELECT m1.Id
              FROM kp_match m2
              LEFT JOIN kp_evenement_journee ej2 ON ej2.Id_journee = m2.Id_journee
-             JOIN kp_match m1 ON m1.Date_match = m2.Date_match AND m1.Terrain = m2.Terrain
+             JOIN kp_match m1 ON m1.Date_match = m2.Date_match AND COALESCE(m1.Terrain, '') = COALESCE(m2.Terrain, '')
              LEFT JOIN kp_evenement_journee ej1 ON ej1.Id_journee = m1.Id_journee
-             WHERE m2.Id = ? AND m1.Id <> m2.Id AND m2.Terrain <> ''
+             WHERE m2.Id = ? AND m1.Id <> m2.Id
                AND (ej2.Id_evenement IS NOT NULL AND ej1.Id_evenement = ej2.Id_evenement
                     OR ej2.Id_evenement IS NULL AND m1.Id_journee = m2.Id_journee)
                AND (m1.Heure_match > m2.Heure_match
