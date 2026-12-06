@@ -33,31 +33,31 @@ const { t } = useI18n()
   <!-- 60 s / 40 s / Arrêt. The fine adjust is a click on the shot clock digits of the board
        (ScoringTimeAdjust, like the game clock and the penalties). -->
   <div class="flex items-center gap-1" role="group" :aria-label="t('scoring.shotclock.title')">
-    <UButton size="sm" :disabled="!canScore" @click="emit('start', durations.full)">
+    <UButton size="md" :disabled="!canScore" @click="emit('start', durations.full)">
       {{ durations.full }} s
-      <kbd v-if="keys?.start60" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(keys.start60) }}</kbd>
+      <kbd v-if="keys?.start60" class="rounded border border-current/40 px-1.5 text-sm font-mono leading-5" :class="kbdClass">{{ shortcutKeyLabel(keys.start60) }}</kbd>
     </UButton>
     <UButton
       v-if="offensiveReboundEnabled"
-      size="sm"
+      size="md"
       color="warning"
       :disabled="!canScore"
       @click="emit('start', durations.offensiveRebound)"
     >
       {{ durations.offensiveRebound }} s
-      <kbd v-if="keys?.start40" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(keys.start40) }}</kbd>
+      <kbd v-if="keys?.start40" class="rounded border border-current/40 px-1.5 text-sm font-mono leading-5" :class="kbdClass">{{ shortcutKeyLabel(keys.start40) }}</kbd>
     </UButton>
     <UButton
-      size="sm"
+      size="md"
       variant="outline"
       :disabled="!canScore || state === 'IDLE'"
       @click="emit('stop')"
     >
       {{ t('scoring.shotclock.stop') }}
-      <kbd v-if="keys?.stop" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(keys.stop) }}</kbd>
+      <kbd v-if="keys?.stop" class="rounded border border-current/40 px-1.5 text-sm font-mono leading-5" :class="kbdClass">{{ shortcutKeyLabel(keys.stop) }}</kbd>
     </UButton>
     <UButton
-      size="sm"
+      size="md"
       variant="ghost"
       icon="i-heroicons-speaker-wave"
       :aria-label="t('scoring.sound_test')"

@@ -85,7 +85,7 @@ const cancel = () => { pending.value = null }
          hatch to any period of the sequence). -->
     <UDropdownMenu :items="directItems" :disabled="!canChange">
       <UButton
-        size="sm"
+        size="md"
         variant="soft"
         trailing-icon="i-heroicons-chevron-down"
         :disabled="!canChange"
@@ -97,7 +97,7 @@ const cancel = () => { pending.value = null }
          while level) -->
     <UButton
       v-if="nextP && periodOver"
-      size="sm"
+      size="md"
       icon="i-heroicons-forward"
       :disabled="!canChange"
       :aria-label="`${t('scoring.period_next')} — ${periodLabel(nextP)}`"
