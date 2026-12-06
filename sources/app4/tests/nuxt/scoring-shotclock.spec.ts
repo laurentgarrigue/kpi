@@ -36,6 +36,15 @@ describe('ScoringShotclock (§6.5, §0.18)', () => {
     expect(rightStart(wrapper).attributes('title')).toBe(t('scoring.shotclock.start60_right', { team: 'A — Lyon' }))
   })
 
+  it('puts 40 s and Arrêt on a line of their own under the two 60 s on a smartphone (SCO-MOB-01)', async () => {
+    const wrapper = await mountSuspended(Shotclock, { props: base })
+    const lineBreak = wrapper.find('[data-testid="shotclock-line-break"]')
+    expect(lineBreak.classes()).toEqual(expect.arrayContaining(['basis-full', 'md:hidden']))
+    expect(lineBreak.element.previousElementSibling).toBe(rightStart(wrapper).element)
+    expect(lineBreak.element.nextElementSibling?.textContent).toContain('40 s')
+    expect(wrapper.find('[role="group"]').classes()).toContain('flex-wrap')
+  })
+
   it('starts the shorter clock after an offensive rebound, when the rule is enabled', async () => {
     const wrapper = await mountSuspended(Shotclock, { props: base })
     await buttonByText(wrapper, '40 s').trigger('click')

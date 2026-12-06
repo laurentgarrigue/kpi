@@ -102,6 +102,44 @@ describe('Media library page', () => {
     expect(api.mediaKeywords).toHaveBeenCalledTimes(2)
   })
 
+  // ADM-CMS-34
+  it('shows the address of the selected media above the copy button', async () => {
+    api.media.mockResolvedValue({ items: [media({ url: '/media/content/a.jpg?v=3' }), media({ id: 2, name: 'b.jpg' })], pages: 1 })
+    const wrapper = await mount()
+    await wrapper.findAll('ul li button').find(button => button.text().includes('a.jpg'))!.trigger('click')
+    const path = wrapper.find('[data-testid="media-path"]')
+    expect(path.text()).toBe('/media/content/a.jpg')
+    expect(path.element.nextElementSibling?.textContent).toContain(t('cms.media.copy_url'))
+
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await wrapper.findAll('[data-testid="media-details"] button').find(button => button.text() === t('cms.media.copy_url'))!.trigger('click')
+    expect(writeText).toHaveBeenCalledWith('/media/content/a.jpg')
+  })
+
+  it('enlarges the selected image on click, and closes it by a click or Escape', async () => {
+    const wrapper = await mount()
+    await wrapper.findAll('ul li button').find(button => button.text().includes('a.jpg'))!.trigger('click')
+    const zoomed = () => document.body.querySelector<HTMLButtonElement>('[data-testid="media-zoomed"]')
+    expect(zoomed()).toBeNull()
+
+    // `!`: the unlayered `button { cursor: pointer }` of admin.css would win over the utility.
+    expect(wrapper.find('[data-testid="media-zoom"]').classes()).toContain('cursor-zoom-in!')
+    await wrapper.find('[data-testid="media-zoom"]').trigger('click')
+    await nextTick()
+    expect(zoomed()?.classList).toContain('cursor-zoom-out!')
+    expect(zoomed()?.querySelector('img')?.getAttribute('src')).toContain('/media/content/a.jpg')
+    zoomed()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(zoomed()).toBeNull()
+
+    await wrapper.find('[data-testid="media-zoom"]').trigger('click')
+    await nextTick()
+    zoomed()!.click()
+    await nextTick()
+    expect(zoomed()).toBeNull()
+  })
+
   // ADM-CMS-32
   it('shows a document by the icon of its type', async () => {
     api.media.mockResolvedValue({ items: [media(), media({ id: 2, name: 'classement.ods', mime: 'application/vnd.oasis.opendocument.spreadsheet' })], pages: 1 })

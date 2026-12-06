@@ -1,5 +1,5 @@
 import type {
-  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsHomeBlock, CmsMedia, CmsMediaBulkUpdate, CmsMediaKeyword, CmsMediaBulkDeleteResult, CmsMenuItem, CmsPage,
+  CmsAlbum, CmsArticle, CmsArticleSummary, CmsCategory, CmsEditor, CmsManagedCategory, CmsHomeBlock, CmsMedia, CmsMediaBulkUpdate, CmsMediaKeyword, CmsMediaBulkDeleteResult, CmsMenuItem, CmsPage,
   CmsPageSummary, CmsRedirect, EntryStatus, FormDefinition, FormEntries, FormMail, FormSummary, Paginated,
 } from '~/types/cms'
 
@@ -10,6 +10,11 @@ export const useCmsApi = () => {
 
   return {
     categories: () => api.get<CmsCategory[]>(`${base}/categories`),
+    managedCategories: () => api.get<CmsManagedCategory[]>(`${base}/categories/manage`),
+    createCategory: (category: { slug: string, label_fr: string, label_en: string }) => api.post<{ id: number }>(`${base}/categories`, category),
+    updateCategory: (id: number, labels: { label_fr: string, label_en: string }) => api.put(`${base}/categories/${id}`, labels),
+    reorderCategories: (ids: number[]) => api.put<CmsManagedCategory[]>(`${base}/categories/order`, { ids }),
+    deleteCategory: (id: number) => api.del(`${base}/categories/${id}`),
 
     articles: (params: Record<string, string | number>) => api.get<Paginated<CmsArticleSummary>>(`${base}/articles`, params),
     article: (id: number) => api.get<CmsArticle>(`${base}/articles/${id}`),

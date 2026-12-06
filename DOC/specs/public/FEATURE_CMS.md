@@ -16,7 +16,7 @@ api2, affiché par app3. Les ~50 derniers articles et les pages utiles de WordPr
 
 | Élément | Inclus (MVP) | Exclu |
 |---|---|---|
-| Articles | titre, chapô, corps riche, image de une, date de publication programmable, brouillon / publié / archivé, signature libre, liens vers compétitions / événements / clubs, **catégories** (une ou plusieurs, liste fixe § 3.1), SEO | commentaires, révisions multiples (une seule version + journal), mots clés libres (étiquettes) |
+| Articles | titre, chapô, corps riche, image de une, date de publication programmable, brouillon / publié / archivé, signature libre, liens vers compétitions / événements / clubs, **catégories** (une ou plusieurs, liste administrée par le profil 1, § 3.1), SEO | commentaires, révisions multiples (une seule version + journal), mots clés libres (étiquettes) |
 | Pages | slug, titre, corps riche, page parente, SEO | modèles de page multiples |
 | Menu éditorial | entrées vers pages, articles, URL ; une entrée de premier niveau « Le kayak-polo » | édition des entrées « données » (Calendrier, Compétitions… restent dans `MAIN_MENU`) |
 | Médias | images (JPEG, PNG, WebP), PDF ; variantes redimensionnées ; texte alternatif FR/EN ; remplacement de fichier à URL constante ; albums (galeries) | vidéo hébergée (on intègre YouTube / Vimeo par lien, chargé au clic) |
@@ -46,8 +46,9 @@ InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 
 ### 3.1 Catégories
 
-Liste **fixe**, créée par le script SQL (modifiable seulement par script, pas d'écran) ; un article publié en
-a au moins une. Ce ne sont **pas** des mots clés libres (les « étiquettes » du brouillon sont abandonnées) :
+Liste créée par le script SQL avec les quatre catégories ci-dessous, **administrée depuis le 06/12/2026 par le
+profil 1** dans app4 (Éditorial › Catégories : ajout, libellés, ordre, suppression si inutilisée — PAGE_CMS.md § 2.1,
+ADM-CMS-33) ; l'adresse (`slug`) d'une catégorie ne change pas après sa création. Un article publié en a au moins une. Ce ne sont **pas** des mots clés libres (les « étiquettes » du brouillon sont abandonnées) :
 
 | `slug` | Libellé FR | Libellé EN |
 |---|---|---|
@@ -87,19 +88,20 @@ lecture (cache d'app3 : 60 s). Les autres images (adresse externe, média suppri
 - Nouvelle **capacité « Rédacteur »** (✅ Q-P4-1), indépendante du niveau de profil (un rédacteur peut être niveau 8) :
   table `kp_user_capability (user_code, capability)` avec `capability = 'editor'` ; exposée à app4 dans
   `user.capabilities` (`/auth/login`, `/auth/me`, `/auth/refresh`).
-- Profils **1 et 2** : toutes les actions éditoriales sans capacité explicite (cohérent avec le bypass de
-  DROITS_PAR_PROFIL.md).
+- Profils **1 et 2** : les actions du Rédacteur sans capacité explicite, plus la suppression définitive et
+  l'attribution de la capacité. La **structure du site** (menu, accueil, redirections, catégories) est réservée au
+  **profil 1** depuis le 06/12/2026.
 - Matrice reportée dans [DROITS_PAR_PROFIL.md](../DROITS_PAR_PROFIL.md) § Éditorial :
 
-| Action | Rédacteur | Profils 1–2 | Autres |
-|---|---|---|---|
-| Créer / modifier articles, pages, médias, albums | ✅ | ✅ | ❌ |
-| Publier / dépublier, programmer | ✅ | ✅ | ❌ |
-| Archiver (corbeille : statut `archived`) | ✅ | ✅ | ❌ |
-| Supprimer définitivement | ❌ | ✅ | ❌ |
-| Formulaires (FEATURE_FORMS.md) | ✅ | ✅ | ❌ |
-| Menu éditorial, blocs d'accueil, redirections | ❌ | ✅ | ❌ |
-| Attribuer la capacité Rédacteur (page Utilisateurs) | ❌ | ✅ | ❌ |
+| Action | Rédacteur | Profil 2 | Profil 1 | Autres |
+|---|---|---|---|---|
+| Créer / modifier articles, pages, médias, albums | ✅ | ✅ | ✅ | ❌ |
+| Publier / dépublier, programmer | ✅ | ✅ | ✅ | ❌ |
+| Archiver (corbeille : statut `archived`) | ✅ | ✅ | ✅ | ❌ |
+| Supprimer définitivement | ❌ | ✅ | ✅ | ❌ |
+| Formulaires (FEATURE_FORMS.md) | ✅ | ✅ | ✅ | ❌ |
+| Attribuer la capacité Rédacteur (page Utilisateurs) | ❌ | ✅ | ✅ | ❌ |
+| Menu éditorial, blocs d'accueil, redirections, catégories | ❌ | ❌ | ✅ | ❌ |
 
 Toutes les écritures passent par l'authentification JWT d'app4 et sont journalisées dans le **journal
 d'administration existant** (`kp_journal`, page Journal d'app4), comme le reste de l'administration.

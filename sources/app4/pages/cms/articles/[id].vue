@@ -112,10 +112,6 @@ onMounted(load)
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <CmsStatusBadge v-if="article.display_status" :status="article.display_status" />
-        <UButton v-if="article.id" variant="outline" icon="heroicons:eye" @click="preview">{{ t('cms.preview') }}</UButton>
-        <UButton :loading="saving" variant="outline" @click="save()">{{ t('common.save') }}</UButton>
-        <UButton v-if="article.status !== 'published'" :loading="saving" icon="heroicons:paper-airplane" data-testid="publish" @click="save('published')">{{ t('cms.publish') }}</UButton>
-        <UButton v-else :loading="saving" color="warning" variant="soft" @click="save('draft')">{{ t('cms.unpublish') }}</UButton>
       </div>
     </div>
 
@@ -144,7 +140,13 @@ v-if="restorable" color="info" variant="subtle" :title="t('cms.draft_found', { d
         </details>
       </section>
 
-      <aside class="space-y-4">
+      <aside class="cms-editor-aside space-y-4" data-testid="editor-aside">
+        <div class="flex flex-wrap gap-2" data-testid="editor-actions">
+          <UButton v-if="article.id" variant="outline" icon="heroicons:eye" @click="preview">{{ t('cms.preview') }}</UButton>
+          <UButton :loading="saving" variant="outline" @click="save()">{{ t('common.save') }}</UButton>
+          <UButton v-if="article.status !== 'published'" :loading="saving" icon="heroicons:paper-airplane" data-testid="publish" @click="save('published')">{{ t('cms.publish') }}</UButton>
+          <UButton v-else :loading="saving" color="warning" variant="soft" @click="save('draft')">{{ t('cms.unpublish') }}</UButton>
+        </div>
         <CmsRevisionInfo v-if="article.id" :updated-at="article.updated_at" :updated-by="article.updated_by_name" :published-at="article.published_at" />
         <UFormField :label="t('cms.status_label')" :error="error('status')">
           <USelect v-model="article.status" :items="statusItems" class="w-full" />

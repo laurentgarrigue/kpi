@@ -6,7 +6,7 @@ import type { DisplayKind, DisplayOptions } from '~/utils/scoringDisplayOptions'
 import { closureWarnings, type ClosureWarning } from '~/utils/scoringClosure'
 import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
-import { clockKeysActive, isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
+import { CLOCK_KEYS_ATTRIBUTE, clockKeysActive, digitsOnly, isEditableTarget, isNonDigitCharacter, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
 import { CARD_REASONS } from '~/utils/scoringCardReasons'
 import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockHistoryCommand } from '~/utils/scoringShots'
 import { possessionConflict, startForSides, teamOnSide, toggleSidesForPeriod, type LastPossession, type PitchSide, type Sides } from '~/utils/scoringSides'
@@ -734,12 +734,13 @@ const toolItems = computed(() => [
     : []),
   { label: t('scoring.shortcuts.title'), icon: 'i-heroicons-command-line', onSelect: () => { shortcutsOpen.value = true } }
 ])
-// Off while a dialog or the card-reason list owns the keyboard (keys there pick a reason
-// — they must not also drive the clocks). Clock keys: live mode, match in
-// progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
-const shortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
-  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && !reasonOpen.value && deletePending.value === null
+// Off while a dialog owns the keyboard. The card-reason list keeps the clock keys alone live (SCO-NUM-02): its own
+// keys (arrows, Entrée, Échap) are not clock keys, and `Espace` does not pick a reason there. Clock keys: live mode,
+// match in progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
+const clockShortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
+  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && deletePending.value === null
   && sidesModal.value === null)
+const shortcutsEnabled = computed(() => clockShortcutsEnabled.value && !reasonOpen.value)
 const clockKey = (handler: () => void) => () => { if (isLive.value && matchOn.value) handler() }
 const factKey = (code: ScoringEventCode) => () => {
   if (view.value === 'run' && !scoreOnly.value) void stageEvent(code)
@@ -758,7 +759,7 @@ const { bindings, setBinding, resetDefaults } = useScoringShortcuts({
   factBlack: factKey('D'),
   statShot: () => { void enterShot('SHOT') },
   statSave: () => { void enterShot('SAVE') }
-}, { enabled: shortcutsEnabled, locale })
+}, { enabled: shortcutsEnabled, clockEnabled: clockShortcutsEnabled, locale })
 
 // Does the keyboard reach the console? (spec §0.14) — amber frame when the window lost the
 // focus, keys printed on the buttons dimmed whenever they would not answer.
@@ -778,7 +779,13 @@ const KEYBOARD_BADGE_COLOR: Record<KeyboardState, 'success' | 'neutral' | 'warni
 const escKbdClass = computed(() => kbState.value === 'window' || kbState.value === 'off' ? 'opacity-30 line-through' : 'opacity-80')
 const kbdClass = computed(() => kbKeysActive.value ? 'opacity-80' : 'opacity-30 line-through')
 // Clock keys stay live in the number field of a shot (SHOT-20): their printed keys too.
-const clockKbdClass = computed(() => clockKeysActive(kbState.value, keyboardFocus.clockFieldFocused.value)
+// And in the card-reason list (SCO-NUM-02).
+const clockKbState = computed(() => keyboardState({
+  windowFocused: keyboardFocus.windowFocused.value,
+  fieldFocused: keyboardFocus.fieldFocused.value,
+  enabled: clockShortcutsEnabled.value
+}))
+const clockKbdClass = computed(() => clockKeysActive(clockKbState.value, keyboardFocus.clockFieldFocused.value)
   ? 'opacity-80' : 'opacity-30 line-through')
 
 // The fact time follows the clock until an entry starts: the moment a fact or a player is
@@ -1006,8 +1013,12 @@ const playerCandidates = computed(() => playerQuery.value.trim()
   : [])
 /** Matrics to highlight in each roster while a number is being typed. */
 const candidateMatrics = computed(() => new Set(playerCandidates.value.map(p => p.matric)))
+// Digits only, like the number of a shot (SCO-NUM-01): any other character is not typed but bubbles, so the
+// clock keys answer from the field (`data-clock-keys`); Entrée validates the number, Échap drops the entry.
 const onPlayerQueryKey = (event: KeyboardEvent) => {
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  if (isNonDigitCharacter(event)) {
+    event.preventDefault()
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     playerQueryTeam.value = event.key === 'ArrowLeft' ? 'A' : 'B'
   } else if (event.key === 'Enter') {
@@ -1019,7 +1030,11 @@ const onPlayerQueryKey = (event: KeyboardEvent) => {
     clearEntry()
   }
 }
-watch(playerQuery, () => { playerQueryTeam.value = null })
+watch(playerQuery, (query) => {
+  const digits = digitsOnly(query) // a pasted value keeps its digits
+  if (digits !== query) playerQuery.value = digits
+  playerQueryTeam.value = null
+})
 
 const inputOf = (el: { $el?: HTMLElement } | HTMLElement | null): HTMLInputElement | null => {
   const root = (el as { $el?: HTMLElement })?.$el ?? (el as HTMLElement | null)
@@ -1865,6 +1880,7 @@ const toggleLock = async () => {
               inputmode="numeric"
               autocomplete="off"
               :placeholder="t('scoring.entry.player_number_placeholder')"
+              v-bind="{ [CLOCK_KEYS_ATTRIBUTE]: '' }"
               @keydown="onPlayerQueryKey"
             />
             <p class="mt-1 text-center text-sm text-header-600 dark:text-header-300">

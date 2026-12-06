@@ -39,8 +39,9 @@ const KBD = 'rounded border border-current/40 px-1.5 text-sm font-mono leading-5
 
 <template>
   <!-- ◀ left team 60 · 40 · Arrêt · right team 60 ▶ would hide 40/stop in the middle: the two 60 s
-       frame the group instead, each on its team's side, as on the 4-key pad (§0.18 D14). -->
-  <div class="flex items-center gap-1" role="group" :aria-label="t('scoring.shotclock.title')">
+       frame the group instead, each on its team's side, as on the 4-key pad (§0.18 D14).
+       On a smartphone, 40 s and Arrêt go on a second line, under the two 60 s (§0.20, SCO-MOB-01). -->
+  <div class="flex flex-wrap items-center justify-center gap-1" role="group" :aria-label="t('scoring.shotclock.title')">
     <UButton
       size="md"
       data-side="L"
@@ -63,6 +64,7 @@ const KBD = 'rounded border border-current/40 px-1.5 text-sm font-mono leading-5
       <span class="scoring-letter">{{ right.team }}</span>
       <kbd v-if="keys?.start60Right" :class="[KBD, kbdClass]">{{ shortcutKeyLabel(keys.start60Right) }}</kbd>
     </UButton>
+    <span class="basis-full md:hidden" aria-hidden="true" data-testid="shotclock-line-break" />
     <UButton
       v-if="offensiveReboundEnabled"
       size="md"

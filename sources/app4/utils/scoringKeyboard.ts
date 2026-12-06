@@ -51,8 +51,28 @@ const CLOCK_ACTIONS: readonly ShortcutAction[] = [
 ]
 const DIGIT = /^\d$/
 
+/**
+ * May this shortcut run now? Every shortcut when they are on; the clock keys alone while only they are kept live
+ * (card reason list open, SCO-NUM-02).
+ */
+export function shortcutAllowed(action: ShortcutAction, state: { enabled: boolean, clockEnabled: boolean }): boolean {
+  return state.enabled || (state.clockEnabled && CLOCK_ACTIONS.includes(action))
+}
+
 /** Does a shortcut answer from this target? Everywhere outside fields; in a marked field, the clocks only. */
 export function shortcutReaches(target: EventTarget | null, action: ShortcutAction, key: string): boolean {
   if (!isEditableTarget(target)) return true
   return (target as HTMLElement).hasAttribute(CLOCK_KEYS_ATTRIBUTE) && CLOCK_ACTIONS.includes(action) && !DIGIT.test(key)
 }
+
+/**
+ * Number fields of the console (number of a shot, SHOT-20; player of a goal or a card, SCO-NUM-01): a printable
+ * key other than a digit is not typed. It still bubbles, so the clock keys of a field marked `data-clock-keys`
+ * answer. Combinations with Ctrl / Cmd / Alt (copy, paste…) keep their meaning.
+ */
+export function isNonDigitCharacter(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>): boolean {
+  return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !DIGIT.test(event.key)
+}
+
+/** Digits of a value pasted or typed into a number field. */
+export const digitsOnly = (value: string): string => value.replace(/\D/g, '')

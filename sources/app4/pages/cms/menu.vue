@@ -3,7 +3,7 @@ import type { CmsMenuItem, CmsMenuTarget, CmsPageSummary } from '~/types/cms'
 import { validationErrors } from '~/utils/cms'
 
 // Menu « Le kayak-polo » of the public site (PAGE_CMS.md § 5, CNT-04): three levels, ordered with up / down buttons.
-definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialAdmin: true })
+definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialSuperAdmin: true })
 
 const { t } = useI18n()
 const toast = useToast()

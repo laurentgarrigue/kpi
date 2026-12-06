@@ -9,10 +9,11 @@
  *
  * Shortcuts are neutralized while the focus is in an editable field (except the clocks in a field
  * marked `data-clock-keys`, SHOT-20), and can be globally
- * disabled through the `enabled` ref (post-match mode, capture modal open…).
+ * disabled through the `enabled` ref (post-match mode, capture modal open…); `clockEnabled` keeps the clock keys
+ * alone live while `enabled` is off (card reason list, SCO-NUM-02).
  */
 
-import { shortcutReaches } from '~/utils/scoringKeyboard'
+import { shortcutAllowed, shortcutReaches } from '~/utils/scoringKeyboard'
 import { SHORTCUT_ACTIONS, mergeStoredBindings, shortcutDefaults, type ShortcutAction } from '~/utils/scoringShortcuts'
 
 // v2 (2026-11-08): the shot clock left `Entrée` / `.` / `0`. v3 (2026-11-28, §0.18): one 60 s per
@@ -22,7 +23,7 @@ const STORAGE_KEY = 'kpi.scoring.shortcuts.v3'
 
 export function useScoringShortcuts(
   handlers: Partial<Record<ShortcutAction, () => void>>,
-  options: { enabled?: Ref<boolean>, locale?: Ref<string> } = {}
+  options: { enabled?: Ref<boolean>, clockEnabled?: Ref<boolean>, locale?: Ref<string> } = {}
 ) {
   const locale = () => options.locale?.value ?? 'fr'
   const bindings = ref<Record<ShortcutAction, string>>(shortcutDefaults(locale()))
@@ -56,7 +57,8 @@ export function useScoringShortcuts(
   }
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (options.enabled && !options.enabled.value) return
+    const state = { enabled: options.enabled?.value ?? true, clockEnabled: options.clockEnabled?.value ?? false }
+    if (!state.enabled && !state.clockEnabled) return
     if (event.repeat) return
     // Browser/OS combinations (Ctrl+N, Cmd+…) keep their meaning.
     if (event.ctrlKey || event.metaKey || event.altKey) return
@@ -66,7 +68,7 @@ export function useScoringShortcuts(
       const bound = bindings.value[a]
       return bound !== '' && (bound.length === 1 ? bound.toLowerCase() : bound) === pressed
     })
-    if (!action || !shortcutReaches(event.target, action, event.key)) return
+    if (!action || !shortcutAllowed(action, state) || !shortcutReaches(event.target, action, event.key)) return
     const handler = handlers[action]
     if (!handler) return
     event.preventDefault()

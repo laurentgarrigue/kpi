@@ -15,6 +15,11 @@ export interface CmsCategory {
   label_en: string
 }
 
+/** Category as managed by profile 1 (ADM-CMS-33): `articles` is the number of articles using it. */
+export interface CmsManagedCategory extends CmsCategory {
+  articles: number
+}
+
 export interface CmsMedia {
   id: number
   url: string

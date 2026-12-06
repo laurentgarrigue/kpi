@@ -27,7 +27,7 @@ export function canEditContent(profile: number, capabilities: readonly string[] 
   return canAdministerContent(profile) || (capabilities ?? []).includes(EDITOR_CAPABILITY)
 }
 
-/** Menu, home blocks, redirections, deletion, Editor capability: profile 1–2 only (ADM-CMS-01). */
+/** Deletion and the Editor capability: profile 1–2 only (ADM-CMS-01, ADM-CMS-05). */
 export function canAdministerContent(profile: number): boolean {
   return profile <= ADMIN_MAX_PROFILE
 }

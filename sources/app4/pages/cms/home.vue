@@ -4,7 +4,7 @@ import { moveItem, validationErrors } from '~/utils/cms'
 
 // Home blocks of the public site (PAGE_CMS.md § 5, PAGE_CONTENT.md § 4): enable, order and configure alert,
 // featured articles, latest news, partners and photo of the day.
-definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialAdmin: true })
+definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialSuperAdmin: true })
 
 const { t } = useI18n()
 const toast = useToast()
