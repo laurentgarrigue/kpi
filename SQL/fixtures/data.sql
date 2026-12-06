@@ -356,8 +356,8 @@ INSERT INTO `kp_journee`
   (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Libelle`, `Lieu`, `Departement`, `Etat`, `Type`, `Phase`, `Niveau`, `Etape`, `Nbequipes`, `Publication`) VALUES
   (9261, 'RDV', '2999', '2999-07-10', '2999-07-11', 'Rencontre amicale', 'RDV J1', 'Lacville', NULL, 'O', 'C', 'Journée 1', 1, 1, 2, 'O');
 
--- Rendez-vous hors événement (GET /fixtures, PAGE_HOME.md HOME-09) : deux compétitions du groupe TSTDIV jouées aux
--- mêmes dates et lieu, rattachées à aucun événement → UN seul rendez-vous « groupe », logo de RDX (seul logo actif).
+-- Rendez-vous hors événement (GET /fixtures, PAGE_HOME.md HOME-09b) : deux compétitions du groupe TSTDIV (section
+-- Divers) aux mêmes dates et lieu, rattachées à aucun événement → un rendez-vous « competition » chacune, RDX avec son logo.
 INSERT INTO `kp_competition`
   (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `Soustitre`, `Soustitre2`, `Web`, `BandeauLink`, `LogoLink`, `SponsorLink`,
    `Titre_actif`, `Bandeau_actif`, `Logo_actif`, `Code_ref`, `GroupOrder`, `Code_typeclt`, `Code_tour`, `Nb_equipes`,
