@@ -1,7 +1,7 @@
-import type { CompetitionStatus, CompetitionGroup, GroupSection } from '#kpi-layer/utils/results/types'
+import type { CompetitionGroup, CompetitionHeader, CompetitionTabId, GroupSection } from '#kpi-layer/utils/results/types'
 
 /** Tabs of a competition page (PAGE_COMPETITION.md): « phases » is the vertical view of « progress ». */
-export const COMPETITION_TABS = ['info', 'games', 'pitches', 'progress', 'ranking', 'stats'] as const
+export const COMPETITION_TABS = ['info', 'games', 'pitches', 'progress', 'ranking', 'stats'] as const satisfies readonly CompetitionTabId[]
 export type CompetitionTab = typeof COMPETITION_TABS[number]
 
 /** Tabs of the event view: its competitions first, then those of a competition (PAGE_EVENT_GROUP.md § 2.3). */
@@ -47,9 +47,12 @@ export function competitionsByRound<T extends { round: number | null }>(competit
   return rows
 }
 
-/** A finished competition opens on its ranking, the others on their games. */
-export function defaultTab(status: CompetitionStatus): CompetitionTab {
-  return status === 'END' ? 'ranking' : 'games'
+/**
+ * Tab shown for the requested one: itself when the competition's profile has it, otherwise the default tab given by
+ * api2 (PUBLIC_DISPLAY_RULES.md AFF-06); null when there is nothing to redirect to.
+ */
+export function shownTab(competition: Pick<CompetitionHeader, 'tabs' | 'default_tab'>, requested: CompetitionTab | null): CompetitionTab | null {
+  return requested && competition.tabs.includes(requested) ? requested : competition.default_tab
 }
 
 export function progressView(value: unknown): ProgressView {

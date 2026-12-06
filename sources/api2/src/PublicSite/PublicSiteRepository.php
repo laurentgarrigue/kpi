@@ -14,10 +14,18 @@ use Doctrine\DBAL\Connection;
 final class PublicSiteRepository
 {
     /** Compétition terminée du tour final, publiée : celles du palmarès (kphistorique.php). */
-    private const FINISHED_FINALS = "c.Publication = 'O' AND c.Statut = 'END' AND c.Code_tour = " . CompetitionRules::FINAL_ROUND;
+    private const FINISHED_FINALS = SqlFilters::PUBLIC_COMPETITION . " AND c.Statut = 'END' AND c.Code_tour = " . CompetitionRules::FINAL_ROUND;
 
     /** Logo d'une compétition s'il est actif (`logo/{LogoLink}`), sinon NULL. */
     private const ACTIVE_LOGO = "CASE WHEN c.LogoLink != '' AND c.Logo_actif = 'O' THEN CONCAT('logo/', c.LogoLink) END";
+
+    /** Type de classement des tournois à phases, présentés par groupe sur l'accueil du site. */
+    private const PHASED_TYPE = PublicDisplayRules::PHASED_TYPE;
+    /** Journées montrées comme rendez-vous (accueil, calendrier, ICS) : publiées et hors pauses. */
+    private const RENDEZVOUS_GAMEDAYS = SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS;
+    private const PUBLIC_SECTIONS = 'g.section < ' . GroupSections::PUBLIC_MAX;
+    /** Compétitions présentées par groupe sur le site : les CP, sauf en section « Divers » (rendez-vous sans match). */
+    private const PHASED_OUTSIDE_MISC = "c.Code_typeclt = '" . self::PHASED_TYPE . "' AND " . self::PUBLIC_SECTIONS;
 
     private const COMPETITION_TITLE_COLUMNS = 'c.Code, c.Code_saison, c.Libelle, c.Soustitre, c.Soustitre2, c.Titre_actif';
 
@@ -49,7 +57,7 @@ final class PublicSiteRepository
      */
     public function findCalendarGamedays(string $start, string $end, ?int $section, ?string $group): array
     {
-        $conditions = [SqlFilters::PUBLISHED_GAMEDAYS, SqlFilters::NO_BREAKS, 'j.Date_debut <= ?', 'COALESCE(j.Date_fin, j.Date_debut) >= ?'];
+        $conditions = [self::RENDEZVOUS_GAMEDAYS, 'j.Date_debut <= ?', 'COALESCE(j.Date_fin, j.Date_debut) >= ?'];
         $parameters = [$end, $start];
         if ($section !== null) {
             $conditions[] = 'COALESCE(g.section, ' . PublicSiteRules::DEFAULT_SECTION . ') = ?';
@@ -86,7 +94,7 @@ final class PublicSiteRepository
     public function findFixtureEvents(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
         return $this->connection->fetchAllAssociative(
-            "SELECT 'event' kind, Id, Libelle, Lieu, logo, COALESCE(Date_debut, Date_fin) start, COALESCE(Date_fin, Date_debut) end
+            "SELECT 'event' kind, Id, Libelle, Lieu, logo, app, COALESCE(Date_debut, Date_fin) start, COALESCE(Date_fin, Date_debut) end
             FROM kp_evenement
             WHERE {$scope->eventFlagColumn()} = 'O' AND COALESCE(Date_fin, Date_debut) " . ($upcoming ? '>=' : '<') . ' ?
             ORDER BY ' . ($upcoming ? 'start, Id' : 'end DESC, Id DESC') . '
@@ -96,43 +104,48 @@ final class PublicSiteRepository
     }
 
     /**
-     * Journées publiées (hors pauses) de compétitions publiées des sections publiques, rattachées à aucun événement
-     * retenu pour le scope, fusionnées par saison, groupe, dates et lieu ; à venir ou récentes comme
-     * {@see findFixtureEvents()}.
+     * Journées publiées (hors pauses) de compétitions publiées rattachées à aucun événement retenu pour le scope,
+     * fusionnées par saison, groupe, dates et lieu : compétitions CP pour le site, toutes celles des sections
+     * publiques pour app2 ; à venir ou récentes comme {@see findFixtureEvents()}.
      *
      * @return list<array<string, mixed>>
      */
     public function findFixtureGroups(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
+        $filter = $scope->listsGamedaysByCompetition()
+            ? self::PHASED_OUTSIDE_MISC
+            : self::PUBLIC_SECTIONS;
+
         return $this->connection->fetchAllAssociative(
             "SELECT 'group' kind, c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, j.Lieu, MIN(j.Departement) Departement,
             MIN(" . self::ACTIVE_LOGO . ') logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
-            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section < ' . GroupSections::PUBLIC_MAX . '
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . " AND {$filter}
             GROUP BY c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, g.section, g.ordre, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
-            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre
+            ORDER BY " . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre
             LIMIT ' . $limit,
             [$today],
         );
     }
 
     /**
-     * Mêmes journées pour les compétitions de la section « Divers » (stages, formations, plénières : des rendez-vous
-     * sans match), fusionnées par saison, compétition, dates et lieu ; aucune hors du scope `site`.
+     * Mêmes journées, pour le site, des compétitions d'un autre type que CP (championnats) et de toutes celles de la
+     * section « Divers » (stages, formations, plénières, même saisis en CP), fusionnées par saison, compétition, nom
+     * de journée, dates et lieu ; aucune pour app2.
      *
      * @return list<array<string, mixed>>
      */
     public function findFixtureCompetitions(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
-        if (!$scope->listsMiscCompetitions()) {
+        if (!$scope->listsGamedaysByCompetition()) {
             return [];
         }
 
         return $this->connection->fetchAllAssociative(
-            "SELECT 'competition' kind, " . self::COMPETITION_TITLE_COLUMNS . ', j.Lieu, MIN(j.Departement) Departement,
-            ' . self::ACTIVE_LOGO . ' logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
-            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section >= ' . GroupSections::PUBLIC_MAX . '
-            GROUP BY ' . self::COMPETITION_TITLE_COLUMNS . ', c.LogoLink, c.Logo_actif, c.GroupOrder, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
-            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', c.GroupOrder, c.Code
+            "SELECT 'competition' kind, " . self::COMPETITION_TITLE_COLUMNS . ', g.Groupe, j.Nom, g.section >= ' . GroupSections::PUBLIC_MAX . ' misc,
+            j.Lieu, MIN(j.Departement) Departement, ' . self::ACTIVE_LOGO . ' logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND NOT (' . self::PHASED_OUTSIDE_MISC . ')
+            GROUP BY ' . self::COMPETITION_TITLE_COLUMNS . ', g.Groupe, g.section, g.ordre, c.LogoLink, c.Logo_actif, c.GroupOrder, j.Nom, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
+            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre, c.GroupOrder, c.Code
             LIMIT ' . $limit,
             [$today],
         );
@@ -147,7 +160,7 @@ final class PublicSiteRepository
         return "FROM kp_journee j
             INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             INNER JOIN kp_groupe g ON (g.Groupe = c.Code_ref)
-            WHERE " . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . " AND j.Date_debut IS NOT NULL
+            WHERE " . self::RENDEZVOUS_GAMEDAYS . " AND j.Date_debut IS NOT NULL
             AND NOT EXISTS (
                 SELECT 1 FROM kp_evenement_journee ej INNER JOIN kp_evenement fe ON (fe.Id = ej.Id_evenement)
                 WHERE ej.Id_journee = j.Id AND fe.{$scope->eventFlagColumn()} = 'O'
@@ -169,7 +182,7 @@ final class PublicSiteRepository
             INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             ' . self::GAMEDAY_EVENT_JOIN . '
             WHERE j.Code_saison = ? AND j.Code_competition = ? AND j.Date_debut IS NOT NULL
-            AND ' . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . '
+            AND ' . self::RENDEZVOUS_GAMEDAYS . '
             ORDER BY j.Date_debut, j.Niveau, j.Id',
             [$season, $code],
         );
@@ -193,7 +206,7 @@ final class PublicSiteRepository
             INNER JOIN kp_journee j ON (j.Id = ej.Id_journee)
             INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             WHERE ej.Id_evenement = ? AND j.Date_debut IS NOT NULL
-            AND ' . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . '
+            AND ' . self::RENDEZVOUS_GAMEDAYS . '
             ORDER BY j.Date_debut, c.GroupOrder, c.Code_tour, j.Niveau, j.Id',
             [$eventId],
         );
@@ -216,7 +229,7 @@ final class PublicSiteRepository
             INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             ' . self::GAMEDAY_EVENT_JOIN . '
             WHERE j.Id = ? AND j.Date_debut IS NOT NULL
-            AND ' . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS,
+            AND ' . self::RENDEZVOUS_GAMEDAYS,
             [$id],
         );
 
@@ -234,7 +247,7 @@ final class PublicSiteRepository
         return $this->connection->fetchAllAssociative(
             'SELECT g.Groupe code, g.Libelle libelle, g.Libelle_en libelle_en, g.section
             FROM kp_groupe g
-            WHERE EXISTS (SELECT 1 FROM kp_competition c WHERE c.Code_ref = g.Groupe AND c.Publication = \'O\')
+            WHERE EXISTS (SELECT 1 FROM kp_competition c WHERE c.Code_ref = g.Groupe AND ' . SqlFilters::PUBLIC_COMPETITION . ')
             ORDER BY g.section, g.ordre',
         );
     }
@@ -331,7 +344,7 @@ final class PublicSiteRepository
             FROM kp_competition_equipe ce
             INNER JOIN kp_competition c ON (c.Code = ce.Code_compet AND c.Code_saison = ce.Code_saison)
             INNER JOIN kp_groupe g ON (g.Groupe = c.Code_ref)
-            WHERE ce.Numero = ? AND c.Publication = \'O\' AND c.Statut = \'END\'
+            WHERE ce.Numero = ? AND ' . SqlFilters::PUBLIC_COMPETITION . ' AND c.Statut = \'END\'
             ORDER BY c.Code_saison DESC, g.id, c.Code_tour DESC, c.Code',
             [$number],
         );
@@ -344,7 +357,7 @@ final class PublicSiteRepository
             'SELECT DISTINCT ' . self::COMPETITION_TITLE_COLUMNS . ', c.Code_niveau, c.GroupOrder
             FROM kp_competition_equipe ce
             INNER JOIN kp_competition c ON (c.Code = ce.Code_compet AND c.Code_saison = ce.Code_saison)
-            WHERE ce.Numero = ? AND c.Publication = \'O\'
+            WHERE ce.Numero = ? AND ' . SqlFilters::PUBLIC_COMPETITION . '
             ORDER BY c.Code_saison DESC, c.Code_niveau, c.GroupOrder, c.Code',
             [$number],
         );
@@ -355,7 +368,7 @@ final class PublicSiteRepository
         return (bool) $this->connection->fetchOne(
             'SELECT 1 FROM kp_competition_equipe ce
             INNER JOIN kp_competition c ON (c.Code = ce.Code_compet AND c.Code_saison = ce.Code_saison)
-            WHERE ce.Numero = ? AND ce.Code_saison = ? AND ce.Code_compet = ? AND c.Publication = \'O\'',
+            WHERE ce.Numero = ? AND ce.Code_saison = ? AND ce.Code_compet = ? AND ' . SqlFilters::PUBLIC_COMPETITION,
             [$number, $season, $code],
         );
     }
@@ -450,7 +463,7 @@ final class PublicSiteRepository
         return $this->connection->fetchAllAssociative(
             'SELECT ' . self::COMPETITION_TITLE_COLUMNS . ', c.Code_ref
             FROM kp_competition c
-            WHERE c.Publication = \'O\'
+            WHERE ' . SqlFilters::PUBLIC_COMPETITION . '
             AND (c.Libelle LIKE ? OR c.Libelle LIKE ? OR c.Soustitre LIKE ? OR c.Soustitre2 LIKE ? OR c.Code LIKE ?)
             ORDER BY c.Code_saison = ? DESC, c.Code_saison DESC, c.Code_niveau, c.GroupOrder, c.Code
             LIMIT ' . $limit,

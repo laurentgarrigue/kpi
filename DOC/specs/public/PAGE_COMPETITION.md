@@ -6,6 +6,10 @@
 **Remplace** : `kpmatchs.php`, `kpterrains.php`, `kpdetails.php`, `kpchart.php`, `kpphases.php`,
 `kpclassement.php`, `kpstats.php` et la barre `kpnavgroup.tpl`
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Objectif
 
 Toute l'information publique d'une compétition sur une page à onglets, avec un passage direct vers les
@@ -257,7 +261,9 @@ et matchs), l'une par étape en colonnes, l'autre par niveau en liste : un seul 
 
 ## 6. Critères d'acceptation
 
-- **CMP-01** — `/competitions/{s}/{c}` redirige vers `ranking` si le statut est `END`, sinon vers `games`.
+- **CMP-01** — `/competitions/{s}/{c}` redirige vers l'onglet par défaut que donne api2 (`default_tab`) : `ranking`
+  si le statut est `END`, sinon `games`, pour un CHPT ou un CP ; voir [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md) § 4.2
+  pour les autres profils.
 - **CMP-02** — L'en-tête affiche le bandeau (sinon le logo), le titre `display_title`, la saison, le badge statut et les liens web / app2. Le type de compétition (Championnat / Coupe / Multi) n'est **pas** affiché : c'est une notion de gestion, sans intérêt pour le public.
 - **CMP-03** — Le sélecteur de sœurs liste les compétitions du groupe (ou de l'événement avec `?event=`), conserve l'onglet et le paramètre `event`, et est masqué s'il n'y a qu'une compétition.
 - **CMP-04** — Les onglets portent `aria-current` sur l'onglet actif et fonctionnent sans JavaScript.

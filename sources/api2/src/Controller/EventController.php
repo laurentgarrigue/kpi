@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\PublicResults\SqlFilters;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -91,7 +92,7 @@ class EventController extends AbstractController
                 JOIN kp_groupe g ON (c.Code_ref = g.Groupe)
                 JOIN kp_saison s ON (c.Code_saison = s.Code)
                 WHERE c.Code_typeclt = 'CHPT'
-                AND c.Publication = 'O'
+                AND " . SqlFilters::PUBLIC_COMPETITION . "
                 AND j.Publication = 'O'
                 AND s.Etat = 'A'
                 ORDER BY j.Date_debut DESC, g.section, g.ordre, c.Code, j.Id";
@@ -158,7 +159,7 @@ class EventController extends AbstractController
                 FROM kp_journee j
                 JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
                 WHERE c.Code_typeclt = 'CHPT'
-                AND c.Publication = 'O'
+                AND " . SqlFilters::PUBLIC_COMPETITION . "
                 AND j.Publication = 'O'
                 AND j.Id = ?
                 ORDER BY j.Id DESC";

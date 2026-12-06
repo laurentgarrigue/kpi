@@ -52,7 +52,7 @@ const where = computed(() => [fixturePlace(props.fixture), formatEventDates(prop
           <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md border border-line px-4.5 py-2.5 font-semibold hover:bg-wash" data-testid="home-next-link">{{ $t('home.gamesAndResults') }}</NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md bg-navy px-4.5 py-2.5 font-semibold text-white hover:bg-kpi-blue-700" data-testid="home-next-link">{{ $t(fixture.kind === 'competition' ? 'home.seeInfo' : 'home.seeProgramme') }}</NuxtLink>
+          <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md bg-navy px-4.5 py-2.5 font-semibold text-white hover:bg-kpi-blue-700" data-testid="home-next-link">{{ $t(fixture.kind === 'competition' && fixture.misc ? 'home.seeInfo' : 'home.seeProgramme') }}</NuxtLink>
           <a v-if="fixture.kind === 'event'" :href="eventIcsUrl(api2BaseUrl, fixture.id)" class="inline-flex items-center rounded-md border border-line px-4.5 py-2.5 font-semibold hover:bg-wash" data-testid="home-next-ics">{{ $t('home.addToCalendar') }}</a>
         </template>
       </div>

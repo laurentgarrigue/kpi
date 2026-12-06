@@ -5,11 +5,12 @@ const group: GroupFixture = {
   kind: 'group', season: '2026', code: 'N1H', libelle: 'Nationale 1 Hommes', libelle_en: 'National 1 Men',
   place: 'Saint-Omer', department: '62', logo: null, start: '2026-10-17', end: '2026-10-18',
 }
-const event: EventFixture = { kind: 'event', id: 77, libelle: 'Tournoi', place: 'Rivecity', logo: null, start: '2026-10-17', end: '2026-10-18' }
+const event: EventFixture = { kind: 'event', id: 77, libelle: 'Tournoi', place: 'Rivecity', logo: null, start: '2026-10-17', end: '2026-10-18', live: true }
 const meeting: CompetitionFixture = {
-  kind: 'competition', season: '2027', code: 'FORM', libelle: 'Formation arbitres', place: 'Lille', department: '59',
-  logo: null, start: '2027-01-16', end: '2027-01-17',
+  kind: 'competition', season: '2027', code: 'FORM', group: 'F', libelle: 'Formation arbitres', misc: true, place: 'Lille',
+  department: '59', logo: null, start: '2027-01-16', end: '2027-01-17',
 }
+const championshipDay: CompetitionFixture = { ...meeting, code: 'N1H', group: 'N1', libelle: 'Journée 3 N1H', misc: false }
 
 describe('fixtures (PAGE_HOME.md § 2)', () => {
   it('HOME-04 / HOME-09: an event leads to its event page, a group to its group page', () => {
@@ -36,10 +37,18 @@ describe('fixtures (PAGE_HOME.md § 2)', () => {
     expect(fixturePlace(meeting)).toBe('Lille (59)')
   })
 
-  it('HOME-09b: only events and groups have a live view in app2', () => {
+  it('HOME-09: a CHPT gameday is titled by its name and leads to the games of its competition', () => {
+    expect(fixturePath(championshipDay)).toBe('/competitions/2027/N1H')
+    expect(fixtureTitle(championshipDay, 'en')).toBe('Journée 3 N1H')
+  })
+
+  it('HOME-09 / HOME-09b: events, groups and CHPT gamedays are followed live in app2, not « Divers » ones', () => {
     expect(hasLiveView(event)).toBe(true)
+    expect(hasLiveView({ ...event, live: false }), 'AFF-12: event not open in the app').toBe(false)
     expect(hasLiveView(group)).toBe(true)
+    expect(hasLiveView(championshipDay)).toBe(true)
     expect(hasLiveView(meeting)).toBe(false)
+    expect(liveUrl(championshipDay, 'https://app.test')).toBe('https://app.test/group/2027/N1')
   })
 
   it('keys tell events, group days and competition days apart', () => {

@@ -10,6 +10,45 @@ final class PublicCompetitionEndpointsTest extends ApiTestCase
 {
     // ---------------------------------------------------------------- /seasons
 
+    /** PUBLIC_DISPLAY_RULES.md AFF-06 et AFF-07 : profil, onglets, onglet par défaut et direct de chaque compétition. */
+    public function testAff06EachCompetitionCarriesItsProfileTabsDefaultTabAndLiveView(): void
+    {
+        $all = ['info', 'games', 'pitches', 'progress', 'ranking', 'stats'];
+        $expected = [
+            'RCH' => ['championship', $all, 'games', true],
+            'RCP' => ['phased', $all, 'ranking', true],
+            'RMU' => ['multi', ['info', 'ranking'], 'ranking', false],
+            'RDV' => ['misc', ['info'], 'info', false],
+            'RDX' => ['misc', ['info'], 'info', false],
+        ];
+        foreach ($expected as $code => $display) {
+            $competition = $this->getJson("/competition/2999/{$code}");
+            self::assertSame($display, [$competition['display'], $competition['tabs'], $competition['default_tab'], $competition['live']], $code);
+        }
+    }
+
+    /** AFF-08 : la page groupe reçoit son groupe, même hors sections publiques (Divers), et sait s'il est Divers. */
+    public function testAff08GroupCompetitionsGiveTheGroupAndWhetherItIsMisc(): void
+    {
+        self::assertSame(
+            ['code' => 'TSTDIV', 'libelle' => 'Groupe Divers', 'libelle_en' => 'Misc group', 'misc' => true],
+            $this->getJson('/group/2999/TSTDIV/competitions')['group'],
+        );
+        self::assertFalse($this->getJson('/group/2999/TSTRES/competitions')['group']['misc']);
+    }
+
+    /** AFF-10 : l'application bord de terrain n'ouvre ni un groupe Divers ni un groupe Privé, même par URL directe. */
+    public function testAff10AppGroupViewsOfMiscAndPrivateGroupsAreNotFound(): void
+    {
+        foreach (['TSTDIV', 'TSTPRV'] as $group) {
+            foreach (['games', 'charts', 'teams', 'team/9301/stats'] as $view) {
+                $this->client->request('GET', "/group/2999/{$group}/{$view}");
+                self::assertSame(404, $this->client->getResponse()->getStatusCode(), "{$group}/{$view}");
+            }
+        }
+        self::assertNotSame([], $this->getJson('/group/2999/TSTRES/games'), 'groupe public');
+    }
+
     public function testApi05SeasonsListsActiveSeasonAndSeasonsWithPublishedCompetitions(): void
     {
         $body = $this->getJson('/seasons');
@@ -75,7 +114,8 @@ final class PublicCompetitionEndpointsTest extends ApiTestCase
 
         self::assertSame([
             'code', 'season', 'group', 'libelle', 'soustitre', 'soustitre2', 'display_title', 'type', 'status', 'level',
-            'banner', 'logo', 'web', 'qualified', 'eliminated', 'has_games', 'round', 'final', 'siblings', 'events',
+            'banner', 'logo', 'web', 'qualified', 'eliminated', 'has_games', 'round', 'final',
+            'display', 'tabs', 'default_tab', 'live', 'siblings', 'events',
         ], array_keys($cup));
         self::assertSame(['code' => 'TSTRES', 'libelle' => 'Groupe Résultats', 'libelle_en' => 'Results group'], $cup['group']);
         self::assertSame('Phase finale', $cup['display_title'], 'titre inactif → sous-titre');
@@ -230,7 +270,7 @@ final class PublicCompetitionEndpointsTest extends ApiTestCase
 
         self::assertSame([
             'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity',
-            'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02', 'single_group' => true,
+            'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02', 'single_group' => true, 'live' => true,
         ], $body['event']);
         self::assertSame(['RCH', 'RCP'], self::column($body['competitions'], 'code'));
         self::assertSame(['code', 'season', 'display_title', 'soustitre2', 'group', 'type', 'gamedays', 'total_gamedays'], array_keys($body['competitions'][0]));
@@ -239,6 +279,13 @@ final class PublicCompetitionEndpointsTest extends ApiTestCase
         // dans l'événement, la coupe RCP toutes les siennes.
         self::assertSame([[1, 2], [3, 3]], array_map(static fn (array $c): array => [$c['gamedays'], $c['total_gamedays']], $body['competitions']));
         self::assertSame(['CHPT', 'CP'], self::column($body['competitions'], 'type'));
+    }
+
+    /** PUBLIC_DISPLAY_RULES.md AFF-12 : « Suivre en direct » seulement pour un événement ouvert dans l'application. */
+    public function testAff12AnEventIsFollowedLiveOnlyWhenItIsOpenInTheApp(): void
+    {
+        self::assertTrue($this->getJson('/event/77/competitions')['event']['live'], "77 : app = 'O'");
+        self::assertFalse($this->getJson('/event/9003/competitions')['event']['live'], "9003 : app = 'N'");
     }
 
     public function testEvt09EventOfSeveralGroupsIsNotSingleGroup(): void

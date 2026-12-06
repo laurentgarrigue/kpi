@@ -82,11 +82,13 @@ final class PublicSiteService
     private static function fixture(array $row): EventFixture|GroupFixture|CompetitionFixture
     {
         return match ($row['kind']) {
-            'event' => new EventFixture((int) $row['Id'], PublicSiteRules::decodedText($row['Libelle']), PublicSiteRules::decodedText($row['Lieu']), $row['logo'], $row['start'], $row['end']),
+            'event' => new EventFixture((int) $row['Id'], PublicSiteRules::decodedText($row['Libelle']), PublicSiteRules::decodedText($row['Lieu']), $row['logo'], $row['start'], $row['end'], PublicDisplayRules::eventHasLiveView($row['app'])),
             'competition' => new CompetitionFixture(
                 (string) $row['Code_saison'],
                 (string) $row['Code'],
-                (string) PublicSiteRules::decodedText(self::displayTitle($row)),
+                (string) $row['Groupe'],
+                PublicSiteRules::decodedText($row['Nom']) ?? (string) PublicSiteRules::decodedText(self::displayTitle($row)),
+                (bool) $row['misc'],
                 PublicSiteRules::decodedText($row['Lieu']),
                 PublicSiteRules::decodedText($row['Departement']),
                 $row['logo'],

@@ -6,6 +6,12 @@
 export type GameStatus = 'ATT' | 'ON' | 'END'
 export type CompetitionType = 'CHPT' | 'CP' | 'MULTI'
 export type CompetitionStatus = 'ATT' | 'ON' | 'END'
+
+/** Display profile of a competition, computed by api2 (DOC/specs/public/PUBLIC_DISPLAY_RULES.md § 3). */
+export type DisplayProfile = 'private' | 'misc' | 'multi' | 'phased' | 'championship'
+
+/** Tab of a competition page (PUBLIC_DISPLAY_RULES.md § 4.2). */
+export type CompetitionTabId = 'info' | 'games' | 'pitches' | 'progress' | 'ranking' | 'stats'
 export type Side = 'A' | 'B'
 
 /** Match d'une liste (`/competition/…/games`, `/group/…/games`, `/event/{id}/games`). */
@@ -147,6 +153,11 @@ export interface CompetitionHeader {
   has_games: boolean
   round: number | null
   final: boolean
+  /** Display rules from api2 (PUBLIC_DISPLAY_RULES.md § 4.2): never recomputed by the site. */
+  display: DisplayProfile
+  tabs: CompetitionTabId[]
+  default_tab: CompetitionTabId | null
+  live: boolean
 }
 
 export interface CompetitionDetails extends CompetitionHeader {
@@ -159,6 +170,8 @@ export interface GroupCompetition extends CompetitionHeader {
 }
 
 export interface GroupCompetitions {
+  /** The group itself, also for a « Divers » group absent from `/groups/{season}` (AFF-08). */
+  group: { code: string, libelle: string | null, libelle_en: string | null, misc: boolean }
   events: LinkedEvent[]
   competitions: GroupCompetition[]
 }
@@ -225,6 +238,6 @@ export interface EventCompetition extends Required<CompetitionSummary> {
 
 export interface EventCompetitions {
   /** `single_group`: every competition is in the same group, the event is that group's view (PAGE_EVENT_GROUP.md § 2.0). */
-  event: { id: number, libelle: string, place: string | null, logo: string | null, start: string | null, end: string | null, single_group: boolean }
+  event: { id: number, libelle: string, place: string | null, logo: string | null, start: string | null, end: string | null, single_group: boolean, live: boolean }
   competitions: EventCompetition[]
 }

@@ -51,7 +51,8 @@ final class AdminCompetitionCopyTest extends ApiTestCase
 
     public function testCopyDetailOfACompetitionWithoutGamedayHasAnEmptyPrefill(): void
     {
-        $detail = $this->requestAs('TADMIN', 'GET', '/admin/competitions/2999/RMU/copy-detail');
+        // TSTRB : CHPT sans journée (RMU porte la journée erronée du test AFF-05).
+        $detail = $this->requestAs('TADMIN', 'GET', '/admin/competitions/2999/TSTRB/copy-detail');
 
         self::assertSame([], $detail['journees']);
         self::assertNull($detail['prefill']['dateDebut']);
@@ -73,7 +74,7 @@ final class AdminCompetitionCopyTest extends ApiTestCase
             'originSeason' => '2999', 'originCompetition' => 'RCP', 'destinationSeason' => '2999', 'destinationCompetition' => 'NOPE',
         ], 404);
         $this->requestAs('TADMIN', 'POST', '/admin/competitions/-copy', [
-            'originSeason' => '2999', 'originCompetition' => 'RMU', 'destinationSeason' => '2999', 'destinationCompetition' => 'TSTCH',
+            'originSeason' => '2999', 'originCompetition' => 'TSTRB', 'destinationSeason' => '2999', 'destinationCompetition' => 'TSTCH',
         ], 400);
     }
 

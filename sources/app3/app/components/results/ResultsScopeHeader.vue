@@ -8,7 +8,8 @@ const props = defineProps<{
   title: string
   subtitle?: string
   logo?: string | null
-  liveUrl: string
+  /** No live button without an address: an event that is not open in the app (PUBLIC_DISPLAY_RULES.md AFF-12). */
+  liveUrl?: string
   competitionCount?: number
 }>()
 const { legacyBaseUrl } = useRuntimeConfig().public
@@ -25,6 +26,6 @@ const logoUrl = computed(() => (props.logo ? joinURL(legacyBaseUrl, 'img', props
     <p v-if="competitionCount" class="font-display text-[4rem] leading-[0.85] text-sky md:text-right" data-testid="scope-count">
       {{ competitionCount }}<small class="block font-sans text-[0.8125rem] font-semibold leading-snug text-white/85">{{ $t('results.competitionCount', competitionCount) }}</small>
     </p>
-    <ResultsLiveButton :href="liveUrl" class="md:ml-auto" data-testid="scope-live" />
+    <ResultsLiveButton v-if="liveUrl" :href="liveUrl" class="md:ml-auto" data-testid="scope-live" />
   </header>
 </template>

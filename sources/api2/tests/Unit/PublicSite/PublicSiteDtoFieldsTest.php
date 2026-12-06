@@ -80,8 +80,8 @@ final class PublicSiteDtoFieldsTest extends TestCase
 
     public function testFixtureFields(): void
     {
-        $event = new EventFixture(77, 'Tournoi', 'Lieu', null, '2026-01-01', '2026-01-02');
-        self::assertSame(['kind', 'id', 'libelle', 'place', 'logo', 'start', 'end'], array_keys($event->jsonSerialize()));
+        $event = new EventFixture(77, 'Tournoi', 'Lieu', null, '2026-01-01', '2026-01-02', true);
+        self::assertSame(['kind', 'id', 'libelle', 'place', 'logo', 'start', 'end', 'live'], array_keys($event->jsonSerialize()));
 
         $group = new GroupFixture('2026', 'N1H', 'Nationale 1 Hommes', null, 'Lieu', '33', null, '2026-01-01', '2026-01-02');
         self::assertSame(
@@ -89,10 +89,10 @@ final class PublicSiteDtoFieldsTest extends TestCase
             array_keys($group->jsonSerialize()),
         );
 
-        $competition = new CompetitionFixture('2026', 'FORM', 'Formation', 'Lille', '59', null, '2027-01-16', '2027-01-17');
+        $competition = new CompetitionFixture('2026', 'FORM', 'F', 'Formation', true, 'Lille', '59', null, '2027-01-16', '2027-01-17');
         self::assertSame(
-            ['kind' => 'competition', 'season' => '2026', 'code' => 'FORM', 'libelle' => 'Formation', 'place' => 'Lille',
-                'department' => '59', 'logo' => null, 'start' => '2027-01-16', 'end' => '2027-01-17'],
+            ['kind' => 'competition', 'season' => '2026', 'code' => 'FORM', 'group' => 'F', 'libelle' => 'Formation', 'misc' => true,
+                'place' => 'Lille', 'department' => '59', 'logo' => null, 'start' => '2027-01-16', 'end' => '2027-01-17'],
             $competition->jsonSerialize(),
         );
     }

@@ -13,11 +13,13 @@ use App\ClubRanking\Data\SeasonData;
 use App\ClubRanking\Data\TeamEntry;
 use App\ClubRanking\Data\TeamPlayer;
 use App\ClubRanking\Model\Scale;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\Connection;
 
 /**
  * Reads, for one season, everything the calculation needs from the legacy tables (§ 6), as it is today: the club
- * of a licensee and his referee qualification are the current ones (§ 5.1, the reference date).
+ * of a licensee and his referee qualification are the current ones (§ 5.1, the reference date). The private section
+ * (models, sandboxes, backups: PUBLIC_DISPLAY_RULES.md § 4.5) is left out of every source: it brings no point.
  */
 final class SeasonDataLoader
 {
@@ -100,7 +102,8 @@ final class SeasonDataLoader
                 $row['Publication'] === self::PUBLISHED && (string) $row['Date_publication_calcul'] > '1970', $row['Verrou'] === self::LOCKED,
             ),
             $this->connection->fetchAllAssociative('SELECT c.Code, c.Libelle, c.Code_typeclt, g.section, c.Publication, c.Verrou, c.Date_publication_calcul
-             FROM kp_competition c LEFT JOIN kp_groupe g ON g.Groupe = c.Code_ref WHERE c.Code_saison = ?', [$season]),
+             FROM kp_competition c LEFT JOIN kp_groupe g ON g.Groupe = c.Code_ref
+             WHERE c.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('c.Code', 'c.Code_saison'), [$season]),
         );
     }
 
@@ -122,7 +125,8 @@ final class SeasonDataLoader
         return array_map(
             static fn (array $row): TeamEntry => new TeamEntry((int) $row['Id'], (string) $row['Code_compet'], (int) $row['Numero'], (string) $row['Code_club'],
                 (string) $row['Libelle'], (int) $row['Clt_publi'], (int) $row['CltNiveau_publi'], $games[(int) $row['Id']] ?? 0),
-            $this->connection->fetchAllAssociative('SELECT Id, Code_compet, Numero, Code_club, Libelle, Clt_publi, CltNiveau_publi FROM kp_competition_equipe WHERE Code_saison = ? ORDER BY Id', [$season]),
+            $this->connection->fetchAllAssociative('SELECT ce.Id, ce.Code_compet, ce.Numero, ce.Code_club, ce.Libelle, ce.Clt_publi, ce.CltNiveau_publi
+             FROM kp_competition_equipe ce WHERE ce.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('ce.Code_compet', 'ce.Code_saison') . ' ORDER BY ce.Id', [$season]),
         );
     }
 
@@ -132,7 +136,8 @@ final class SeasonDataLoader
         $players = [];
         foreach ($this->connection->fetchAllAssociative(
             'SELECT cej.Id_equipe, cej.Matric, cej.Capitaine FROM kp_competition_equipe_joueur cej
-             JOIN kp_competition_equipe ce ON ce.Id = cej.Id_equipe WHERE ce.Code_saison = ?',
+             JOIN kp_competition_equipe ce ON ce.Id = cej.Id_equipe
+             WHERE ce.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('ce.Code_compet', 'ce.Code_saison'),
             [$season],
         ) as $row) {
             $players[(int) $row['Id_equipe']][(int) $row['Matric']] = ['roster' => !in_array($row['Capitaine'], self::NOT_PLAYERS, true), 'coach' => $row['Capitaine'] === self::COACH, 'played' => false];
@@ -142,7 +147,7 @@ final class SeasonDataLoader
              FROM kp_match_joueur mj
              JOIN kp_match m ON m.Id = mj.Id_match
              JOIN kp_journee j ON j.Id = m.Id_journee
-             WHERE j.Code_saison = ? AND m.Validation = ? AND mj.Capitaine <> ?',
+             WHERE j.Code_saison = ? AND m.Validation = ? AND mj.Capitaine <> ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison'),
             [$season, self::VALIDATED, self::COACH],
         ) as $row) {
             if ($row['team_id'] === null) {
@@ -180,7 +185,8 @@ final class SeasonDataLoader
                     (string) ($row['Lieu'] ?? ''), $resolver->code($code, $label), $label,
                     (string) ($row['Delegue'] ?? ''), (string) ($row['ChefArbitre'] ?? ''));
             },
-            $this->connection->fetchAllAssociative('SELECT Id, Code_competition, Date_debut, Date_fin, Lieu, Code_organisateur, Organisateur, Delegue, ChefArbitre FROM kp_journee WHERE Code_saison = ? ORDER BY Id', [$season]),
+            $this->connection->fetchAllAssociative('SELECT j.Id, j.Code_competition, j.Date_debut, j.Date_fin, j.Lieu, j.Code_organisateur, j.Organisateur, j.Delegue, j.ChefArbitre
+             FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison') . ' ORDER BY j.Id', [$season]),
         );
     }
 
@@ -189,7 +195,8 @@ final class SeasonDataLoader
     {
         return array_map(
             static fn (array $row): CompetitionManager => new CompetitionManager((int) $row['Matric'], $row['Code_competition'] === null || $row['Code_competition'] === '' ? null : (string) $row['Code_competition']),
-            $this->connection->fetchAllAssociative('SELECT Matric, Code_competition FROM kp_rc WHERE Code_saison = ?', [$season]),
+            $this->connection->fetchAllAssociative('SELECT rc.Matric, rc.Code_competition FROM kp_rc rc
+             WHERE rc.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('rc.Code_competition', 'rc.Code_saison'), [$season]),
         );
     }
 
@@ -199,7 +206,8 @@ final class SeasonDataLoader
         $games = [];
         foreach ($this->connection->fetchAllAssociative(
             'SELECT j.Code_competition, m.Matric_arbitre_principal, m.Matric_arbitre_secondaire
-             FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee WHERE j.Code_saison = ? AND m.Validation = ?',
+             FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee
+             WHERE j.Code_saison = ? AND m.Validation = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison'),
             [$season, self::VALIDATED],
         ) as $row) {
             if (!$scale->isNational((string) $row['Code_competition'])) {

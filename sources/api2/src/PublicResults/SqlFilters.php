@@ -2,12 +2,22 @@
 
 namespace App\PublicResults;
 
+use App\PublicSite\GroupSections;
+use App\PublicSite\PublicDisplayRules;
+
 /** Filtres SQL de publication communs aux requêtes publiques (alias c, j, m). */
 final class SqlFilters
 {
-    public const PUBLISHED_GAMES = "c.Publication = 'O' AND j.Publication = 'O' AND m.Publication = 'O'";
+    /** Compétition `c` publique : publiée et hors section Privé (PUBLIC_DISPLAY_RULES.md AFF-09). */
+    public const PUBLIC_COMPETITION = "c.Publication = 'O' AND NOT EXISTS (SELECT 1 FROM kp_groupe pg WHERE pg.Groupe = c.Code_ref AND pg.section = " . GroupSections::PRIVATE . ')';
 
-    public const PUBLISHED_GAMEDAYS = "c.Publication = 'O' AND j.Publication = 'O'";
+    public const PUBLISHED_GAMES = self::PUBLIC_COMPETITION . " AND j.Publication = 'O' AND m.Publication = 'O'";
+
+    /**
+     * Journées publiées d'une compétition publique ; jamais celles d'une MULTI, classement seul dont une journée ne
+     * peut être qu'une erreur de saisie (PUBLIC_DISPLAY_RULES.md AFF-05).
+     */
+    public const PUBLISHED_GAMEDAYS = self::PUBLIC_COMPETITION . " AND j.Publication = 'O' AND c.Code_typeclt != '" . PublicDisplayRules::MULTI_TYPE . "'";
 
     /** Journées qui ne sont pas des phases de jeu. */
     public const NO_BREAKS = "j.Phase != 'Break' AND j.Phase != 'Pause'";
@@ -23,6 +33,22 @@ final class SqlFilters
         return "(SELECT COUNT(DISTINCT sgc.Code_ref) FROM kp_evenement_journee sgej
             INNER JOIN kp_journee sgj ON (sgj.Id = sgej.Id_journee)
             INNER JOIN kp_competition sgc ON (sgc.Code = sgj.Code_competition AND sgc.Code_saison = sgj.Code_saison)
-            WHERE sgej.Id_evenement = {$eventId} AND sgc.Publication = 'O' AND sgj.Publication = 'O') = 1";
+            WHERE sgej.Id_evenement = {$eventId} AND " . self::publicCompetition('sgc') . " AND sgj.Publication = 'O') = 1";
+    }
+
+    /**
+     * Vrai quand la compétition (expressions SQL de son code et de sa saison) n'est pas dans la section Privé : pour
+     * les tables qui ne joignent pas kp_competition (journées, équipes engagées, responsables de compétition).
+     */
+    public static function outsidePrivateSection(string $code, string $season): string
+    {
+        return "NOT EXISTS (SELECT 1 FROM kp_competition pc INNER JOIN kp_groupe pg ON pg.Groupe = pc.Code_ref
+            WHERE pc.Code = {$code} AND pc.Code_saison = {$season} AND pg.section = " . GroupSections::PRIVATE . ')';
+    }
+
+    /** {@see PUBLIC_COMPETITION} pour une compétition d'un autre alias (sous-requêtes). */
+    public static function publicCompetition(string $alias): string
+    {
+        return str_replace(['c.Publication', 'c.Code_ref'], ["{$alias}.Publication", "{$alias}.Code_ref"], self::PUBLIC_COMPETITION);
     }
 }

@@ -30,6 +30,7 @@ ce que KPI contrôle réellement.
 | `medals` | Médailles et seuils | `src/MatchMedals/Catalog/MedalCatalog.php`, `config/packages/match_medals.yaml`, tables `kp_medal_catalog`, `kp_medal_season` | oui (seuils figés au calcul de la saison) |
 | `equipment` | Contrôle équipement | `src/Scrutineering/EquipmentRules.php` | non |
 | `pdf-documents` | Documents PDF | `src/Pdf/PdfCatalog.php` | non |
+| `public-display` | Affichage public des compétitions | `src/PublicSite/PublicDisplayRules.php` ([PUBLIC_DISPLAY_RULES.md](public/PUBLIC_DISPLAY_RULES.md)) | non |
 
 Catalogues **à venir** (rôles de désignation, types de rapport officiel) : ils rejoignent le
 document en implémentant la méthode commune (§ 3), sans toucher au document PDF.

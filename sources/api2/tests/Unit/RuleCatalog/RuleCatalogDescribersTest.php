@@ -10,6 +10,9 @@ use App\Eligibility\PlayerEligibilityRules;
 use App\Eligibility\PlayerEligibilityRulesDescriber;
 use App\Pdf\PdfCatalog;
 use App\Pdf\PdfCatalogDescriber;
+use App\PublicSite\DisplayProfile;
+use App\PublicSite\PublicDisplayRules;
+use App\PublicSite\PublicDisplayRulesDescriber;
 use App\RuleCatalog\RuleCatalogDescriber;
 use App\RuleCatalog\RuleCatalogDescription;
 use App\Scoring\ScoringRulesDescriber;
@@ -39,6 +42,7 @@ final class RuleCatalogDescribersTest extends TestCase
         yield 'fair-play' => [new FairPlayRulesDescriber(), 'fair-play'];
         yield 'equipment' => [new EquipmentRulesDescriber(), 'equipment'];
         yield 'pdf-documents' => [new PdfCatalogDescriber(), 'pdf-documents'];
+        yield 'public-display' => [new PublicDisplayRulesDescriber(), 'public-display'];
     }
 
     #[DataProvider('describers')]
@@ -132,6 +136,20 @@ final class RuleCatalogDescribersTest extends TestCase
         $before = $describer->describe('2026');
         self::assertNull($before->version, 'no version before the first season');
         self::assertSame(['Aucune version du catalogue ne couvre la saison 2026.'], $before->sections[0]['lines']);
+    }
+
+    /** PUBLIC_DISPLAY_RULES.md AFF-13 : les profils et la matrice des onglets sont lus dans PublicDisplayRules. */
+    public function testAff13PublicDisplayDescribesProfilesAndTabsFromTheRules(): void
+    {
+        $sections = (new PublicDisplayRulesDescriber())->describe('2027')->sections;
+
+        self::assertSame(['1', '2', '3', '4', '5'], array_map('strval', array_column($sections[0]['rows'], 'rank')));
+        self::assertSame('section 999', $sections[0]['rows'][0]['condition']);
+        $tabs = array_column($sections[1]['rows'], 'tabs');
+        self::assertCount(count(DisplayProfile::cases()), $tabs);
+        self::assertSame(implode(', ', PublicDisplayRules::tabs(DisplayProfile::Multi)), $tabs[2]);
+        self::assertSame('aucune page (404)', $tabs[0]);
+        self::assertSame(['non', 'non', 'non', 'oui', 'oui'], array_column($sections[1]['rows'], 'live'));
     }
 
     public function testRcat07EquipmentAndPdfDocumentsReadTheirCatalogue(): void

@@ -1,6 +1,12 @@
 {
   "status": 200,
   "body": {
+    "group": {
+      "code": "TSTRES",
+      "libelle": "Groupe Résultats",
+      "libelle_en": "Results group",
+      "misc": false
+    },
     "events": [
       {
         "id": 77,
@@ -45,6 +51,17 @@
         "has_games": true,
         "round": 1,
         "final": false,
+        "display": "championship",
+        "tabs": [
+          "info",
+          "games",
+          "pitches",
+          "progress",
+          "ranking",
+          "stats"
+        ],
+        "default_tab": "games",
+        "live": true,
         "ranking": [
           {
             "rank": 1,
@@ -119,6 +136,17 @@
         "has_games": true,
         "round": 1,
         "final": false,
+        "display": "championship",
+        "tabs": [
+          "info",
+          "games",
+          "pitches",
+          "progress",
+          "ranking",
+          "stats"
+        ],
+        "default_tab": "games",
+        "live": true,
         "ranking": []
       },
       {
@@ -144,6 +172,17 @@
         "has_games": true,
         "round": 10,
         "final": true,
+        "display": "phased",
+        "tabs": [
+          "info",
+          "games",
+          "pitches",
+          "progress",
+          "ranking",
+          "stats"
+        ],
+        "default_tab": "ranking",
+        "live": true,
         "ranking": [
           {
             "rank": 1,
@@ -218,6 +257,13 @@
         "has_games": false,
         "round": 10,
         "final": true,
+        "display": "multi",
+        "tabs": [
+          "info",
+          "ranking"
+        ],
+        "default_tab": "ranking",
+        "live": false,
         "ranking": [
           {
             "rank": 1,

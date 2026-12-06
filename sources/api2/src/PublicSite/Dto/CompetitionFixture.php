@@ -3,15 +3,19 @@
 namespace App\PublicSite\Dto;
 
 /**
- * Rendez-vous « compétition » de l'accueil : journées hors événement d'une compétition de la section « Divers »
- * (stage, formation, plénière), aux mêmes dates et lieu (API_PUBLIC_TRANSVERSE.md § 3.7).
+ * Rendez-vous « compétition » de l'accueil : journées hors événement d'une compétition d'un autre type que CP
+ * (championnat, stage, formation…), de même nom, dates et lieu (API_PUBLIC_TRANSVERSE.md § 3.7).
  */
 final class CompetitionFixture implements \JsonSerializable
 {
     public function __construct(
         public readonly string $season,
         public readonly string $code,
+        public readonly string $group,
+        /** Nom de la journée, à défaut titre affiché de la compétition. */
         public readonly string $libelle,
+        /** Section « Divers » : rendez-vous sans match. */
+        public readonly bool $misc,
         public readonly ?string $place,
         public readonly ?string $department,
         public readonly ?string $logo,
@@ -27,7 +31,9 @@ final class CompetitionFixture implements \JsonSerializable
             'kind' => 'competition',
             'season' => $this->season,
             'code' => $this->code,
+            'group' => $this->group,
             'libelle' => $this->libelle,
+            'misc' => $this->misc,
             'place' => $this->place,
             'department' => $this->department,
             'logo' => $this->logo,

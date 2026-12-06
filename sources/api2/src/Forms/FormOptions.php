@@ -3,6 +3,7 @@
 namespace App\Forms;
 
 use App\PublicResults\CompetitionRules;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -36,7 +37,7 @@ final class FormOptions
         $seasons = [(string) $active, (string) ((int) $active + 1)];
         $rows = $this->connection->fetchAllAssociative(
             "SELECT c.Code, c.Code_saison, c.Libelle, c.Soustitre, c.Titre_actif FROM kp_competition c
-            WHERE c.Code_saison IN (?, ?) AND c.Publication = 'O' AND c.Statut <> 'END'
+            WHERE c.Code_saison IN (?, ?) AND " . SqlFilters::PUBLIC_COMPETITION . " AND c.Statut <> 'END'
             ORDER BY c.Code_saison, c.Code_niveau, c.GroupOrder, c.Code",
             $seasons,
         );

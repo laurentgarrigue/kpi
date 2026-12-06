@@ -9,6 +9,8 @@ use App\PublicResults\Dto\TeamRef;
 use App\PublicResults\Scope\CompetitionScope;
 use App\PublicResults\Scope\GroupScope;
 use App\PublicResults\Scope\ResultsScope;
+use App\PublicSite\DisplayProfile;
+use App\PublicSite\PublicDisplayRules;
 
 /**
  * Données publiques des compétitions pour le site public (API_PUBLIC_RESULTS.md § 4 et § 5). Chaque méthode
@@ -48,7 +50,14 @@ final class PublicCompetitionService
             return [...$header->jsonSerialize(), 'ranking' => $this->rankingRows($header, compact: true)];
         }, $rows);
 
-        return ['events' => $this->linkedEvents(new GroupScope($season, $groupCode)), 'competitions' => $competitions];
+        $first = $this->header($rows[0]);
+
+        return [
+            // Le groupe lui-même, absent de /groups/{season} quand il est Divers (PUBLIC_DISPLAY_RULES.md AFF-08).
+            'group' => [...$first->group, 'misc' => $first->display === DisplayProfile::Misc],
+            'events' => $this->linkedEvents(new GroupScope($season, $groupCode)),
+            'competitions' => $competitions,
+        ];
     }
 
     /** @return array<string, mixed>|null */
@@ -153,6 +162,8 @@ final class PublicCompetitionService
                 'end' => $event['Date_fin'],
                 // Toutes les compétitions dans le même groupe : l'événement est la vue du groupe (PAGE_EVENT_GROUP.md § 2.0).
                 'single_group' => count(array_unique(array_column($competitions, 'group'))) === 1,
+                // « Suivre en direct » : événement ouvert dans l'application (PUBLIC_DISPLAY_RULES.md AFF-12).
+                'live' => PublicDisplayRules::eventHasLiveView($event['app']),
             ],
             'competitions' => $competitions,
         ];
@@ -203,6 +214,7 @@ final class PublicCompetitionService
             hasGames: (bool) $row['has_games'],
             round: $round,
             final: CompetitionRules::isFinalRound($round),
+            display: PublicDisplayRules::profile((string) $row['Code_typeclt'], $row['group_section'] === null ? null : (int) $row['group_section']),
         );
     }
 
