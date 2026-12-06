@@ -47,22 +47,21 @@ make api2_restart             # FrankenPHP garde le kernel en mémoire : requis 
 ### R0.2 ⌨️ 🗄 Les tables scoring sur la base courante
 
 ```bash
-# Les 7 migrations, idempotentes (IF NOT EXISTS / CREATE OR REPLACE), dans l'ordre chronologique
+# Les 4 scripts historiques, idempotents (IF NOT EXISTS / CREATE OR REPLACE), dans l'ordre chronologique
 for f in SQL/migrations/2026-07-27_scoring_live_tables.sql \
          SQL/migrations/2026-07-29_scoring_display_settings.sql \
          SQL/migrations/2026-07-29_scoring_display_token.sql \
-         SQL/migrations/2026-07-29_scoring_live_compat_views.sql \
-         SQL/migrations/2026-11-28_scoring_live_sides.sql \
-         SQL/migrations/2026-11-28_scoring_live_stat.sql \
-         SQL/migrations/2026-11-29_scoring_live_shotclock_log.sql; do
+         SQL/migrations/2026-07-29_scoring_live_compat_views.sql; do
   make db_migrate file=$f || break
 done
+# Puis les migrations Doctrine, dont Version20261206120000 : côtés du terrain, tirs et arrêts, historique du chrono de tir
+make api2_migrations_migrate
 make api2_restart
 ```
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 4 | La boucle ci-dessus | 7 lignes `✔ … appliqué`, aucune erreur (5ᵉ : côtés du terrain §0.18 ; 6ᵉ : tirs et arrêts §0.19 ; 7ᵉ : historique du chronomètre de tir, FEATURE_EXTENDED_STATS § 7) | ☐ |
+| 4 | Les commandes ci-dessus | 4 lignes `✔ … appliqué`, puis Doctrine `Already at latest version` ou `Version20261206120000` jouée, aucune erreur (côtés du terrain §0.18, tirs et arrêts §0.19, historique du chronomètre de tir FEATURE_EXTENDED_STATS § 7) | ☐ |
 | 5 | 🗄 `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND (table_name LIKE 'scoring%' OR table_name LIKE 'v_match%');` | 10 lignes : `scoring_live_state`, `scoring_live_clock`, `scoring_live_event`, `scoring_live_stat`, `scoring_live_shotclock_log`, `scoring_outbox`, `scoring_display_token`, `scoring_display_settings`, `v_match_detail`, `v_match_live` (`scoring_live_stat` ajoutée le 2026-11-28) | ☐ |
 | 6 | 🗄 `SHOW COLUMNS FROM kp_match LIKE 'uid';` | 1 ligne (colonne additive du lot 1) | ☑ |
 
@@ -435,7 +434,7 @@ Spec : [PAGE_SCORING.md](../../specs/PAGE_SCORING.md) §0.14. Sur un PC avec sou
 
 #### Côtés du terrain et touches gauche / droite (2026-11-28, spec §0.18)
 
-Préalable : la 5ᵉ migration de R0.2 (`2026-11-28_scoring_live_sides.sql`) appliquée, puis `make api2_restart`.
+Préalable : la migration Doctrine `Version20261206120000` appliquée (R0.2), puis `make api2_restart`.
 ⚠️ Les touches du chronomètre de tir changent (`/` 60 s gauche, `*` 60 s droite, `-` 40 s, `+` arrêt) : les tests 3.12,
 3.19, 3.79, 3.91 et 3.92 ci-dessus parlent encore de l'ancien jeu (`+` 60 s, `*` arrêt) ; à rejouer avec les nouvelles.
 
@@ -456,7 +455,7 @@ Préalable : la 5ᵉ migration de R0.2 (`2026-11-28_scoring_live_sides.sql`) app
 
 #### Tirs et arrêts en deux touches (2026-11-28, spec §0.19)
 
-Préalable : la 6ᵉ migration de R0.2 (`2026-11-28_scoring_live_stat.sql`) appliquée, puis `make api2_restart`.
+Préalable : la migration Doctrine `Version20261206120000` appliquée (R0.2), puis `make api2_restart`.
 
 | # | Test | Attendu | Exécuté le | ☑ |
 |---|---|---|---|---|
@@ -472,7 +471,7 @@ Préalable : la 6ᵉ migration de R0.2 (`2026-11-28_scoring_live_stat.sql`) appl
 
 #### Possession reconstruite (2026-11-29, FEATURE_EXTENDED_STATS § 3)
 
-Préalable : la 7ᵉ migration de R0.2 (`2026-11-29_scoring_live_shotclock_log.sql`) appliquée, puis `make api2_restart`.
+Préalable : la migration Doctrine `Version20261206120000` appliquée (R0.2), puis `make api2_restart`.
 
 | # | Test | Attendu | Exécuté le | ☑ |
 |---|---|---|---|---|
@@ -571,7 +570,7 @@ le déploiement preprod est automatique, **pas les migrations SQL** (elles sont 
 |---|---|---|---|---|
 | R3.1 | 🌐 | PR vers `develop`, CI verte (`lint-nuxt (app4)`, `build-nuxt (app4)`, tests api2 unit + integration) | tous les jobs verts | ☐ |
 | R3.2 | 🖥 | `cd /data/kpi_preprod && git log -1 --oneline` après le déploiement auto | le commit fusionné | ☐ |
-| R3.3 | 🖥 | `make db_migrate file=SQL/migrations/<fichier>` pour les **7** migrations, dans l'ordre de R0.2 | 7 × `✔ … appliqué` | ☐ |
+| R3.3 | 🖥 | `make db_migrate file=SQL/migrations/<fichier>` pour les **4** scripts historiques, dans l'ordre de R0.2 (la migration Doctrine `Version20261206120000` est jouée par le déploiement) | 4 × `✔ … appliqué` — *relevé le 2026-12-06 : déjà présents en préprod (6 tables `scoring_*`, vues `v_match_detail` / `v_match_live`)* | ☑ |
 | R3.4 | 🖥 | `grep -c MERCURE_JWT_SECRET docker/.env sources/api2/.env` puis comparer les valeurs | identiques | ☐ |
 | R3.5 | 🖥 | `make docker_preprod_up` (env du worker) puis `docker logs --tail 50 kpi_preprod_event_cache_worker` | drainage sans erreur 401/403 | ☐ |
 | R3.6 | 🌐 | Rejouer **4.1d** sur `preprod` (incrustation avec jeton, `?debug`) | état SSE `live` **avec `MERCURE_ANONYMOUS=0`** — c'est la validation du lot 0.3 | ☐ |
@@ -583,7 +582,7 @@ le déploiement preprod est automatique, **pas les migrations SQL** (elles sont 
 | # | Où | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|---|
 | R4.1 | 🌐 | PR `develop` → `main`, déploiement prod manuel (cf. [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) | déploiement OK | ☐ |
-| R4.2 | 🖥 | Les 7 migrations sur `/data/kpi` (comme R3.3) | 7 × `✔` | ☐ |
+| R4.2 | 🖥 | Les 4 scripts historiques sur `/data/kpi` (comme R3.3) ; la migration Doctrine suit au déploiement | 4 × `✔` — *relevé le 2026-12-06 : déjà présents en prod (6 tables `scoring_*`, vues `v_match_detail` / `v_match_live`)* | ☑ |
 | R4.3 | 🖥 | Comme R3.4 et R3.5 sur la prod | idem | ☐ |
 | R4.4 | 🌐 | Un **terrain pilote** d'un vrai événement tenu à la console, **en parallèle** du dispositif legacy (FMV3 / WSM sur une autre table) | mêmes scores, même déroulement, aucune perte au rechargement ; feuille PDF identique après clôture | ☐ |
 | R4.5 | 🌐 | Incrustation unique sur ce terrain dans OBS, comparée à l'incrustation legacy (4.13) | mêmes valeurs ; bascule possible terrain par terrain | ☐ |

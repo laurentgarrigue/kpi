@@ -433,8 +433,8 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
   Rollout checklist (catch-up in dev → validation gate → preprod → prod pilot):
   [DOC/developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md](DOC/developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md).
   ⚠️ Lots 1–3 were tried in dev (Aug/Oct 2026) but never validated end to end; lot 4 never ran in OBS.
-  **Reloading the dev database from a prod dump drops the `scoring_live_*` tables** — re-run the 7
-  scoring migrations (checklist R0.2) or the console answers 500. Do not open a new lot before R1/R2.
+  **Reloading the dev database from a prod dump drops the `scoring_live_*` tables** — re-run the 4
+  historic scoring scripts then `make api2_migrations_migrate` (checklist R0.2) or the console answers 500. Do not open a new lot before R1/R2.
 - Legacy Vue CLI sources (`app_dev/`, `app_live_dev/`, `app_wsm_dev/`) were removed on 2026-11-28 (git tag
   `archive/vue-cli-sources`), and `connector/` and `live/` are closed over HTTP: see
   [LEGACY_ARCHIVED_ENDPOINTS.md](DOC/developer/reference/LEGACY_ARCHIVED_ENDPOINTS.md)

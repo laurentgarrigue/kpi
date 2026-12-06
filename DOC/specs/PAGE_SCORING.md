@@ -567,7 +567,7 @@ des incrustations ; changement de côté en cours de période (inexistant au rè
   écran et canal local (`teams` porte `sides`). Raccourcis v3.
 - **api2** : `ScoringRules::sidesFor`, `ScoringLiveService::setSides`, `PUT /admin/scoring/sides/{matchId}`,
   côtés dans `GET /state` et le bloc Mercure `score`, `possession` journalisée par `PUT /gameTimer`.
-- **Base** : `SQL/migrations/2026-11-28_scoring_live_sides.sql` (5ᵉ migration de la checklist R0.2).
+- **Base** : migration Doctrine `sources/api2/migrations/Version20261206120000.php` (`make api2_migrations_migrate`).
 - **Tests** : Vitest `scoringSides`, `scoringShortcuts`, `scoring-board`, `scoring-shotclock`,
   `scoring-sides-modal`, `scoring-team-column` (verts) ; PHPUnit `ScoringRulesTest::testSidesFor` et
   `ScoringLiveSidesTest` (écrits ; **non exécutés** dans l'environnement de rédaction, faute de PHP 8.4 — la
@@ -597,7 +597,7 @@ des incrustations ; changement de côté en cours de période (inexistant au rè
 
 #### 0.19.2 Données et diffusion
 
-- **`scoring_live_stat`** (migration `SQL/migrations/2026-11-28_scoring_live_stat.sql`, 6ᵉ de la checklist R0.2) :
+- **`scoring_live_stat`** (migration Doctrine `sources/api2/migrations/Version20261206120000.php`) :
   `uid` (client), `id_match`, `kind` (`SHOT` / `SAVE`), `periode`, `temps`, `team` (`A` / `B` / `''` =
   inconnue), `id_player`, `numero`, `created_at`.
 - **`PUT /admin/scoring/shots/{matchId}`** (`action` = `add` / `update` / `remove`, `uid`, `kind`, `period`,
@@ -640,7 +640,7 @@ route et de l'exclusion de la consolidation (SHOT-13, 15). Tests fonctionnels à
   `statSave`.
 - **api2** : `ScoringLiveService::writeStat` / `listStats`, `PUT|GET /admin/scoring/shots/{matchId}`, bloc
   Mercure `…/stat`, journal « Scoring tir ».
-- **Base** : `SQL/migrations/2026-11-28_scoring_live_stat.sql` (6ᵉ migration de la checklist R0.2).
+- **Base** : migration Doctrine `sources/api2/migrations/Version20261206120000.php` (`make api2_migrations_migrate`).
 - **Tests** : Vitest `scoringShots`, `scoringShortcuts`, `scoring-shot-log` (verts) ; PHPUnit
   `ScoringLiveStatTest` (écrit, **non exécuté** dans l'environnement de rédaction, faute de PHP 8.4). Tests
   fonctionnels 3.116 à 3.124 de la checklist.

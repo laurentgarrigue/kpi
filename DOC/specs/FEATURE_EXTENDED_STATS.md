@@ -107,8 +107,8 @@ Fichier `sources/api2/config/packages/extended_stats.yaml` (un seul endroit, com
 
 ## 7. Données
 
-- **`scoring_live_shotclock_log`** (`SQL/migrations/2026-11-29_scoring_live_shotclock_log.sql`, 7ᵉ migration de
-  la checklist R0.2) : `id`, `id_match`, `periode`, `remaining_ms`, `command` (`START60` / `START40` / `STOP`),
+- **`scoring_live_shotclock_log`** (migration Doctrine
+  `sources/api2/migrations/Version20261206120000.php`) : `id`, `id_match`, `periode`, `remaining_ms`, `command` (`START60` / `START40` / `STOP`),
   `side` (`L` / `R` / NULL), `created_at`. Ajout seul, jamais modifié : c'est l'historique.
 - Écrite par **`PUT /admin/scoring/gameTimer`** quand la console envoie, pour le chronomètre de tir,
   `command` (`start60` / `start40` / `stop`), `period` et `remainingMs` ; les autres écritures du chronomètre

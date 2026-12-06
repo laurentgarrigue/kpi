@@ -20,4 +20,4 @@ Toute nouvelle évolution de schéma est une migration Doctrine d'api2, **pas** 
 **Règle de collaboration** : à chaque migration créée, l'assistant indique au propriétaire, dans son message final, la
 commande à lancer en local pour tester la fonctionnalité en dev.
 
-Les 21 scripts historiques ne sont pas dans la table `doctrine_migrations` : ne pas les rejouer via Doctrine.
+Les 20 scripts historiques ne sont pas dans la table `doctrine_migrations` : ne pas les rejouer via Doctrine.
