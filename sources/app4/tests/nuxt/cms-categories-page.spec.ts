@@ -63,4 +63,36 @@ describe('News categories page', () => {
     wrapper.findComponent({ name: 'AdminConfirmModal' }).vm.$emit('confirm')
     await vi.waitFor(() => expect(api.deleteCategory).toHaveBeenCalledWith(2))
   })
+
+  it('shows the errors of a refused category under its fields', async () => {
+    api.createCategory.mockRejectedValue({ error: 'validation_failed', errors: { slug: 'taken' } })
+    const wrapper = await mount()
+    await wrapper.find('[data-testid="category-add"]').trigger('submit')
+    await vi.waitFor(() => expect(wrapper.find('[data-testid="category-add"]').text()).toContain(t('cms.errors.taken')))
+  })
+
+  it('shows the errors of refused labels on their row', async () => {
+    api.updateCategory.mockRejectedValue({ error: 'validation_failed', errors: { label_fr: 'required' } })
+    const wrapper = await mount()
+    await button(rows(wrapper)[2]!, t('common.save')).trigger('click')
+    await vi.waitFor(() => expect(rows(wrapper)[2]!.text()).toContain(t('cms.errors.required')))
+  })
+
+  it('moves a category up', async () => {
+    const wrapper = await mount()
+    await button(rows(wrapper)[2]!, t('cms.category_admin.move_up', { label: 'Catégorie 3' })).trigger('click')
+    expect(api.reorderCategories).toHaveBeenCalledWith([1, 3, 2])
+  })
+
+  it('reloads the list when the deletion is refused, and closes the confirmation on cancel', async () => {
+    api.deleteCategory.mockRejectedValue({ error: 'in_use' })
+    const wrapper = await mount()
+    await button(rows(wrapper)[1]!, t('common.delete')).trigger('click')
+    wrapper.findComponent({ name: 'AdminConfirmModal' }).vm.$emit('close')
+    await nextTick()
+    expect(wrapper.findComponent({ name: 'AdminConfirmModal' }).props('open')).toBe(false)
+    await button(rows(wrapper)[1]!, t('common.delete')).trigger('click')
+    wrapper.findComponent({ name: 'AdminConfirmModal' }).vm.$emit('confirm')
+    await vi.waitFor(() => expect(api.managedCategories).toHaveBeenCalledTimes(2))
+  })
 })

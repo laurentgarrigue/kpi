@@ -17,7 +17,10 @@ beforeEach(() => {
   api.article.mockResolvedValue({ ...revision, lead_fr: '', lead_en: '', body_fr: '', body_en: '', cover_media_id: null, published_at: null, signature: '', categories: [], links: [], seo_title_fr: '', seo_title_en: '', seo_description_fr: '', seo_description_en: '' })
   api.pages.mockResolvedValue([])
   api.page.mockResolvedValue({ ...revision, body_fr: '', body_en: '', parent_id: null, seo_title_fr: '', seo_title_en: '', seo_description_fr: '', seo_description_en: '' })
-  api.form.mockResolvedValue({ ...revision, intro_fr: '', intro_en: '', event_id: null, competition: null, fields: [], public_list: false, public_columns: [], opens_at: null, closes_at: null, capacity: null, waiting_list: false, confirmation_mode: 'auto', payment_url: '', notify_emails: '', confirmation_text_fr: '', purpose_fr: '', retention_days: 365 })
+  api.form.mockResolvedValue({ ...revision, intro_fr: '', intro_en: '', event_id: null, competition: null, fields: [
+    { key: 'age', type: 'number', label_fr: 'Âge', label_en: '', required: true, help_fr: '', help_en: '', options: [], min: 8, max: 99 },
+    { key: 'taille', type: 'select', label_fr: 'Taille', label_en: '', required: false, help_fr: '', help_en: '', options: [{ value: 's', label_fr: 'S', label_en: '' }], min: null, max: null },
+  ], public_list: true, public_columns: ['taille'], opens_at: null, closes_at: null, capacity: null, waiting_list: false, confirmation_mode: 'auto', payment_url: '', notify_emails: '', confirmation_text_fr: '', purpose_fr: '', retention_days: 365 })
 })
 
 describe.each([

@@ -110,6 +110,11 @@ describe('Media library page', () => {
     const path = wrapper.find('[data-testid="media-path"]')
     expect(path.text()).toBe('/media/content/a.jpg')
     expect(path.element.nextElementSibling?.textContent).toContain(t('cms.media.copy_url'))
+
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await wrapper.findAll('[data-testid="media-details"] button').find(button => button.text() === t('cms.media.copy_url'))!.trigger('click')
+    expect(writeText).toHaveBeenCalledWith('/media/content/a.jpg')
   })
 
   it('enlarges the selected image on click, and closes it by a click or Escape', async () => {
