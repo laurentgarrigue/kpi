@@ -734,12 +734,13 @@ const toolItems = computed(() => [
     : []),
   { label: t('scoring.shortcuts.title'), icon: 'i-heroicons-command-line', onSelect: () => { shortcutsOpen.value = true } }
 ])
-// Off while a dialog or the card-reason list owns the keyboard (keys there pick a reason
-// — they must not also drive the clocks). Clock keys: live mode, match in
-// progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
-const shortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
-  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && !reasonOpen.value && deletePending.value === null
+// Off while a dialog owns the keyboard. The card-reason list keeps the clock keys alone live (SCO-NUM-02): its own
+// keys (arrows, Entrée, Échap) are not clock keys, and `Espace` does not pick a reason there. Clock keys: live mode,
+// match in progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
+const clockShortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
+  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && deletePending.value === null
   && sidesModal.value === null)
+const shortcutsEnabled = computed(() => clockShortcutsEnabled.value && !reasonOpen.value)
 const clockKey = (handler: () => void) => () => { if (isLive.value && matchOn.value) handler() }
 const factKey = (code: ScoringEventCode) => () => {
   if (view.value === 'run' && !scoreOnly.value) void stageEvent(code)
@@ -758,7 +759,7 @@ const { bindings, setBinding, resetDefaults } = useScoringShortcuts({
   factBlack: factKey('D'),
   statShot: () => { void enterShot('SHOT') },
   statSave: () => { void enterShot('SAVE') }
-}, { enabled: shortcutsEnabled, locale })
+}, { enabled: shortcutsEnabled, clockEnabled: clockShortcutsEnabled, locale })
 
 // Does the keyboard reach the console? (spec §0.14) — amber frame when the window lost the
 // focus, keys printed on the buttons dimmed whenever they would not answer.
@@ -778,7 +779,13 @@ const KEYBOARD_BADGE_COLOR: Record<KeyboardState, 'success' | 'neutral' | 'warni
 const escKbdClass = computed(() => kbState.value === 'window' || kbState.value === 'off' ? 'opacity-30 line-through' : 'opacity-80')
 const kbdClass = computed(() => kbKeysActive.value ? 'opacity-80' : 'opacity-30 line-through')
 // Clock keys stay live in the number field of a shot (SHOT-20): their printed keys too.
-const clockKbdClass = computed(() => clockKeysActive(kbState.value, keyboardFocus.clockFieldFocused.value)
+// And in the card-reason list (SCO-NUM-02).
+const clockKbState = computed(() => keyboardState({
+  windowFocused: keyboardFocus.windowFocused.value,
+  fieldFocused: keyboardFocus.fieldFocused.value,
+  enabled: clockShortcutsEnabled.value
+}))
+const clockKbdClass = computed(() => clockKeysActive(clockKbState.value, keyboardFocus.clockFieldFocused.value)
   ? 'opacity-80' : 'opacity-30 line-through')
 
 // The fact time follows the clock until an entry starts: the moment a fact or a player is

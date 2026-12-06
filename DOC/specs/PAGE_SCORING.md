@@ -661,11 +661,13 @@ route et de l'exclusion de la consolidation (SHOT-13, 15). Tests fonctionnels à
 | Décision | Pourquoi |
 |---|---|
 | Le champ **« N° du joueur »** d'un but ou d'un carton n'accepte **que des chiffres** (une valeur collée garde ses chiffres), comme le n° d'un tir (SHOT-20) : `Entrée` valide le numéro, `Échap` abandonne la saisie, `←` / `→` choisit toujours l'équipe. Marqué `data-clock-keys` : les touches du **chrono de jeu et du chronomètre de tir** (`Espace`, `/`, `*`, `-`, `+`) y répondent ; les lettres des faits n'y écrivent rien et n'y déclenchent rien (SHOT-09). Règle commune `isNonDigitCharacter` (`utils/scoringKeyboard.ts`) | `/` ou `Espace` tapés pendant la saisie d'un but s'écrivaient dans le champ au lieu de piloter les chronos |
+| La **liste des motifs de carton** ouverte garde **les touches des chronos** (`Espace`, `/`, `*`, `-`, `+`) ; les autres raccourcis (faits, tirs, `X`) y restent coupés. `Espace` n'y choisit plus le motif sélectionné (`Entrée` ou un clic le font) : il pilote le chrono de jeu. Touches des chronos affichées actives pendant ce temps (`shortcutAllowed`, option `clockEnabled` de `useScoringShortcuts`) | un départ de 60 s ou un arrêt de jeu ne peut pas attendre la fin de la saisie d'un carton |
 | Sur **smartphone** (< `md`), les boutons **40 s** et **Arrêt** passent **sous les deux 60 s** (`ScoringShotclock`, retour à la ligne) | les cinq boutons sur une ligne débordaient sur un écran étroit |
 
 | # | Étant donné | Quand | Alors |
 |---|---|---|---|
 | **SCO-NUM-01** | un but armé (`B`), le focus dans « N° du joueur », chrono de jeu en marche | je tape `a`, `/`, `7`, `Espace`, `Entrée` | `a` n'écrit rien ; `/` lance 60 s pour l'équipe de gauche ; `7` s'écrit ; `Espace` arrête le chrono de jeu ; `Entrée` choisit le n° 7 (unique) et passe au temps ; `Échap` aurait abandonné la saisie |
+| **SCO-NUM-02** | un carton jaune armé (`J`), la liste des motifs ouverte, chrono de jeu en marche | je tape `/`, `Espace`, `T`, puis `Entrée` | `/` lance 60 s pour l'équipe de gauche ; `Espace` arrête le chrono de jeu sans choisir de motif ; `T` n'enregistre pas de tir ; `Entrée` choisit le motif sélectionné et passe au n° du joueur |
 | **SCO-MOB-01** | la console sur un smartphone | je regarde le chronomètre de tir | les deux 60 s sur une ligne, 40 s et Arrêt sur la ligne du dessous |
 
 ## 1. Contexte et objectif

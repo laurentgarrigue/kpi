@@ -51,6 +51,14 @@ const CLOCK_ACTIONS: readonly ShortcutAction[] = [
 ]
 const DIGIT = /^\d$/
 
+/**
+ * May this shortcut run now? Every shortcut when they are on; the clock keys alone while only they are kept live
+ * (card reason list open, SCO-NUM-02).
+ */
+export function shortcutAllowed(action: ShortcutAction, state: { enabled: boolean, clockEnabled: boolean }): boolean {
+  return state.enabled || (state.clockEnabled && CLOCK_ACTIONS.includes(action))
+}
+
 /** Does a shortcut answer from this target? Everywhere outside fields; in a marked field, the clocks only. */
 export function shortcutReaches(target: EventTarget | null, action: ShortcutAction, key: string): boolean {
   if (!isEditableTarget(target)) return true

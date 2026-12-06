@@ -5,7 +5,8 @@ import { CARD_REASONS } from '~/utils/scoringCardReasons'
  * Card reason (motif) picker: a small modal of pictograms replacing the dropdown, so the
  * whole entry stays on the keyboard. The current reason (default « Autre / Non précisé »)
  * is focused on opening: `Entrée` validates it, arrows move, a click picks, `Échap` closes
- * and keeps the current reason. The page then focuses the player number.
+ * and keeps the current reason. The page then focuses the player number. The clock keys stay live meanwhile
+ * (SCO-NUM-02): `Espace` drives the game clock, it never picks the focused reason.
  */
 const props = defineProps<{
   open: boolean
@@ -33,7 +34,17 @@ const focusAt = (index: number) => {
 
 const MOVES: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }
 
+// `Espace` would click the focused reason (on keyup): it belongs to the game clock (SCO-NUM-02).
+const SPACE = ' '
+const onKeyup = (event: KeyboardEvent) => {
+  if (event.key === SPACE) event.preventDefault()
+}
+
 const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === SPACE) {
+    event.preventDefault()
+    return
+  }
   if (event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
@@ -66,6 +77,7 @@ watch(() => props.open, async (open) => {
       aria-modal="true"
       :aria-label="t('scoring.reason.label')"
       @keydown="onKeydown"
+      @keyup="onKeyup"
     >
       <div class="absolute inset-0 bg-black/50" @click="emit('close')" />
 
