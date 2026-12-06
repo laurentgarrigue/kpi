@@ -16,6 +16,9 @@ final class PublicSiteRepository
     /** Compétition terminée du tour final, publiée : celles du palmarès (kphistorique.php). */
     private const FINISHED_FINALS = "c.Publication = 'O' AND c.Statut = 'END' AND c.Code_tour = " . CompetitionRules::FINAL_ROUND;
 
+    /** Logo d'une compétition s'il est actif (`logo/{LogoLink}`), sinon NULL. */
+    private const ACTIVE_LOGO = "CASE WHEN c.LogoLink != '' AND c.Logo_actif = 'O' THEN CONCAT('logo/', c.LogoLink) END";
+
     private const COMPETITION_TITLE_COLUMNS = 'c.Code, c.Code_saison, c.Libelle, c.Soustitre, c.Soustitre2, c.Titre_actif';
 
     /** Premier événement publié de la journée `j` (alias `e`), s'il existe. */
@@ -93,33 +96,63 @@ final class PublicSiteRepository
     }
 
     /**
-     * Journées publiées (hors pauses) de compétitions publiées rattachées à aucun événement retenu pour le scope,
-     * fusionnées par saison, groupe, dates et lieu ; à venir ou récentes comme {@see findFixtureEvents()}.
+     * Journées publiées (hors pauses) de compétitions publiées des sections publiques, rattachées à aucun événement
+     * retenu pour le scope, fusionnées par saison, groupe, dates et lieu ; à venir ou récentes comme
+     * {@see findFixtureEvents()}.
      *
      * @return list<array<string, mixed>>
      */
     public function findFixtureGroups(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
     {
-        $sectionFilter = $scope->maxSection() === null ? '' : 'AND g.section < ' . $scope->maxSection();
-
         return $this->connection->fetchAllAssociative(
             "SELECT 'group' kind, c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, j.Lieu, MIN(j.Departement) Departement,
-            MIN(CASE WHEN c.LogoLink != '' AND c.Logo_actif = 'O' THEN CONCAT('logo/', c.LogoLink) END) logo,
-            j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
-            FROM kp_journee j
-            INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
-            INNER JOIN kp_groupe g ON (g.Groupe = c.Code_ref)
-            WHERE " . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . " AND j.Date_debut IS NOT NULL {$sectionFilter}
-            AND NOT EXISTS (
-                SELECT 1 FROM kp_evenement_journee ej INNER JOIN kp_evenement fe ON (fe.Id = ej.Id_evenement)
-                WHERE ej.Id_journee = j.Id AND fe.{$scope->eventFlagColumn()} = 'O'
-            )
-            AND COALESCE(j.Date_fin, j.Date_debut) " . ($upcoming ? '>=' : '<') . ' ?
+            MIN(" . self::ACTIVE_LOGO . ') logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section < ' . GroupSections::PUBLIC_MAX . '
             GROUP BY c.Code_saison, g.Groupe, g.Libelle, g.Libelle_en, g.section, g.ordre, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
             ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', g.section, g.ordre
             LIMIT ' . $limit,
             [$today],
         );
+    }
+
+    /**
+     * Mêmes journées pour les compétitions de la section « Divers » (stages, formations, plénières : des rendez-vous
+     * sans match), fusionnées par saison, compétition, dates et lieu ; aucune hors du scope `site`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findFixtureCompetitions(FixtureScope $scope, string $today, bool $upcoming, int $limit): array
+    {
+        if (!$scope->listsMiscCompetitions()) {
+            return [];
+        }
+
+        return $this->connection->fetchAllAssociative(
+            "SELECT 'competition' kind, " . self::COMPETITION_TITLE_COLUMNS . ', j.Lieu, MIN(j.Departement) Departement,
+            ' . self::ACTIVE_LOGO . ' logo, j.Date_debut start, COALESCE(j.Date_fin, j.Date_debut) end
+            ' . self::fixtureGamedaysFrom($scope, $upcoming) . ' AND g.section >= ' . GroupSections::PUBLIC_MAX . '
+            GROUP BY ' . self::COMPETITION_TITLE_COLUMNS . ', c.LogoLink, c.Logo_actif, c.GroupOrder, j.Date_debut, COALESCE(j.Date_fin, j.Date_debut), j.Lieu
+            ORDER BY ' . ($upcoming ? 'start' : 'end DESC') . ', c.GroupOrder, c.Code
+            LIMIT ' . $limit,
+            [$today],
+        );
+    }
+
+    /**
+     * FROM … WHERE commun aux rendez-vous de journées : journées publiées (hors pauses) et datées de compétitions
+     * publiées d'un groupe, rattachées à aucun événement retenu pour le scope, à venir ou récentes (paramètre : aujourd'hui).
+     */
+    private static function fixtureGamedaysFrom(FixtureScope $scope, bool $upcoming): string
+    {
+        return "FROM kp_journee j
+            INNER JOIN kp_competition c ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
+            INNER JOIN kp_groupe g ON (g.Groupe = c.Code_ref)
+            WHERE " . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . " AND j.Date_debut IS NOT NULL
+            AND NOT EXISTS (
+                SELECT 1 FROM kp_evenement_journee ej INNER JOIN kp_evenement fe ON (fe.Id = ej.Id_evenement)
+                WHERE ej.Id_journee = j.Id AND fe.{$scope->eventFlagColumn()} = 'O'
+            )
+            AND COALESCE(j.Date_fin, j.Date_debut) " . ($upcoming ? '>=' : '<') . ' ?';
     }
 
     /**

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { dateTile, formatEventDates } from '~/utils/events'
 import { NEW_TAB_ATTRS } from '~/utils/links'
-import { fixturePath, fixturePlace, fixtureTitle, liveUrl, relativeWhen, type Fixture, type GroupFixture } from '~/utils/fixtures'
+import { fixturePath, fixturePlace, fixtureTitle, hasLiveView, liveUrl, relativeWhen, type Fixture, type ProgrammeFixture } from '~/utils/fixtures'
 import { eventIcsUrl } from '~/utils/page-links'
 
 // The next fixture opens the home page (HOME-11, HOME-12): when, name, place and dates in large figures; the group days
 // held on its very dates; follow it live while on, or see its programme.
-const props = defineProps<{ fixture: Fixture, programme: GroupFixture[], today: string }>()
+const props = defineProps<{ fixture: Fixture, programme: ProgrammeFixture[], today: string }>()
 const { locale } = useI18n()
 const localePath = useLocalePath()
 const language = useLanguageTag()
@@ -37,7 +37,7 @@ const where = computed(() => [fixturePlace(props.fixture), formatEventDates(prop
         {{ $t('home.programme') }}
         <NuxtLink
           v-for="item in programme"
-          :key="`${item.season}-${item.code}`"
+          :key="`${item.kind}-${item.season}-${item.code}`"
           :to="localePath(fixturePath(item))"
           class="rounded-full border border-line px-3 py-1 text-ink hover:bg-wash"
         >
@@ -45,14 +45,14 @@ const where = computed(() => [fixturePlace(props.fixture), formatEventDates(prop
         </NuxtLink>
       </p>
       <div class="mt-5.5 flex flex-wrap gap-2.5">
-        <template v-if="live">
+        <template v-if="live && hasLiveView(fixture)">
           <a :href="liveUrl(fixture, app2BaseUrl)" v-bind="NEW_TAB_ATTRS" class="inline-flex items-center gap-2 rounded-md bg-live px-4.5 py-2.5 font-semibold text-white" data-testid="live-cta" data-analytics-category="Direct" data-analytics-action="Suivre en direct" :data-analytics-name="liveUrl(fixture, app2BaseUrl)">
             <UIcon name="i-heroicons-device-phone-mobile" class="size-4.5 animate-pulse motion-reduce:animate-none" aria-hidden="true" />{{ $t('results.followLive') }}<span class="sr-only"> {{ $t('a11y.newTab') }}</span>
           </a>
           <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md border border-line px-4.5 py-2.5 font-semibold hover:bg-wash" data-testid="home-next-link">{{ $t('home.gamesAndResults') }}</NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md bg-navy px-4.5 py-2.5 font-semibold text-white hover:bg-kpi-blue-700" data-testid="home-next-link">{{ $t('home.seeProgramme') }}</NuxtLink>
+          <NuxtLink :to="localePath(fixturePath(fixture))" class="inline-flex items-center rounded-md bg-navy px-4.5 py-2.5 font-semibold text-white hover:bg-kpi-blue-700" data-testid="home-next-link">{{ $t(fixture.kind === 'competition' ? 'home.seeInfo' : 'home.seeProgramme') }}</NuxtLink>
           <a v-if="fixture.kind === 'event'" :href="eventIcsUrl(api2BaseUrl, fixture.id)" class="inline-flex items-center rounded-md border border-line px-4.5 py-2.5 font-semibold hover:bg-wash" data-testid="home-next-ics">{{ $t('home.addToCalendar') }}</a>
         </template>
       </div>

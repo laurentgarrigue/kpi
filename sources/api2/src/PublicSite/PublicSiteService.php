@@ -7,6 +7,7 @@ use App\PublicResults\TeamLogos;
 use App\PublicSite\Dto\CalendarEntry;
 use App\PublicSite\Dto\ClubSheet;
 use App\PublicSite\Dto\ClubSummary;
+use App\PublicSite\Dto\CompetitionFixture;
 use App\PublicSite\Dto\EventFixture;
 use App\PublicSite\Dto\GroupFixture;
 use App\PublicSite\Dto\Honour;
@@ -48,7 +49,7 @@ final class PublicSiteService
     /**
      * Rendez-vous à venir et récents, répartis selon la date du jour à Paris (API_PUBLIC_TRANSVERSE.md § 3.7).
      *
-     * @return array{today: string, upcoming: list<EventFixture|GroupFixture>, recent: list<EventFixture|GroupFixture>}
+     * @return array{today: string, upcoming: list<EventFixture|GroupFixture|CompetitionFixture>, recent: list<EventFixture|GroupFixture|CompetitionFixture>}
      */
     public function fixtures(FixtureScope $scope): array
     {
@@ -61,19 +62,38 @@ final class PublicSiteService
         ];
     }
 
-    /** @return list<EventFixture|GroupFixture> */
+    /** @return list<EventFixture|GroupFixture|CompetitionFixture> */
     private function fixtureList(FixtureScope $scope, string $today, bool $upcoming): array
     {
         $rows = PublicSiteRules::mergeFixtures(
             $this->repository->findFixtureEvents($scope, $today, $upcoming, self::FIXTURES_LIMIT),
-            $this->repository->findFixtureGroups($scope, $today, $upcoming, self::FIXTURES_LIMIT),
+            [
+                ...$this->repository->findFixtureGroups($scope, $today, $upcoming, self::FIXTURES_LIMIT),
+                ...$this->repository->findFixtureCompetitions($scope, $today, $upcoming, self::FIXTURES_LIMIT),
+            ],
             $upcoming,
             self::FIXTURES_LIMIT,
         );
 
-        return array_map(static fn (array $row): EventFixture|GroupFixture => $row['kind'] === 'event'
-            ? new EventFixture((int) $row['Id'], PublicSiteRules::decodedText($row['Libelle']), PublicSiteRules::decodedText($row['Lieu']), $row['logo'], $row['start'], $row['end'])
-            : new GroupFixture(
+        return array_map(self::fixture(...), $rows);
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function fixture(array $row): EventFixture|GroupFixture|CompetitionFixture
+    {
+        return match ($row['kind']) {
+            'event' => new EventFixture((int) $row['Id'], PublicSiteRules::decodedText($row['Libelle']), PublicSiteRules::decodedText($row['Lieu']), $row['logo'], $row['start'], $row['end']),
+            'competition' => new CompetitionFixture(
+                (string) $row['Code_saison'],
+                (string) $row['Code'],
+                (string) PublicSiteRules::decodedText(self::displayTitle($row)),
+                PublicSiteRules::decodedText($row['Lieu']),
+                PublicSiteRules::decodedText($row['Departement']),
+                $row['logo'],
+                $row['start'],
+                $row['end'],
+            ),
+            default => new GroupFixture(
                 (string) $row['Code_saison'],
                 (string) $row['Groupe'],
                 (string) PublicSiteRules::decodedText($row['Libelle']),
@@ -83,7 +103,8 @@ final class PublicSiteService
                 $row['logo'],
                 $row['start'],
                 $row['end'],
-            ), $rows);
+            ),
+        };
     }
 
     // ------------------------------------------------------------------ calendrier et ICS
