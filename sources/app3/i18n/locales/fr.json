@@ -17,11 +17,6 @@
     "scrollTop": "Retour en haut",
     "scrollBottom": "Aller en bas"
   },
-  "beta": {
-    "message": "Version bêta du nouveau site kayak-polo.info.",
-    "legacyPrefix": "Le site actuel reste disponible :",
-    "legacyLink": "accéder au site actuel"
-  },
   "nav": {
     "menu": "Menu",
     "home": "Accueil",

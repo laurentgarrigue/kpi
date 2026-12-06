@@ -127,8 +127,6 @@
     "error_invalid_credentials": "Identifiant ou mot de passe incorrect",
     "error_profile_restricted": "Accès restreint au profil 1 pendant la phase beta",
     "error_generic": "Erreur de connexion. Veuillez réessayer.",
-    "beta_title": "Version Beta",
-    "beta_message": "Merci d'indiquer au développeur toute difficulté rencontrée.",
     "forgot_password": "Mot de passe oublié ?",
     "request_access": "Demander un accès",
     "or": "ou",
@@ -174,9 +172,7 @@
     "manage_games": "Gérer les matchs",
     "manage_matches": "Gérer les matchs",
     "view_statistics": "Voir les statistiques",
-    "system_operations": "Opérations système",
-    "beta_notice_title": "Version Beta",
-    "beta_notice_message": "Cette nouvelle interface d'administration est en cours de développement. Merci de signaler toute difficulté à"
+    "system_operations": "Opérations système"
   },
   "events": {
     "title": "Gestion des événements",

@@ -32,7 +32,7 @@ conteneur. **Un même build sert la préprod et la prod**.
 | Variable | Côté | Rôle | Dev | Préprod | Prod |
 |---|---|---|---|---|---|
 | `NUXT_PUBLIC_I18N_BASE_URL` | public | URL canonique du site (canonical, `hreflang` — option `baseUrl` de `@nuxtjs/i18n`, source unique — et `robots.txt`) | `https://beta.kpi.localhost` | `https://preprod.kayak-polo.info` (depuis la phase 5) | `https://www.kayak-polo.info` (depuis la phase 5) |
-| `NUXT_PUBLIC_BETA` | public | `true` tant que le site n'est pas officiel : bandeau beta + non-indexation | `true` | `true` (préprod jamais indexée) | `false` depuis la bascule (phase 5) |
+| `NUXT_PUBLIC_BETA` | public | `true` tant que le site n'est pas officiel : non-indexation (le bandeau beta est retiré depuis la phase 5) | `true` | `true` (préprod jamais indexée) | `false` depuis la bascule (phase 5) |
 | `NUXT_PUBLIC_API2_BASE_URL` | public | api2 vue du navigateur | `https://kpi.localhost/api2` | `https://preprod.kayak-polo.info/api2` | `https://kayak-polo.info/api2` |
 | `NUXT_API2_INTERNAL_URL` | serveur | api2 vue du serveur Nitro (réseau Docker, sans Traefik ni préfixe `/api2`) | `http://kpi_api2` | `http://kpi_preprod_api2` | `http://kpi_api2` |
 | `NUXT_PUBLIC_LEGACY_BASE_URL` | public | Site actuel : liens de repli des menus, images `/img/...`, PDF | `https://kpi.localhost` | `https://preprod.kayak-polo.info` | `https://www.kayak-polo.info` |
