@@ -245,7 +245,7 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
 
       <CmsMediaBulkPanel v-if="checked.size > 0" :selection="selection" :albums="albums" @saved="onBulkSaved" @clear="clearSelection" @deleted="onBulkDeleted" />
       <aside v-else-if="selected" class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="media-details">
-        <button v-if="selected.mime.startsWith('image/')" type="button" class="block w-full cursor-zoom-in" :aria-label="t('cms.media.zoom')" data-testid="media-zoom" @click="zoomed = true">
+        <button v-if="selected.mime.startsWith('image/')" type="button" class="block w-full cursor-zoom-in!" :aria-label="t('cms.media.zoom')" data-testid="media-zoom" @click="zoomed = true">
           <img :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-48 w-full rounded object-contain">
         </button>
         <p v-else class="flex justify-center py-4"><CmsDocumentBadge :name="selected.name" large /></p>
@@ -293,7 +293,7 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
         v-if="zoomed && selected"
         ref="zoomOverlay"
         type="button"
-        class="fixed inset-0 z-9999 flex cursor-zoom-out items-center justify-center bg-black/85 p-4"
+        class="fixed inset-0 z-9999 flex cursor-zoom-out! items-center justify-center bg-black/85 p-4"
         :aria-label="t('common.close')"
         data-testid="media-zoomed"
         @click="zoomed = false"

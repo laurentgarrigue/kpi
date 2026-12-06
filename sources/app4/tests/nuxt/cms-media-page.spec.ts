@@ -118,8 +118,11 @@ describe('Media library page', () => {
     const zoomed = () => document.body.querySelector<HTMLButtonElement>('[data-testid="media-zoomed"]')
     expect(zoomed()).toBeNull()
 
+    // `!`: the unlayered `button { cursor: pointer }` of admin.css would win over the utility.
+    expect(wrapper.find('[data-testid="media-zoom"]').classes()).toContain('cursor-zoom-in!')
     await wrapper.find('[data-testid="media-zoom"]').trigger('click')
     await nextTick()
+    expect(zoomed()?.classList).toContain('cursor-zoom-out!')
     expect(zoomed()?.querySelector('img')?.getAttribute('src')).toContain('/media/content/a.jpg')
     zoomed()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
