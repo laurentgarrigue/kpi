@@ -98,12 +98,12 @@ const tallyOf = (p: ScoringPlayer) => props.tallies.get(String(p.matric))
           >
             <!-- Staff have no meaningful number (0): the status takes its place -->
             <span class="w-12 max-md:w-9 shrink-0 text-center">
-              <UBadge v-if="p.capitaine === 'E'" size="xs" variant="soft" color="neutral">{{ t('scoring.settings.status_E') }}</UBadge>
+              <UBadge v-if="p.capitaine === 'E'" size="sm" variant="soft" color="neutral">{{ t('scoring.settings.status_E') }}</UBadge>
               <span v-else class="scoring-digits text-base">{{ p.numero }}</span>
             </span>
             <span class="flex-1 min-w-0 truncate" :class="exclusionOf(p) ? 'opacity-60' : ''">
               {{ p.nom.toUpperCase() }} {{ p.prenom }}
-              <UBadge v-if="p.capitaine === 'C'" size="xs" variant="soft" class="ml-1 max-md:ml-0 align-middle">Cap.</UBadge>
+              <UBadge v-if="p.capitaine === 'C'" size="sm" variant="soft" class="ml-1 max-md:ml-0 align-middle">Cap.</UBadge>
             </span>
             <span v-if="tallyOf(p)?.goals" class="inline-flex items-center gap-0.5 shrink-0" :title="t('scoring.roster_goals', { n: tallyOf(p)!.goals })">
               <ScoringEventIcon code="B" />

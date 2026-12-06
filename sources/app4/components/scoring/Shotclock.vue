@@ -34,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
+const KBD = 'rounded border border-current/40 px-1.5 text-sm font-mono leading-5'
 </script>
 
 <template>
@@ -42,7 +42,7 @@ const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
        frame the group instead, each on its team's side, as on the 4-key pad (§0.18 D14). -->
   <div class="flex items-center gap-1" role="group" :aria-label="t('scoring.shotclock.title')">
     <UButton
-      size="sm"
+      size="md"
       data-side="L"
       :disabled="!canScore"
       :title="t('scoring.shotclock.start60_left', { team: `${left.team} — ${left.name}` })"
@@ -53,7 +53,7 @@ const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
       <kbd v-if="keys?.start60Left" :class="[KBD, kbdClass]">{{ shortcutKeyLabel(keys.start60Left) }}</kbd>
     </UButton>
     <UButton
-      size="sm"
+      size="md"
       data-side="R"
       :disabled="!canScore"
       :title="t('scoring.shotclock.start60_right', { team: `${right.team} — ${right.name}` })"
@@ -65,7 +65,7 @@ const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
     </UButton>
     <UButton
       v-if="offensiveReboundEnabled"
-      size="sm"
+      size="md"
       color="warning"
       :disabled="!canScore"
       @click="emit('start40')"
@@ -74,7 +74,7 @@ const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
       <kbd v-if="keys?.start40" :class="[KBD, kbdClass]">{{ shortcutKeyLabel(keys.start40) }}</kbd>
     </UButton>
     <UButton
-      size="sm"
+      size="md"
       variant="outline"
       :disabled="!canScore || state === 'IDLE'"
       @click="emit('stop')"
@@ -83,7 +83,7 @@ const KBD = 'rounded border border-current/40 px-1 text-sm font-mono leading-4'
       <kbd v-if="keys?.stop" :class="[KBD, kbdClass]">{{ shortcutKeyLabel(keys.stop) }}</kbd>
     </UButton>
     <UButton
-      size="sm"
+      size="md"
       variant="ghost"
       icon="i-heroicons-speaker-wave"
       :aria-label="t('scoring.sound_test')"

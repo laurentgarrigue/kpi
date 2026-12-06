@@ -43,6 +43,10 @@ const eventCodes: { code: ScoringEventCode; labelKey: string; shortKey: string; 
   { code: 'R', labelKey: 'scoring.event.card_red', shortKey: 'scoring.event_short.card_red', color: 'error', shortcut: 'factRed' },
   { code: 'D', labelKey: 'scoring.event.card_black', shortKey: 'scoring.event_short.card_black', color: 'neutral', shortcut: 'factBlack' }
 ]
+// Outline fact keys whose default tint is too dark on the navy dark theme (the primary blue).
+const FACT_OUTLINE_CLASS: Partial<Record<ScoringEventCode, string>> = {
+  B: 'dark:text-primary-200 dark:ring-primary-300/70 dark:hover:bg-primary-400/15'
+}
 /** Human label of a period — P{n} share one parameterized i18n key (unbounded, spec §0.6). */
 const periodLabel = (p: Period): string => {
   const n = overtimeIndex(p)
@@ -1456,7 +1460,7 @@ const toggleLock = async () => {
           <div class="inline-flex rounded-lg border border-header-200 dark:border-header-700 p-0.5" role="tablist">
             <UButton
               v-for="v in (['settings', 'run'] as const)" :key="v"
-              size="sm"
+              size="md"
               role="tab"
               :aria-selected="view === v"
               :variant="view === v ? 'solid' : 'ghost'"
@@ -1469,7 +1473,7 @@ const toggleLock = async () => {
           <!-- Console mode: live / post-match / score only — one button, the menu changes it -->
           <UDropdownMenu :items="modeItems">
             <UButton
-              size="sm"
+              size="md"
               variant="outline"
               :color="scoreOnly ? 'warning' : 'neutral'"
               :icon="MODE_ICON[consoleMode]"
@@ -1487,7 +1491,7 @@ const toggleLock = async () => {
             :title="remoteSynced ? t('scoring.sync.remote_change') : t('scoring.sync.' + liveSync.status.value)"
             :class="remoteSynced ? 'animate-pulse ring-2 ring-primary-500' : ''"
           >
-            <UIcon :name="liveSync.status.value === 'connected' ? 'i-heroicons-signal' : 'i-heroicons-signal-slash'" class="size-4" />
+            <UIcon :name="liveSync.status.value === 'connected' ? 'i-heroicons-signal' : 'i-heroicons-signal-slash'" class="size-5" />
           </UBadge>
 
           <!-- Keyboard state (spec §0.14): do the shortcuts answer right now, and why not -->
@@ -1498,12 +1502,12 @@ const toggleLock = async () => {
             :title="t('scoring.keyboard.' + kbState)"
             :aria-label="t('scoring.keyboard.' + kbState)"
           >
-            <UIcon name="i-heroicons-command-line" class="size-4" />
+            <UIcon name="i-heroicons-command-line" class="size-5" />
           </UBadge>
 
           <!-- Occasional tools: full-screen displays + keyboard shortcuts -->
           <UDropdownMenu :items="toolItems">
-            <UButton size="sm" variant="ghost" color="neutral" icon="i-heroicons-ellipsis-horizontal" :aria-label="t('scoring.tools')" :title="t('scoring.tools')" />
+            <UButton size="md" variant="ghost" color="neutral" icon="i-heroicons-ellipsis-horizontal" :aria-label="t('scoring.tools')" :title="t('scoring.tools')" />
           </UDropdownMenu>
 
           <!-- Lock state only: the match status has its own (clickable) control on the board. -->
@@ -1512,7 +1516,7 @@ const toggleLock = async () => {
           </UBadge>
           <UButton
             v-if="canValidate"
-            size="sm"
+            size="md"
             :icon="scoringStore.isLocked ? 'i-heroicons-lock-closed' : 'i-heroicons-lock-open'"
             :color="scoringStore.isLocked ? 'error' : 'neutral'"
             variant="soft"
@@ -1597,7 +1601,7 @@ const toggleLock = async () => {
             <!-- Closing and reopening: deliberate, through their own dialog (spec §7.6) -->
             <UButton
               v-if="match.statut === 'ON' && canScore"
-              size="xs"
+              size="sm"
               variant="outline"
               color="neutral"
               icon="i-heroicons-flag"
@@ -1605,7 +1609,7 @@ const toggleLock = async () => {
             >{{ t('scoring.close.action') }}</UButton>
             <UButton
               v-else-if="match.statut === 'END' && canScore"
-              size="xs"
+              size="sm"
               variant="ghost"
               color="neutral"
               icon="i-heroicons-arrow-uturn-left"
@@ -1663,7 +1667,7 @@ const toggleLock = async () => {
               >{{ shortcutKeyLabel(bindings.gameClockToggle) }}</kbd>
             </UButton>
             <UButton
-              size="sm"
+              size="md"
               icon="i-heroicons-arrow-uturn-left"
               variant="ghost"
               color="neutral"
@@ -1791,6 +1795,7 @@ const toggleLock = async () => {
               class="fact-key max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-sm lg:justify-start"
               :color="evt.color as any"
               :variant="pendingCode === evt.code ? 'solid' : 'outline'"
+              :class="pendingCode !== evt.code ? FACT_OUTLINE_CLASS[evt.code] : ''"
               :disabled="!canEditFacts"
               :aria-keyshortcuts="bindings[evt.shortcut] || undefined"
               @click="stageEvent(evt.code)"
@@ -1860,9 +1865,9 @@ const toggleLock = async () => {
             <div>
               <label class="block text-center text-sm text-header-600 dark:text-header-300 mb-1">{{ t('scoring.time.label') }}</label>
               <div class="flex items-center justify-center gap-0.5">
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-60)">−60</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-10)">−10</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-1)">−1</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-60)">−60</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-10)">−10</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-1)">−1</UButton>
                 <UInput
                   ref="timeInput"
                   v-model="eventTime"
@@ -1878,9 +1883,9 @@ const toggleLock = async () => {
                   @keydown.enter.prevent="validatePending"
                   @keydown.esc.prevent="clearEntry"
                 />
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(1)">+1</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(10)">+10</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(60)">+60</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(1)">+1</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(10)">+10</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(60)">+60</UButton>
               </div>
               <p v-if="isLive && entryActive && !editingUid" class="mt-1 text-center text-sm text-header-600 dark:text-header-300 whitespace-pre-line">
                 {{ t('scoring.entry.time_frozen') }}
@@ -2092,7 +2097,7 @@ const toggleLock = async () => {
       <Teleport to="body">
         <div v-if="kbFrame" class="pointer-events-none fixed inset-0 z-[10000] border-4 border-amber-400" aria-hidden="true">
           <div class="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-amber-400 px-3 py-1 text-sm font-medium text-amber-950 shadow">
-            <UIcon name="i-heroicons-command-line" class="size-4" />
+            <UIcon name="i-heroicons-command-line" class="size-5" />
             {{ t('scoring.keyboard.banner') }}
           </div>
         </div>
