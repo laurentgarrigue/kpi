@@ -40,7 +40,8 @@ site public », profils 1–2).
   - panneau latéral : statut et date de publication (programmation), **catégories** (cases à cocher, au moins une
     pour publier), **signature** (texte libre, défaut « La CNA Kayak-Polo »), image de une, liens vers
     compétitions / événements / clubs (autocomplétions existantes d'app4), SEO (titre, description, aperçu) ;
-  - actions : Enregistrer, Publier / Dépublier, **Prévisualiser** (ouvre `beta.*/news/{slug}?preview=…` dans un
+  - actions : Enregistrer, Publier / Dépublier, **Prévisualiser** (en tête du panneau latéral, au-dessus de la dernière
+    modification ; le panneau entier reste visible au défilement, ADM-CMS-35) (ouvre `beta.*/news/{slug}?preview=…` dans un
     nouvel onglet), Archiver ; profils 1–2 : Supprimer.
   - brouillon local : sauvegarde automatique dans le navigateur toutes les 30 s, proposée à la réouverture.
 - Erreurs de validation affichées sous les champs (slug déjà pris, catégorie manquante à la publication…).
@@ -280,6 +281,12 @@ réinsérer l'image (ADM-CMS-18).
 - **ADM-CMS-34** — **Fiche d'un média.** Au choix d'un média, son adresse (`/media/…`, sans `?v=`) s'affiche
   au-dessus du bouton « Copier l'adresse ». Un clic sur l'aperçu d'une image l'affiche en plein écran sur fond
   sombre ; un clic ou `Échap` le referme.
+- **ADM-CMS-35** — **Panneau latéral des éditeurs (06/12/2026).** Dans l'édition d'un article, d'une page et d'un
+  formulaire, les boutons d'action (article et page : Prévisualiser, Enregistrer, Publier / Dépublier ; formulaire :
+  Inscriptions, Voir, Enregistrer) sont en tête de la colonne de droite, au-dessus de « Dernière modification », et non
+  plus dans l'en-tête. Sur grand écran, toute la colonne reste visible quand le contenu défile (collée sous l'en-tête
+  d'administration ; elle défile seule si elle dépasse la hauteur de la fenêtre). Le formulaire gagne cette colonne
+  (boutons, dernière modification, Supprimer) ; ses sections restent dans la colonne principale.
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.
