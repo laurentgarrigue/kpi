@@ -44,7 +44,6 @@
     "facebook": "Page Facebook officielle",
     "liveApp": "Suivre un événement en direct",
     "links": "Liens",
-    "legacySite": "Site actuel",
     "admin": "Administration",
     "copyright": "© {year} FFCK — Commission Nationale d'Activité Kayak-Polo",
     "version": "Version {version}"
@@ -78,8 +77,9 @@
     "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
     "genericTitle": "Une erreur est survenue",
     "genericText": "Merci de réessayer dans quelques instants.",
-    "backHome": "Retour à l'accueil",
-    "legacySite": "Accéder au site actuel"
+    "goneTitle": "Page supprimée",
+    "goneText": "Cette page n'existe plus : ses fonctions sont désormais dans l'administration de KPI.",
+    "backHome": "Retour à l'accueil"
   },
   "header": {
     "admin": "Administration",

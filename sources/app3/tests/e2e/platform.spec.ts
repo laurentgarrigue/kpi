@@ -288,6 +288,32 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
     expect(await location('/?p=101')).toEqual([301, '/news/finale-resultats'])
   })
 
+  it('RDR-01, RDR-05: legacy pages redirect (301) to app3, with the active season of api2 when Saison is absent', async () => {
+    expect(await location('/kpclassement.php?lang=en&Saison=2025&Compet=N1H&Css=')).toEqual([301, '/en/competitions/2025/N1H/ranking'])
+    expect(await location('/kpmatchs.php?Compet=RCH')).toEqual([301, '/competitions/2999/RCH/games'])
+  })
+
+  it('RDR-07: following the 301 gives the page directly, no second redirect', async () => {
+    const [, target] = await location('/kpmatchs.php?Compet=RCH')
+    expect((await fetch(target!, { redirect: 'manual', headers: { Accept: 'text/html' } })).status).toBe(200)
+  })
+
+  it('RDR-09: a legacy page embedded in an iframe goes to its frame_*.php twin', async () => {
+    const response = await fetch('/kpmatchs.php?Saison=2025&Group=CE&Compet=*&Css=', { redirect: 'manual', headers: { 'Sec-Fetch-Dest': 'iframe' } })
+    expect([response.status, response.headers.get('location')]).toEqual([301, '/frame_matchs.php?Saison=2025&Group=CE&Compet=*&Css='])
+  })
+
+  it('RDR-20: legacy tools answer 410 inside the site template', async () => {
+    const response = await fetch('/feuillemarque.php', { headers: { Accept: 'text/html' } })
+    expect(response.status).toBe(410)
+    expect(await response.text()).toContain('Page supprimée')
+  })
+
+  it('RDR-08: POST is never redirected', async () => {
+    const response = await fetch('/kpcalendrier.php', { method: 'POST', redirect: 'manual' })
+    expect(response.status).not.toBe(301)
+  })
+
   it('CNT-07: sitemap.xml lists the application pages and the published content', async () => {
     const response = await fetch('/sitemap.xml')
     expect(response.headers.get('content-type')).toContain('application/xml')

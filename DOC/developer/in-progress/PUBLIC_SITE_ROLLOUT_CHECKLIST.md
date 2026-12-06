@@ -2,7 +2,7 @@
 
 **Créée le** : 8 octobre 2026 — **À compléter à chaque phase** (une section par phase, cochée au fil de l'eau)
 **Validée** jusqu'à la production de la phase 4 incluse le 17/10/2026 (phases 1 à 4 livrées sur `beta.kayak-polo.info`) ;
-prochaine étape : phase 5, bascule de `www`.
+prochaine étape : phase 5, bascule de `www` le lundi 07/12/2026 (§ Phase 5).
 **Contexte** : [PUBLIC_SITE_REDESIGN_STRATEGY.md](PUBLIC_SITE_REDESIGN_STRATEGY.md) ·
 specs [DOC/specs/public/](../../specs/public/README.md) · socle [SITE_PLATFORM.md](../../specs/public/SITE_PLATFORM.md)
 
@@ -445,15 +445,119 @@ Checklist dédiée (touche api2, app3, app2 et app4), close le 14/11/2026 : [MAT
 
 ## Phase 5 — Bascule de `www`
 
-*À compléter.* Prévoir : 🌍 aucun changement DNS (même VPS) ; Traefik : app3 devient le routeur par défaut de
-`kayak-polo.info`/`www`, Apache sur liste explicite ; `NUXT_PUBLIC_BETA=false` ; redirections 301 ; ajout de
-`/healthz` aux `SMOKE_URLS_*` (📦 `vps-manager`) ; Search Console ; suivi des 404. Détail des redirections,
-du routage Apache restant et des critères : [SITE_REDIRECTS.md](../../specs/public/SITE_REDIRECTS.md).
-**`beta.*` n'est pas maintenu** (décision du 20/11/2026) : le routeur `beta.*` est retiré à la bascule, sans redirection ;
-les QR codes de PDF déjà imprimés vers `beta.*` ne seront plus servis. Basculer en même temps `PUBLIC_SITE_URL` d'api2
-(docker/compose.*.yaml) vers le domaine principal, pour que les nouveaux PDF portent la bonne adresse.
-**Prérequis** : scoring publié aux profils adéquats avant la bascule (les outils legacy `kptv.php`, `tv.php`,
-`feuillemarque.php`… répondent 410 ensuite, [SITE_REDIRECTS.md § 5.2](../../specs/public/SITE_REDIRECTS.md)).
+**Date** : lundi 7 décembre 2026 (pas de compétition le week-end précédent). Branche : `claude/phase5-bascule-www` ·
+Spec : [SITE_REDIRECTS.md](../../specs/public/SITE_REDIRECTS.md) (routage § 3, table § 5, critères RDR-01 à RDR-21).
+
+**Principe** : la PR change le routage Traefik de `docker/compose.prod.yaml`. **La release prod qui la contient EST la
+bascule** : ne pas la déployer avant le jour J. Une autre release prod d'ici là se fait depuis un tag antérieur à la fusion.
+`beta.*` n'est pas maintenu (décision du 20/11/2026) : son routeur disparaît, sans redirection.
+
+**Décisions du 05/12/2026** : P1 (scoring publié aux profils 1 à 6 et 9) et Q-R8 validés ; relecture du contenu WordPress
+(C4) faite ; `/admin/`, `Login.php` et `AdminChoice.php` **restent sur Apache** jusqu'à la phase 6 (quatre PDF d'app4 passent
+encore par `admin/Feuille*.php`, et l'admin legacy reste un recours), retirés du menu d'app4.
+
+### 5.1 ⌨️ Tester en local (dev : app3 reste sur `beta.kpi.localhost`, le middleware répond sur tous les hôtes)
+
+```bash
+git fetch origin && git checkout claude/phase5-bascule-www && git pull
+make app4_dev_restart        # menu KPI renommé ; ajouter PUBLIC_SITE_URL=https://beta.kpi.localhost à sources/app4/.env
+make app3_test               # unit + nuxt + e2e
+```
+
+| # | Commande / action | Résultat attendu | ☐ |
+|---|---|---|---|
+| 1 | `make app3_test` | tous verts, dont `legacy-paths.spec.ts` (90 cas RDR) et les RDR de `platform.spec.ts` | ☐ |
+| 2 | `curl -skI 'https://beta.kpi.localhost/kpclassement.php?lang=en&Saison=2025&Compet=N1H&Css=' \| grep -iE '^HTTP\|^location'` | `301`, `location: /en/competitions/2025/N1H/ranking` | ☐ |
+| 3 | `curl -skI https://beta.kpi.localhost/kpmatchs.php?Compet=N1H \| grep -i location` | `/competitions/<saison active>/N1H/games` | ☐ |
+| 4 | `curl -skI -H 'Sec-Fetch-Dest: iframe' 'https://beta.kpi.localhost/kpdetails.php?Saison=2025&Compet=ECM&Css=' \| grep -i location` | `/frame_details.php?Saison=2025&Compet=ECM&Css=` | ☐ |
+| 5 | Navigateur : `https://beta.kpi.localhost/feuillemarque.php` | « Page supprimée » dans le gabarit du site, statut 410 | ☐ |
+| 6 | Pied de page du site, page 404 | plus de lien « Site actuel » | ☐ |
+| 7 | app4 : menu **KPI** | deux entrées : « Site public kayak-polo.info », « Application résultats en direct » ; plus de « KPI Public » ni « KPI Admin 1 (legacy) » | ☐ |
+
+### 5.2 🌐 PR et CI
+
+Jobs attendus : `lint-nuxt`, `build-nuxt`, `tests-app3` (unit, nuxt, e2e), tests unitaires app4, `lint-docker`, `trivy-config`,
+`ci-summary` vert. **Fusionner samedi ou dimanche** : la préprod se déploie seule ; la prod ne bouge pas (déploiement manuel).
+
+### 5.3 🖥 Préprod (`/data/kpi_preprod`, hôte unique `preprod.kayak-polo.info`)
+
+« Deploy preprod » part à la fusion (`docker/` change : conteneurs recréés avec les nouveaux labels). Si app3 n'a pas été
+reconstruit par le déploiement : `make app3_generate_preprod` puis `make app4_generate_preprod`.
+
+| # | Commande / action | Résultat attendu | ☐ |
+|---|---|---|---|
+| 1 | `docker inspect kpi_preprod_app3 --format '{{index .Config.Labels "traefik.http.routers.app3_preprod.rule"}}'` | ``Host(`preprod.kayak-polo.info`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)`` | ☐ |
+| 2 | Navigateur : `https://preprod.kayak-polo.info/` | accueil du **nouveau** site (bandeau bêta conservé en préprod, jamais indexée) | ☐ |
+| 3 | `curl -sI 'https://preprod.kayak-polo.info/kpmatchs.php?Saison=2025&Compet=N1H' \| grep -iE '^HTTP\|^location'` | `301` → `/competitions/2025/N1H/games` | ☐ |
+| 4 | `curl -sI https://preprod.kayak-polo.info/frame_matchs.php \| grep -i '^server'` | `Apache` (RDR-17) | ☐ |
+| 5 | `curl -sI https://preprod.kayak-polo.info/PdfListeMatchs.php \| grep -i '^server'` ; idem `/kpqr.php`, `/img/KPI.png`, `/admin/` | `Apache` | ☐ |
+| 6 | `curl -sI https://preprod.kayak-polo.info/img/brand/ffck.png \| grep -i '^server'` ; idem `/fonts/raleway/raleway-latin-wght-normal.woff2` | **pas** Apache (servis par app3) ; logo FFCK et police visibles sur le site | ☐ |
+| 7 | `curl -sI https://preprod.kayak-polo.info/tv.php \| head -1` | `410` (RDR-20) | ☐ |
+| 8 | `curl -s https://preprod.kayak-polo.info/api2/seasons` ; `https://preprod.kayak-polo.info/admin2/` | api2 répond ; app4 s'ouvre | ☐ |
+| 9 | app4 › Éditorial : « Prévisualiser » un article | ouvre `https://preprod.kayak-polo.info/news/…?preview=…` (plus `beta.`) | ☐ |
+| 10 | Un PDF avec QR code (api2) | le QR mène à `https://preprod.kayak-polo.info/…` | ☐ |
+| 11 | **Parité RDR-16** : rejouer les 200 URL les plus demandées en prod (commande 5 de SITE_REDIRECTS.md § 11.1, sur le VPS de prod), voir ci-dessous | aucun `5xx`, aucune boucle ; `404` et `410` relus un par un | ☐ |
+| 12 | `https://beta.preprod.kayak-polo.info/` | ne répond plus (aucun routeur) | ☐ |
+
+```bash
+# 11. Parité : les 200 chemins legacy et WordPress les plus fréquents, rejoués sur la préprod (lecture seule)
+awk '{print $2}' /tmp/legacy-top200.txt | while read -r path; do
+  curl -s -o /dev/null -L --max-redirs 4 -w "%{http_code} %{num_redirects} $path\n" "https://preprod.kayak-polo.info$path"
+done | tee /tmp/parite-preprod.txt | awk '{print $1}' | sort | uniq -c
+grep -vE '^200 ' /tmp/parite-preprod.txt     # à relire : 404 = règle manquante ? 410 = voulu ?
+```
+
+**Non-régression préprod** : app4 (connexion, matchs, scoring, Éditorial), app2 (`app.preprod…`, appels `/api` et `/api2`),
+PDF publics et admin, `frame_*.php`. ☐
+
+### 5.4 Prérequis prod (samedi–dimanche)
+
+| # | Action | ☐ |
+|---|---|---|
+| 1 | 🖥 `grep PUBLIC_SITE_URL /data/kpi/sources/app4/.env` : **absent** ou `https://www.kayak-polo.info` (sinon le menu d'app4 garde `beta.`) | ☐ |
+| 2 | 📦 `vps-manager` : ajouter `https://www.kayak-polo.info/healthz` aux `SMOKE_URLS_PROD` (et `https://preprod.kayak-polo.info/healthz` aux `SMOKE_URLS_PREPROD`) ; retirer toute URL `beta.*` | ☐ |
+| 3 | 🌐 Search Console : propriété de domaine `kayak-polo.info` vérifiée ; exporter Performances (pages, requêtes, 12 derniers mois) — référence avant/après | ☐ |
+| 4 | 📊 Matomo M1 et M3 (ci-dessous) **avant** la bascule | ☐ |
+| 5 | Aucune autre release prod en attente ; sinon la déployer dimanche depuis un tag antérieur à la fusion de cette PR | ☐ |
+
+### 5.5 🖥 Production, lundi 7/12 (le matin : on a la journée pour surveiller)
+
+```bash
+git fetch origin && git checkout main && git pull
+make release_tag version=X.Y.Z      # ⌨️ ; puis 🌐 « Deploy production », ref = vX.Y.Z, approuver
+```
+
+Puis sur le VPS (`/data/kpi`), si le déploiement ne l'a pas fait : `make app3_generate_production` et `make app4_generate_prod`.
+
+| # | Commande / action | Résultat attendu | ☐ |
+|---|---|---|---|
+| 1 | `docker inspect kpi_app3 --format '{{index .Config.Labels "traefik.http.routers.app3.rule"}}'` et `docker exec kpi_app3 printenv NUXT_PUBLIC_BETA` | règle sur `www` ; `false` | ☐ |
+| 2 | Navigateur : `https://www.kayak-polo.info/` | nouveau site, **sans** bandeau bêta | ☐ |
+| 3 | `curl -sI https://kayak-polo.info/kpclassements.php \| grep -iE '^HTTP\|^location'` | `301` → `https://www.kayak-polo.info/kpclassements.php` (RDR-15), puis 301 vers app3 | ☐ |
+| 4 | `curl -sI http://kayak-polo.info/ \| grep -iE '^HTTP\|^location'` | redirection HTTPS, puis `www` | ☐ |
+| 5 | `curl -sI 'https://www.kayak-polo.info/kpmatchs.php?lang=en&Saison=2018&Group=CM&Compet=*&Round=&Css=welland2018&navGroup=1' \| grep -i location` | `/frame_matchs.php?…` (iframe de paddleworldwide.com, RDR-09) | ☐ |
+| 6 | `curl -s https://www.kayak-polo.info/robots.txt` ; `curl -sI https://www.kayak-polo.info/ \| grep -i x-robots` | `Allow: /` + `Sitemap: https://www.kayak-polo.info/sitemap.xml` ; **aucun** `X-Robots-Tag` | ☐ |
+| 7 | `curl -sI https://kayak-polo.info/api2/seasons \| head -1` ; `curl -sI https://kayak-polo.info/api/ \| head -1` | réponses directes, **sans** redirection (app2 les appelle en cross-origin) | ☐ |
+| 8 | Tests 4 à 10 du § 5.3 sur `www.kayak-polo.info` | idem | ☐ |
+| 9 | `https://beta.kayak-polo.info/` | ne répond plus | ☐ |
+| 10 | 🌐 Search Console : soumettre `https://www.kayak-polo.info/sitemap.xml` ; inspecter 10 anciennes URL (`kpclassement.php`, `kpmatchs.php`, un permalien, `/?p=ID`…) et demander l'indexation de leur cible | ☐ |
+| 11 | 📊 Matomo M2 (annotation) | ☐ |
+| 12 | Journal Traefik de la journée : proportion 301 / 404 / 5xx sur `www` | pic de 5xx = retour arrière | ☐ |
+| 13 | Publier la brève Facebook « Le site change d'habit » (chantier 3, `DOC/communication/phase0-bascule-europe/TEXTES.md`) | ☐ |
+
+**Retour arrière** (aucune donnée touchée) : 🌐 « Deploy production » avec `ref` = le tag précédent (labels Traefik,
+`NUXT_PUBLIC_BETA` et `PUBLIC_SITE_URL` reviennent à l'état `beta.*`), puis `make app3_generate_production`. En urgence sur le
+VPS : `git checkout <tag précédent> -- docker/compose.prod.yaml && docker compose -f docker/compose.prod.yaml up -d kpi app3 api2`.
+
+### 5.6 Après la bascule
+
+| Quand | Action | ☐ |
+|---|---|---|
+| J+1 à J+7, chaque jour | Matomo › Titres de pages › `404` : top 20 ; toute URL > 5 visites/jour reçoit une règle **avec test** (RDR-14) | ☐ |
+| Chaque semaine, 8 semaines | Search Console › Pages (404, « Page avec redirection ») ; compteur `hits` de `kp_cms_redirect` | ☐ |
+| Semaine 1 | Ajouter au sitemap les pages de données stables (SITE_REDIRECTS.md § 8) | ☐ |
+| Avant la phase 7 | Prévenir les sites qui intègrent nos pages en iframe (chantier 4 du suivi) | ☐ |
+| S+8 | Bilan (SITE_REDIRECTS.md § 9) ; puis archiver cette checklist | ☐ |
 
 **Matomo** (en service depuis la beta, mise en service close :
 [MATOMO_ROLLOUT_CHECKLIST.md](../archive/infrastructure/MATOMO_ROLLOUT_CHECKLIST.md)) — 📊 `https://matomo.kayak-polo.info` :
