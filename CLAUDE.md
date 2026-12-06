@@ -179,6 +179,7 @@ make backend_npm_add package=flatpickr
 - `make api2_jwt_generate_keys` - Generate the Lexik JWT key pair
 - `make api2_restart` - **Restart the FrankenPHP container** (required in prod after deploying code)
 - `make api2_logs` / `make api2_logs_errors` - **API2 logs** (accept `lines=200`)
+- `make api2_phpstan` - **PHPStan** static analysis of API2, same as the CI job `phpstan-api2`
 - `make mercure_generate_secret` - Print a fresh `MERCURE_JWT_SECRET` line (does not write `.env`)
 - `make pdf_tokens_sync` - Copy the app4/app3 charter (colour tokens, fonts, logos) used by the PDFs into `sources/api2/assets/pdf/`, then commit
 - `make gotenberg_logs` - Logs of the Gotenberg (PDF rendering) container
@@ -436,7 +437,7 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
   [DOC/developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md](DOC/developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md).
   ⚠️ Lots 1–3 were tried in dev (Aug/Oct 2026) but never validated end to end; lot 4 never ran in OBS.
   **Reloading the dev database from a prod dump drops the `scoring_live_*` tables** — re-run the 4
-  scoring migrations (checklist R0.2) or the console answers 500. Do not open a new lot before R1/R2.
+  historic scoring scripts then `make api2_migrations_migrate` (checklist R0.2) or the console answers 500. Do not open a new lot before R1/R2.
 - Legacy Vue CLI sources (`app_dev/`, `app_live_dev/`, `app_wsm_dev/`) were removed on 2026-11-28 (git tag
   `archive/vue-cli-sources`), and `connector/` and `live/` are closed over HTTP: see
   [LEGACY_ARCHIVED_ENDPOINTS.md](DOC/developer/reference/LEGACY_ARCHIVED_ENDPOINTS.md)

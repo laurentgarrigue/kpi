@@ -5,13 +5,14 @@ import { TableKit } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { Youtube } from '@tiptap/extension-youtube'
 import type { CmsMedia } from '~/types/cms'
-import { IMAGE_WIDTHS, absolutizeBodyMedia, mediaSrc, relativizeBodyMedia, type LinkDraft } from '~/utils/cms'
+import { IMAGE_WIDTHS, absolutizeBodyMedia, isMediaDocument, linkToMedia, mediaSrc, relativizeBodyMedia, type LinkDraft } from '~/utils/cms'
 
 // Rich text editor of articles, pages and forms (PAGE_CMS.md § 2, Q-P4-2: TipTap, through Nuxt UI's UEditor).
 // The toolbar only offers what the api2 HTML filter keeps (ADM-CMS-03): h2–h4, bold, italic, underline, strike,
 // lists, quote, link, image from the media library, table, YouTube video. Contextual bars: table tools
 // (ADM-CMS-09), image width (ADM-CMS-10), link text / address / new tab (ADM-CMS-17), all shown as popovers next to
-// the table / image / link (ADM-CMS-12); HTML source mode (ADM-CMS-11).
+// the table / image / link (ADM-CMS-12); HTML source mode (ADM-CMS-11). The link form picks its target in the media
+// library (ADM-CMS-31); links to documents show the icon of their type (ADM-CMS-32, assets/css/document-links.css).
 const html = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { legacyBaseUrl } = useRuntimeConfig().public
@@ -21,12 +22,21 @@ const { legacyBaseUrl } = useRuntimeConfig().public
 const STARTER_KIT = { link: { HTMLAttributes: { target: null, rel: null } } }
 const extensions = [TableKit.configure({ table: { resizable: false } }), TextAlign.configure({ types: ['heading', 'paragraph'] }), Youtube.configure({ nocookie: true, controls: true })]
 const pickerOpen = ref(false)
+/** What the picked media is for: a new image or document, the selected image, or the link being edited. */
+type PickerPurpose = 'insert' | 'replace-image' | 'link'
+const pickerPurpose = ref<PickerPurpose>('insert')
+/** The link whose target is picked in the library: its range and what its form held. */
+const linkTarget = shallowRef<{ range: Range, draft: LinkDraft } | null>(null)
+const pickerType = computed(() => {
+  if (pickerPurpose.value === 'replace-image') return 'image'
+  if (pickerPurpose.value === 'link' && linkTarget.value && isMediaDocument(linkTarget.value.draft.href)) return 'document'
+  return undefined
+})
 const linkOpen = ref(false)
 const linkRange = ref<Range>({ from: 0, to: 0 })
 const linkDraft = ref<LinkDraft>({ text: '', href: '', newTab: false })
 const videoOpen = ref(false)
 const url = ref('')
-const replacingImage = ref(false)
 const sourceOpen = ref(false)
 const source = ref('')
 let current: Editor | null = null
@@ -60,7 +70,7 @@ const commands: Command[] = [
   { icon: 'heroicons:numbered-list', label: 'cms.editor.ordered_list', run: e => e.chain().focus().toggleOrderedList().run(), active: e => e.isActive('orderedList') },
   { icon: 'heroicons:chat-bubble-bottom-center-text', label: 'cms.editor.quote', run: e => e.chain().focus().toggleBlockquote().run(), active: e => e.isActive('blockquote') },
   { icon: 'heroicons:link', label: 'cms.editor.link', run: openLinkDialog, active: e => e.isActive('link') },
-  { icon: 'heroicons:photo', label: 'cms.editor.image', run: (e) => { current = e; pickerOpen.value = true } },
+  { icon: 'heroicons:photo', label: 'cms.editor.image', run: e => openPicker(e, 'insert') },
   { icon: 'heroicons:table-cells', label: 'cms.editor.table', run: e => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   { icon: 'heroicons:film', label: 'cms.editor.video', run: (e) => { current = e; url.value = ''; videoOpen.value = true } },
   { icon: 'heroicons:arrow-uturn-left', label: 'cms.editor.undo', run: e => e.chain().focus().undo().run() },
@@ -115,22 +125,35 @@ function applySource() {
   sourceOpen.value = false
 }
 
-function replaceImage(editor: Editor) {
+function openPicker(editor: Editor, purpose: PickerPurpose) {
   current = editor
-  replacingImage.value = true
+  pickerPurpose.value = purpose
   pickerOpen.value = true
 }
 
 function closePicker() {
   pickerOpen.value = false
-  replacingImage.value = false
+  pickerPurpose.value = 'insert'
+  linkTarget.value = null
 }
 
-function insertImage(media: CmsMedia) {
-  const replacing = replacingImage.value
+/** The link form asked for a media of the library: the link dialog, if any, gives way to the picker. */
+function browseForLink(editor: Editor, range: Range, draft: LinkDraft) {
+  linkOpen.value = false
+  linkTarget.value = { range, draft }
+  openPicker(editor, 'link')
+}
+
+function onPicked(media: CmsMedia) {
+  const purpose = pickerPurpose.value
+  const target = linkTarget.value
   closePicker()
+  if (purpose === 'link' && target && current) {
+    applyLink(current, target.range, linkToMedia(target.draft, media))
+    return
+  }
   const src = media.url.split('?')[0] ?? media.url
-  if (replacing) {
+  if (purpose === 'replace-image') {
     // Same node, same width: only the picture and its description change.
     current?.chain().focus().updateAttributes('image', { src: mediaSrc(src, legacyBaseUrl), alt: media.alt_fr }).run()
   } else if (media.mime.startsWith('image/')) {
@@ -201,7 +224,7 @@ function insertVideo() {
 </script>
 
 <template>
-  <div class="rounded border border-header-300 dark:border-header-700" data-testid="rich-editor">
+  <div class="kpi-doc-links rounded border border-header-300 dark:border-header-700" data-testid="rich-editor">
     <div v-if="sourceOpen" class="space-y-2 p-2">
       <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.editor.source_help') }}</p>
       <textarea
@@ -270,7 +293,7 @@ function insertVideo() {
             @click="setImageWidth(editor, width)"
           >{{ t('cms.editor.width_px', { px: width }) }}</UButton>
           <UButton size="xs" variant="ghost" color="neutral" :aria-label="t('cms.editor.width_original')" @click="setImageWidth(editor, null)">{{ t('cms.editor.width_original') }}</UButton>
-          <UButton size="xs" variant="outline" color="neutral" icon="heroicons:arrow-path" :aria-label="t('cms.editor.image_replace')" @click="replaceImage(editor)">{{ t('cms.editor.image_replace') }}</UButton>
+          <UButton size="xs" variant="outline" color="neutral" icon="heroicons:arrow-path" :aria-label="t('cms.editor.image_replace')" @click="openPicker(editor, 'replace-image')">{{ t('cms.editor.image_replace') }}</UButton>
         </div>
       </BubbleMenu>
       <BubbleMenu
@@ -286,13 +309,20 @@ function insertVideo() {
             :initial="currentLink(editor)"
             @apply="draft => applyLink(editor, currentLinkRange(editor), draft)"
             @remove="removeLink(editor)"
+            @browse="draft => browseForLink(editor, currentLinkRange(editor), draft)"
           />
         </div>
       </BubbleMenu>
     </UEditor>
-    <CmsMediaPicker :open="pickerOpen" :type="replacingImage ? 'image' : undefined" @close="closePicker" @select="insertImage" />
+    <CmsMediaPicker :open="pickerOpen" :type="pickerType" @close="closePicker" @select="onPicked" />
     <AdminModal :open="linkOpen" :title="t('cms.editor.link')" @close="linkOpen = false">
-      <CmsLinkForm :initial="linkDraft" :auto="!linkDraft.href" @apply="applyLinkDialog" @remove="applyLinkDialog({ ...linkDraft, href: '' })" />
+      <CmsLinkForm
+        :initial="linkDraft"
+        :auto="!linkDraft.href"
+        @apply="applyLinkDialog"
+        @remove="applyLinkDialog({ ...linkDraft, href: '' })"
+        @browse="draft => current && browseForLink(current, linkRange, draft)"
+      />
     </AdminModal>
     <AdminModal :open="videoOpen" :title="t('cms.editor.video')" @close="videoOpen = false">
       <form class="space-y-3" @submit.prevent="insertVideo">

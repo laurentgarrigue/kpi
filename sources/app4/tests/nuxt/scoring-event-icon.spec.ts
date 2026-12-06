@@ -1,13 +1,17 @@
-// PAGE_SCORING.md §0.9 — shared event marker: goal = black disc with a ring, card = plain rectangle of its colour.
+// PAGE_SCORING.md §0.9 — shared event marker: goal = the canoe polo ball of app2, card = plain rectangle of its colour.
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import EventIcon from '../../components/scoring/EventIcon.vue'
+import { GOAL_ICON_PATH } from '../../utils/goalIcon'
 
 describe('ScoringEventIcon (§0.9)', () => {
-  it('draws a goal as a disc holding a ring', async () => {
+  it('draws a goal as the canoe polo ball of app2, in the colour of the surrounding text', async () => {
     const wrapper = await mountSuspended(EventIcon, { props: { code: 'B' } })
-    expect(wrapper.classes()).toContain('rounded-full')
-    expect(wrapper.find('span').exists()).toBe(true)
+    expect(wrapper.element.tagName.toLowerCase()).toBe('svg')
+    expect(wrapper.attributes('viewBox')).toBe('0 0 24 24')
+    const path = wrapper.find('path')
+    expect(path.attributes('d')).toBe(GOAL_ICON_PATH)
+    expect(path.attributes('fill')).toBe('currentColor')
   })
 
   it.each([
@@ -21,8 +25,8 @@ describe('ScoringEventIcon (§0.9)', () => {
     expect(wrapper.classes()).not.toContain('rounded-full')
   })
 
-  it('is decorative: hidden from assistive technologies', async () => {
-    const wrapper = await mountSuspended(EventIcon, { props: { code: 'J' } })
+  it.each(['B', 'J'] as const)('is decorative: %s is hidden from assistive technologies', async (code) => {
+    const wrapper = await mountSuspended(EventIcon, { props: { code } })
     expect(wrapper.attributes('aria-hidden')).toBe('true')
   })
 

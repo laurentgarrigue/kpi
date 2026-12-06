@@ -14,6 +14,9 @@ import type { ScoringEvent } from '~/types/scoring'
  * away: the full timeline pushed the entry zone off a tablet screen (spec §7.1 — history
  * on demand). Post-match, where the timeline IS the work, everything is shown.
  *
+ * Columns (D17): « Feuille A | B » keeps A on the left, as on the paper sheet; « Terrain » puts
+ * each team on its pitch side, as on the console and the scoreboard — a per-device preference.
+ *
  * Order: most recent first by default; the arrow next to « Temps » shows which way time
  * flows (↑ = the latest fact at the top) and flips it — a per-device preference.
  *
@@ -25,9 +28,11 @@ const props = defineProps<{
   canScore?: boolean
   /** Show only the N most recent facts until "Tout voir"; 0 = always everything. */
   recentCount?: number
-  /** Team names, recalled over their column on wide screens (A left, B right). */
+  /** Team names, recalled over their column on wide screens. */
   teamA?: string
   teamB?: string
+  /** Team playing on the left of the table, for the « Terrain » layout. */
+  leftTeam?: 'A' | 'B'
 }>()
 
 const emit = defineEmits<{ edit: [e: ScoringEvent]; remove: [e: ScoringEvent] }>()
@@ -51,6 +56,26 @@ const toggleDirection = () => {
 }
 const directionIcon = computed(() => (newestFirst.value ? 'i-heroicons-arrow-up' : 'i-heroicons-arrow-down'))
 const directionTitle = computed(() => t(newestFirst.value ? 'scoring.history_newest_first' : 'scoring.history_oldest_first'))
+
+// Columns: as on the score sheet (A left) or as on the pitch (D17), remembered on this device.
+type Layout = 'sheet' | 'pitch'
+const LAYOUT_KEY = 'kpi.scoring.timelineLayout'
+const layout = ref<Layout>('sheet')
+onMounted(() => {
+  try { if (localStorage.getItem(LAYOUT_KEY) === 'pitch') layout.value = 'pitch' } catch { /* default */ }
+})
+const setLayout = (value: Layout) => {
+  layout.value = value
+  try { localStorage.setItem(LAYOUT_KEY, value) } catch { /* not kept */ }
+}
+const leftCol = computed<'A' | 'B'>(() => (layout.value === 'pitch' ? props.leftTeam ?? 'A' : 'A'))
+const rightCol = computed<'A' | 'B'>(() => (leftCol.value === 'A' ? 'B' : 'A'))
+const teamHead = (team: 'A' | 'B') => (team === 'A' ? props.teamA : props.teamB)
+const badgeColor = (team: 'A' | 'B') => (team === 'A' ? 'primary' : 'neutral')
+/** Each button announces its column order: « Feuille A | B », « Terrain B | A » (or A | B). */
+const layoutLabel = (option: Layout) => (option === 'sheet'
+  ? t('scoring.history_layout_sheet')
+  : t('scoring.history_layout_pitch', { left: props.leftTeam ?? 'A', right: (props.leftTeam ?? 'A') === 'A' ? 'B' : 'A' }))
 
 const showAll = ref(false)
 const limited = computed(() => !!props.recentCount && !showAll.value && props.events.length > props.recentCount)
@@ -87,11 +112,22 @@ const onRowClick = (e: ScoringEvent) => {
 
 <template>
   <div>
-    <div class="flex items-center gap-2 mb-2">
-      <h3 class="font-semibold flex-1">{{ t('scoring.history') }}</h3>
+    <!-- Title | layout buttons centred | (mobile) direction -->
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-2">
+      <h3 class="font-semibold">{{ t('scoring.history') }}</h3>
+      <div class="flex gap-1" role="group">
+        <UButton
+          v-for="option in (['sheet', 'pitch'] as Layout[])" :key="option"
+          size="xs" color="neutral"
+          :variant="layout === option ? 'soft' : 'ghost'"
+          :aria-pressed="layout === option ? 'true' : 'false'"
+          :title="t(`scoring.history_layout_${option}_title`)"
+          @click="setLayout(option)"
+        >{{ layoutLabel(option) }}</UButton>
+      </div>
       <!-- Mobile has no column header: the direction toggle sits in the title bar -->
       <UButton
-        class="md:hidden"
+        class="md:hidden justify-self-end"
         size="xs" variant="ghost" color="neutral"
         :icon="directionIcon"
         :aria-label="directionTitle" :title="directionTitle"
@@ -103,8 +139,8 @@ const onRowClick = (e: ScoringEvent) => {
     <table class="hidden md:table w-full text-sm border-collapse">
       <thead>
         <tr class="text-sm text-header-600 dark:text-header-300 border-b border-header-200 dark:border-header-700">
-          <!-- Columns mirror the score banner (A left, B right), team names recalled -->
-          <th class="py-1 px-3 w-[42%] text-left font-semibold">{{ teamA }}</th>
+          <!-- Columns: score sheet (A left) or pitch sides (D17), team names recalled -->
+          <th class="py-1 px-3 w-[42%] text-left font-semibold">{{ teamHead(leftCol) }}</th>
           <th class="py-1 text-center w-[16%]">
             <button
               type="button"
@@ -116,7 +152,7 @@ const onRowClick = (e: ScoringEvent) => {
               <UIcon :name="directionIcon" class="size-4" />
             </button>
           </th>
-          <th class="py-1 px-3 w-[42%] text-right font-semibold">{{ teamB }}</th>
+          <th class="py-1 px-3 w-[42%] text-right font-semibold">{{ teamHead(rightCol) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -136,9 +172,9 @@ const onRowClick = (e: ScoringEvent) => {
           ]"
           @click="onRowClick(e)"
         >
-          <!-- LEFT: team A -->
+          <!-- LEFT column team -->
           <td class="py-1 pr-2">
-            <div v-if="e.team === 'A'" class="group flex items-center gap-2 justify-start">
+            <div v-if="e.team === leftCol" class="group flex items-center gap-2 justify-start">
               <UButton
                 size="2xs" variant="ghost" color="error" icon="i-heroicons-trash"
                 class="opacity-0 group-hover:opacity-100"
@@ -156,9 +192,9 @@ const onRowClick = (e: ScoringEvent) => {
             {{ periodDisplayCode(e.period, t('scoring.period.overtime_short')) }} {{ fmtTime(e.tpsJeu) }}
           </td>
 
-          <!-- RIGHT: team B (mirrored) -->
+          <!-- RIGHT column team (mirrored) -->
           <td class="py-1 pl-2">
-            <div v-if="e.team === 'B'" class="group flex items-center gap-2 justify-end">
+            <div v-if="e.team === rightCol" class="group flex items-center gap-2 justify-end">
               <span v-if="e.reason" class="text-header-600 dark:text-header-300 text-sm">({{ t('scoring.reason.' + e.reason) }})</span>
               <span class="truncate">{{ playerLabel(e) }}</span>
               <span class="font-mono w-7 text-center">#{{ e.number }}</span>
@@ -189,10 +225,10 @@ const onRowClick = (e: ScoringEvent) => {
         class="flex items-center gap-2 py-1"
         :class="editingUid === e.uid ? 'bg-primary-100 dark:bg-primary-900/40 ring-2 ring-inset ring-primary-500' : ''"
       >
-        <!-- Team letter pushed to its side (A far left, B far right, as on the board); the
-             empty slot on the other side keeps every row aligned. -->
-        <span class="w-6 shrink-0">
-          <UBadge v-if="e.team === 'A'" size="xs" color="primary">A</UBadge>
+        <!-- Team letter pushed to its column side (as in the table); the empty slot on the
+             other side keeps every row aligned. -->
+        <span data-team-slot class="w-6 shrink-0">
+          <UBadge v-if="e.team === leftCol" size="xs" :color="badgeColor(leftCol)">{{ leftCol }}</UBadge>
         </span>
         <ScoringEventIcon :code="e.code" />
         <span class="scoring-digits w-20">{{ periodDisplayCode(e.period, t('scoring.period.overtime_short')) }} {{ fmtTime(e.tpsJeu) }}</span>
@@ -209,8 +245,8 @@ const onRowClick = (e: ScoringEvent) => {
           size="xs" variant="ghost" color="error" icon="i-heroicons-trash"
           :disabled="!canScore" @click="emit('remove', e)"
         />
-        <span class="w-6 shrink-0 text-right">
-          <UBadge v-if="e.team === 'B'" size="xs" color="neutral">B</UBadge>
+        <span data-team-slot class="w-6 shrink-0 text-right">
+          <UBadge v-if="e.team === rightCol" size="xs" :color="badgeColor(rightCol)">{{ rightCol }}</UBadge>
         </span>
       </li>
       <li v-if="toggleAfter" class="py-1 text-center">

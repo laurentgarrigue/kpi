@@ -102,9 +102,10 @@ instances.place: { fr: 'Lieu', en: 'Venue' }
 instances.competition_manager: { fr: 'Responsable de compétition', en: 'Competition manager' }
 instances.r1: { fr: "Responsable de l'organisation (R1)", en: 'Organisation manager (R1)' }
 instances.delegate: { fr: "Délégué Commission Nationale d'Activité", en: 'National commission delegate' }
-instances.chief_referee: { fr: 'Chef des arbitres', en: 'Chief referee' }
+instances.chief_referee: { fr: 'Juge arbitre', en: 'Referee manager' }
 instances.jury_president: { fr: 'Délégué CNA (président du jury)', en: 'Delegate (jury president)' }
 instances.athletes_representative: { fr: 'Représentant des compétiteurs', en: "Athletes' representative" }
+instances.jury_member: { fr: "Membre du jury d'appel", en: 'Appeal jury member' }
 # Tie-break justification (computed ranking)
 tiebreak.title: { fr: 'Justification du départage', en: 'Tie-break justification' }
 tiebreak.goalaverage_particular: { fr: 'Goal-average particulier (FFCK RP KAP 2023-2026 art. 65)', en: 'Particular goal-average (FFCK RP KAP 2023-2026 art. 65)' }
@@ -142,11 +143,11 @@ scoresheet.period: { fr: 'Période', en: 'Period' }
 scoresheet.overtime_short: { fr: 'PRL', en: 'OVT' }
 scoresheet.time: { fr: 'Temps', en: 'Time' }
 scoresheet.goal: { fr: 'But', en: 'Goal' }
-scoresheet.card_green: { fr: 'V', en: 'G' }
-scoresheet.card_yellow: { fr: 'J', en: 'Y' }
-scoresheet.card_red: { fr: 'R', en: 'R' }
+scoresheet.card_green: { fr: 'V', en: 'Gc' }
+scoresheet.card_yellow: { fr: 'J', en: 'Yc' }
+scoresheet.card_red: { fr: 'R', en: 'Rc' }
 scoresheet.card_reason: { fr: 'Motif carton', en: 'Offence' }
-scoresheet.card_black: { fr: 'N', en: 'B' }
+scoresheet.card_black: { fr: 'N', en: 'Bc' }
 scoresheet.half_time: { fr: 'mi-temps', en: 'half time' }
 scoresheet.provisional: { fr: 'Provisoire', en: 'Provisional' }
 scoresheet.final: { fr: 'Final', en: 'Final' }

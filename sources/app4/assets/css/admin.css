@@ -405,6 +405,19 @@ header.sticky {
   z-index: 10;
 }
 
+/* ===== Right column of the editorial editors (article, page, form — PAGE_CMS.md ADM-CMS-35) =====
+   Actions, last modification and settings stay in view while the content scrolls: pinned under the sticky
+   admin header (same offset as .sticky-thead), scrolling on its own when taller than the window. */
+@media (min-width: 1024px) {
+  .cms-editor-aside {
+    position: sticky;
+    top: 4.7rem;
+    align-self: start;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+  }
+}
+
 /* ===== Browser Autofill Override ===== */
 /* Chromium repaints autofilled inputs with its own background and text color.
    The only way to override the background is an opaque inset box-shadow -- but

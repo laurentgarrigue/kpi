@@ -10,8 +10,10 @@ import type {
   ScoringConfig,
   LiveClock,
   OfficialRole,
-  OfficialSuggestionsResponse
+  OfficialSuggestionsResponse,
+  ScoringShot
 } from '~/types/scoring'
+import type { Sides, SidesSetting, SidesStart } from '~/utils/scoringSides'
 
 /**
  * Scoring store — live match console state (Phase 1: online, api2-backed).
@@ -87,6 +89,9 @@ interface ScoringLiveStateResponse {
   scoreA?: number
   scoreB?: number
   activeSource?: 'MANUAL' | 'HARDWARE' | 'SCORE_ONLY' | 'IMPORT'
+  /** Pitch sides (§0.18): starting side of team A (null = not checked) + periods swapped by hand */
+  sidesStart?: SidesStart
+  sidesOverrides?: Period[]
   clocks?: LiveClock[]
   /** Server seconds since midnight — drift basis for restoring running clocks */
   nowServer?: number
@@ -96,6 +101,17 @@ interface ScoringLiveStateResponse {
   mercureToken?: string
   topicBase?: string
 }
+
+/** Response shape of GET /admin/scoring/shots/{id} (§0.19) — newest first. */
+interface ScoringShotsResponse {
+  shots: Array<Omit<ScoringShot, 'number'> & { number: number | string | null }>
+}
+
+/** Number columns come back as strings from the database. */
+const shotOf = (s: ScoringShotsResponse['shots'][number]): ScoringShot => ({
+  ...s,
+  number: s.number === null || s.number === '' ? null : Number(s.number)
+})
 
 /**
  * PUT /gameParam parameter (kp column name, the endpoint vocabulary) → ScoringMatch field,
@@ -131,6 +147,10 @@ interface ScoringState {
   topicBase: string
   /** Active writing source of the match (plan §4.1) */
   activeSource: 'MANUAL' | 'HARDWARE' | 'SCORE_ONLY' | 'IMPORT'
+  /** Pitch sides setting (§0.18): the current sides are computed from it (utils/scoringSides). */
+  sides: SidesSetting
+  /** Unofficial shot statistics (§0.19), newest first — never on the game sheet. */
+  shots: ScoringShot[]
   /**
    * Epoch ms of the last LOCAL mutation. The live sync uses it to ignore the echo of
    * our own writes coming back on the Mercure channel (see useScoringLiveSync).
@@ -167,6 +187,8 @@ export const useScoringStore = defineStore('scoring', {
     mercureToken: '',
     topicBase: '',
     activeSource: 'MANUAL',
+    sides: { start: null, overrides: [] },
+    shots: [],
     lastMutationAt: 0,
     loading: false,
     initialized: false
@@ -186,6 +208,10 @@ export const useScoringStore = defineStore('scoring', {
       const p = state.match?.periode as Period | null | undefined
       return periodDurationOf(p ?? 'M1', state.config.periodDurations)
     },
+
+    /** Sides of the current period (D3): A on the left or on the right, seen from the table. */
+    currentSides: (state): Sides =>
+      sidesFor(state.sides.start, (state.match?.periode as Period | null | undefined) ?? 'M1', state.sides.overrides),
 
     scoreA: (state): number => Number(state.match?.scoreA ?? 0),
     scoreB: (state): number => Number(state.match?.scoreB ?? 0)
@@ -210,12 +236,14 @@ export const useScoringStore = defineStore('scoring', {
 
       try {
         const match = await api.get<ScoringMatch>(`/admin/games/${matchId}`)
-        const [resA, resB, resEvents, liveState] = await Promise.all([
+        const [resA, resB, resEvents, liveState, resShots] = await Promise.all([
           api.get<MatchPlayersResponse>(`/admin/matches/${matchId}/players`, { teamCode: 'A' }),
           api.get<MatchPlayersResponse>(`/admin/matches/${matchId}/players`, { teamCode: 'B' }),
           api.get<ScoringEventsResponse>(`/admin/scoring/events/${matchId}`),
-          api.get<ScoringLiveStateResponse>(`/admin/scoring/state/${matchId}`)
+          api.get<ScoringLiveStateResponse>(`/admin/scoring/state/${matchId}`),
+          api.get<ScoringShotsResponse>(`/admin/scoring/shots/${matchId}`)
         ])
+        this.shots = resShots.shots.map(shotOf)
 
         // Overlay the canonical live state on top of the kp_match snapshot: during a match
         // kp_* is only written at consolidation (Statut → END), so the live values win.
@@ -235,6 +263,7 @@ export const useScoringStore = defineStore('scoring', {
           this.liveClocks = liveState.clocks ?? []
           if (liveState.activeSource) this.activeSource = liveState.activeSource
         }
+        this.sides = sidesSettingOf(liveState)
         this.mercureUrl = liveState.mercureUrl ?? ''
         this.mercureToken = liveState.mercureToken ?? ''
         this.topicBase = liveState.topicBase ?? ''
@@ -430,10 +459,12 @@ export const useScoringStore = defineStore('scoring', {
     async refreshLiveState(apiInstance?: ReturnType<typeof useApi>) {
       if (!this.match) return
       const api = apiInstance ?? sharedApi ?? useApi()
-      const [liveState, resEvents] = await Promise.all([
+      const [liveState, resEvents, resShots] = await Promise.all([
         api.get<ScoringLiveStateResponse>(`/admin/scoring/state/${this.match.id}`),
-        api.get<ScoringEventsResponse>(`/admin/scoring/events/${this.match.id}`)
+        api.get<ScoringEventsResponse>(`/admin/scoring/events/${this.match.id}`),
+        api.get<ScoringShotsResponse>(`/admin/scoring/shots/${this.match.id}`)
       ])
+      this.shots = resShots.shots.map(shotOf)
 
       if (liveState.exists && this.match) {
         if (liveState.statut) this.match.statut = liveState.statut
@@ -448,6 +479,7 @@ export const useScoringStore = defineStore('scoring', {
         }
         this.liveClocks = liveState.clocks ?? []
         if (liveState.activeSource) this.activeSource = liveState.activeSource
+        this.sides = sidesSettingOf(liveState)
       }
 
       this.events = resEvents.events.map(e => ({
@@ -615,6 +647,12 @@ export const useScoringStore = defineStore('scoring', {
         slot?: number
         playerId?: string | null
         cardCode?: string | null
+        /** Shot clock 60 s: half of the team given the ball (§0.18 D10). */
+        possession?: 'L' | 'R'
+        /** Shot-clock command typed at the console, kept for the possession (FEATURE_EXTENDED_STATS § 7). */
+        command?: 'start60' | 'start40' | 'stop'
+        period?: Period
+        remainingMs?: number
       } = {},
       apiInstance?: ReturnType<typeof useApi>
     ) {
@@ -622,6 +660,93 @@ export const useScoringStore = defineStore('scoring', {
       this.lastMutationAt = Date.now()
       const api = apiInstance ?? sharedApi ?? useApi()
       await api.put(`/admin/scoring/gameTimer/${this.match.id}`, { params: { action, ...params } })
+    },
+
+    /**
+     * Record the pitch sides (§0.18 — check at kick-off, confirmed manual swap), optimistic +
+     * rollback. `at` (period, game time shown) only feeds the journal.
+     */
+    async setSides(setting: SidesSetting, at: { period: string, time: string }, apiInstance?: ReturnType<typeof useApi>) {
+      if (!this.match) return
+      this.lastMutationAt = Date.now()
+      const api = apiInstance ?? sharedApi ?? useApi()
+      const previous = this.sides
+      this.sides = { start: setting.start, overrides: [...setting.overrides] }
+      try {
+        await api.put(`/admin/scoring/sides/${this.match.id}`, { start: setting.start, overrides: setting.overrides, ...at })
+      } catch (error) {
+        this.sides = previous
+        throw error
+      }
+    },
+
+    /**
+     * Record a shot statistic (§0.19 T3), optimistic + rollback; newest first in the log. Returns its uid
+     * (the number typed afterwards is attached to it), null when no match is loaded.
+     */
+    async addShot(entry: Omit<ScoringShot, 'uid'>, apiInstance?: ReturnType<typeof useApi>): Promise<string | null> {
+      if (!this.match) return null
+      this.lastMutationAt = Date.now()
+      const api = apiInstance ?? sharedApi ?? useApi()
+      const shot: ScoringShot = { ...entry, uid: genUid() }
+      this.shots = [shot, ...this.shots]
+      try {
+        await api.put(`/admin/scoring/shots/${this.match.id}`, { action: 'add', ...shot })
+      } catch (error) {
+        this.shots = this.shots.filter(s => s.uid !== shot.uid)
+        throw error
+      }
+      return shot.uid
+    },
+
+    /** Attach the shooter / goalkeeper typed after the key (T5), change it or remove it (null, SHOT-19). */
+    async setShotPlayer(uid: string, player: { matric: number, numero: number } | null, apiInstance?: ReturnType<typeof useApi>) {
+      const patch = player ? { player: String(player.matric), number: player.numero } : { player: null, number: null }
+      await this.patchShot(uid, patch, apiInstance)
+    },
+
+    /**
+     * Give its team to a shot entered without a known possession (SHOT-18), or switch it to the other
+     * team (SHOT-21) with the player of the same number there (`null`: no player; omitted: unchanged).
+     */
+    async setShotTeam(uid: string, team: TeamSide, apiInstance?: ReturnType<typeof useApi>, player?: { matric: number, numero: number } | null) {
+      const playerPatch = player === undefined
+        ? {}
+        : player ? { player: String(player.matric), number: player.numero } : { player: null, number: null }
+      await this.patchShot(uid, { team, ...playerPatch }, apiInstance)
+    },
+
+    /** Update one shot statistic, optimistic + rollback. */
+    async patchShot(uid: string, patch: Partial<Omit<ScoringShot, 'uid'>>, apiInstance?: ReturnType<typeof useApi>) {
+      const index = this.shots.findIndex(s => s.uid === uid)
+      if (!this.match || index === -1) return
+      this.lastMutationAt = Date.now()
+      const api = apiInstance ?? sharedApi ?? useApi()
+      const previous = this.shots[index]!
+      const updated: ScoringShot = { ...previous, ...patch }
+      this.shots.splice(index, 1, updated)
+      try {
+        await api.put(`/admin/scoring/shots/${this.match.id}`, { action: 'update', ...updated })
+      } catch (error) {
+        const at = this.shots.findIndex(s => s.uid === uid)
+        if (at !== -1) this.shots.splice(at, 1, previous)
+        throw error
+      }
+    },
+
+    /** Remove a shot statistic (T6, no confirmation), optimistic + rollback. */
+    async removeShot(uid: string, apiInstance?: ReturnType<typeof useApi>) {
+      if (!this.match) return
+      this.lastMutationAt = Date.now()
+      const api = apiInstance ?? sharedApi ?? useApi()
+      const previous = this.shots
+      this.shots = this.shots.filter(s => s.uid !== uid)
+      try {
+        await api.put(`/admin/scoring/shots/${this.match.id}`, { action: 'remove', uid })
+      } catch (error) {
+        this.shots = previous
+        throw error
+      }
     },
 
     /**

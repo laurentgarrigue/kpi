@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Cms\App3CachePurger;
+use App\Cms\MediaFilter;
 use App\Cms\MediaLibrary;
 use App\Cms\ValidationErrors;
 use App\Http\UnicodeJsonResponse;
@@ -35,13 +36,28 @@ class AdminCmsMediaController extends AdminCmsBaseController
         parent::__construct($connection, $purger);
     }
 
+    /** Filtres : `type` (image, document), `album`, `keyword` (exact), `q` (chaque mot cherché, ADM-CMS-28). */
     #[Route('/media', name: 'admin_cms_media', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        $type = in_array($request->query->getString('type'), ['image', 'document'], true) ? $request->query->getString('type') : null;
+        $type = $request->query->getString('type');
         $album = filter_var($request->query->get('album'), FILTER_VALIDATE_INT);
+        $keyword = mb_strtolower(trim($request->query->getString('keyword')));
+        $filter = new MediaFilter(
+            in_array($type, [MediaFilter::IMAGE, MediaFilter::DOCUMENT], true) ? $type : null,
+            is_int($album) ? $album : null,
+            $keyword === '' ? null : $keyword,
+            $request->query->getString('q'),
+        );
 
-        return $this->ok($this->library->list($type, is_int($album) ? $album : null, self::pageNumber($request)));
+        return $this->ok($this->library->list($filter, self::pageNumber($request)));
+    }
+
+    /** Mots clés proposés à la saisie, avec leur nombre de médias (ADM-CMS-27). */
+    #[Route('/media/keywords', name: 'admin_cms_media_keywords', methods: ['GET'])]
+    public function keywords(): JsonResponse
+    {
+        return $this->ok($this->library->keywords());
     }
 
     #[Route('/media', name: 'admin_cms_media_upload', methods: ['POST'])]
@@ -77,7 +93,10 @@ class AdminCmsMediaController extends AdminCmsBaseController
         return $media === null ? $this->notFound() : $this->ok($media);
     }
 
-    /** Édition groupée (ADM-CMS-24) : `ids` + les seuls champs à changer (alt_fr, alt_en, credit, album_id). */
+    /**
+     * Édition groupée (ADM-CMS-24, ADM-CMS-27) : `ids` + les seuls champs à changer (alt_fr, alt_en, credit, album_id),
+     * `keywords_add`, `keywords_remove`.
+     */
     #[Route('/media/bulk', name: 'admin_cms_media_bulk_update', methods: ['PUT'])]
     public function bulkUpdate(Request $request): JsonResponse
     {

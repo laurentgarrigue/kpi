@@ -625,9 +625,26 @@ Chaque champ arbitre dispose de :
 1. **Autocomplete** : Saisie libre avec suggestion via `GET /admin/games/autocomplete/referees`. Les résultats sont groupés dans l'ordre suivant :
    - Noms d'équipes engagées dans la compétition
    - Noms des joueurs engagés (depuis les feuilles de présence équipe, incluant les arbitres non joueurs)
-   - Arbitres du pool arbitres
+   - Arbitres du pool arbitres, précédés des officiels d'arbitrage désignés sur la journée du match (voir ci-dessous)
    - Autres licenciés ayant une qualification arbitre
-2. **Sélecteur d'équipe** (visible uniquement si un arbitre nominatif est sélectionné) : Permet de changer l'équipe entre parenthèses sans modifier le nom de l'arbitre. L'équipe associée est son équipe d'appartenance par défaut (sa nation pour le pool arbitre, son club pour les autres).
+
+   **Officiels désignés dans le pool** : le groupe « Pool Arbitres » commence par les titulaires effectifs, pour la
+   journée/phase du match, des rôles de Désignation `JUGE_ARBITRE` (juge arbitre / chef arbitre), `CHEF_CONTROLE`
+   (resp. contrôle matériel) et `ARBITRE_NJ` (arbitres non-joueurs) — Désignation posée sur la journée, ou héritée
+   de sa compétition, de son événement ou du niveau national selon la règle de précédence D9 de
+   [FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md). Ils sont proposés même s'ils ne sont pas dans le groupe `POOL`.
+   Critères d'acceptation (tests nommés `ArbPool…`) :
+
+   - **ARB-POOL-01** : un juge arbitre, un resp. contrôle matériel et un arbitre non-joueur désignés sur la journée du
+     match apparaissent dans « Pool Arbitres » quand la recherche correspond à leur nom ou à leur licence, avec le type
+     `pool`, leur matricule et le libellé (= valeur) `NOM Prénom (Pool) NIVEAU` : « Pool » remplace leur club
+     d'appartenance, le niveau d'arbitrage suit s'ils en ont un ; le rôle n'est pas affiché.
+   - **ARB-POOL-02** : une personne titulaire de plusieurs de ces rôles n'apparaît qu'une fois.
+   - **ARB-POOL-03** : une Désignation sur l'événement ou la compétition de la journée vaut pour toutes ses journées ;
+     une Désignation sur une autre journée, ou d'un autre rôle (ex. R1, délégué), n'ajoute personne.
+   - **ARB-POOL-04** : un officiel désigné également membre actif du groupe `POOL` n'apparaît qu'une fois, en tant
+     qu'officiel désigné.
+2. **Sélecteur d'équipe** (visible uniquement si un arbitre nominatif est sélectionné) : Permet de changer l'équipe entre parenthèses sans modifier le nom de l'arbitre. L'équipe associée est son équipe d'appartenance par défaut (sa nation pour le pool arbitre, « Pool » pour un officiel désigné sur la journée, son club pour les autres).
 
 Le format stocké est : `"NOM Prénom (Club) NIVEAU"` avec le matricule séparé dans `Matric_arbitre_principal` / `Matric_arbitre_secondaire`.
 

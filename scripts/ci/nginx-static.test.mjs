@@ -53,6 +53,7 @@ const freePort = () => new Promise((resolve, reject) => {
 const writeFixtures = (root, app) => {
   const files = {
     'index.html': `<!doctype html><title>${app}</title>`,
+    'about/index.html': `<!doctype html><title>${app}</title>`,
     'sw.js': 'self.addEventListener("message",()=>{})',
     'registerSW.js': '/* register */',
     'workbox-4b126c97.js': '/* workbox */',
@@ -171,6 +172,13 @@ for (const { confFile, html, asset } of CASES) {
           assertCacheControl(response, html)
           assert.deepEqual(allValues(response, 'expires'), [], `${path} sans Expires`)
         }
+      })
+
+      test(`PWA-01 ${app} : une route prérendue en dossier est servie sans redirection (pas de Location en http://)`, async () => {
+        const response = await get('/about')
+        assert.equal(response.status, 200)
+        assert.equal(response.headers.location, undefined)
+        assert.match(response.body, new RegExp(`<title>${app}</title>`))
       })
 
       test(`PWA-02 ${app} : service worker, registre, workbox et manifest toujours revalidés`, async () => {

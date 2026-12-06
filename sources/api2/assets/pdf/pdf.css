@@ -47,6 +47,8 @@
   --pdf-card-red: var(--color-danger-100);
   /* Black card: the ink of the charter, its letter in the paper colour. */
   --pdf-card-black: var(--color-dark);
+  /* Cells of the black card column: a grey a pen still writes on. */
+  --pdf-card-black-cell: var(--color-dark-200);
 }
 
 .theme-public {
@@ -69,6 +71,7 @@
   --pdf-card-yellow: var(--color-kpi-gold-100);
   --pdf-card-red: var(--color-kpi-red-100);
   --pdf-card-black: var(--color-ink);
+  --pdf-card-black-cell: color-mix(in srgb, var(--color-ink) 25%, var(--color-surface));
 }
 
 /* -------------------------------------------------------------------- base */
@@ -295,6 +298,9 @@ th.pdf-sheet__no-highlight { background: none; }
 /* Fixed height: a filled line must not be taller than an empty one, or a full sheet spills onto a 2nd page. */
 .pdf-sheet__events td { height: 3.7mm; line-height: 1; padding-top: 0; padding-bottom: 0; }
 .pdf-sheet__events tr.pdf-sheet__period-start td { border-top: 0.6mm solid var(--pdf-ink); }
+/* "Period" over "+ Time": one header cell to the eye, no line between them. */
+.pdf-sheet__events th.pdf-sheet__period-head { border-bottom: none; }
+.pdf-sheet__events th.pdf-sheet__time-head { border-top: none; }
 .pdf-sheet__card-col { width: 5.5mm; }
 .pdf-sheet__goal-col { width: 7mm; }
 .pdf-sheet__events th { padding-left: 0.3mm; padding-right: 0.3mm; text-overflow: clip; }
@@ -303,7 +309,9 @@ th.pdf-sheet__no-highlight { background: none; }
 .pdf-sheet__card--green { background: var(--pdf-card-green); }
 .pdf-sheet__card--yellow { background: var(--pdf-card-yellow); }
 .pdf-sheet__card--red { background: var(--pdf-card-red); }
-.pdf-sheet__card--black { background: var(--pdf-card-black); color: var(--pdf-paper); }
+/* Black card: black header with its letter in white, grey cells so that the column can be written on. */
+.pdf-sheet__card--black { background: var(--pdf-card-black-cell); }
+.pdf-sheet__table th.pdf-sheet__card--black { background: var(--pdf-card-black); color: var(--pdf-paper); }
 /* Wide enough for an overtime with its time ("PRL12 - 00:53"). */
 .pdf-sheet__time { width: 21mm; text-align: center; }
 .pdf-sheet__title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5mm; }

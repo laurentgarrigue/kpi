@@ -6,6 +6,7 @@ import type { ScoringEvent } from '../../types/scoring'
 import { t } from './helpers'
 
 const NEWEST_FIRST_KEY = 'kpi.scoring.timelineNewestFirst'
+const LAYOUT_KEY = 'kpi.scoring.timelineLayout'
 
 const event = (overrides: Partial<ScoringEvent> = {}): ScoringEvent => ({
   uid: 'e1', code: 'B', period: 'M1', tpsJeu: '00:08:00', team: 'A', player: '101',
@@ -21,8 +22,8 @@ const tableRows = (w: Awaited<ReturnType<typeof mountSuspended>>) => w.findAll('
 const listRows = (w: Awaited<ReturnType<typeof mountSuspended>>) => w.findAll('ul > li').filter(li => li.classes().includes('flex'))
 const toggleButtons = (w: Awaited<ReturnType<typeof mountSuspended>>) => w.findAll('table td[colspan] button')
 
-beforeEach(() => localStorage.removeItem(NEWEST_FIRST_KEY))
-afterEach(() => localStorage.removeItem(NEWEST_FIRST_KEY))
+beforeEach(() => { localStorage.removeItem(NEWEST_FIRST_KEY); localStorage.removeItem(LAYOUT_KEY) })
+afterEach(() => { localStorage.removeItem(NEWEST_FIRST_KEY); localStorage.removeItem(LAYOUT_KEY) })
 
 describe('ScoringEventHistory — order and direction', () => {
   it('shows the most recent fact first by default', async () => {
@@ -189,5 +190,61 @@ describe('ScoringEventHistory — recent extract (§7.1)', () => {
     const w = await mountSuspended(EventHistory, { props: { events, recentCount: 2 } })
     const text = tableRows(w).map(r => r.text()).join(' ')
     expect(text).not.toContain('DUPONT')
+  })
+})
+
+describe('ScoringEventHistory — sheet or pitch layout (D17, SIDE-24)', () => {
+  const props = { events: [OLD, MID], teamA: 'A — Lyon', teamB: 'B — Paris', leftTeam: 'B' as const }
+  const SHEET = 'scoring.history_layout_sheet'
+  const pitchBA = () => t('scoring.history_layout_pitch', { left: 'B', right: 'A' })
+  const layoutButton = (w: Awaited<ReturnType<typeof mountSuspended>>, label: string) =>
+    w.findAll('button').find(b => b.text() === label)
+  const leftCells = (w: Awaited<ReturnType<typeof mountSuspended>>) => tableRows(w).map(r => r.findAll('td')[0]!.text())
+  const heads = (w: Awaited<ReturnType<typeof mountSuspended>>) => w.findAll('table thead th').map(th => th.text())
+
+  it('keeps A on the left by default, as on the score sheet', async () => {
+    const w = await mountSuspended(EventHistory, { props })
+    expect(heads(w)[0]).toBe('A — Lyon')
+    expect(leftCells(w)).toEqual(['', expect.stringContaining('DUPONT')])
+    expect(layoutButton(w, t(SHEET))!.attributes('aria-pressed')).toBe('true')
+  })
+
+  it('puts each team on its pitch side with « Terrain », and back', async () => {
+    const w = await mountSuspended(EventHistory, { props })
+    await layoutButton(w, pitchBA())!.trigger('click')
+    expect(heads(w)[0]).toBe('B — Paris')
+    expect(heads(w)[2]).toBe('A — Lyon')
+    expect(leftCells(w)).toEqual([expect.stringContaining('MARTIN'), ''])
+    expect(localStorage.getItem(LAYOUT_KEY)).toBe('pitch')
+    await layoutButton(w, t(SHEET))!.trigger('click')
+    expect(heads(w)[0]).toBe('A — Lyon')
+  })
+
+  it('announces the column order on each button, the pitch one following the sides', async () => {
+    const w = await mountSuspended(EventHistory, { props })
+    expect(layoutButton(w, t(SHEET))).toBeDefined()
+    expect(layoutButton(w, pitchBA())).toBeDefined()
+    await w.setProps({ leftTeam: 'A' })
+    expect(layoutButton(w, t('scoring.history_layout_pitch', { left: 'A', right: 'B' }))).toBeDefined()
+  })
+
+  it('shows the bar literally in the button labels (not a plural separator)', async () => {
+    const w = await mountSuspended(EventHistory, { props })
+    const labels = w.findAll('[role="group"] button').map(b => b.text())
+    expect(labels).toEqual([expect.stringMatching(/ A\|B$/), expect.stringMatching(/ B\|A$/)])
+  })
+
+  it('restores the remembered layout at mount', async () => {
+    localStorage.setItem(LAYOUT_KEY, 'pitch')
+    const w = await mountSuspended(EventHistory, { props })
+    expect(heads(w)[0]).toBe('B — Paris')
+  })
+
+  it('puts the team letter on its pitch side in the mobile list', async () => {
+    localStorage.setItem(LAYOUT_KEY, 'pitch')
+    const w = await mountSuspended(EventHistory, { props })
+    const slots = (name: string) => listRows(w).find(r => r.text().includes(name))!.findAll('[data-team-slot]').map(x => x.text())
+    expect(slots('MARTIN')).toEqual(['B', ''])
+    expect(slots('DUPONT')).toEqual(['', 'A'])
   })
 })

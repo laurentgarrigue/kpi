@@ -77,4 +77,19 @@ describe('CardReasonModal', () => {
     dialog().querySelector<HTMLElement>('.bg-black\\/50')!.click()
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
+
+  it('leaves Espace to the game clock: it reaches the window, never picks the focused reason (SCO-NUM-02)', async () => {
+    const wrapper = await open()
+    const reached: KeyboardEvent[] = []
+    const listen = (event: KeyboardEvent) => reached.push(event)
+    window.addEventListener('keydown', listen)
+    const down = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true })
+    document.activeElement!.dispatchEvent(down)
+    document.activeElement!.dispatchEvent(up)
+    window.removeEventListener('keydown', listen)
+    expect(reached).toEqual([down])
+    expect(down.defaultPrevented && up.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
 })

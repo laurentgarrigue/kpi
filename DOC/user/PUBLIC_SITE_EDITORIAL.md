@@ -12,11 +12,13 @@ d'accueil et formulaires d'inscription du nouveau site public sont gérés depui
 
 ## Qui peut faire quoi ?
 
-| Action | Rédacteur | Profils 1–2 |
-|---|:---:|:---:|
-| Articles, pages, médias, formulaires et inscriptions | ✅ | ✅ |
-| Menu « Le kayak-polo », blocs d'accueil, redirections | ❌ | ✅ |
-| Supprimer un article, une page, un média | ❌ | ✅ |
+| Action | Rédacteur | Profil 2 | Profil 1 |
+|---|:---:|:---:|:---:|
+| Articles, pages, médias, formulaires et inscriptions | ✅ | ✅ | ✅ |
+| Supprimer un article, une page, un média, un formulaire | ❌ | ✅ | ✅ |
+| Donner le droit Rédacteur | ❌ | ✅ | ✅ |
+| Menu « Le kayak-polo », blocs d'accueil, redirections | ❌ | ❌ | ✅ |
+| Catégories des actualités | ❌ | ❌ | ✅ |
 
 Le droit **Rédacteur** s'attribue dans la fiche d'un utilisateur (Admin › Utilisateurs) : case **« Rédacteur du site
 public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique Éditorial.
@@ -30,8 +32,11 @@ public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique �
    médiathèque, tableau, vidéo YouTube / Vimeo par son adresse). La version anglaise est facultative : à défaut, le
    texte français est affiché.
 3. Panneau de droite :
-   - **catégories** (au moins une pour publier) : Équipes de France ; Compétitions nationales ; Compétitions
-     régionales, open et internationales ; Règlements et vie fédérale ;
+   - **catégories** (au moins une pour publier) : au départ Équipes de France ; Compétitions nationales ;
+     Compétitions régionales, open et internationales ; Règlements et vie fédérale. Le profil 1 les gère dans
+     **Éditorial › Catégories** : ajouter (libellés FR / EN, adresse tirée du libellé FR si on la laisse vide),
+     renommer, changer l'ordre par les flèches, supprimer une catégorie qu'aucun article n'utilise. L'adresse d'une
+     catégorie (`/news?category=…`) ne change plus après sa création ;
    - **signature** (texte libre, par défaut « La CNA Kayak-Polo ») ;
    - **image de une** ;
    - **liens** vers des compétitions, événements ou clubs : l'article apparaît aussi sur leurs pages ;
@@ -49,8 +54,13 @@ le navigateur toutes les 30 secondes et proposé à la réouverture.
 - **Image** : cliquez sur une image pour choisir sa largeur (100 à 600 px, ou taille d'origine) ; la hauteur suit.
 - **Lien** : cliquez dans un lien pour modifier, dans la fenêtre qui s'ouvre à côté, son texte, son adresse et
   « Ouvrir dans un nouvel onglet », puis **Appliquer** (ou **Retirer le lien**). La case est cochée d'office pour un
-  site externe ou un document (PDF), décochée pour une page du site. Le bouton « Lien » de la barre crée un lien sur le
-  texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un nouvel onglet.
+  site externe ou un document (PDF, tableur…), décochée pour une page du site. Le bouton « Lien » de la barre crée un
+  lien sur le texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un
+  nouvel onglet. **Choisir dans la médiathèque** fait pointer le lien vers un média (recherche comprise) ; pour un
+  lien vers un document de la médiathèque, la fenêtre rappelle le document (icône, nom) et propose **Changer le
+  document**. Le texte du lien prend le nom du nouveau fichier s'il était vide ou portait le nom de l'ancien.
+- **Icône des documents** : un lien vers un PDF, un document Word / OpenDocument, un tableur (Excel, ODS, CSV) ou une
+  présentation est précédé d'une petite pastille colorée portant son extension, dans l'éditeur comme sur le site.
 - **Source HTML** (dernier bouton de la barre) : affiche le HTML du contenu pour le copier, le coller ou le corriger,
   puis **Appliquer**. Ce qui n'est pas autorisé (styles, scripts, balises inconnues) est retiré à l'enregistrement.
 
@@ -62,14 +72,28 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 
 ## Médiathèque
 
-- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : JPEG, PNG, WebP, PDF (20 Mo
+- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : images JPEG, PNG, WebP ; documents
+  PDF, Word (doc, docx), Excel (xls, xlsx), PowerPoint (ppt, pptx), OpenDocument (odt, ods, odp), CSV (20 Mo
   maximum). Une fenêtre demande alors l'**album**, le **texte alternatif** FR / EN (pré-rempli avec le titre de
-  l'album, modifiable) et le **crédit**, appliqués à tous les fichiers envoyés. La case **« Réduire les photos trop
+  l'album, modifiable), le **crédit** et les **mots clés**, appliqués à tous les fichiers envoyés. La même fenêtre
+  s'ouvre quand on envoie un fichier depuis un article, une page ou l'accueil (bouton « Envoyer des fichiers » de la
+  fenêtre « Médiathèque ») : un seul fichier envoyé y est choisi directement. La case **« Réduire les photos trop
   grandes »** (cochée par défaut) ramène le plus grand côté d'une photo à 2560 px : largement assez pour un affichage
   plein écran, pour un poids de 0,5 à 2 Mo au lieu de 4 à 12 Mo. Les métadonnées des photos (position GPS…) sont
   toujours supprimées, et les variantes affichées par le site (jusqu'à 1920 px) générées automatiquement.
+- **Mots clés** : étiquettes libres pour retrouver les médias (« international », « jeunes », « arbitres »,
+  « situation de jeu », « table de marque »…). Tapez-les et validez par Entrée ou une virgule, ou cliquez sur un mot
+  clé proposé (déjà utilisés ou liste de départ). Ils ne sont pas affichés sur le site.
+- **Rechercher** : le champ de recherche trouve les médias par nom de fichier, texte alternatif, album ou mot clé
+  (tous les mots tapés doivent être trouvés, sans tenir compte des majuscules ni des accents) ; les filtres type,
+  album et mot clé s'y ajoutent. Les mêmes outils sont dans la fenêtre « Médiathèque » de l'éditeur, de l'image de
+  une, des logos de partenaires et des liens.
+- **Fiche d'un média** (clic sur une vignette) : son adresse (`/media/…`) s'affiche au-dessus du bouton **Copier
+  l'adresse** ; un clic sur l'aperçu d'une image l'agrandit en plein écran (un clic ou Échap pour refermer).
 - **Sélection multiple** : cochez des vignettes (ou « Tout sélectionner » pour la page) ; la colonne de droite permet
-  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection. Seuls les champs que
+  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection, d'**ajouter des mots
+  clés** à tous les médias cochés ou d'en **retirer** un (cliquez sur sa pastille, qui indique combien de médias de
+  la sélection le portent ; recliquez pour annuler). Seuls les champs que
   vous modifiez sont enregistrés (« Valeurs multiples » signale un champ qui diffère d'un média à l'autre).
   **Supprimer la sélection** (profils 1–2) supprime, après confirmation, les médias cochés qui ne sont utilisés
   nulle part ; ceux qui sont utilisés sont gardés et restent cochés, avec un message qui les compte.
@@ -81,7 +105,7 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Albums** : les médias utilisés par les articles et les pages sont rangés automatiquement dans les albums
   « Articles » et « Pages ».
 
-## Menu, accueil, redirections (profils 1–2)
+## Menu, accueil, redirections (profil 1)
 
 - **Menu « Le kayak-polo »** : jusqu'à **trois niveaux** (entrée, sous-entrée, sous-sous-entrée), chaque entrée
   menant à une page, un article ou une adresse ; ordre avec les flèches haut / bas.

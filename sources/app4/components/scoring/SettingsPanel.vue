@@ -19,6 +19,8 @@ const props = defineProps<{
   canManagePlayers?: boolean
   /** Officials suggestions (page-owned API call), see ScoringOfficialInput. */
   suggestOfficials: (role: OfficialRole, q: string) => Promise<OfficialSuggestionsResponse>
+  /** Shots and saves entry switched on for this device (§0.19 T9). */
+  shotStats?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -30,6 +32,7 @@ const emit = defineEmits<{
   'load-next': []
   /** Officials edited but not saved yet — the page warns before leaving the view. */
   'officials-dirty': [dirty: boolean]
+  'update:shotStats': [enabled: boolean]
 }>()
 
 const { t } = useI18n()
@@ -160,6 +163,19 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
           </dd>
         </dl>
         <p class="text-sm text-header-600 dark:text-header-300">{{ t('scoring.settings.read_only_hint') }}</p>
+      </section>
+
+      <!-- Entry options of this device (§0.19 T9) -->
+      <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-3">
+        <h2 class="text-xl">{{ t('scoring.settings.entry') }}</h2>
+        <div data-setting="shot-stats">
+          <USwitch
+            :model-value="shotStats ?? false"
+            :label="t('scoring.settings.shot_stats')"
+            :description="t('scoring.settings.shot_stats_hint')"
+            @update:model-value="emit('update:shotStats', $event)"
+          />
+        </div>
       </section>
 
       <!-- Officials (spec §7.2) — edited here, saved in one call -->

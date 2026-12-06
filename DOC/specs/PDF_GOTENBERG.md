@@ -334,6 +334,30 @@ quel que soit `season`. `instances` exige `competition` et `gameday` (la journé
 à la saison demandées, sinon 404) ; une journée hors du filtre de journées du mandat → 403. Le numéro de licence des
 officiels n'est jamais imprimé.
 
+**Feuille d'instances (`instances`, 2026-12-06)** — la composition du jury d'appel suit le règlement RG 12.2 (2026) :
+trois membres au niveau régional, interrégional et national (président de la commission d'activité ou son
+représentant, président du jury ; responsable de l'organisation ; représentant des chefs d'équipe, entraîneurs ou
+compétiteurs), quatre aux Championnats de France (membre du Bureau exécutif, président du comité régional d'accueil,
+membre du Conseil fédéral, président de la CNA, ou leurs représentants). La composition imprimée est donc proposée
+puis **modifiable** avant l'édition. Critères d'acceptation :
+
+- **INST-01** : le comité de compétition imprime « Juge arbitre » (EN « Referee manager ») à la place de « Chef des
+  arbitres ».
+- **INST-02** : sans paramètre de jury, le jury d'appel imprimé est la composition proposée : président du jury
+  (représentant CNA), R1, représentant des compétiteurs, puis un 4ᵉ membre. Chaque nom est celui du titulaire effectif
+  (D9) de la Désignation `DELEGUE_CNA`, `R1`, `REP_EQUIPES` de la journée, à défaut la colonne legacy (`Delegue`,
+  `Responsable_R1`, `Rep_athletes`) ; le 4ᵉ est le premier `JURY_APPEL` effectif (sa qualité comme fonction s'il en a
+  une), sinon une ligne « Membre du jury d'appel » sans nom.
+- **INST-03** : `GET /admin/pdf/instances/appeal-jury?season&competition&gameday[&lang]` rend cette composition
+  (`{jury: [{role, name} × 4]}`), avec les mêmes droits et le même périmètre que le document (403, 404, 400).
+- **INST-04** : les paramètres `jury1_role`, `jury1_name` … `jury4_role`, `jury4_name` (texte libre, 80 caractères au
+  plus, sans caractère de contrôle ; autre valeur → 400) remplacent la composition proposée : dès que l'un d'eux est
+  présent, seules les lignes transmises sont imprimées, dans l'ordre ; une ligne sans fonction ni nom n'est pas
+  imprimée, une fonction sans nom laisse le nom à remplir sur place.
+- **INST-05** : app4, fenêtre « Officiels » d'une journée : « Imprimer feuille d'instances » ouvre un formulaire des
+  4 membres du jury (fonction et nom modifiables, pré-remplis par INST-03) ; « Imprimer » ouvre le PDF avec ces
+  valeurs (INST-04). Rien n'est enregistré : les Désignations ne changent pas.
+
 ### 7.3 Matchs
 
 | `doc` | Remplace | Public | Appelé aujourd'hui depuis (admin) | Rôle admin proposé |
@@ -382,6 +406,9 @@ d'app2 (`/game/{id}`), plus lisible ; le PDF formel reste un document d'officiel
   soutenu pour RD) ; statuts par leur libellé, comme sur la feuille de présence (« (Capitaine) » après le nom,
   « Staff » à la place du numéro, au lieu de « Entraîneur ») ; une ligne d'événement remplie a la même hauteur qu'une
   vide, pour qu'une feuille complète tienne sur une page.
+  Depuis le 2026-12-05 : colonne carton noir à en-tête noir (lettre blanche) et cases grises, utilisables à la main ;
+  en anglais les cartons sont titrés Gc, Yc, Rc, Bc ; plus de trait entre « Période » et « + Temps » ; les compositions
+  sont titrées « Équipe A : … » / « Équipe B : … ».
 - `schema` (admin, `ROLE_VIEWER` + périmètre, comme la page Schéma d'app4, 2026-10-31) : remplace l'impression du
   navigateur de la page `gamedays/schema`. Une coupe en colonnes par étape (classement publié des poules, sinon leurs
   équipes ; tableaux d'élimination, vainqueur en premier), un championnat par journée. Options de la page : `count=0`

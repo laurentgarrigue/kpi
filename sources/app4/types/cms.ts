@@ -15,6 +15,11 @@ export interface CmsCategory {
   label_en: string
 }
 
+/** Category as managed by profile 1 (ADM-CMS-33): `articles` is the number of articles using it. */
+export interface CmsManagedCategory extends CmsCategory {
+  articles: number
+}
+
 export interface CmsMedia {
   id: number
   url: string
@@ -28,12 +33,24 @@ export interface CmsMedia {
   alt_en: string
   credit: string
   album_id: number | null
+  /** Lowercase, in alphabetical order (ADM-CMS-27). */
+  keywords: string[]
   created_at: string
   updated_at: string
 }
 
-/** PUT /admin/cms/media/bulk: only the fields present change, on every media of `ids` (ADM-CMS-24). */
-export type CmsMediaBulkUpdate = { ids: number[] } & Partial<Pick<CmsMedia, 'alt_fr' | 'alt_en' | 'credit' | 'album_id'>>
+/**
+ * PUT /admin/cms/media/bulk: only the fields present change, on every media of `ids` (ADM-CMS-24); keywords are
+ * added to or removed from each media, the others are kept (ADM-CMS-27).
+ */
+export type CmsMediaBulkUpdate = { ids: number[], keywords_add?: string[], keywords_remove?: string[] }
+  & Partial<Pick<CmsMedia, 'alt_fr' | 'alt_en' | 'credit' | 'album_id'>>
+
+/** GET /admin/cms/media/keywords: used keywords and the starting list, most used first (ADM-CMS-27). */
+export interface CmsMediaKeyword { keyword: string, count: number }
+
+/** Search and filters of the media library and of the media picker (ADM-CMS-28); '' = no filter. */
+export interface CmsMediaFilters { q: string, type: '' | 'image' | 'document', album: string, keyword: string }
 
 /** Bulk delete (ADM-CMS-25): media in use are kept. */
 export interface CmsMediaBulkDeleteResult { deleted: number, in_use: number[] }

@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Scoring\ScoringRules;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -153,6 +154,47 @@ class ScoringLiveService
     }
 
     /**
+     * Record the pitch sides of a match (PAGE_SCORING.md §0.18): the starting side of team A
+     * (null = not checked yet, D15) and the periods swapped by hand (D4). Full replacement —
+     * the current sides are computed, never stored (ScoringRules::sidesFor). Display setting:
+     * any source may write it (a console in supervision follows the hardware's periods, D12).
+     * Returns the new tick; the score block carries the sides to the other terminals.
+     *
+     * @param array<mixed> $overrides periods from the request body, checked here
+     */
+    public function setSides(int $matchId, ?string $start, array $overrides): int
+    {
+        if ($start !== null && !in_array($start, [ScoringRules::SIDES_A_LEFT, ScoringRules::SIDES_A_RIGHT], true)) {
+            throw new \InvalidArgumentException("Unknown sides: $start");
+        }
+        foreach ($overrides as $period) {
+            if (!is_string($period) || preg_match('/^(M1|M2|TB|P\d+)$/', $period) !== 1) {
+                throw new \InvalidArgumentException('Unknown period in sides overrides');
+            }
+        }
+        $stored = implode(',', array_values(array_unique($overrides)));
+
+        return $this->connection->transactional(function () use ($matchId, $start, $stored): int {
+            $this->ensureState($matchId);
+            $this->connection->executeStatement(
+                'UPDATE scoring_live_state SET sides_start = ?, sides_overrides = ? WHERE id_match = ?',
+                [$start, $stored, $matchId]
+            );
+
+            $tick = $this->bumpTick($matchId);
+            $this->depositScoreState($matchId, $tick);
+
+            return $tick;
+        });
+    }
+
+    /** @return list<string> periods swapped by hand, from the stored comma list */
+    public static function sidesOverrides(?string $stored): array
+    {
+        return $stored === null || $stored === '' ? [] : explode(',', $stored);
+    }
+
+    /**
      * Mirror a status set OUTSIDE the console (games list, PATCH /admin/games/{id}/statut) onto
      * the live state, so the console — which reads the live state first — never shows a stale
      * status. Only for a match already scored at the console: no live state is created here.
@@ -284,6 +326,108 @@ class ScoringLiveService
         });
     }
 
+    /** Shot-clock commands kept in the history, by console command (FEATURE_EXTENDED_STATS.md § 7). */
+    public const SHOTCLOCK_COMMANDS = ['start60' => 'START60', 'start40' => 'START40', 'stop' => 'STOP'];
+
+    /**
+     * Append a shot-clock command to the history the possession is rebuilt from: period, REMAINING time of
+     * the game clock (convention of the match facts) and, for a 60 s start, the half of the team given the
+     * ball (L / R, seen from the table). Append-only; no tick (nothing to redraw), no outbox.
+     */
+    public function logShotclockCommand(int $matchId, string $period, int $remainingMs, string $command, ?string $side): void
+    {
+        $stored = self::SHOTCLOCK_COMMANDS[$command] ?? throw new \InvalidArgumentException("Unknown shot-clock command: $command");
+        if (preg_match('/^(M1|M2|TB|P\d+)$/', $period) !== 1) {
+            throw new \InvalidArgumentException('Unknown period');
+        }
+
+        $this->connection->executeStatement(
+            'INSERT INTO scoring_live_shotclock_log (id_match, periode, remaining_ms, command, side) VALUES (?, ?, ?, ?, ?)',
+            [$matchId, $period, max(0, $remainingMs), $stored, $stored === 'START60' && in_array($side, ['L', 'R'], true) ? $side : null]
+        );
+    }
+
+    /** Kinds of the unofficial shot statistics (PAGE_SCORING.md §0.19 T1). */
+    public const STAT_KINDS = ['SHOT', 'SAVE'];
+
+    /**
+     * Add / update / remove a shot statistic (§0.19): SHOT (shot neither scored nor saved by the
+     * goalkeeper) or SAVE (goalkeeper save). Kept in scoring_live_stat, apart from the match facts:
+     * never consolidated to kp_match_detail, never in v_match_detail (T8). $stat keys: uid, kind,
+     * period, temps (HH:MM:SS), team ('A' | 'B' | '' = unknown possession), player, number.
+     * Returns the new tick; the other consoles of the match reread on the /stat block.
+     *
+     * @param array<string,mixed> $stat
+     */
+    public function writeStat(int $matchId, string $action, array $stat): int
+    {
+        if (!in_array($action, ['add', 'update', 'remove'], true)) {
+            throw new \InvalidArgumentException("Unknown stat action: $action");
+        }
+        if (empty($stat['uid'])) {
+            throw new \InvalidArgumentException('uid required');
+        }
+        if ($action !== 'remove') {
+            if (!in_array($stat['kind'] ?? '', self::STAT_KINDS, true)) {
+                throw new \InvalidArgumentException('Unknown stat kind');
+            }
+            if (!in_array($stat['team'] ?? '', ['A', 'B', ''], true)) {
+                throw new \InvalidArgumentException('Unknown team');
+            }
+        }
+
+        return $this->connection->transactional(function () use ($matchId, $action, $stat): int {
+            $this->ensureState($matchId);
+
+            $values = [
+                $stat['kind'] ?? null, $stat['period'] ?? null, $stat['temps'] ?? null,
+                $stat['team'] ?? '', $stat['player'] ?? null, $stat['number'] ?? null,
+            ];
+            match ($action) {
+                'add' => $this->connection->executeStatement(
+                    'INSERT INTO scoring_live_stat (uid, id_match, kind, periode, temps, team, id_player, numero)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$stat['uid'], $matchId, ...$values]
+                ),
+                'update' => $this->connection->executeStatement(
+                    'UPDATE scoring_live_stat SET kind = ?, periode = ?, temps = ?, team = ?, id_player = ?, numero = ?
+                     WHERE uid = ? AND id_match = ?',
+                    [...$values, $stat['uid'], $matchId]
+                ),
+                'remove' => $this->connection->executeStatement(
+                    'DELETE FROM scoring_live_stat WHERE uid = ? AND id_match = ?',
+                    [$stat['uid'], $matchId]
+                ),
+            };
+
+            $tick = $this->bumpTick($matchId);
+            $this->deposit($matchId, 'stat', [
+                'type' => 'stat',
+                'tick' => $tick,
+                'action' => $action,
+                'uid' => $stat['uid'],
+            ]);
+
+            return $tick;
+        });
+    }
+
+    /**
+     * Shot statistics of a match, newest first (§0.19 T6).
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function listStats(int $matchId): array
+    {
+        return $this->connection->fetchAllAssociative(
+            "SELECT uid, kind, periode period, TIME_FORMAT(temps, '%i:%s') tpsJeu, team,
+                    id_player player, numero number
+             FROM scoring_live_stat WHERE id_match = ?
+             ORDER BY created_at DESC",
+            [$matchId]
+        );
+    }
+
     /**
      * Upsert one clock of the match (4-value model, plan §3.1). $clock keys:
      * kind (GAME/SHOTCLOCK/PENALTY/BREAK), team (''|A|B), slot (0|1|2), initMs, elapsedMs,
@@ -401,6 +545,9 @@ class ScoringLiveService
             'scoreA' => (int) $state['score_a'],
             'scoreB' => (int) $state['score_b'],
             'heureFin' => $state['heure_fin'],
+            // Pitch sides (§0.18): starting side (null = not checked) + periods swapped by hand
+            'sidesStart' => $state['sides_start'] ?? null,
+            'sidesOverrides' => self::sidesOverrides($state['sides_overrides'] ?? ''),
             'activeSource' => $state['active_source'],
             'promotedAt' => $state['promoted_at'],
             'clocks' => array_map(static function (array $c): array {
@@ -508,6 +655,8 @@ class ScoringLiveService
             'periode' => $state['periode'],
             'scoreA' => (int) $state['score_a'],
             'scoreB' => (int) $state['score_b'],
+            'sidesStart' => $state['sides_start'] ?? null,
+            'sidesOverrides' => self::sidesOverrides($state['sides_overrides'] ?? ''),
         ]);
     }
 

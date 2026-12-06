@@ -8,7 +8,7 @@ import { bodyButton, track } from './modal-helpers'
 import { t } from './helpers'
 
 const { media } = vi.hoisted(() => ({ media: vi.fn() }))
-mockNuxtImport('useCmsApi', () => () => ({ media, uploadMedia: vi.fn() }))
+mockNuxtImport('useCmsApi', () => () => ({ media, uploadMedia: vi.fn(), albums: vi.fn().mockResolvedValue([]), mediaKeywords: vi.fn().mockResolvedValue([]) }))
 beforeEach(() => {
   media.mockReset()
   media.mockResolvedValue({ items: [], pages: 1 })
@@ -275,10 +275,68 @@ describe('CmsRichEditor', () => {
       const { wrapper, ed } = await tiptap('<p>Texte</p>')
       ed.commands.setTextSelection(6)
       await click(wrapper, t('cms.editor.image'))
-      await vi.waitFor(() => expect(bodyButton('reglement.pdf')).toBeDefined())
-      bodyButton('reglement.pdf')!.click()
+      const tile = () => document.body.querySelector<HTMLButtonElement>('button[title="reglement.pdf"]')
+      await vi.waitFor(() => expect(tile()).not.toBeNull())
+      tile()!.click()
       await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('target')).toBe('_blank'))
       expect(html(ed).querySelector('a')?.textContent).toBe('reglement.pdf')
+    })
+
+    // ADM-CMS-31
+    const DOC_HTML = '<p>Lire <a href="/media/content/2026/11/ancien.pdf" target="_blank">ancien.pdf</a> ici</p>'
+    const pickable = { id: 4, name: 'nouveau.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', url: '/media/content/2026/12/nouveau.xlsx?v=2', thumbnail: '', alt_fr: '', alt_en: '', credit: '', keywords: [] }
+    const pick = async () => {
+      const tile = () => document.body.querySelector<HTMLButtonElement>('button[title="nouveau.xlsx"]')
+      await vi.waitFor(() => expect(tile()).not.toBeNull())
+      tile()!.click()
+    }
+
+    it('recalls the document of a link to the media library, and changes it from the documents of the library', async () => {
+      media.mockResolvedValue({ items: [pickable], pages: 1 })
+      const { wrapper, ed } = await tiptap(DOC_HTML)
+      ed.commands.setTextSelection(8)
+      await openLink(wrapper, '/media/content/2026/11/ancien.pdf')
+      const tools = wrapper.find(LINK_TOOLS())
+      expect(tools.find('[data-testid="link-document"]').text()).toContain('ancien.pdf')
+      expect(tools.find('[data-testid="document-badge"]').text()).toBe('pdf')
+      await click(wrapper, t('cms.editor.link_change_document'))
+      await vi.waitFor(() => expect(media).toHaveBeenCalledWith({ page: 1, type: 'document' }))
+      await pick()
+      await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('href')).toBe('/media/content/2026/12/nouveau.xlsx'))
+      expect(html(ed).querySelector('a')?.textContent).toBe('nouveau.xlsx')
+      expect(html(ed).querySelector('a')?.getAttribute('target')).toBe('_blank')
+    })
+
+    it('keeps a text written by hand when the link is pointed at another media', async () => {
+      media.mockResolvedValue({ items: [pickable], pages: 1 })
+      const { wrapper, ed } = await tiptap('<p>Voir <a href="/competitions">le classement</a></p>')
+      ed.commands.setTextSelection(9)
+      await openLink(wrapper, '/competitions')
+      expect(wrapper.find(LINK_TOOLS()).find('[data-testid="link-document"]').exists()).toBe(false)
+      await click(wrapper, t('cms.editor.link_browse'))
+      await vi.waitFor(() => expect(media).toHaveBeenCalledWith({ page: 1 }))
+      await pick()
+      await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('href')).toBe('/media/content/2026/12/nouveau.xlsx'))
+      expect(html(ed).querySelector('a')?.textContent).toBe('le classement')
+    })
+
+    it('picks the target of a new link from the dialog of the toolbar', async () => {
+      media.mockResolvedValue({ items: [pickable], pages: 1 })
+      const { wrapper, ed } = await tiptap('<p>Voir le tableau</p>')
+      ed.commands.setTextSelection({ from: 6, to: 16 })
+      await click(wrapper, t('cms.editor.link'))
+      await vi.waitFor(() => expect(bodyButton(t('cms.editor.link_browse'))).toBeDefined())
+      bodyButton(t('cms.editor.link_browse'))!.click()
+      await pick()
+      await vi.waitFor(() => expect(html(ed).querySelector('a')?.getAttribute('href')).toBe('/media/content/2026/12/nouveau.xlsx'))
+      expect(html(ed).querySelector('a')?.textContent).toBe('le tableau')
+      expect(document.body.querySelector('[data-testid="link-href"]')).toBeNull()
+    })
+
+    // ADM-CMS-32
+    it('marks the editor so that links to documents show the icon of their type', async () => {
+      const wrapper = await editor(DOC_HTML)
+      expect(wrapper.find('[data-testid="rich-editor"]').classes()).toContain('kpi-doc-links')
     })
   })
 })

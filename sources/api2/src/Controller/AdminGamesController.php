@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Designation\GamedayRefereeOfficials;
 use App\Entity\User;
 use App\MatchMedals\MatchMedalService;
 use App\Service\EventCacheService;
@@ -29,12 +30,16 @@ class AdminGamesController extends AbstractController
 {
     use AdminLoggableTrait;
 
+    /** Équipe affichée entre parenthèses pour un officiel désigné proposé dans le pool (ARB-POOL-01). */
+    private const DESIGNATED_POOL_LABEL = 'Pool';
+
     public function __construct(
         private readonly Connection $connection,
         private readonly EventCacheService $eventCache,
         private readonly ScoringLiveService $scoringLive,
         private readonly MatchMedalService $matchMedals,
         private readonly MatchStartersService $matchStarters,
+        private readonly GamedayRefereeOfficials $gamedayRefereeOfficials,
     ) {
     }
 
@@ -2211,10 +2216,14 @@ class AdminGamesController extends AbstractController
         }
 
         // 3. Pool Arbitres
-        // Capitaine = 'X' ⇒ membre inactif du groupe pool : exclu des suggestions.
+        // D'abord les officiels d'arbitrage désignés sur la journée (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 04).
+        $results[] = ['type' => 'separator', 'label' => $sepPool];
+        $designated = $this->designatedRefereeOfficials($journeeId, $likeQ);
+        array_push($results, ...$designated);
+
+        // Puis le groupe POOL. Capitaine = 'X' ⇒ membre inactif du groupe pool : exclu des suggestions.
         // Un arbitre actif dans plusieurs groupes du pool est volontairement proposé
         // une fois par groupe : l'indication du groupe (Libelle) aide au choix.
-        $results[] = ['type' => 'separator', 'label' => $sepPool];
         $sql = "SELECT a.Matric, a.Nom, a.Prenom, b.Libelle, c.arbitre, c.niveau
                 FROM kp_competition_equipe b
                 INNER JOIN kp_competition_equipe_joueur a ON a.Id_equipe = b.Id
@@ -2225,7 +2234,11 @@ class AdminGamesController extends AbstractController
                      OR UPPER(CONCAT_WS(' ', a.Prenom, a.Nom)) LIKE UPPER(?) OR UPPER(b.Libelle) LIKE UPPER(?))
                 ORDER BY a.Nom, a.Prenom";
         $rows = $this->connection->prepare($sql)->executeQuery([$likeQ, $likeQ, $likeQ, $likeQ])->fetchAllAssociative();
+        $designatedMatrics = array_column($designated, 'matric');
         foreach ($rows as $row) {
+            if (in_array((string) $row['Matric'], $designatedMatrics, true)) {
+                continue;
+            }
             $libelle = substr($row['Libelle'], 0, 3);
             $libelle = str_replace('Poo', 'Pool', $libelle);
             $arb = strtoupper($row['arbitre'] ?? '');
@@ -2279,6 +2292,62 @@ class AdminGamesController extends AbstractController
         }
 
         return $this->json($results);
+    }
+
+    /**
+     * Officiels d'arbitrage désignés sur la journée (juge arbitre, resp. contrôle matériel, arbitres non-joueurs)
+     * dont la licence ou le nom correspond à la recherche, au format des suggestions d'arbitre avec « Pool » à la
+     * place du club (PAGE_MATCHS.md § 7.2, ARB-POOL-01 à 03).
+     *
+     * @return list<array<string, string>>
+     */
+    private function designatedRefereeOfficials(int $journeeId, string $likeQ): array
+    {
+        $matrics = $this->gamedayRefereeOfficials->of($journeeId);
+        if ($matrics === []) {
+            return [];
+        }
+
+        $sql = sprintf(
+            "SELECT lc.Matric, lc.Nom, lc.Prenom, b.arbitre, b.niveau
+             FROM kp_licence lc
+             LEFT JOIN kp_arbitre b ON lc.Matric = b.Matric
+             WHERE lc.Matric IN (%s)
+             AND (lc.Matric LIKE ? OR UPPER(CONCAT_WS(' ', lc.Nom, lc.Prenom)) LIKE UPPER(?)
+                  OR UPPER(CONCAT_WS(' ', lc.Prenom, lc.Nom)) LIKE UPPER(?))",
+            implode(',', array_fill(0, count($matrics), '?')),
+        );
+        $rows = [];
+        foreach ($this->connection->executeQuery($sql, [...$matrics, $likeQ, $likeQ, $likeQ])->fetchAllAssociative() as $row) {
+            $rows[(int) $row['Matric']] = $row;
+        }
+
+        $results = [];
+        foreach ($matrics as $matric) {
+            $row = $rows[$matric] ?? null;
+            if ($row === null) {
+                continue;
+            }
+            $arb = strtoupper($row['arbitre'] ?? '');
+            if (!empty($row['niveau'])) {
+                $arb .= '-' . $row['niveau'];
+            }
+            $nom = mb_strtoupper($row['Nom'] ?? '');
+            $prenom = mb_convert_case(mb_strtolower($row['Prenom'] ?? ''), MB_CASE_TITLE, 'UTF-8');
+            $value = "$nom $prenom (" . self::DESIGNATED_POOL_LABEL . ')' . ($arb !== '' ? " $arb" : '');
+            $results[] = [
+                'type' => 'pool',
+                'matric' => (string) $matric,
+                'nom' => $nom,
+                'prenom' => $prenom,
+                'libelle' => self::DESIGNATED_POOL_LABEL,
+                'arbitre' => $arb,
+                'label' => $value,
+                'value' => $value,
+            ];
+        }
+
+        return $results;
     }
 
     /**

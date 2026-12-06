@@ -64,8 +64,10 @@
     "cms_menu": "Menu du site",
     "cms_home": "Accueil du site",
     "cms_redirects": "Redirections",
-    "public_site": "Site public kayak-polo.info",
+    "cms_categories": "Catégories",
     "live_app": "Application résultats en direct",
+    "public_site": "Site public kayak-polo.info",
+    "public_site_beta": "Nouveau site public (bêta)",
     "scrutineering": "Scrutineering",
     "medals": "Médailles",
     "designations": "Désignations",
@@ -1604,6 +1606,13 @@
     "officials_comite": "Comité de compétition",
     "officials_jury": "Jury d'appel",
     "officials_print": "Imprimer feuille d'instances",
+    "instances_print": {
+      "title": "Feuille d'instances : jury d'appel",
+      "help": "Le jury d'appel est proposé d'après les Désignations de la journée (3 membres, 4 aux Championnats de France, RG 12.2). Modifiez fonctions et noms avant l'impression : rien n'est enregistré. Une ligne vide n'est pas imprimée.",
+      "role": "Fonction",
+      "name": "Nom",
+      "print": "Imprimer"
+    },
     "no_results": "Aucune journée trouvée",
     "select_context": "Sélectionnez un événement, un groupe ou une compétition",
     "total": "Total : {count} journée(s)",
@@ -1621,7 +1630,7 @@
       "11": "Novembre",
       "12": "Décembre"
     },
-    "officials_by_designations": "Les officiels (RC, R1, représentant CNA ou officiel principal, juge arbitre ou chef arbitre, resp. contrôle matériel, resp. tables de marque, représentant des équipes, arbitres non-joueurs) se désignent avec le bouton « Officiels » de la journée ou dans Référentiels › Désignations."
+    "officials_by_designations": "Les officiels (RC, R1, représentant CNA ou officiel principal, juge arbitre ou chef arbitre, resp. contrôle matériel, resp. tables de marque, représentant des compétiteurs, arbitres non-joueurs) se désignent avec le bouton « Officiels » de la journée ou dans Référentiels › Désignations."
   },
   "games": {
     "init_starters": {
@@ -2852,7 +2861,9 @@
       "stop": "Arrêt",
       "short": "Tir",
       "adjust": "Corriger le chrono de tir",
-      "adjust_locked": "Arrêtez le chrono de jeu pour corriger le chrono de tir"
+      "adjust_locked": "Arrêtez le chrono de jeu pour corriger le chrono de tir",
+      "start60_left": "60 s — ballon à l'équipe de gauche ({team})",
+      "start60_right": "60 s — ballon à l'équipe de droite ({team})"
     },
     "break": {
       "title": "Pause",
@@ -2865,7 +2876,8 @@
       "press_key": "Pressez…",
       "reset": "Valeurs par défaut",
       "gameClockToggle": "Chrono : départ / arrêt",
-      "shotclockStart60": "Chrono de tir : départ/reset 60 s",
+      "shotclockStart60Left": "Chrono de tir : 60 s, ballon à l'équipe de gauche",
+      "shotclockStart60Right": "Chrono de tir : 60 s, ballon à l'équipe de droite",
       "shotclockStart40": "Chrono de tir : départ/reset 40 s",
       "shotclockStop": "Chrono de tir : arrêt (--)",
       "penaltiesClearExpired": "Pénalités échues (00:00) : retirer",
@@ -2873,7 +2885,9 @@
       "factGreen": "Fait de jeu : carton vert",
       "factYellow": "Fait de jeu : carton jaune",
       "factRed": "Fait de jeu : carton rouge",
-      "factBlack": "Fait de jeu : carton noir"
+      "factBlack": "Fait de jeu : carton noir",
+      "statShot": "Statistique : tir (non marqué, non arrêté)",
+      "statSave": "Statistique : arrêt du gardien"
     },
     "sound_test": "Tester le son",
     "penalty": {
@@ -2900,6 +2914,9 @@
       "remote_change": "Modification reçue d’un autre terminal"
     },
     "settings": {
+      "entry": "Saisie",
+      "shot_stats": "Tirs et arrêts",
+      "shot_stats_hint": "Réglage de cet appareil.",
       "type": "Type de match",
       "type_ranking": "Classement",
       "type_elimination": "Élimination",
@@ -2983,6 +3000,10 @@
     "history_recent": "Les {n} derniers seulement",
     "history_newest_first": "Plus récents en haut — cliquer pour inverser",
     "history_oldest_first": "Plus anciens en haut — cliquer pour inverser",
+    "history_layout_sheet": "Feuille A{'|'}B",
+    "history_layout_sheet_title": "Comme la feuille de marque : A à gauche, B à droite",
+    "history_layout_pitch": "Terrain {left}{'|'}{right}",
+    "history_layout_pitch_title": "Comme la console et le tableau de score : chaque équipe de son côté du terrain",
     "close": {
       "action": "Clore le match…",
       "title": "Clore le match",
@@ -3051,6 +3072,52 @@
       "scoreboard_shotclock": "Afficher le chronomètre de tir",
       "shotclock_clock": "Afficher le chrono principal",
       "open": "Ouvrir"
+    },
+    "sides": {
+      "button": "Côtés",
+      "button_title": "Inverser les côtés gauche / droite (chrono arrêté)",
+      "button_locked": "Arrêtez le chrono pour inverser les côtés",
+      "unchecked": "à vérifier",
+      "left": "Gauche",
+      "right": "Droite",
+      "seen_from": "Vu de la table de marque et de l'arbitre principal",
+      "check_title": "Vérifiez les côtés",
+      "check_message": "Avant de lancer le chrono, vérifiez quelle équipe est à gauche et laquelle est à droite, vues de la table.",
+      "check_swap": "Inverser",
+      "check_confirm": "Les côtés sont bons",
+      "swap_title": "Inverser les côtés ?",
+      "swap_message": "Les côtés de la période {period} seront inversés sur la console et le tableau de score. Après inversion :",
+      "swap_confirm": "Inverser les côtés",
+      "cancel": "Annuler",
+      "changed": "Changement de côté — {period}",
+      "conflict": "Ballon attribué à {team} avant le but de {scorer} : côtés inversés ?",
+      "conflict_swap": "Inverser les côtés",
+      "conflict_ignore": "Ignorer",
+      "start_blocked": "Vérifiez les côtés avant de lancer le chrono de la première période"
+    },
+    "shots": {
+      "title": "Tirs et arrêts",
+      "shot": "Tir",
+      "save": "Arrêt",
+      "shots_total": "Tirs : {n}",
+      "saves_total": "Arrêts : {n}",
+      "unknown_team": "équipe ?",
+      "set_team": "Attribuer à l'équipe {team}",
+      "switch_team": "Passer à l'équipe {team}",
+      "unknown_count": "sans équipe : {n}",
+      "number_prompt": "n° ?",
+      "number_hint": "chiffres puis Entrée · Échap pour ignorer",
+      "number_unknown": "n° {n} inconnu",
+      "edit_number": "Modifier le n° du joueur (vide = aucun)",
+      "remove": "Supprimer",
+      "empty": "Aucun tir saisi",
+      "shot_button_title": "Tir non marqué et non arrêté par le gardien (à côté, cadre, contré)",
+      "save_button_title": "Tir arrêté par le gardien",
+      "unofficial": "Statistiques non officielles (hors feuille de match)",
+      "show_all": "Tout voir ({n})",
+      "show_recent": "Derniers seulement",
+      "hide": "Masquer",
+      "show": "Afficher"
     }
   },
   "competition": {
@@ -3178,6 +3245,24 @@
     "all_categories": "Toutes les catégories",
     "all_statuses": "Tous les statuts",
     "categories": "Catégories",
+    "category_admin": {
+      "title": "Catégories des actualités",
+      "help": "Les articles se rangent dans une ou plusieurs catégories, proposées comme filtre sur la page Actualités du site.",
+      "label_fr": "Libellé (FR)",
+      "label_en": "Libellé (EN)",
+      "slug": "Adresse",
+      "slug_help": "Facultative : tirée du libellé FR. Elle figure dans les liens du site (/news?category=…) et ne change plus ensuite.",
+      "articles": "Articles",
+      "order": "Ordre",
+      "move_up": "Monter {label}",
+      "move_down": "Descendre {label}",
+      "add": "Ajouter",
+      "added": "Catégorie ajoutée",
+      "saved": "Catégorie enregistrée",
+      "deleted": "Catégorie supprimée",
+      "in_use": "Catégorie utilisée par des articles : retirez-la des articles avant de la supprimer.",
+      "delete_confirm": "Supprimer la catégorie « {label} » ?"
+    },
     "imported": "Repris de WordPress",
     "draft_found": "Un brouillon local du {date} a été trouvé.",
     "draft_restore": "Restaurer",
@@ -3274,7 +3359,9 @@
       "image_replace": "Remplacer l'image",
       "image_width": "Largeur",
       "width_original": "Taille d'origine",
-      "width_px": "{px} px"
+      "width_px": "{px} px",
+      "link_browse": "Choisir dans la médiathèque",
+      "link_change_document": "Changer le document"
     },
     "articles": {
       "title": "Articles",
@@ -3325,7 +3412,7 @@
       "credit": "Crédit",
       "upload": "Envoyer",
       "drop": "Déposez des fichiers ici ou cliquez pour choisir",
-      "limits": "JPEG, PNG, WebP ou PDF, 20 Mo au plus. Les métadonnées des photos (position GPS…) sont supprimées.",
+      "limits": "Images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV ; 20 Mo au plus. Les métadonnées des photos (position GPS…) sont supprimées.",
       "empty": "Aucun média.",
       "type": "Type",
       "all_types": "Tous les types",
@@ -3337,6 +3424,7 @@
       "new_album": "Nouvel album",
       "copy_url": "Copier l'adresse",
       "url_copied": "Adresse copiée",
+      "zoom": "Agrandir l'image",
       "replace": "Remplacer le fichier",
       "replace_help": "Le nouveau fichier garde la même adresse (même type requis).",
       "replaced": "Fichier remplacé",
@@ -3356,7 +3444,21 @@
       "delete_confirm": "Supprimer {n} média ? | Supprimer {n} médias ?",
       "delete_confirm_help": "Les médias utilisés dans un contenu sont gardés.",
       "bulk_deleted": "{n} média supprimé | {n} médias supprimés",
-      "bulk_in_use": "{n} média gardé car utilisé : retirez-le des contenus avant de le supprimer. | {n} médias gardés car utilisés : retirez-les des contenus avant de les supprimer."
+      "bulk_in_use": "{n} média gardé car utilisé : retirez-le des contenus avant de le supprimer. | {n} médias gardés car utilisés : retirez-les des contenus avant de les supprimer.",
+      "keywords": "Mots clés",
+      "keyword": "Mot clé",
+      "keywords_help": "Pour retrouver les médias (non publiés). Entrée ou virgule pour valider.",
+      "keyword_placeholder": "Ajouter un mot clé…",
+      "keyword_add": "Ajouter le mot clé {keyword}",
+      "keyword_remove": "Retirer le mot clé {keyword}",
+      "keyword_remove_all": "Retirer le mot clé {keyword} de la sélection",
+      "keyword_keep": "Garder le mot clé {keyword}",
+      "keywords_add": "Mots clés à ajouter à la sélection",
+      "all_keywords": "Tous les mots clés",
+      "search": "Rechercher",
+      "search_placeholder": "Nom, texte alternatif, album, mot clé…",
+      "no_result": "Aucun média ne correspond.",
+      "upload_files": "Envoyer des fichiers"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",
@@ -3539,7 +3641,7 @@
       "categories_invalid": "Catégorie inconnue",
       "options_required": "Ajoutez au moins un choix.",
       "options_invalid": "Choix vide ou en double",
-      "file_type": "Type de fichier refusé (JPEG, PNG, WebP ou PDF).",
+      "file_type": "Type de fichier refusé (images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV).",
       "file_too_large": "Fichier trop lourd (20 Mo au plus).",
       "file_type_mismatch": "Le remplaçant doit être du même type.",
       "file_required": "Choisissez un fichier.",

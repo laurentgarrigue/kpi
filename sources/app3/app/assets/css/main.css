@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "../../../../kpi-layer/app/assets/css/kpi-theme.css";
+@import "../../../../kpi-layer/app/assets/css/document-links.css";
 
 /*
  * Column headers stay visible while the page scrolls (SITE_LAYOUT.md § 2, LAY-12), like the `.sticky-thead`
@@ -75,9 +76,6 @@
   .kpi-prose a {
     color: var(--color-kpi-blue-600);
     text-decoration: underline;
-  }
-  .kpi-prose a[href*=".pdf"]::after {
-    content: " (PDF)";
   }
   .kpi-prose ul {
     list-style: disc;

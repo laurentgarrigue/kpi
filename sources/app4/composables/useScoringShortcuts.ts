@@ -2,26 +2,28 @@
  * Configurable keyboard shortcuts of the scoring console (spec §6.5, decisions §0.8/§0.9).
  *
  * The bindings are a per-device/user preference, persisted in localStorage. Defaults
- * (utils/scoringShortcuts): Espace = game clock start/stop · `+` = shotclock start/reset
- * 60 s · `-` = start/reset 40 s · `*` = shotclock stop (back to "--") · one letter per fact,
+ * (utils/scoringShortcuts): Espace = game clock start/stop · `/` and `*` = shotclock 60 s for
+ * the left / right team · `-` = start/reset 40 s · `+` = shotclock stop (back to "--") · one letter per fact,
  * after the interface language (FR B V J R N, EN O G Y R B). The defaults of either language
  * can be restored whatever the interface language.
  *
- * Shortcuts are neutralized while the focus is in an editable field, and can be globally
- * disabled through the `enabled` ref (post-match mode, capture modal open…).
+ * Shortcuts are neutralized while the focus is in an editable field (except the clocks in a field
+ * marked `data-clock-keys`, SHOT-20), and can be globally
+ * disabled through the `enabled` ref (post-match mode, capture modal open…); `clockEnabled` keeps the clock keys
+ * alone live while `enabled` is off (card reason list, SCO-NUM-02).
  */
 
-import { isEditableTarget } from '~/utils/scoringKeyboard'
+import { shortcutAllowed, shortcutReaches } from '~/utils/scoringKeyboard'
 import { SHORTCUT_ACTIONS, mergeStoredBindings, shortcutDefaults, type ShortcutAction } from '~/utils/scoringShortcuts'
 
-// v2 (2026-11-08): the shot clock left `Entrée` / `.` / `0`; bindings saved before kept
-// `Entrée` on the 60 s start, so they are dropped rather than merged.
-const STORAGE_KEY = 'kpi.scoring.shortcuts.v2'
+// v2 (2026-11-08): the shot clock left `Entrée` / `.` / `0`. v3 (2026-11-28, §0.18): one 60 s per
+// side, `+` and `*` change meaning — bindings saved before are dropped rather than merged.
+const STORAGE_KEY = 'kpi.scoring.shortcuts.v3'
 
 
 export function useScoringShortcuts(
   handlers: Partial<Record<ShortcutAction, () => void>>,
-  options: { enabled?: Ref<boolean>, locale?: Ref<string> } = {}
+  options: { enabled?: Ref<boolean>, clockEnabled?: Ref<boolean>, locale?: Ref<string> } = {}
 ) {
   const locale = () => options.locale?.value ?? 'fr'
   const bindings = ref<Record<ShortcutAction, string>>(shortcutDefaults(locale()))
@@ -55,8 +57,9 @@ export function useScoringShortcuts(
   }
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (options.enabled && !options.enabled.value) return
-    if (event.repeat || isEditableTarget(event.target)) return
+    const state = { enabled: options.enabled?.value ?? true, clockEnabled: options.clockEnabled?.value ?? false }
+    if (!state.enabled && !state.clockEnabled) return
+    if (event.repeat) return
     // Browser/OS combinations (Ctrl+N, Cmd+…) keep their meaning.
     if (event.ctrlKey || event.metaKey || event.altKey) return
     // A letter works whatever the case (Caps Lock, Shift).
@@ -65,7 +68,7 @@ export function useScoringShortcuts(
       const bound = bindings.value[a]
       return bound !== '' && (bound.length === 1 ? bound.toLowerCase() : bound) === pressed
     })
-    if (!action) return
+    if (!action || !shortcutAllowed(action, state) || !shortcutReaches(event.target, action, event.key)) return
     const handler = handlers[action]
     if (!handler) return
     event.preventDefault()

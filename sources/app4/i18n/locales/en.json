@@ -64,8 +64,10 @@
     "cms_menu": "Site menu",
     "cms_home": "Site home page",
     "cms_redirects": "Redirections",
-    "public_site": "Public website kayak-polo.info",
+    "cms_categories": "Categories",
     "live_app": "Live results app",
+    "public_site": "Public website kayak-polo.info",
+    "public_site_beta": "New public site (beta)",
     "scrutineering": "Scrutineering",
     "medals": "Medals",
     "designations": "Designations",
@@ -1592,6 +1594,13 @@
     "officials_comite": "Competition committee",
     "officials_jury": "Appeal jury",
     "officials_print": "Print instances sheet",
+    "instances_print": {
+      "title": "Instances sheet: appeal jury",
+      "help": "The appeal jury is proposed from the gameday's designations (3 members, 4 at the French championships, RG 12.2). Edit roles and names before printing: nothing is saved. An empty line is not printed.",
+      "role": "Role",
+      "name": "Name",
+      "print": "Print"
+    },
     "no_results": "No gamedays found",
     "select_context": "Select an event, a group or a competition",
     "total": "Total: {count} gameday(s)",
@@ -1609,7 +1618,7 @@
       "11": "November",
       "12": "December"
     },
-    "officials_by_designations": "Officials (Competition Organiser, Technical Organiser, Chief Official, Referee Manager, Chief Scrutineer, Chief Table Official, teams' representative, non-playing referees) are designated with the gameday « Officials » button or in Referentials › Designations."
+    "officials_by_designations": "Officials (Competition Organiser, Technical Organiser, Chief Official, Referee Manager, Chief Scrutineer, Chief Table Official, athletes' representative, non-playing referees) are designated with the gameday « Officials » button or in Referentials › Designations."
   },
   "games": {
     "init_starters": {
@@ -2840,7 +2849,9 @@
       "stop": "Stop",
       "short": "Shot",
       "adjust": "Correct the shot clock",
-      "adjust_locked": "Stop the game clock to correct the shot clock"
+      "adjust_locked": "Stop the game clock to correct the shot clock",
+      "start60_left": "60 s — ball to the left team ({team})",
+      "start60_right": "60 s — ball to the right team ({team})"
     },
     "break": {
       "title": "Break",
@@ -2853,7 +2864,8 @@
       "press_key": "Press…",
       "reset": "Reset defaults",
       "gameClockToggle": "Game clock: start / stop",
-      "shotclockStart60": "Shot clock: start/reset 60 s",
+      "shotclockStart60Left": "Shot clock: 60 s, ball to the left team",
+      "shotclockStart60Right": "Shot clock: 60 s, ball to the right team",
       "shotclockStart40": "Shot clock: start/reset 40 s",
       "shotclockStop": "Shot clock: stop (--)",
       "penaltiesClearExpired": "Expired penalties (00:00): remove",
@@ -2861,7 +2873,9 @@
       "factGreen": "Game fact: green card",
       "factYellow": "Game fact: yellow card",
       "factRed": "Game fact: red card",
-      "factBlack": "Game fact: black card"
+      "factBlack": "Game fact: black card",
+      "statShot": "Statistic: shot (not scored, not saved)",
+      "statSave": "Statistic: goalkeeper save"
     },
     "sound_test": "Test sound",
     "penalty": {
@@ -2888,6 +2902,9 @@
       "remote_change": "Change received from another terminal"
     },
     "settings": {
+      "entry": "Entry",
+      "shot_stats": "Shots and saves",
+      "shot_stats_hint": "Setting of this device.",
       "type": "Match type",
       "type_ranking": "Ranking",
       "type_elimination": "Elimination",
@@ -2971,6 +2988,10 @@
     "history_recent": "Only the last {n}",
     "history_newest_first": "Newest at the top — click to reverse",
     "history_oldest_first": "Oldest at the top — click to reverse",
+    "history_layout_sheet": "Sheet A{'|'}B",
+    "history_layout_sheet_title": "As on the score sheet: A left, B right",
+    "history_layout_pitch": "Pitch {left}{'|'}{right}",
+    "history_layout_pitch_title": "As on the console and the scoreboard: each team on its side of the pitch",
     "close": {
       "action": "Close the game…",
       "title": "Close the game",
@@ -3039,6 +3060,52 @@
       "scoreboard_shotclock": "Show the shot clock",
       "shotclock_clock": "Show the game clock",
       "open": "Open"
+    },
+    "sides": {
+      "button": "Sides",
+      "button_title": "Swap left / right sides (clock stopped)",
+      "button_locked": "Stop the game clock to swap the sides",
+      "unchecked": "to check",
+      "left": "Left",
+      "right": "Right",
+      "seen_from": "Seen from the scoring table and the head referee",
+      "check_title": "Check the sides",
+      "check_message": "Before starting the clock, check which team is on the left and which is on the right, seen from the table.",
+      "check_swap": "Swap",
+      "check_confirm": "Sides are right",
+      "swap_title": "Swap the sides?",
+      "swap_message": "The sides of period {period} will be swapped on the console and the scoreboard. After the swap:",
+      "swap_confirm": "Swap the sides",
+      "cancel": "Cancel",
+      "changed": "Change of ends — {period}",
+      "conflict": "Ball given to {team} before the goal of {scorer}: sides swapped?",
+      "conflict_swap": "Swap the sides",
+      "conflict_ignore": "Ignore",
+      "start_blocked": "Check the sides before starting the clock of the first period"
+    },
+    "shots": {
+      "title": "Shots and saves",
+      "shot": "Shot",
+      "save": "Save",
+      "shots_total": "Shots: {n}",
+      "saves_total": "Saves: {n}",
+      "unknown_team": "team?",
+      "set_team": "Give to team {team}",
+      "switch_team": "Switch to team {team}",
+      "unknown_count": "no team: {n}",
+      "number_prompt": "no.?",
+      "number_hint": "digits then Enter · Esc to skip",
+      "number_unknown": "no. {n} unknown",
+      "edit_number": "Change the player number (empty = none)",
+      "remove": "Remove",
+      "empty": "No shot entered",
+      "shot_button_title": "Shot neither scored nor saved by the goalkeeper (wide, frame, blocked)",
+      "save_button_title": "Shot saved by the goalkeeper",
+      "unofficial": "Unofficial statistics (not on the game sheet)",
+      "show_all": "See all ({n})",
+      "show_recent": "Latest only",
+      "hide": "Hide",
+      "show": "Show"
     }
   },
   "competition": {
@@ -3166,6 +3233,24 @@
     "all_categories": "All categories",
     "all_statuses": "All statuses",
     "categories": "Categories",
+    "category_admin": {
+      "title": "News categories",
+      "help": "Articles are filed in one or more categories, offered as a filter on the News page of the website.",
+      "label_fr": "Label (FR)",
+      "label_en": "Label (EN)",
+      "slug": "Address",
+      "slug_help": "Optional: taken from the FR label. It is part of the website links (/news?category=…) and never changes afterwards.",
+      "articles": "Articles",
+      "order": "Order",
+      "move_up": "Move {label} up",
+      "move_down": "Move {label} down",
+      "add": "Add",
+      "added": "Category added",
+      "saved": "Category saved",
+      "deleted": "Category deleted",
+      "in_use": "Category used by articles: remove it from the articles before deleting it.",
+      "delete_confirm": "Delete the category “{label}”?"
+    },
     "imported": "From WordPress",
     "draft_found": "A local draft from {date} was found.",
     "draft_restore": "Restore",
@@ -3262,7 +3347,9 @@
       "image_replace": "Replace image",
       "image_width": "Width",
       "width_original": "Original size",
-      "width_px": "{px} px"
+      "width_px": "{px} px",
+      "link_browse": "Pick from the media library",
+      "link_change_document": "Change the document"
     },
     "articles": {
       "title": "Articles",
@@ -3313,7 +3400,7 @@
       "credit": "Credit",
       "upload": "Upload",
       "drop": "Drop files here or click to choose",
-      "limits": "JPEG, PNG, WebP or PDF, 20 MB at most. Photo metadata (GPS position…) is removed.",
+      "limits": "JPEG, PNG, WebP images; PDF, Word, Excel, PowerPoint, OpenDocument, CSV documents; 20 MB at most. Photo metadata (GPS position…) is removed.",
       "empty": "No media.",
       "type": "Type",
       "all_types": "All types",
@@ -3325,6 +3412,7 @@
       "new_album": "New album",
       "copy_url": "Copy address",
       "url_copied": "Address copied",
+      "zoom": "Enlarge the image",
       "replace": "Replace the file",
       "replace_help": "The new file keeps the same address (same type required).",
       "replaced": "File replaced",
@@ -3344,7 +3432,21 @@
       "delete_confirm": "Delete {n} media? | Delete {n} media?",
       "delete_confirm_help": "Media used in a content are kept.",
       "bulk_deleted": "{n} media deleted | {n} media deleted",
-      "bulk_in_use": "{n} media kept because in use: remove it from the contents before deleting it. | {n} media kept because in use: remove them from the contents before deleting them."
+      "bulk_in_use": "{n} media kept because in use: remove it from the contents before deleting it. | {n} media kept because in use: remove them from the contents before deleting them.",
+      "keywords": "Keywords",
+      "keyword": "Keyword",
+      "keywords_help": "To find the media again (not published). Enter or comma to add.",
+      "keyword_placeholder": "Add a keyword…",
+      "keyword_add": "Add the keyword {keyword}",
+      "keyword_remove": "Remove the keyword {keyword}",
+      "keyword_remove_all": "Remove the keyword {keyword} from the selection",
+      "keyword_keep": "Keep the keyword {keyword}",
+      "keywords_add": "Keywords to add to the selection",
+      "all_keywords": "All keywords",
+      "search": "Search",
+      "search_placeholder": "Name, alternative text, album, keyword…",
+      "no_result": "No media matches.",
+      "upload_files": "Upload files"
     },
     "menu": {
       "title": "Menu « Le kayak-polo »",
@@ -3527,7 +3629,7 @@
       "categories_invalid": "Unknown category",
       "options_required": "Add at least one choice.",
       "options_invalid": "Empty or duplicate choice",
-      "file_type": "File type refused (JPEG, PNG, WebP or PDF).",
+      "file_type": "File type refused (JPEG, PNG, WebP images; PDF, Word, Excel, PowerPoint, OpenDocument, CSV documents).",
       "file_too_large": "File too large (20 MB at most).",
       "file_type_mismatch": "The replacement must have the same type.",
       "file_required": "Pick a file.",

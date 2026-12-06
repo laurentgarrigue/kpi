@@ -100,7 +100,7 @@
 | | Attribuer le profil 10 (utilisateur ou mandat) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Désignations** ([FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C (suivi : matrice de couverture) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | C (récapitulatif, relevé des faits) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des équipes et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des compétiteurs et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Désigner un RC : génère un mandat de **profil 3** (Responsable de compétition, D8) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Compétitions affichées (matrice, filtres Sections et Compétitions) : celles du contexte de travail actif seulement (SUI-09) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Corriger le club figé, copier les RC d'une saison | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -139,16 +139,21 @@ publiés, listes et grilles de matchs publiés, QR codes) sont accessibles sans 
 ### Éditorial (site public — [PAGE_CMS.md](PAGE_CMS.md))
 
 Droits **indépendants du niveau** : la capacité **Rédacteur** (`editor`, table `kp_user_capability`) s'ajoute au
-profil d'un utilisateur, quel que soit son niveau. Les profils 1–2 ont tous ces droits sans la capacité.
+profil d'un utilisateur, quel que soit son niveau. Les profils 1–2 ont les droits du Rédacteur sans la capacité.
 
-| Fonctionnalité | Rédacteur | Profils 1–2 | Autres |
-|---|---|---|---|
-| Articles, pages, médiathèque, albums : consulter, créer, modifier | ✅ | ✅ | ❌ |
-| Publier / dépublier / programmer | ✅ | ✅ | ❌ |
-| Archiver (corbeille) | ✅ | ✅ | ❌ |
-| Supprimer définitivement | ❌ | ✅ | ❌ |
-| Menu éditorial, blocs d'accueil, redirections | ❌ | ✅ | ❌ |
-| Formulaires : créer, modifier, inscriptions, export | ✅ | ✅ | ❌ |
+| Fonctionnalité | Rédacteur | Profil 2 | Profil 1 | Autres |
+|---|---|---|---|---|
+| Articles, pages, médiathèque, albums : consulter, créer, modifier | ✅ | ✅ | ✅ | ❌ |
+| Publier / dépublier / programmer | ✅ | ✅ | ✅ | ❌ |
+| Archiver (corbeille) | ✅ | ✅ | ✅ | ❌ |
+| Formulaires : créer, modifier, inscriptions, export | ✅ | ✅ | ✅ | ❌ |
+| Supprimer définitivement | ❌ | ✅ | ✅ | ❌ |
+| Attribuer la capacité Rédacteur (fiche utilisateur) | ❌ | ✅ | ✅ | ❌ |
+| Menu « Le kayak-polo », blocs d'accueil, redirections | ❌ | ❌ | ✅ | ❌ |
+| Catégories des actualités (ajout, libellés, ordre, suppression) | ❌ | ❌ | ✅ | ❌ |
+
+Depuis le 06/12/2026, la **structure du site public** (menu, accueil, redirections, catégories) est réservée au
+profil 1 (api2 `ROLE_SUPER_ADMIN`, app4 `isSuperAdmin`).
 
 ---
 

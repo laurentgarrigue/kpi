@@ -1,0 +1,69 @@
+/*
+ * Icon of the type of a document (PAGE_CMS.md ADM-CMS-32, PAGE_CONTENT.md CNT-11): a badge of the colour of its family
+ * (PDF, text, spreadsheet, presentation) bearing its extension, before every link to such a file inside
+ * `.kpi-doc-links` (body of the public site, rich text editor of app4), and `.kpi-doc-badge` for the lists of app4.
+ * Decorative: the text of the link names the document. Copied as is in app4/assets/css/document-links.css (app4 does
+ * not use this layer); kpi-layer/tests/document-links.spec.ts checks both are identical.
+ */
+.kpi-doc-badge,
+.kpi-doc-links :is(
+  a[href$=".pdf" i], a[href*=".pdf?" i],
+  a[href$=".doc" i], a[href*=".doc?" i], a[href$=".docx" i], a[href*=".docx?" i], a[href$=".odt" i], a[href*=".odt?" i],
+  a[href$=".xls" i], a[href*=".xls?" i], a[href$=".xlsx" i], a[href*=".xlsx?" i], a[href$=".ods" i], a[href*=".ods?" i],
+  a[href$=".csv" i], a[href*=".csv?" i],
+  a[href$=".ppt" i], a[href*=".ppt?" i], a[href$=".pptx" i], a[href*=".pptx?" i], a[href$=".odp" i], a[href*=".odp?" i]
+)::before {
+  display: inline-block; /* not underlined with the link */
+  margin-inline-end: 0.3em;
+  border-radius: 0.2em;
+  padding: 0 0.3em;
+  color: #fff;
+  font: 700 0.7em/1.5 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  vertical-align: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Families: colours readable with white text (contrast ≥ 4.5:1). */
+.kpi-doc-badge--pdf,
+.kpi-doc-links :is(a[href$=".pdf" i], a[href*=".pdf?" i])::before {
+  background-color: #b71c1c;
+}
+.kpi-doc-badge--text,
+.kpi-doc-links :is(
+  a[href$=".doc" i], a[href*=".doc?" i], a[href$=".docx" i], a[href*=".docx?" i], a[href$=".odt" i], a[href*=".odt?" i]
+)::before {
+  background-color: #1d4ed8;
+}
+.kpi-doc-badge--sheet,
+.kpi-doc-links :is(
+  a[href$=".xls" i], a[href*=".xls?" i], a[href$=".xlsx" i], a[href*=".xlsx?" i], a[href$=".ods" i], a[href*=".ods?" i],
+  a[href$=".csv" i], a[href*=".csv?" i]
+)::before {
+  background-color: #166534;
+}
+.kpi-doc-badge--slides,
+.kpi-doc-links :is(
+  a[href$=".ppt" i], a[href*=".ppt?" i], a[href$=".pptx" i], a[href*=".pptx?" i], a[href$=".odp" i], a[href*=".odp?" i]
+)::before {
+  background-color: #b45309;
+}
+
+/* The extension, written by the badge. */
+.kpi-doc-links :is(a[href$=".pdf" i], a[href*=".pdf?" i])::before { content: "pdf"; }
+.kpi-doc-links :is(a[href$=".doc" i], a[href*=".doc?" i])::before { content: "doc"; }
+.kpi-doc-links :is(a[href$=".docx" i], a[href*=".docx?" i])::before { content: "docx"; }
+.kpi-doc-links :is(a[href$=".odt" i], a[href*=".odt?" i])::before { content: "odt"; }
+.kpi-doc-links :is(a[href$=".xls" i], a[href*=".xls?" i])::before { content: "xls"; }
+.kpi-doc-links :is(a[href$=".xlsx" i], a[href*=".xlsx?" i])::before { content: "xlsx"; }
+.kpi-doc-links :is(a[href$=".ods" i], a[href*=".ods?" i])::before { content: "ods"; }
+.kpi-doc-links :is(a[href$=".csv" i], a[href*=".csv?" i])::before { content: "csv"; }
+.kpi-doc-links :is(a[href$=".ppt" i], a[href*=".ppt?" i])::before { content: "ppt"; }
+.kpi-doc-links :is(a[href$=".pptx" i], a[href*=".pptx?" i])::before { content: "pptx"; }
+.kpi-doc-links :is(a[href$=".odp" i], a[href*=".odp?" i])::before { content: "odp"; }
+
+/* Larger badge of a document tile (media library of app4). */
+.kpi-doc-badge--large {
+  font-size: 1.25rem;
+  padding: 0.1em 0.5em;
+}

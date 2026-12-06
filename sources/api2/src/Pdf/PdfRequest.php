@@ -20,6 +20,8 @@ final class PdfRequest
     private const SEASON = '/^\d{4}$/';
     private const CODE = '/^[A-Za-z0-9_-]{1,12}$/';
     private const OPTION_VALUE = '/^[A-Za-z0-9_-]{1,20}$/';
+    /** Free text option (a name to print): at most 80 characters, no control character, may be empty. */
+    private const TEXT_OPTION_VALUE = '/^[^\p{C}]{0,80}$/u';
     private const COMMON = ['season', 'competition', 'event', 'team', 'gameday', 'games', 'lang', 'tz'];
 
     /** The competition when the request names exactly one (`competition=N1H`), else null. */
@@ -47,16 +49,17 @@ final class PdfRequest
     /**
      * @param array<string, mixed> $query
      * @param list<string>         $allowedOptions options the document understands
+     * @param list<string>         $textOptions    free text options the document understands (PdfTextOptions)
      *
      * @throws InvalidPdfRequest
      */
-    public static function fromQuery(array $query, array $allowedOptions = []): self
+    public static function fromQuery(array $query, array $allowedOptions = [], array $textOptions = []): self
     {
         foreach ($query as $name => $value) {
             if (!is_string($value)) {
                 throw new InvalidPdfRequest(sprintf('Parameter "%s" must be a single value.', $name));
             }
-            if (!in_array($name, self::COMMON, true) && !in_array($name, $allowedOptions, true)) {
+            if (!in_array($name, self::COMMON, true) && !in_array($name, $allowedOptions, true) && !in_array($name, $textOptions, true)) {
                 throw new InvalidPdfRequest(sprintf('Unknown parameter "%s".', $name));
             }
         }
@@ -70,6 +73,11 @@ final class PdfRequest
         foreach ($allowedOptions as $name) {
             if (isset($query[$name])) {
                 $options[$name] = self::matching($query, $name, self::OPTION_VALUE);
+            }
+        }
+        foreach ($textOptions as $name) {
+            if (isset($query[$name])) {
+                $options[$name] = self::matching($query, $name, self::TEXT_OPTION_VALUE);
             }
         }
 

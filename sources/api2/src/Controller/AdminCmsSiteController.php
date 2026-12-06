@@ -15,14 +15,16 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Menu « Le kayak-polo », accueil, redirections et capacité Rédacteur : profils 1–2 seulement (PAGE_CMS.md § 5,
- * ADM-CMS-01, ADM-CMS-05).
+ * Menu « Le kayak-polo », accueil, redirections : profil 1 seulement (PAGE_CMS.md § 5, ADM-CMS-01, depuis le
+ * 06/12/2026) ; capacité Rédacteur : profils 1–2 (ADM-CMS-05).
  */
 #[Route('/admin/cms')]
-#[IsGranted(EditorialVoter::ADMIN)]
 #[OA\Tag(name: '40. App4 - Editorial')]
 class AdminCmsSiteController extends AdminCmsBaseController
 {
+    /** Menu, accueil et redirections : la structure du site public (profil 1). */
+    private const SITE_ADMIN = 'ROLE_SUPER_ADMIN';
+
     public function __construct(
         Connection $connection,
         App3CachePurger $purger,
@@ -33,12 +35,14 @@ class AdminCmsSiteController extends AdminCmsBaseController
     }
 
     #[Route('/menu', name: 'admin_cms_menu', methods: ['GET'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function menu(): JsonResponse
     {
         return $this->ok($this->site->menu());
     }
 
     #[Route('/menu', name: 'admin_cms_menu_save', methods: ['PUT'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function saveMenu(Request $request): JsonResponse
     {
         try {
@@ -54,12 +58,14 @@ class AdminCmsSiteController extends AdminCmsBaseController
     }
 
     #[Route('/home-blocks', name: 'admin_cms_home', methods: ['GET'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function homeBlocks(): JsonResponse
     {
         return $this->ok($this->site->homeBlocks());
     }
 
     #[Route('/home-blocks', name: 'admin_cms_home_save', methods: ['PUT'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function saveHomeBlocks(Request $request): JsonResponse
     {
         try {
@@ -74,12 +80,14 @@ class AdminCmsSiteController extends AdminCmsBaseController
     }
 
     #[Route('/redirects', name: 'admin_cms_redirects', methods: ['GET'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function redirects(): JsonResponse
     {
         return $this->ok($this->site->redirects());
     }
 
     #[Route('/redirects', name: 'admin_cms_redirect_save', methods: ['POST'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function saveRedirect(Request $request): JsonResponse
     {
         try {
@@ -93,6 +101,7 @@ class AdminCmsSiteController extends AdminCmsBaseController
     }
 
     #[Route('/redirects/{id}', name: 'admin_cms_redirect_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    #[IsGranted(self::SITE_ADMIN)]
     public function deleteRedirect(int $id): JsonResponse
     {
         if (!$this->site->deleteRedirect($id)) {
@@ -104,12 +113,14 @@ class AdminCmsSiteController extends AdminCmsBaseController
     }
 
     #[Route('/editors', name: 'admin_cms_editors', methods: ['GET'])]
+    #[IsGranted(EditorialVoter::ADMIN)]
     public function editors(): JsonResponse
     {
         return $this->ok($this->access->editors());
     }
 
     #[Route('/editors/{code}', name: 'admin_cms_editor_set', methods: ['PUT'], requirements: ['code' => '[A-Za-z0-9_-]{1,8}'])]
+    #[IsGranted(EditorialVoter::ADMIN)]
     public function setEditor(string $code, Request $request): JsonResponse
     {
         if (!$this->access->userExists($code)) {

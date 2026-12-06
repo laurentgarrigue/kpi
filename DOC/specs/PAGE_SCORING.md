@@ -10,7 +10,9 @@
 > **Décisions complémentaires du 2026-07-23 en §0.8** (PWA, pauses inter-périodes, shotclock,
 > raccourcis paramétrables, relais matériel), **du 2026-07-27 en §0.9**, **correctif
 > réglementaire pénalités du 2026-07-29 en §0.10**, **revue UX du 2026-11-05 en §0.11** et
-> **révision de la saisie du 2026-11-06 en §0.12** (§0.12 prime sur §0.11).
+> **révision de la saisie du 2026-11-06 en §0.12** (§0.12 prime sur §0.11), **côtés du terrain et touches
+> spatiales du chronomètre de tir du 2026-11-27 en §0.18** (prime sur §6.5 pour ces touches), **tirs et arrêts
+> en deux touches du 2026-11-28 en §0.19**.
 > Cible : intégration dans **app4** (Nuxt 4, api2 Symfony)
 > Remplace : `sources/admin/FeuilleMarque2.php`, `sources/admin/FeuilleMarque3.php`
 >            (legacy jQuery) et l'ancien prototype standalone app3 (feuille de marque Nuxt)
@@ -464,6 +466,210 @@ le lui retire sans que rien ne le montre : l'opérateur appuie sur `+`, rien ne 
 | ~~À chaque chargement d'un match, la session est renouvelée s'il lui reste moins de 2 h (AUTH-SC-20)~~ — **retiré le 2026-11-18** | avec un JWT de 24 h, le renouvellement préventif garde toujours plus de 4 h 48 de validité ; et le chargement du match appelle déjà api2, qui renouvelle et rejoue en cas de besoin, avant le coup d'envoi |
 | La file locale des faits de jeu refusés (ex-AUTH-SC-22) rejoint la **Phase 4 — Offline** (§ 8) | même mécanisme (écritures gardées puis rejouées par `uid`) ; les coupures réseau sont bien plus fréquentes que les refus d'authentification |
 
+### 0.18 Côtés du terrain (switch) et touches spatiales du chronomètre de tir (2026-11-27)
+
+> **Origine** : étude [SCORING_EXTENDED_STATS_STUDY.md §3.5](../developer/in-progress/SCORING_EXTENDED_STATS_STUDY.md)
+> (réponses Q9–Q19). Utile **sans** les statistiques étendues : la console et le panneau collent à la
+> position réelle des équipes. Prime sur §6.5 pour les touches du chronomètre de tir.
+> **Révisé le 2026-11-28** : mode relatif abandonné (touches gauche / droite seules) ; pavé USB
+> externe à 4 touches en carré (D14).
+> **Révisé le 2026-11-28 (implémentation)** : réglage dans **Déroulement du jeu** et non dans Paramètres
+> (D2) ; **vérification obligatoire des côtés au coup d'envoi** avant le chrono de la première période
+> (D15) ; inversion manuelle **chrono à l'arrêt seulement** et **toujours confirmée** (D4, D11) ; lettres
+> A / B toujours visibles et bandeau de changement de côté (D16).
+
+#### 0.18.1 Règles
+
+| # | Décision | Pourquoi |
+|---|---|---|
+| D1 | **Repère** : « gauche » et « droite » s'entendent **vus de l'arbitre principal et de la table de marque**, qui sont du même côté du terrain. L'**équipe de gauche** est celle qui occupe la moitié gauche du terrain | réponse Q16 ; un seul repère pour la console, le panneau et les touches |
+| D2 | **Côté de départ** réglé dans **Déroulement du jeu**, sur le tableau de la console (bouton **« ⇄ Côtés »** de la ligne d'état, D4), pas dans Paramètres. Tant qu'il n'est pas vérifié (D15), la console affiche **A à gauche** et le signale (« côtés à vérifier ») | plus visuel : l'opérateur règle les côtés là où il les voit ; l'arbitre tire au sort les côtés, la table le reporte |
+| D3 | **Changement de côté automatique** à **chaque nouvelle période**, prolongations comprises : `côtés(période) = côté de départ inversé une fois par période écoulée` (M1 = départ, M2 = inversé, P1 = départ, P2 = inversé…), **fonction pure de la période**. Revenir à une période précédente (menu de la période, correction) rend les côtés de cette période. Tirs au but (`TB`) : côtés de départ | réponse Q18 (changement systématique) ; aucun geste à ne pas oublier ; une correction de période reste cohérente |
+| D4 | **Inversion manuelle** : bouton **« ⇄ Côtés »** dans la ligne d'état du tableau de la console, **chrono principal à l'arrêt seulement** (désactivé quand il tourne, avec l'explication), **toujours confirmée** : la fenêtre nomme la période et montre le résultat (« Gauche : B — Paris · Droite : A — Lyon »). **Pas de raccourci clavier.** Avant la vérification (D15), elle change le **côté de départ** ; après, elle vaut **pour la période en cours seulement** (dérogation mémorisée par période), et une seconde inversion confirmée l'annule | corriger une erreur de côté de départ ou un oubli ; ne doit jamais partir par erreur en plein jeu |
+| D5 | **Ce qui suit les côtés** : la **console** (tableau : noms, scores, pénalités ; colonnes d'effectif ; boutons 60 s) et le **tableau de score** plein écran (`games/[id]/scoreboard`). La **chronologie** garde A à gauche et B à droite (elle mêle les périodes), ses en-têtes portent les lettres (« A — Lyon »). **Ce qui ne les suit pas** : les **incrustations** (A reste à gauche, réponse Q19), l'écran du chronomètre de tir (aucune équipe), le PDF, les données | le public lit le panneau dans le sens du jeu ; le téléspectateur garde le même repère tout le match |
+| D6 | **L'identité A / B ne change jamais** : feuille de match, couleurs, `team` dans `scoring_live_*`, consolidation `kp_*`. Seul l'**affichage** est mis en miroir | aucune donnée ne dépend de l'affichage |
+| D7 | **Touches spatiales du chronomètre de tir** (seul jeu de touches) : **`/` = départ 60 s, possession à l'équipe de gauche** ; **`*` = départ 60 s, possession à l'équipe de droite** ; **`-` = départ 40 s** (inchangé) ; **`+` = arrêt** (retour à `--`). Les boutons à l'écran suivent : **60 s ◀** à gauche, **60 s ▶** à droite, aux couleurs de l'équipe du côté | `/` et `*` côte à côte sous les doigts, sans regarder l'écran (Q10) ; un 60 s peut suivre un changement de possession **ou** un coup franc / une faute laissée à l'avantage de l'équipe en possession (Q9) : désigner l'équipe évite d'avoir à le décider ; l'engagement est connu |
+| D8 | **Les deux touches 60 s ont exactement le même effet sur le match** : même décompte de 60 s, mêmes affichages. Elles ne diffèrent que par le **côté déclaré**, enregistré avec la commande | une erreur de touche ne gêne jamais le match (seule une statistique est fausse) |
+| D9 | ~~Mode relatif en préférence de poste~~ — **abandonné le 2026-11-28** : avec deux touches 60 s, on désigne directement l'équipe | YAGNI ; un seul jeu de touches à apprendre et à tester |
+| D10 | **La commande enregistre le côté, pas l'équipe** : `start60` porte `side = L \| R` ; l'équipe se déduit des côtés de la période. Une inversion manuelle (D4) **réattribue donc toute la période**, y compris les commandes déjà tapées | une période entière inversée se corrige d'un seul geste |
+| D11 | **Inversion probable détectée** : quand un **but** de X est saisi alors que la dernière commande 60 s / 40 s de la période attribuait le ballon à l'autre équipe, un **bandeau** s'affiche pour le **secrétaire** : « Ballon attribué à <Y> avant le but de <X> : côtés inversés ? » — **[Inverser les côtés]** (ouvre la confirmation de D4 ; désactivé tant que le chrono tourne) / **[Ignorer]** (plus de bandeau pour cette période). Jamais bloquant, jamais de son | le secrétaire regarde l'écran, le chronométreur de tir non (Q10) ; une erreur de touche isolée ne doit pas imposer d'inversion |
+| D12 | **Source matériel** (`HARDWARE`) : les côtés et D3 s'appliquent à la console en supervision et au tableau de score KPI (les changements de période reçus du relais déclenchent D3). Le panneau du constructeur garde son propre affichage. Aucune touche spatiale (la saisie est sur la console du constructeur) : les départs reçus n'ont pas de côté. **Score seul** (`SCORE_ONLY`) : côtés d'affichage seulement | la saisie propriétaire passe par le relais (plan lot 5), dont le format n'est pas encore connu (action 0.5) |
+| D13 | **Legacy** : FeuilleMarque V2 / V3 et l'onglet WSM ne changent pas | [ADR-0002](../developer/reference/adr/0002-plus-d-evolution-du-legacy.md) |
+| D15 | **Vérification des côtés au coup d'envoi** : au passage **En cours** (coup d'envoi), une fenêtre **« Vérifiez les côtés »** s'ouvre : schéma du terrain vu de la table, à gauche et à droite la **lettre** (A / B) et le **nom** de chaque équipe ; **[⇄ Inverser]** (change l'aperçu) et **[Les côtés sont bons]** (enregistre le côté de départ). Tant que les côtés ne sont pas vérifiés, **le chrono de la première période ne démarre pas** : Démarrer (bouton ou `Espace`) rouvre la fenêtre. Même règle quand le statut a été passé En cours ailleurs (liste des matchs) | une erreur de côté de départ fausse la console, le panneau et les touches du chronomètre de tir pendant toute la période |
+| D16 | **Désignation A / B toujours claire** : chaque équipe porte en permanence sa **lettre A ou B** à côté de son nom sur le tableau de la console, en tête de sa colonne d'effectif et sur son bouton 60 s. À chaque **changement de côté** (période suivante, inversion), un **bandeau « Changement de côté »** dans le tableau (« M2 — à gauche : B Paris · à droite : A Lyon ») reste affiché **jusqu'au démarrage du chrono**. Le tableau de score public ne montre pas les lettres (le public ne les connaît pas) | l'opérateur lit les équipes par leur lettre (feuille de match) ; le changement de côté ne doit jamais passer inaperçu |
+| D17 | **Chronologie : deux dispositions au choix**, au centre de son en-tête, chaque bouton annonçant l'ordre des colonnes : **« Feuille A\|B »** (par défaut, A toujours à gauche, comme la feuille de marque papier et le PDF de contrôle) et **« Terrain B\|A »** ou **« Terrain A\|B »** selon les côtés de la période (colonnes du côté où joue chaque équipe, comme la console et le tableau de score ; suivent les changements de côté). Choix **mémorisé sur l'appareil** ; la liste mobile place la lettre d'équipe du même côté | relire contre la feuille papier, ou suivre le match comme on le voit depuis la table |
+| D14 | **Pavé USB externe à 4 touches en carré** (facultatif), vu du chronométreur de tir : en haut **« 60 ▶ »** (équipe de gauche, qui attaque vers la droite) et **« ◀ 60 »** (équipe de droite, qui attaque vers la gauche) ; en bas **« ARRÊT »** et **« 40 »**. Il **émet les touches de la console** (`/`, `*`, `+`, `-`) : aucun développement côté KPI, il est vu comme un clavier. Macro-pad programmable du commerce ou fabrication maison (étude §3.5.5) | quatre touches de même taille, au toucher ; position = équipe, flèche = sens de l'attaque, comme le geste de l'arbitre |
+
+#### 0.18.2 Données et diffusion
+
+- **`scoring_live_state`** : `sides_start` (`A_LEFT` / `A_RIGHT`, **vide tant que les côtés ne sont pas
+  vérifiés**, D2/D15) et `sides_overrides` (liste des périodes inversées à la main, D4), écrits par
+  `PUT /admin/scoring/sides/{matchId}` (`{ start, overrides }`, remplacement complet). Les côtés courants ne sont **pas stockés** : ils se calculent
+  (`sidesFor(sidesStart, période, overrides)`, D3), côté app4 (`utils/scoringSides.ts`) et côté api2
+  (`ScoringRules::sidesFor`), même table de vérité testée des deux côtés.
+- **Commandes du chronomètre de tir** : `start60` + `side` (D10), persistés avec le départ
+  dans le **journal** (« Scoring chrono » : `SHOTCLOCK run possession L 1:00`) et, depuis le 2026-11-29, dans
+  l'historique structuré `scoring_live_shotclock_log` (commande, période, temps restant, côté) d'où la possession
+  est reconstruite ([FEATURE_EXTENDED_STATS.md](FEATURE_EXTENDED_STATS.md) § 3, § 7). La machine à états (`ScoringRules::shotclockTransition`) **ne change
+  pas**.
+- **Journal** (`kp_journal`, « Scoring côtés ») : réglage du côté de départ, inversion manuelle et son
+  annulation, avec période et temps de jeu.
+- **Diffusion** : les côtés courants rejoignent l'état diffusé (Mercure `…/teams` et l'état complet) et le
+  canal local (`teams` porte `sides`). Le tableau de score s'y conforme ; les incrustations l'ignorent
+  (D5).
+- **Préférences** : l'action `shotclockStart60` est remplacée par `shotclockStart60Left` et
+  `shotclockStart60Right`, réassignables comme les autres (un pavé qui émet d'autres codes, F13–F16 par
+  exemple, reste utilisable). Clé `kpi.scoring.shortcuts.v3` : les préférences v2 sont **abandonnées** (le sens de `+` et de
+  `*` change), comme lors du passage à v2 (§0.13).
+
+#### 0.18.3 Critères d'acceptation
+
+| # | Étant donné | Quand | Alors |
+|---|---|---|---|
+| **SIDE-01** | un match en attente, côtés jamais vérifiés | j'ouvre la console (Déroulement du jeu) | A est à gauche, B à droite, chacun avec sa lettre ; le bouton « ⇄ Côtés » est présent et signale « côtés à vérifier » |
+| **SIDE-02** | côté de départ « A à droite » enregistré | j'ouvre la console et le tableau de score | B est à gauche et A à droite **sur les deux**, noms, scores et pénalités compris |
+| **SIDE-03** | M1 en cours, A à gauche | je passe à M2 (bouton » ou menu) | A passe à droite sur la console et le tableau de score, **sans autre geste** |
+| **SIDE-04** | un match éliminatoire à égalité en fin de M2 | je passe en P1, puis en P2 | les côtés s'inversent à chaque passage (P1 = côtés de M1, P2 = côtés de M2) |
+| **SIDE-05** | M2 en cours | je reviens à M1 par le menu de la période | les côtés de M1 reviennent |
+| **SIDE-06** | M2 en cours, chrono arrêté | je clique « ⇄ Côtés » | une confirmation nomme la période et montre le résultat ; « Annuler » ne change rien ; « Confirmer » inverse la console et le tableau de score, pour M2 seulement (passer en P1 applique la règle D3 sans la dérogation) |
+| **SIDE-07** | un match en cours | une incrustation est affichée | A reste à gauche quelles que soient la période et les inversions |
+| **SIDE-08** | A à gauche, chronomètre de tir à `--` | je tape `/` | le chronomètre de tir part à 60 s, la commande est enregistrée avec `side = L` (équipe A) |
+| **SIDE-09** | A à gauche | je tape `*` | même décompte de 60 s qu'avec `/`, mêmes affichages ; commande enregistrée avec `side = R` (équipe B) |
+| **SIDE-10** | chronomètre de tir à `--` | je tape `-`, puis `+` | `-` lance 40 s ; `+` ramène à `--` |
+| **SIDE-11** | M2 en cours avec des départs 60 s déjà tapés | j'inverse les côtés (SIDE-06) | les départs déjà tapés de M2 sont réattribués à l'autre équipe ; ceux de M1 ne bougent pas |
+| **SIDE-12** | dernier départ attribuant le ballon à B | le secrétaire saisit un but de A | le bandeau « côtés inversés ? » s'affiche ; « Inverser les côtés » ouvre la confirmation de SIDE-06 (désactivé tant que le chrono tourne) ; « Ignorer » le masque jusqu'à la fin de la période |
+| **SIDE-13** | dernier départ attribuant le ballon à A | le secrétaire saisit un but de A | aucun bandeau |
+| **SIDE-14** | modale Raccourcis clavier | je réassigne « 60 s équipe de gauche » à `F13` | `F13` lance 60 s pour l'équipe de gauche, `/` ne fait plus rien ; « Valeurs par défaut » rend `/` |
+| **SIDE-15** | des préférences de touches enregistrées en v2 | j'ouvre la console | les touches par défaut du mode spatial s'appliquent (préférences v2 abandonnées) |
+| **SIDE-16** | une inversion, un réglage du côté de départ | je consulte le journal | une ligne « Scoring côtés » par action, avec période et temps de jeu |
+| **SIDE-17** | source active `HARDWARE` | le relais annonce le passage en M2 | la console en supervision et le tableau de score KPI inversent les côtés |
+| **SIDE-18** | `sidesFor` app4 et `ScoringRules::sidesFor` api2 | on les teste sur la même table (côté de départ × période M1, M2, P1…P4 × dérogations) | ils rendent les mêmes côtés |
+| **SIDE-19** | un match en attente | je donne le coup d'envoi | la fenêtre « Vérifiez les côtés » s'ouvre ; « ⇄ Inverser » change l'aperçu ; « Les côtés sont bons » enregistre le côté de départ montré |
+| **SIDE-20** | un match en cours, côtés jamais vérifiés, M1 | je clique Démarrer (ou `Espace`) | le chrono ne démarre pas, la fenêtre « Vérifiez les côtés » s'ouvre ; une fois confirmée, Démarrer lance le chrono |
+| **SIDE-21** | le chrono principal tourne | je regarde le bouton « ⇄ Côtés » | il est désactivé et explique qu'il faut arrêter le chrono |
+| **SIDE-22** | M1 terminée, A à gauche | je passe en M2 | le bandeau « Changement de côté » montre « à gauche : B … · à droite : A … » et disparaît au démarrage du chrono |
+| **SIDE-23** | un match en cours | je regarde la console | chaque équipe porte sa lettre A ou B sur le tableau, en tête de sa colonne d'effectif et sur son bouton 60 s ; le tableau de score public n'en porte pas |
+| **SIDE-24** | M2 en cours, B à gauche | dans la Chronologie, le bouton annonce « Terrain B\|A » ; je le choisis, puis « Feuille A\|B » | les faits de B passent dans la colonne de gauche (nom de B en tête), puis A revient à gauche ; après rechargement, la dernière disposition choisie est gardée |
+
+**Tests** : `utils/scoringSides.ts` et `utils/scoringShortcuts.ts` (Vitest, SIDE-03 à 05, 11, 13, 14,
+15, 18), `ScoringRules::sidesFor` (PHPUnit `unit`, SIDE-18), rendu des composants (Board, Shotclock,
+TeamColumn, SidesCheckModal : SIDE-01, 02, 06, 08–10, 19, 21–23), route `PUT /sides` (PHPUnit
+`integration`, SIDE-16). Tests fonctionnels à ajouter à
+[SCORING_ROLLOUT_CHECKLIST.md](../developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md) avec le lot.
+
+**Hors périmètre** : reconstruction de la possession et statistiques (étude, lots 1 et 3) ; inversion
+des incrustations ; changement de côté en cours de période (inexistant au règlement).
+
+#### 0.18.4 Implémentation (2026-11-28)
+
+- **app4** : `utils/scoringSides.ts` (règles pures : `sidesFor`, `toggleSidesForPeriod`, `startForSides`,
+  `possessionConflict`…), `components/scoring/SidesModal.vue` (vérification et confirmation), côtés et lettres
+  dans `Board.vue`, `TeamColumn.vue`, `Shotclock.vue` (A 60 ▶ / ◀ 60 B) ; store `sides` + `setSides` ; page
+  `scoring.vue` (bouton ⇄ Côtés, blocage du premier démarrage, bandeau, alerte D11) ; tableau de score plein
+  écran et canal local (`teams` porte `sides`). Raccourcis v3.
+- **api2** : `ScoringRules::sidesFor`, `ScoringLiveService::setSides`, `PUT /admin/scoring/sides/{matchId}`,
+  côtés dans `GET /state` et le bloc Mercure `score`, `possession` journalisée par `PUT /gameTimer`.
+- **Base** : migration Doctrine `sources/api2/migrations/Version20261206120000.php` (`make api2_migrations_migrate`).
+- **Tests** : Vitest `scoringSides`, `scoringShortcuts`, `scoring-board`, `scoring-shotclock`,
+  `scoring-sides-modal`, `scoring-team-column` (verts) ; PHPUnit `ScoringRulesTest::testSidesFor` et
+  `ScoringLiveSidesTest` (écrits ; **non exécutés** dans l'environnement de rédaction, faute de PHP 8.4 — la
+  table de vérité a été vérifiée par un script). Tests fonctionnels 3.104 à 3.115 de la checklist.
+- **Non couvert par un test automatique** : le câblage de la page (coup d'envoi → fenêtre, blocage du premier
+  démarrage, bandeau de changement de côté, alerte D11) — couvert par les tests fonctionnels 3.104 à 3.113.
+
+### 0.19 Tirs et arrêts : deux touches du secrétaire (2026-11-28)
+
+> **Origine** : étude [SCORING_EXTENDED_STATS_STUDY.md §4.0](../developer/in-progress/SCORING_EXTENDED_STATS_STUDY.md)
+> (réponses Q23–Q26). Concession sur la charge du secrétaire : **deux touches**, l'équipe venant de la
+> possession déclarée par le chronomètre de tir (§0.18). Statistiques **non officielles** : jamais sur la
+> feuille de match, le PDF ni `kp_match_detail`.
+
+#### 0.19.1 Règles
+
+| # | Décision | Pourquoi |
+|---|---|---|
+| T1 | **Deux faits** : **Tir** = tir non marqué **et non arrêté par le gardien** (à côté, sur le cadre, contré par un joueur de champ, Q26) ; **Arrêt** = tir arrêté par le **gardien**. Le but reste le fait `B` existant (un but est aussi un tir) | le minimum qui donne tirs, arrêts, % d'arrêts et efficacité ; le cadre n'a pas de touche (Q25) |
+| T2 | **Touches** : `T` (Tir) et `A` (Arrêt) en français, `S` (*Shot*) et `K` (*Keeper save*) en anglais (Q23), réassignables comme les autres (modale Raccourcis clavier). **Boutons** équivalents dans le panneau de saisie (souris, tactile) | clavier-first, comme les autres faits |
+| T3 | **Un appui = un fait enregistré** : aucune équipe, aucun joueur, aucun temps à choisir, aucune fenêtre, aucune confirmation. Une saisie en cours (fait armé, joueur choisi) **n'est pas touchée** | la concession porte sur deux appuis, rien de plus (C3) |
+| T4 | **Équipe déduite de la possession** : la **dernière commande** du chronomètre de tir de la période (60 s gauche / droite, §0.18 ; maintenue par un 40 s) donne l'équipe en attaque. **Tir** → l'équipe **en possession** ; **Arrêt** → l'**autre** équipe (celle du gardien). **Possession inconnue** (aucun départ 60 s dans la période, ou console rechargée depuis) : fait enregistré **sans équipe**, signalé « équipe ? » | le secrétaire ne désigne rien ; l'attribution d'un fait sans équipe est laissée au calcul des statistiques |
+| T5 | **Numéro facultatif** (Q24) : juste après `T` ou `A`, une invite « n° ? » s'affiche **3 s** ; les **chiffres** tapés pendant ce temps (relancent le délai) désignent le **tireur** (Tir : joueur de l'équipe en possession) ou le **gardien** (Arrêt : joueur de l'autre équipe). `Entrée` valide tout de suite, `Échap` ferme sans numéro, le délai écoulé valide ce qui est tapé. Numéro inconnu dans l'effectif : le fait reste sans joueur (« n° 23 inconnu ») | le joueur quand le secrétaire en a le temps, rien sinon ; l'arrêt est imputé au joueur qui l'a fait, quel qu'il soit (C1) |
+| T6 | **Retour et correction** : un **bloc Tirs et arrêts**, sous la zone de travail (hors du panneau de saisie, qui ne garde que les boutons Tir et Arrêt), donne au centre le titre, la mention « non officielles » et les derniers faits (période, temps, équipe, n°), le dernier **surligné**, et **de chaque côté les totaux** (Tirs, Arrêts) de l'équipe qui joue de ce côté du terrain, comme les effectifs ; **Tout voir** déplie la liste au-delà des 5 derniers faits (**Derniers seulement** la replie) ; **Masquer** replie tout le bloc sur son titre (totaux, mention, « sans équipe » et liste compris ; **Afficher** le rétablit, choix mémorisé sur l'appareil), sauf la ligne qui attend un n° ; chaque ligne a sa **corbeille** (sans confirmation : statistique non officielle) ; une ligne **sans équipe** (« équipe ? ») porte deux boutons **A** et **B** qui lui attribuent l'équipe d'un clic. Sur une ligne qui a une équipe, un clic sur sa **lettre** la passe à **l'autre équipe** (erreur de possession) ; son n° est recherché dans l'effectif de la nouvelle équipe (trouvé : le joueur suit ; absent : le joueur est retiré). Le **n°** d'une ligne dont l'équipe est connue se clique (« n° 8 », ou « n° ? » s'il manque) : un champ s'ouvre, `Entrée` cherche le joueur dans l'effectif de l'équipe (n° inconnu : signalé, rien n'est enregistré), un champ **vide** retire le joueur, `Échap` annule. Ce champ n'accepte **que des chiffres** ; les touches des **chronomètres** (de jeu et de tir) y **restent actives**, celles des faits non. Jamais de son | voir sans chercher, corriger en un clic |
+| T7 | **Où** : mode **direct**, match **En cours**, saisie détaillée ; **inactif** en post-match, en mode score seul et quand la source active n'est pas la console (`HARDWARE`) | la possession n'existe qu'en direct, avec le chronomètre de tir de la console |
+| T8 | **Jamais officiel** : table dédiée `scoring_live_stat`, **hors** `scoring_live_event`, donc hors consolidation `kp_match_detail`, hors PDF et hors vue `v_match_detail` (lue par les médailles, les suspensions, les désignations) | aucune règle existante ne doit voir ces faits |
+| T9 | **Activation par appareil** : un interrupteur **« Tirs et arrêts »**, dans un bloc **Saisie** des **Paramètres**, **désactivé par défaut**, mémorisé sur l'appareil. Désactivé, la console ne montre rien de ces statistiques : ni boutons Tir / Arrêt, ni bloc Tirs et arrêts (totaux, journal), ni touches dans la fenêtre Raccourcis clavier, et les touches `T` / `A` ne font rien. Les tirs déjà saisis restent en base. *À l'étude : un poste dédié aux tirs et arrêts, l'interrupteur devenant une case « Ce poste tient… » ([SCORING_MULTI_DEVICE_STUDY.md](../developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md))* | une table sans secrétaire dédié aux statistiques ne doit pas être encombrée |
+
+#### 0.19.2 Données et diffusion
+
+- **`scoring_live_stat`** (migration Doctrine `sources/api2/migrations/Version20261206120000.php`) :
+  `uid` (client), `id_match`, `kind` (`SHOT` / `SAVE`), `periode`, `temps`, `team` (`A` / `B` / `''` =
+  inconnue), `id_player`, `numero`, `created_at`.
+- **`PUT /admin/scoring/shots/{matchId}`** (`action` = `add` / `update` / `remove`, `uid`, `kind`, `period`,
+  `tpsJeu`, `team`, `player`, `number`) et **`GET /admin/scoring/shots/{matchId}`** ; écriture dans une
+  transaction avec `tick` et dépôt Mercure sur le bloc `…/stat` (les autres consoles du match relisent) ;
+  journal « Scoring tir ».
+- **Calculs et publication** (couverture mesurée par les 40 s, seuil 80 %, stats publiques) : hors de cette
+  section, spec des statistiques étendues à venir (étude §6, lot 2).
+
+#### 0.19.3 Critères d'acceptation
+
+| # | Étant donné | Quand | Alors |
+|---|---|---|---|
+| **SHOT-01** | match En cours, direct ; dernier départ 60 s pour l'équipe de gauche = A | je tape `T` | un **Tir de A** est enregistré au temps du chrono et à la période en cours, sans autre geste ; il apparaît surligné en tête du journal des tirs |
+| **SHOT-02** | même situation | je tape `A` | un **Arrêt de B** (l'équipe du gardien) est enregistré |
+| **SHOT-03** | dernier départ de la période = 40 s après un 60 s pour A | je tape `T` | Tir de A (le 40 s maintient la possession) |
+| **SHOT-04** | aucun départ 60 s dans la période | je tape `T` | Tir enregistré **sans équipe**, affiché « équipe ? » |
+| **SHOT-05** | je viens de taper `T` (Tir de A) | je tape `7` puis `Entrée` (ou j'attends 3 s) | le Tir porte le joueur n° 7 de **A** ; l'invite disparaît |
+| **SHOT-06** | je viens de taper `A` (Arrêt de B) | je tape `1` | après 3 s, l'Arrêt porte le joueur n° 1 de **B** |
+| **SHOT-07** | je viens de taper `T` | je tape `Échap` (ou rien pendant 3 s) | le Tir reste sans joueur |
+| **SHOT-08** | je viens de taper `T` | je tape `23`, absent de l'effectif de l'équipe | le Tir reste sans joueur, l'invite dit « n° 23 inconnu » |
+| **SHOT-09** | un carton armé (`J`), numéro en cours de saisie dans son champ | je tape `T` dans ce champ | rien n'est enregistré (les raccourcis sont neutralisés dans un champ de saisie) ; hors du champ, `T` enregistre le Tir **sans** lever le carton armé |
+| **SHOT-10** | trois tirs de A, un arrêt de B | je regarde le bloc Tirs et arrêts | du côté de A « Tirs : 3 · Arrêts : 0 », du côté de B « Tirs : 0 · Arrêts : 1 » ; au centre, les derniers faits |
+| **SHOT-16** | sept tirs saisis | je clique « Tout voir », puis « Masquer » | les sept lignes, puis le titre seul (ni totaux, ni mention, ni liste) ; après rechargement, la liste reste masquée jusqu'à « Afficher » |
+| **SHOT-17** | un appareil neuf, match en cours | j'ouvre la console, puis j'active « Tirs et arrêts » dans Paramètres › Saisie | d'abord aucun bouton Tir / Arrêt, aucun bloc Tirs et arrêts, `T` ne fait rien ; après activation, tout apparaît, et le choix est gardé après rechargement |
+| **SHOT-18** | un tir saisi sans possession connue (« équipe ? ») | je clique **B** sur sa ligne | la ligne montre B, les totaux de B comptent ce tir, « sans équipe » baisse d'un ; un n° tapé ensuite cherche le joueur dans l'effectif de B |
+| **SHOT-19** | un arrêt de A avec le n° 8, un tir de B sans n° | je clique « n° 8 », tape `1` `Entrée` ; puis « n° ? » sur le tir, tape `23` (absent) `Entrée`, puis `5` `Entrée` | l'arrêt porte le n° 1 (gardien de A) ; « n° 23 inconnu » sans enregistrement, puis le tir porte le n° 5 de B ; vider le champ puis `Entrée` retire le joueur |
+| **SHOT-20** | le champ du n° d'un tir ouvert, chrono de jeu en marche | je tape `a`, `/`, `1`, `Espace`, `Entrée` | `a` n'écrit rien et ne saisit pas d'arrêt ; `/` lance 60 s pour l'équipe de gauche ; `1` s'écrit ; `Espace` arrête le chrono de jeu ; `Entrée` valide le n° 1. Pendant ce temps, les touches imprimées sur les boutons des chronos restent affichées actives, celles des faits grisées |
+| **SHOT-21** | un tir attribué à A avec le n° 5, B a un n° 5, A n'a pas de n° 9 | je clique sa lettre **A** ; puis, sur un arrêt de A n° 9, sa lettre | le tir passe à B avec le n° 5 de B ; l'arrêt passe à B sans joueur |
+| **SHOT-11** | un Tir dans le journal | je clique sa corbeille | il disparaît du journal et des totaux, sur cette console et sur les autres consoles du match |
+| **SHOT-12** | post-match, score seul, ou match En attente / Terminé | je tape `T` ou `A` | rien n'est enregistré ; les boutons Tir / Arrêt ne sont pas proposés |
+| **SHOT-13** | des tirs et arrêts enregistrés | je clôture le match | ni `kp_match_detail`, ni la feuille de match PDF, ni `v_match_detail` ne les contiennent |
+| **SHOT-14** | modale Raccourcis clavier | je l'ouvre en français, puis « Valeurs par défaut » EN | « Tir » = `T`, « Arrêt » = `A` ; en anglais `S` et `K` ; aucune touche en double |
+| **SHOT-15** | une écriture `PUT /shots` | je consulte le journal | une ligne « Scoring tir » (`add SHOT A #7 M1 06:42`) |
+
+**Tests** : utilitaires purs (`utils/scoringShots.ts` : équipe déduite, joueur par numéro, saisie du numéro ;
+SHOT-01 à 08), raccourcis (SHOT-14), composants des totaux et du journal des tirs (SHOT-10, 11), PHPUnit `integration` de la
+route et de l'exclusion de la consolidation (SHOT-13, 15). Tests fonctionnels à ajouter à la checklist.
+
+#### 0.19.4 Implémentation (2026-11-28)
+
+- **app4** : `utils/scoringShots.ts` (équipe déduite, saisie et résolution du numéro, totaux), composant
+  `ScoringShotLog` (totaux, derniers faits, invite du numéro, corbeille), store `shots` + `addShot` /
+  `setShotPlayer` / `removeShot`, page `scoring.vue` (touches et boutons Tir / Arrêt, invite « n° ? » 3 s
+  captée avant les autres touches, possession = dernier départ 60 s de la période). Raccourcis `statShot` /
+  `statSave`.
+- **api2** : `ScoringLiveService::writeStat` / `listStats`, `PUT|GET /admin/scoring/shots/{matchId}`, bloc
+  Mercure `…/stat`, journal « Scoring tir ».
+- **Base** : migration Doctrine `sources/api2/migrations/Version20261206120000.php` (`make api2_migrations_migrate`).
+- **Tests** : Vitest `scoringShots`, `scoringShortcuts`, `scoring-shot-log` (verts) ; PHPUnit
+  `ScoringLiveStatTest` (écrit, **non exécuté** dans l'environnement de rédaction, faute de PHP 8.4). Tests
+  fonctionnels 3.116 à 3.124 de la checklist.
+- **Limite connue** : la possession n'est connue que de la console qui a tapé le départ 60 s ; après un
+  rechargement, ou sur une seconde console, les tirs sont « équipe ? » jusqu'au départ 60 s suivant (T4).
+
+### 0.20 Retours de la table de marque (2026-12-06)
+
+| Décision | Pourquoi |
+|---|---|
+| Le champ **« N° du joueur »** d'un but ou d'un carton n'accepte **que des chiffres** (une valeur collée garde ses chiffres), comme le n° d'un tir (SHOT-20) : `Entrée` valide le numéro, `Échap` abandonne la saisie, `←` / `→` choisit toujours l'équipe. Marqué `data-clock-keys` : les touches du **chrono de jeu et du chronomètre de tir** (`Espace`, `/`, `*`, `-`, `+`) y répondent ; les lettres des faits n'y écrivent rien et n'y déclenchent rien (SHOT-09). Règle commune `isNonDigitCharacter` (`utils/scoringKeyboard.ts`) | `/` ou `Espace` tapés pendant la saisie d'un but s'écrivaient dans le champ au lieu de piloter les chronos |
+| La **liste des motifs de carton** ouverte garde **les touches des chronos** (`Espace`, `/`, `*`, `-`, `+`) ; les autres raccourcis (faits, tirs, `X`) y restent coupés. `Espace` n'y choisit plus le motif sélectionné (`Entrée` ou un clic le font) : il pilote le chrono de jeu. Touches des chronos affichées actives pendant ce temps (`shortcutAllowed`, option `clockEnabled` de `useScoringShortcuts`) | un départ de 60 s ou un arrêt de jeu ne peut pas attendre la fin de la saisie d'un carton |
+| Sur **smartphone** (< `md`), les boutons **40 s** et **Arrêt** passent **sous les deux 60 s** (`ScoringShotclock`, retour à la ligne) | les cinq boutons sur une ligne débordaient sur un écran étroit |
+
+| # | Étant donné | Quand | Alors |
+|---|---|---|---|
+| **SCO-NUM-01** | un but armé (`B`), le focus dans « N° du joueur », chrono de jeu en marche | je tape `a`, `/`, `7`, `Espace`, `Entrée` | `a` n'écrit rien ; `/` lance 60 s pour l'équipe de gauche ; `7` s'écrit ; `Espace` arrête le chrono de jeu ; `Entrée` choisit le n° 7 (unique) et passe au temps ; `Échap` aurait abandonné la saisie |
+| **SCO-NUM-02** | un carton jaune armé (`J`), la liste des motifs ouverte, chrono de jeu en marche | je tape `/`, `Espace`, `T`, puis `Entrée` | `/` lance 60 s pour l'équipe de gauche ; `Espace` arrête le chrono de jeu sans choisir de motif ; `T` n'enregistre pas de tir ; `Entrée` choisit le motif sélectionné et passe au n° du joueur |
+| **SCO-MOB-01** | la console sur un smartphone | je regarde le chronomètre de tir | les deux 60 s sur une ligne, 40 s et Arrêt sur la ligne du dessous |
+
 ## 1. Contexte et objectif
 
 Le **Scoring** est l'outil de gestion du déroulé d'un match de kayak-polo : chronomètre,
@@ -914,6 +1120,10 @@ porté par la compétition, en **hydratant `store.config`**).
   | Shotclock : **départ/reset 60 s** (engagement) | `+` |
   | Shotclock : **départ/reset 40 s** (rebond offensif) | `-` |
   | Shotclock : **arrêt** (retour à `--`, état initial) | `*` |
+
+  > **Revu le 2026-11-27 / 28** (§0.18) : touches **spatiales** — `/` 60 s équipe de gauche,
+  > `*` 60 s équipe de droite, `-` 40 s, `+` arrêt ; pavé USB externe à 4 touches en carré possible
+  > (D14). Le tableau ci-dessus décrit l'état actuel du code, jusqu'à l'implémentation de §0.18.
   | Faits de jeu (but, cartons V/J/R/noir) | FR `B V J R N`, EN `O G Y R B` |
 
   > **Revu le 2026-11-08** (§0.13) : `Entrée` / `.` / `0` abandonnés (`Entrée` valide un fait,

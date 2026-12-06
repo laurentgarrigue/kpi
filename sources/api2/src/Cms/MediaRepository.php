@@ -6,7 +6,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
-/** Accès à kp_cms_media et kp_cms_album (FEATURE_CMS.md § 3, § 5.3). */
+/** Accès à kp_cms_media, kp_cms_media_keyword et kp_cms_album (FEATURE_CMS.md § 3, § 5.3). */
 final class MediaRepository
 {
     public function __construct(private readonly Connection $connection)
@@ -42,18 +42,21 @@ final class MediaRepository
     }
 
     /** @return list<array<string, mixed>> */
-    public function list(?string $type, ?int $albumId, int $limit, int $offset): array
+    public function list(MediaFilter $filter, int $limit, int $offset): array
     {
-        [$where, $params] = self::filters($type, $albumId);
+        [$where, $params] = self::filters($filter);
 
-        return $this->connection->fetchAllAssociative("SELECT * FROM kp_cms_media WHERE $where ORDER BY created_at DESC, id DESC LIMIT $limit OFFSET $offset", $params);
+        return $this->connection->fetchAllAssociative(
+            "SELECT m.* FROM kp_cms_media m LEFT JOIN kp_cms_album a ON a.id = m.album_id WHERE $where ORDER BY m.created_at DESC, m.id DESC LIMIT $limit OFFSET $offset",
+            $params,
+        );
     }
 
-    public function count(?string $type, ?int $albumId): int
+    public function count(MediaFilter $filter): int
     {
-        [$where, $params] = self::filters($type, $albumId);
+        [$where, $params] = self::filters($filter);
 
-        return (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_cms_media WHERE $where", $params);
+        return (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_cms_media m LEFT JOIN kp_cms_album a ON a.id = m.album_id WHERE $where", $params);
     }
 
     /** @return array<string, mixed>|null média déjà importé depuis cette URL WordPress */
@@ -126,7 +129,82 @@ final class MediaRepository
 
     public function delete(int $id): void
     {
+        $this->connection->delete('kp_cms_media_keyword', ['media_id' => $id]);
         $this->connection->delete('kp_cms_media', ['id' => $id]);
+    }
+
+    // ---------------------------------------------------------------- mots clés
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return array<int, list<string>> mots clés par média (ordre alphabétique de la base)
+     */
+    public function keywordsOf(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $byId = [];
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT media_id, keyword FROM kp_cms_media_keyword WHERE media_id IN (?) ORDER BY keyword',
+            [$ids],
+            [ArrayParameterType::INTEGER],
+        );
+        foreach ($rows as $row) {
+            $byId[(int) $row['media_id']][] = (string) $row['keyword'];
+        }
+
+        return $byId;
+    }
+
+    /** @param list<string> $keywords remplacent ceux du média */
+    public function setKeywords(int $id, array $keywords): void
+    {
+        $this->connection->delete('kp_cms_media_keyword', ['media_id' => $id]);
+        $this->addKeywords([$id], $keywords);
+    }
+
+    /**
+     * Ajoute les mots clés à chaque média ; un mot clé déjà porté (à l'accent ou la casse près) est ignoré.
+     *
+     * @param list<int>    $ids
+     * @param list<string> $keywords
+     */
+    public function addKeywords(array $ids, array $keywords): void
+    {
+        foreach ($ids as $id) {
+            foreach ($keywords as $keyword) {
+                $this->connection->executeStatement('INSERT IGNORE INTO kp_cms_media_keyword (media_id, keyword) VALUES (?, ?)', [$id, $keyword]);
+            }
+        }
+    }
+
+    /**
+     * @param list<int>    $ids
+     * @param list<string> $keywords
+     */
+    public function removeKeywords(array $ids, array $keywords): void
+    {
+        if ($ids === [] || $keywords === []) {
+            return;
+        }
+        $this->connection->executeStatement(
+            'DELETE FROM kp_cms_media_keyword WHERE media_id IN (?) AND keyword IN (?)',
+            [$ids, $keywords],
+            [ArrayParameterType::INTEGER, ArrayParameterType::STRING],
+        );
+    }
+
+    /** @return array<string, int> nombre de médias par mot clé utilisé */
+    public function keywordCounts(): array
+    {
+        $counts = [];
+        foreach ($this->connection->fetchAllAssociative('SELECT keyword, COUNT(*) AS media_count FROM kp_cms_media_keyword GROUP BY keyword') as $row) {
+            $counts[(string) $row['keyword']] = (int) $row['media_count'];
+        }
+
+        return $counts;
     }
 
     /** Le média est-il utilisé (image de une, couverture d'album, contenu, bloc d'accueil) ? */
@@ -258,19 +336,34 @@ final class MediaRepository
         $this->connection->delete('kp_cms_album', ['id' => $id]);
     }
 
-    /** @return array{string, list<mixed>} */
-    private static function filters(?string $type, ?int $albumId): array
+    /**
+     * Conditions sur `m` (média) et `a` (album) : chaque mot de la recherche doit se trouver dans le nom du fichier, un
+     * texte alternatif, le titre de l'album ou un mot clé (la collation ignore majuscules et accents).
+     *
+     * @return array{string, list<mixed>}
+     */
+    private static function filters(MediaFilter $filter): array
     {
         $conditions = ['1 = 1'];
         $params = [];
-        if ($type === 'image') {
-            $conditions[] = "mime LIKE 'image/%'";
-        } elseif ($type === 'document') {
-            $conditions[] = "mime NOT LIKE 'image/%'";
+        if ($filter->type === MediaFilter::IMAGE) {
+            $conditions[] = "m.mime LIKE 'image/%'";
+        } elseif ($filter->type === MediaFilter::DOCUMENT) {
+            $conditions[] = "m.mime NOT LIKE 'image/%'";
         }
-        if ($albumId !== null) {
-            $conditions[] = 'album_id = ?';
-            $params[] = $albumId;
+        if ($filter->albumId !== null) {
+            $conditions[] = 'm.album_id = ?';
+            $params[] = $filter->albumId;
+        }
+        if ($filter->keyword !== null) {
+            $conditions[] = 'EXISTS (SELECT 1 FROM kp_cms_media_keyword k WHERE k.media_id = m.id AND k.keyword = ?)';
+            $params[] = $filter->keyword;
+        }
+        foreach ($filter->words() as $word) {
+            $conditions[] = '(m.path LIKE ? OR m.alt_fr LIKE ? OR m.alt_en LIKE ? OR a.title_fr LIKE ? OR a.title_en LIKE ?'
+                . ' OR EXISTS (SELECT 1 FROM kp_cms_media_keyword k WHERE k.media_id = m.id AND k.keyword LIKE ?))';
+            $pattern = '%' . addcslashes($word, '%_\\') . '%';
+            array_push($params, $pattern, $pattern, $pattern, $pattern, $pattern, $pattern);
         }
 
         return [implode(' AND ', $conditions), $params];

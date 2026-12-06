@@ -86,7 +86,7 @@ Règles de rendu :
 | Fichier | Changement |
 |---|---|
 | `config/pdf/labels.yaml` | `scoresheet.card_black` et `cards.black` (ex-`definitive`) : **`N` / `B`** ; `scoresheet.card_green` / `cards.green` restent `V` / `G`, `card_yellow` / `yellow` `J` / `Y`, `card_red` / `red` `R` / `R`. |
-| `assets/pdf/pdf.css` | `--pdf-card-black` = encre du thème, lettre couleur papier, dans les deux palettes ; en-têtes `pdf-card--black` et `pdf-sheet__card--black` en noir. |
+| `assets/pdf/pdf.css` | `--pdf-card-black` = encre du thème, lettre couleur papier, dans les deux palettes ; en-têtes `pdf-card--black` et `pdf-sheet__card--black` en noir ; cases de la colonne de la feuille de match en gris `--pdf-card-black-cell` (2026-12-05). |
 | `src/Pdf/Scoresheet/ScoresheetSheet.php`, `src/Pdf/Document/CardsDocument.php` | Clés internes `definitive` renommées `black` (colonnes `a_black` / `b_black`). |
 | `src/Scoring/ScoringRulesDescriber.php`, catalogue PDF des règles | Vérifier que le libellé du code `D` est « carton noir ». |
 
@@ -108,7 +108,7 @@ Aucun changement de calcul. Libellés et commentaires seulement : `AdminStatsCon
 | **CN-02** | Les en-têtes de colonnes des cartons d'app2 (feuille de match, stats d'équipe) montrent rouge simple et noir. |
 | **CN-03** | Sur app3, la colonne `D` de l'effectif d'une équipe a un pictogramme noir et le libellé accessible « Cartons noirs » (fr) / « Black cards » (en). |
 | **CN-04** | Dans app4 Statistiques et Athlètes, la colonne du code `D` est titrée « Noir » / « Black » (ou abrégée « N » / « B ») ; plus aucun « Rouge déf. », « Rouge D. », « Excl. Red » ni « Red D. ». |
-| **CN-05** | Sur la feuille de match PDF et le PDF de suivi des cartons, les colonnes sont titrées **V J R N** en français et **G Y R B** en anglais ; la colonne N/B est noire. |
+| **CN-05** | Sur la feuille de match PDF et le PDF de suivi des cartons, les colonnes sont titrées **V J R N** en français ; en anglais **Gc Yc Rc Bc** sur la feuille de match (2026-12-05), **G Y R B** sur le suivi des cartons. Sur la feuille de match, l'en-tête N/B est noir (lettre blanche) et ses cases grises, pour qu'on puisse y écrire au stylo ; sur le suivi des cartons, la colonne N/B est noire. |
 | **CN-06** | Les incrustations du nouveau scoring n'affichent jamais de carton rouge sur jaune ni de rouge définitif (sans objet aujourd'hui : `D` ne crée pas de pénalité, § 4.3). |
 | **CN-07** | Les nombres affichés (cartons par joueur, par équipe, stats) sont identiques avant et après le changement pour un même jeu de données. |
 | **CN-08** | Les réponses JSON de l'API gardent les mêmes clés qu'avant. |

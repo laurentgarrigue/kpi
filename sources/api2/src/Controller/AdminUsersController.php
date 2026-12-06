@@ -670,7 +670,7 @@ class AdminUsersController extends AbstractController
             fputcsv($handle, [
                 'Licence', 'Identité', 'Email', 'Téléphone', 'Fonction',
                 'Profil', 'Saisons', 'Compétitions', 'Clubs', 'Journées', 'Mandat',
-            ], ';');
+            ], ';', '"', '');
 
             foreach ($exportRows as $row) {
                 fputcsv($handle, [
@@ -685,7 +685,7 @@ class AdminUsersController extends AbstractController
                     $row['clubs'],
                     $row['journee'],
                     $row['mandat'],
-                ], ';');
+                ], ';', '"', '');
             }
 
             fclose($handle);

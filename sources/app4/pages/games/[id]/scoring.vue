@@ -6,8 +6,10 @@ import type { DisplayKind, DisplayOptions } from '~/utils/scoringDisplayOptions'
 import { closureWarnings, type ClosureWarning } from '~/utils/scoringClosure'
 import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
-import { isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
+import { CLOCK_KEYS_ATTRIBUTE, clockKeysActive, digitsOnly, isEditableTarget, isNonDigitCharacter, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
 import { CARD_REASONS } from '~/utils/scoringCardReasons'
+import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockHistoryCommand } from '~/utils/scoringShots'
+import { possessionConflict, startForSides, teamOnSide, toggleSidesForPeriod, type LastPossession, type PitchSide, type Sides } from '~/utils/scoringSides'
 
 definePageMeta({
   layout: 'admin',
@@ -41,6 +43,10 @@ const eventCodes: { code: ScoringEventCode; labelKey: string; shortKey: string; 
   { code: 'R', labelKey: 'scoring.event.card_red', shortKey: 'scoring.event_short.card_red', color: 'error', shortcut: 'factRed' },
   { code: 'D', labelKey: 'scoring.event.card_black', shortKey: 'scoring.event_short.card_black', color: 'neutral', shortcut: 'factBlack' }
 ]
+// Outline fact keys whose default tint is too dark on the navy dark theme (the primary blue).
+const FACT_OUTLINE_CLASS: Partial<Record<ScoringEventCode, string>> = {
+  B: 'dark:text-primary-200 dark:ring-primary-300/70 dark:hover:bg-primary-400/15'
+}
 /** Human label of a period — P{n} share one parameterized i18n key (unbounded, spec §0.6). */
 const periodLabel = (p: Period): string => {
   const n = overtimeIndex(p)
@@ -259,32 +265,203 @@ onUnmounted(() => {
 // ─── Shotclock (chronomètre de tir) — 3 commands, auto-follows the game clock (§6.5) ───
 const shotclock = useShotclock({ onExpired: () => buzzer.playShotclock() })
 
-const persistShotclock = (action: 'run' | 'stop' | 'RAZ') => {
+/**
+ * `command`: a command typed at the console (60 s / 40 s / stop) — kept by api2 with the period and the game
+ * time to rebuild the possession (FEATURE_EXTENDED_STATS § 7). Automatic suspensions and fine adjusts send none.
+ */
+const persistShotclock = (action: 'run' | 'stop' | 'RAZ', possession?: PitchSide, command?: ShotclockHistoryCommand) => {
   void scoringStore.setTimer(action, {
     kind: 'SHOTCLOCK',
     startTime: action === 'RAZ' ? 0 : shotclock.elapsedSeconds.value,
     runTime: 0,
-    maxTime: shotclock.initSeconds.value
+    maxTime: shotclock.initSeconds.value,
+    ...(possession ? { possession } : {}),
+    ...(command ? shotclockHistory(command, currentPeriod(), scoringStore.currentPeriodDuration, elapsedPrecise.value) : {})
   })
 }
-const shotclockStart = (seconds: number) => {
+/** `possession`: half of the team given the ball by a 60 s start (§0.18 D7/D10) — journalized. */
+const shotclockStart = (seconds: number, possession?: PitchSide) => {
   if (!canScore.value || !isLive.value || !matchOn.value) return
   shotclock.start(seconds)
   // The shotclock follows the game clock (§6.5): loading 60/40 while the game clock is
   // stopped must NOT make it count down — it waits, suspended, until the game restarts.
   // The auto-follow watcher below only sees game-clock *transitions*, so a start issued
   // while already stopped has to be suspended here.
+  const command: ShotclockHistoryCommand = possession ? 'start60' : 'start40'
   if (!isRunning.value) {
     shotclock.suspend()
-    persistShotclock('stop')
+    persistShotclock('stop', possession, command)
     return
   }
-  persistShotclock('run')
+  persistShotclock('run', possession, command)
+}
+
+// ─── Pitch sides (§0.18): teams on their half, seen from the table ───
+const sides = computed<Sides>(() => scoringStore.currentSides)
+const teamNameOf = (team: TeamSide): string => (team === 'A' ? match.value?.equipeA : match.value?.equipeB) ?? team
+const halfTeam = (side: PitchSide) => {
+  const team = teamOnSide(sides.value, side)
+  return { team, name: teamNameOf(team) }
+}
+const currentPeriod = (): Period => (match.value?.periode as Period | null | undefined) ?? 'M1'
+
+/** Team given the ball by the last shot-clock start of the period (D11). */
+const lastPossession = ref<LastPossession | null>(null)
+const shotclockStart60 = (side: PitchSide) => {
+  if (!canScore.value || !isLive.value || !matchOn.value) return
+  lastPossession.value = { team: teamOnSide(sides.value, side), period: currentPeriod() }
+  shotclockStart(scoringStore.config.shotclockDurations.full, side)
+}
+const shotclockStart40 = () => {
+  if (!scoringStore.config.shotclockOffensiveReboundEnabled) return
+  // 40 s: the team that shot keeps the ball — the last possession stands.
+  shotclockStart(scoringStore.config.shotclockDurations.offensiveRebound)
+}
+
+/**
+ * Sides window (D4, D15). `check`: kick-off check (or a start of the first period with the sides
+ * still unchecked). `swap`: confirmed manual swap, game clock stopped only.
+ */
+const sidesModal = ref<{ mode: 'check' | 'swap', sides: Sides } | null>(null)
+const flipSides = (s: Sides): Sides => (s === 'A_LEFT' ? 'A_RIGHT' : 'A_LEFT')
+const sidesUnchecked = computed(() => scoringStore.sides.start === null)
+const openSidesCheck = () => { sidesModal.value = { mode: 'check', sides: sides.value } }
+const askSidesSwap = () => {
+  if (!canScore.value || isRunning.value) return
+  if (sidesUnchecked.value) return openSidesCheck()
+  sidesModal.value = { mode: 'swap', sides: flipSides(sides.value) }
+}
+const confirmSides = async (chosen: Sides) => {
+  const mode = sidesModal.value?.mode
+  sidesModal.value = null
+  const period = currentPeriod()
+  const setting = mode === 'swap'
+    ? toggleSidesForPeriod(scoringStore.sides, period)
+    : { start: startForSides(chosen, period, scoringStore.sides.overrides), overrides: [...scoringStore.sides.overrides] }
+  possessionAlert.value = null
+  try {
+    await scoringStore.setSides(setting, { period, time: clockDisplay.value })
+  } catch { /* useApi already toasts; the store rolled back */ }
+}
+
+/** Change of ends (D16): shown on the board until the game clock starts. */
+const sidesNotice = ref<string | null>(null)
+const sidesSummary = (s: Sides): string => {
+  const left = teamOnSide(s, 'L')
+  const right = teamOnSide(s, 'R')
+  return `${t('scoring.sides.left')} : ${left} ${teamNameOf(left)} · ${t('scoring.sides.right')} : ${right} ${teamNameOf(right)}`
+}
+// Not on load (no period before): only a change of period or of setting during the match.
+watch(() => [match.value?.periode, sides.value] as const, ([, now], [periodBefore, before]) => {
+  if (periodBefore === undefined || now === before || !isLive.value || !matchOn.value) return
+  sidesNotice.value = `${t('scoring.sides.changed', { period: periodLabel(currentPeriod()) })} · ${sidesSummary(now)}`
+})
+
+/** Likely inversion (D11): a goal by the team the last start of the period did not give the ball to. */
+const possessionAlert = ref<{ team: TeamSide, scorer: TeamSide, period: Period } | null>(null)
+const possessionAlertIgnored = ref<Period | null>(null)
+const checkPossessionOnGoal = (scorer: TeamSide, period: Period) => {
+  const last = lastPossession.value
+  if (!isLive.value || possessionAlertIgnored.value === period || !last || !possessionConflict(last, scorer, period)) return
+  possessionAlert.value = { team: last.team, scorer, period }
+}
+const ignorePossessionAlert = () => {
+  possessionAlertIgnored.value = possessionAlert.value?.period ?? null
+  possessionAlert.value = null
+}
+
+// ─── Shots and saves: two keys of the secretary, team from the possession (§0.19) ───
+// Switched on for this device (T9, off by default); live, match in progress, the console as active
+// source; never with the score-only entry. Off, nothing of them shows and their keys do nothing.
+const shotStatsPreference = useShotStatsPreference()
+const shotStatsEnabled = shotStatsPreference.enabled
+onMounted(shotStatsPreference.load)
+const canEnterShots = computed(() => shotStatsEnabled.value && canScore.value && isLive.value && matchOn.value && !scoreOnly.value
+  && scoringStore.activeSource === 'MANUAL')
+/** Line just entered (highlighted) and the optional number typed after the key (T5). */
+const shotHighlight = ref<string | null>(null)
+const shotNumber = ref<{ uid: string, team: TeamSide | '', digits: string, unknown: number | null } | null>(null)
+let shotNumberTimer: ReturnType<typeof setTimeout> | null = null
+const clearShotNumberTimer = () => {
+  if (shotNumberTimer) clearTimeout(shotNumberTimer)
+  shotNumberTimer = null
+}
+const closeShotNumber = () => {
+  clearShotNumberTimer()
+  shotNumber.value = null
+}
+/** Validate the digits typed: attach the player of that team wearing the number, or say it is unknown. */
+const commitShotNumber = () => {
+  const pending = shotNumber.value
+  clearShotNumberTimer()
+  if (!pending || pending.digits === '' || pending.team === '') return closeShotNumber()
+  const number = Number(pending.digits)
+  const player = playerByNumber(pending.team === 'A' ? scoringStore.playersA : scoringStore.playersB, number)
+  if (!player) {
+    shotNumber.value = { ...pending, digits: '', unknown: number }
+    shotNumberTimer = setTimeout(closeShotNumber, SHOT_NUMBER_WINDOW_MS)
+    return
+  }
+  closeShotNumber()
+  void scoringStore.setShotPlayer(pending.uid, player).catch(() => { /* useApi already toasts */ })
+}
+const armShotNumberTimer = () => {
+  clearShotNumberTimer()
+  shotNumberTimer = setTimeout(commitShotNumber, SHOT_NUMBER_WINDOW_MS)
+}
+const enterShot = async (kind: 'SHOT' | 'SAVE') => {
+  if (!canEnterShots.value) return
+  commitShotNumber() // a number still being typed for the previous line is kept
+  const period = currentPeriod()
+  const team = shotTeam(kind, possessionTeam(lastPossession.value, period))
+  try {
+    const uid = await scoringStore.addShot({ kind, period, tpsJeu: gameTime.value, team, player: null, number: null })
+    if (!uid) return
+    shotHighlight.value = uid
+    shotNumber.value = { uid, team, digits: '', unknown: null }
+    armShotNumberTimer()
+  } catch { /* useApi already toasts; the store rolled back */ }
+}
+// Digits / Entrée / Échap while the « n° ? » prompt is open, outside any input field (T5).
+const onShotNumberKey = (event: KeyboardEvent) => {
+  const pending = shotNumber.value
+  if (!pending || pending.unknown !== null || isEditableTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
+  // Captured before every other key handler: these keys belong to the prompt while it is open.
+  const take = () => { event.preventDefault(); event.stopImmediatePropagation() }
+  if (event.key === 'Enter') { take(); commitShotNumber(); return }
+  if (event.key === 'Escape') { take(); closeShotNumber(); return }
+  const digits = appendShotDigit(pending.digits, event.key)
+  if (digits === null) return
+  take()
+  shotNumber.value = { ...pending, digits }
+  armShotNumberTimer()
+}
+onMounted(() => window.addEventListener('keydown', onShotNumberKey, { capture: true }))
+onUnmounted(() => {
+  window.removeEventListener('keydown', onShotNumberKey, { capture: true })
+  clearShotNumberTimer()
+})
+/** Player of a line changed or removed afterwards (SHOT-19). */
+const setShotPlayer = (uid: string, player: ScoringPlayer | null) => {
+  if (shotNumber.value?.uid === uid) closeShotNumber()
+  void scoringStore.setShotPlayer(uid, player).catch(() => { /* useApi already toasts */ })
+}
+/**
+ * Team given afterwards to a line entered without possession (SHOT-18) or switched (SHOT-21), with the
+ * player of the same number in that team; a number being typed follows it.
+ */
+const setShotTeam = (uid: string, team: TeamSide, player: ScoringPlayer | null) => {
+  if (shotNumber.value?.uid === uid) shotNumber.value = { ...shotNumber.value, team }
+  void scoringStore.setShotTeam(uid, team, undefined, player).catch(() => { /* useApi already toasts */ })
+}
+const removeShot = (uid: string) => {
+  if (shotNumber.value?.uid === uid) closeShotNumber()
+  void scoringStore.removeShot(uid).catch(() => { /* useApi already toasts */ })
 }
 const shotclockStop = () => {
   if (!canScore.value || shotclock.state.value === 'IDLE') return
   shotclock.stopToIdle()
-  persistShotclock('RAZ')
+  persistShotclock('RAZ', undefined, 'stop')
 }
 const shotclockAdjust = (delta: number) => {
   if (!canScore.value || shotclock.state.value !== 'SUSPENDED' || !matchOn.value || !acceptAdjust(`shotclock${delta}`)) return
@@ -432,6 +609,7 @@ const broadcast = useScoringBroadcast(() => ({
   matchId: matchId.value,
   teamA: match.value?.equipeA ?? '',
   teamB: match.value?.equipeB ?? '',
+  sides: sides.value,
   scoreA: scoringStore.scoreA,
   scoreB: scoringStore.scoreB,
   period: match.value?.periode ?? null,
@@ -448,6 +626,7 @@ watch(isRunning, () => broadcast.timerStatus())
 watch(() => shotclock.display.value, () => broadcast.shotclock())
 watch(() => shotclock.state.value, () => broadcast.shotclock())
 watch(() => [scoringStore.scoreA, scoringStore.scoreB], () => broadcast.scores())
+watch(sides, () => broadcast.teams())
 watch(() => match.value?.periode, () => broadcast.period())
 watch(() => penalties.penalties.value.map(p => `${p.slot}${p.team}${Math.ceil(p.remainingMs / 1000)}${p.running}`).join(),
   () => broadcast.penalties())
@@ -555,31 +734,32 @@ const toolItems = computed(() => [
     : []),
   { label: t('scoring.shortcuts.title'), icon: 'i-heroicons-command-line', onSelect: () => { shortcutsOpen.value = true } }
 ])
-// Off while a dialog or the card-reason list owns the keyboard (keys there pick a reason
-// — they must not also drive the clocks). Clock keys: live mode, match in
-// progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
-const shortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
-  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && !reasonOpen.value && deletePending.value === null)
+// Off while a dialog owns the keyboard. The card-reason list keeps the clock keys alone live (SCO-NUM-02): its own
+// keys (arrows, Entrée, Échap) are not clock keys, and `Espace` does not pick a reason there. Clock keys: live mode,
+// match in progress only. Fact keys: Déroulement view with the detailed entry (live and post-match).
+const clockShortcutsEnabled = computed(() => canScore.value && !shortcutsOpen.value
+  && displayOptionsFor.value === null && !closeOpen.value && closeWarnings.value.length === 0 && !reopenOpen.value && deletePending.value === null
+  && sidesModal.value === null)
+const shortcutsEnabled = computed(() => clockShortcutsEnabled.value && !reasonOpen.value)
 const clockKey = (handler: () => void) => () => { if (isLive.value && matchOn.value) handler() }
 const factKey = (code: ScoringEventCode) => () => {
   if (view.value === 'run' && !scoreOnly.value) void stageEvent(code)
 }
 const { bindings, setBinding, resetDefaults } = useScoringShortcuts({
   gameClockToggle: clockKey(() => toggleClock()),
-  shotclockStart60: clockKey(() => shotclockStart(scoringStore.config.shotclockDurations.full)),
-  shotclockStart40: clockKey(() => {
-    if (scoringStore.config.shotclockOffensiveReboundEnabled) {
-      shotclockStart(scoringStore.config.shotclockDurations.offensiveRebound)
-    }
-  }),
+  shotclockStart60Left: clockKey(() => shotclockStart60('L')),
+  shotclockStart60Right: clockKey(() => shotclockStart60('R')),
+  shotclockStart40: clockKey(shotclockStart40),
   shotclockStop: clockKey(shotclockStop),
   penaltiesClearExpired: clockKey(clearExpiredPenalties),
   factGoal: factKey('B'),
   factGreen: factKey('V'),
   factYellow: factKey('J'),
   factRed: factKey('R'),
-  factBlack: factKey('D')
-}, { enabled: shortcutsEnabled, locale })
+  factBlack: factKey('D'),
+  statShot: () => { void enterShot('SHOT') },
+  statSave: () => { void enterShot('SAVE') }
+}, { enabled: shortcutsEnabled, clockEnabled: clockShortcutsEnabled, locale })
 
 // Does the keyboard reach the console? (spec §0.14) — amber frame when the window lost the
 // focus, keys printed on the buttons dimmed whenever they would not answer.
@@ -598,6 +778,15 @@ const KEYBOARD_BADGE_COLOR: Record<KeyboardState, 'success' | 'neutral' | 'warni
 // only a lost window or an open dialog silences it.
 const escKbdClass = computed(() => kbState.value === 'window' || kbState.value === 'off' ? 'opacity-30 line-through' : 'opacity-80')
 const kbdClass = computed(() => kbKeysActive.value ? 'opacity-80' : 'opacity-30 line-through')
+// Clock keys stay live in the number field of a shot (SHOT-20): their printed keys too.
+// And in the card-reason list (SCO-NUM-02).
+const clockKbState = computed(() => keyboardState({
+  windowFocused: keyboardFocus.windowFocused.value,
+  fieldFocused: keyboardFocus.fieldFocused.value,
+  enabled: clockShortcutsEnabled.value
+}))
+const clockKbdClass = computed(() => clockKeysActive(clockKbState.value, keyboardFocus.clockFieldFocused.value)
+  ? 'opacity-80' : 'opacity-30 line-through')
 
 // The fact time follows the clock until an entry starts: the moment a fact or a player is
 // picked, it freezes — on some matches the clock keeps running after a goal, and the time
@@ -824,8 +1013,12 @@ const playerCandidates = computed(() => playerQuery.value.trim()
   : [])
 /** Matrics to highlight in each roster while a number is being typed. */
 const candidateMatrics = computed(() => new Set(playerCandidates.value.map(p => p.matric)))
+// Digits only, like the number of a shot (SCO-NUM-01): any other character is not typed but bubbles, so the
+// clock keys answer from the field (`data-clock-keys`); Entrée validates the number, Échap drops the entry.
 const onPlayerQueryKey = (event: KeyboardEvent) => {
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  if (isNonDigitCharacter(event)) {
+    event.preventDefault()
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     playerQueryTeam.value = event.key === 'ArrowLeft' ? 'A' : 'B'
   } else if (event.key === 'Enter') {
@@ -837,7 +1030,11 @@ const onPlayerQueryKey = (event: KeyboardEvent) => {
     clearEntry()
   }
 }
-watch(playerQuery, () => { playerQueryTeam.value = null })
+watch(playerQuery, (query) => {
+  const digits = digitsOnly(query) // a pasted value keeps its digits
+  if (digits !== query) playerQuery.value = digits
+  playerQueryTeam.value = null
+})
 
 const inputOf = (el: { $el?: HTMLElement } | HTMLElement | null): HTMLInputElement | null => {
   const root = (el as { $el?: HTMLElement })?.$el ?? (el as HTMLElement | null)
@@ -1006,6 +1203,7 @@ const pushEvent = async (code: ScoringEventCode) => {
     clearEntry()
 
     if (code === 'B') {
+      checkPossessionOnGoal(team, event.period)
       // Conceded goal: propose the early lift of the conceding team's oldest liftable
       // (V/J) penalty — an R runs its full 2 minutes whatever happens (spec §7.4).
       const conceding: TeamSide = team === 'A' ? 'B' : 'A'
@@ -1100,6 +1298,7 @@ const setPeriod = (p: Period) => {
   if (!canScore.value) return
   scoringStore.setPeriod(p)
   eventPeriod.value = p
+  possessionAlert.value = null
   // The break countdown deliberately SURVIVES the period change (spec §7.5): the operator
   // sets up the next period while the teams are still resting, and needs to keep seeing the
   // time left. Only the game clock starting ends it (see `timer('run')`).
@@ -1118,6 +1317,8 @@ const kickoff = () => {
   if (!canScore.value) return
   void scoringStore.setStatus('ON').catch(() => { /* useApi already toasts */ })
   if (!match.value?.periode) setPeriod('M1')
+  // D15: the table checks which team is on which side before the first clock start.
+  if (isLive.value) openSidesCheck()
 }
 
 // In live mode the entry period follows the match period (local change, remote terminal or
@@ -1130,7 +1331,13 @@ watch(() => match.value?.periode, (p) => {
 const timer = (action: 'run' | 'stop' | 'RAZ') => {
   if (!canScore.value) return
   const maxTime = scoringStore.currentPeriodDuration
+  if (action === 'run' && isLive.value && sidesUnchecked.value && currentPeriod() === 'M1') {
+    // D15: no first-period clock before the sides are checked — the check opens instead.
+    openSidesCheck()
+    return
+  }
   if (action === 'run') {
+    sidesNotice.value = null
     // Starting the game clock is the ONLY thing that ends the inter-period break: play has
     // resumed, so the rest countdown no longer means anything (spec §7.5).
     stopBreak()
@@ -1288,7 +1495,7 @@ const toggleLock = async () => {
           <div class="inline-flex rounded-lg border border-header-200 dark:border-header-700 p-0.5" role="tablist">
             <UButton
               v-for="v in (['settings', 'run'] as const)" :key="v"
-              size="sm"
+              size="md"
               role="tab"
               :aria-selected="view === v"
               :variant="view === v ? 'solid' : 'ghost'"
@@ -1301,7 +1508,7 @@ const toggleLock = async () => {
           <!-- Console mode: live / post-match / score only — one button, the menu changes it -->
           <UDropdownMenu :items="modeItems">
             <UButton
-              size="sm"
+              size="md"
               variant="outline"
               :color="scoreOnly ? 'warning' : 'neutral'"
               :icon="MODE_ICON[consoleMode]"
@@ -1319,7 +1526,7 @@ const toggleLock = async () => {
             :title="remoteSynced ? t('scoring.sync.remote_change') : t('scoring.sync.' + liveSync.status.value)"
             :class="remoteSynced ? 'animate-pulse ring-2 ring-primary-500' : ''"
           >
-            <UIcon :name="liveSync.status.value === 'connected' ? 'i-heroicons-signal' : 'i-heroicons-signal-slash'" class="size-4" />
+            <UIcon :name="liveSync.status.value === 'connected' ? 'i-heroicons-signal' : 'i-heroicons-signal-slash'" class="size-5" />
           </UBadge>
 
           <!-- Keyboard state (spec §0.14): do the shortcuts answer right now, and why not -->
@@ -1330,12 +1537,12 @@ const toggleLock = async () => {
             :title="t('scoring.keyboard.' + kbState)"
             :aria-label="t('scoring.keyboard.' + kbState)"
           >
-            <UIcon name="i-heroicons-command-line" class="size-4" />
+            <UIcon name="i-heroicons-command-line" class="size-5" />
           </UBadge>
 
           <!-- Occasional tools: full-screen displays + keyboard shortcuts -->
           <UDropdownMenu :items="toolItems">
-            <UButton size="sm" variant="ghost" color="neutral" icon="i-heroicons-ellipsis-horizontal" :aria-label="t('scoring.tools')" :title="t('scoring.tools')" />
+            <UButton size="md" variant="ghost" color="neutral" icon="i-heroicons-ellipsis-horizontal" :aria-label="t('scoring.tools')" :title="t('scoring.tools')" />
           </UDropdownMenu>
 
           <!-- Lock state only: the match status has its own (clickable) control on the board. -->
@@ -1344,7 +1551,7 @@ const toggleLock = async () => {
           </UBadge>
           <UButton
             v-if="canValidate"
-            size="sm"
+            size="md"
             :icon="scoringStore.isLocked ? 'i-heroicons-lock-closed' : 'i-heroicons-lock-open'"
             :color="scoringStore.isLocked ? 'error' : 'neutral'"
             variant="soft"
@@ -1370,6 +1577,8 @@ const toggleLock = async () => {
         :can-score="canScore"
         :can-manage-players="canScore"
         :suggest-officials="suggestOfficials"
+        :shot-stats="shotStatsEnabled"
+        @update:shot-stats="shotStatsPreference.setEnabled"
         @update-player="updatePlayer"
         @remove-player="removePlayer"
         @reload-players="reloadPlayers"
@@ -1412,6 +1621,8 @@ const toggleLock = async () => {
           :can-open-clock-adjust="isLive && matchOn && canScore"
           :clock-adjustable="clockAdjustable"
           :shotclock-adjustable="shotclock.state.value === 'SUSPENDED'"
+          :sides="sides"
+          :sides-notice="isLive && matchOn ? sidesNotice : null"
           @bump="bumpScore"
           @remove-penalty="removePenalty"
           @adjust-penalty="adjustPenalty"
@@ -1427,7 +1638,7 @@ const toggleLock = async () => {
             <!-- Closing and reopening: deliberate, through their own dialog (spec §7.6) -->
             <UButton
               v-if="match.statut === 'ON' && canScore"
-              size="xs"
+              size="sm"
               variant="outline"
               color="neutral"
               icon="i-heroicons-flag"
@@ -1435,12 +1646,27 @@ const toggleLock = async () => {
             >{{ t('scoring.close.action') }}</UButton>
             <UButton
               v-else-if="match.statut === 'END' && canScore"
-              size="xs"
+              size="sm"
               variant="ghost"
               color="neutral"
               icon="i-heroicons-arrow-uturn-left"
               @click="reopenOpen = true"
             >{{ t('scoring.reopen.action') }}</UButton>
+            <!-- Pitch sides (§0.18): set and swapped here, game clock stopped, always confirmed -->
+            <UButton
+              v-if="isLive && match.statut !== 'END' && canScore"
+              size="xs"
+              variant="outline"
+              :color="sidesUnchecked ? 'warning' : 'neutral'"
+              icon="i-heroicons-arrows-right-left"
+              data-sides-button
+              :disabled="isRunning"
+              :title="isRunning ? t('scoring.sides.button_locked') : t('scoring.sides.button_title')"
+              @click="askSidesSwap"
+            >
+              {{ t('scoring.sides.button') }}
+              <span v-if="sidesUnchecked" class="text-xs">({{ t('scoring.sides.unchecked') }})</span>
+            </UButton>
             <ScoringPeriodSelector
               v-if="matchOn"
               :period="match.periode"
@@ -1474,11 +1700,11 @@ const toggleLock = async () => {
               <kbd
                 v-if="bindings.gameClockToggle"
                 class="rounded border border-current/40 px-1.5 text-sm font-mono leading-5"
-                :class="kbdClass"
+                :class="clockKbdClass"
               >{{ shortcutKeyLabel(bindings.gameClockToggle) }}</kbd>
             </UButton>
             <UButton
-              size="sm"
+              size="md"
               icon="i-heroicons-arrow-uturn-left"
               variant="ghost"
               color="neutral"
@@ -1494,10 +1720,13 @@ const toggleLock = async () => {
             :state="shotclock.state.value"
             :durations="scoringStore.config.shotclockDurations"
             :offensive-rebound-enabled="scoringStore.config.shotclockOffensiveReboundEnabled"
+            :left="halfTeam('L')"
+            :right="halfTeam('R')"
             :can-score="canScore"
-            :keys="{ start60: bindings.shotclockStart60, start40: bindings.shotclockStart40, stop: bindings.shotclockStop }"
-            :kbd-class="kbdClass"
-            @start="shotclockStart"
+            :keys="{ start60Left: bindings.shotclockStart60Left, start60Right: bindings.shotclockStart60Right, start40: bindings.shotclockStart40, stop: bindings.shotclockStop }"
+            :kbd-class="clockKbdClass"
+            @start60="shotclockStart60"
+            @start40="shotclockStart40"
             @stop="shotclockStop"
             @test-sound="buzzer.test()"
           />
@@ -1508,6 +1737,27 @@ const toggleLock = async () => {
         </div>
       </div>
 
+      <!-- Likely side inversion (§0.18 D11): for the secretary, never blocking -->
+      <div
+        v-if="possessionAlert && isLive && matchOn"
+        role="status"
+        class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-sm"
+      >
+        <UIcon name="i-heroicons-arrows-right-left" class="size-4 shrink-0 text-amber-700 dark:text-amber-300" />
+        <span class="flex-1 min-w-0">{{ t('scoring.sides.conflict', {
+          team: `${possessionAlert.team} ${teamNameOf(possessionAlert.team)}`,
+          scorer: `${possessionAlert.scorer} ${teamNameOf(possessionAlert.scorer)}`
+        }) }}</span>
+        <UButton
+          size="xs"
+          color="warning"
+          :disabled="isRunning"
+          :title="isRunning ? t('scoring.sides.button_locked') : undefined"
+          @click="askSidesSwap"
+        >{{ t('scoring.sides.conflict_swap') }}</UButton>
+        <UButton size="xs" variant="ghost" color="neutral" @click="ignorePossessionAlert">{{ t('scoring.sides.conflict_ignore') }}</UButton>
+      </div>
+
       <!-- Work area: roster A | entry panel | roster B (lg) — rosters side by side with the
            entry below (md and mobile, where rosters show numbers only and the entry bar is
            pinned at the bottom, within thumb reach). Pick the player, then the fact. -->
@@ -1515,12 +1765,12 @@ const toggleLock = async () => {
         v-if="!scoreOnly"
         class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_21rem_minmax(0,1fr)] lg:items-start
                transition-[grid-template-columns] duration-300 motion-reduce:transition-none"
-        :class="wideTeam === 'A' ? 'max-md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]'
-          : wideTeam === 'B' ? 'max-md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]' : ''"
+        :class="wideTeam === halfTeam('L').team ? 'max-md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]'
+          : wideTeam === halfTeam('R').team ? 'max-md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]' : ''"
       >
         <ScoringTeamColumn
           v-for="side in (['A', 'B'] as TeamSide[])" :key="side"
-          :class="side === 'A' ? 'lg:order-1' : 'lg:order-3'"
+          :class="halfTeam('L').team === side ? 'order-1 lg:order-1' : 'order-2 lg:order-3'"
           :team="side"
           :team-name="(side === 'A' ? match.equipeA : match.equipeB) ?? side"
           :players="side === 'A' ? scoringStore.playersA : scoringStore.playersB"
@@ -1582,6 +1832,7 @@ const toggleLock = async () => {
               class="fact-key max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:text-sm lg:justify-start"
               :color="evt.color as any"
               :variant="pendingCode === evt.code ? 'solid' : 'outline'"
+              :class="pendingCode !== evt.code ? FACT_OUTLINE_CLASS[evt.code] : ''"
               :disabled="!canEditFacts"
               :aria-keyshortcuts="bindings[evt.shortcut] || undefined"
               @click="stageEvent(evt.code)"
@@ -1629,6 +1880,7 @@ const toggleLock = async () => {
               inputmode="numeric"
               autocomplete="off"
               :placeholder="t('scoring.entry.player_number_placeholder')"
+              v-bind="{ [CLOCK_KEYS_ATTRIBUTE]: '' }"
               @keydown="onPlayerQueryKey"
             />
             <p class="mt-1 text-center text-sm text-header-600 dark:text-header-300">
@@ -1651,9 +1903,9 @@ const toggleLock = async () => {
             <div>
               <label class="block text-center text-sm text-header-600 dark:text-header-300 mb-1">{{ t('scoring.time.label') }}</label>
               <div class="flex items-center justify-center gap-0.5">
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-60)">−60</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-10)">−10</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-1)">−1</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-60)">−60</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-10)">−10</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(-1)">−1</UButton>
                 <UInput
                   ref="timeInput"
                   v-model="eventTime"
@@ -1669,9 +1921,9 @@ const toggleLock = async () => {
                   @keydown.enter.prevent="validatePending"
                   @keydown.esc.prevent="clearEntry"
                 />
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(1)">+1</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(10)">+10</UButton>
-                <UButton size="xs" variant="ghost" :disabled="!canScore" @click="adjustEventTime(60)">+60</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(1)">+1</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(10)">+10</UButton>
+                <UButton size="sm" variant="ghost" :disabled="!canScore" @click="adjustEventTime(60)">+60</UButton>
               </div>
               <p v-if="isLive && entryActive && !editingUid" class="mt-1 text-center text-sm text-header-600 dark:text-header-300 whitespace-pre-line">
                 {{ t('scoring.entry.time_frozen') }}
@@ -1707,8 +1959,51 @@ const toggleLock = async () => {
             </div>
           </div>
           </template>
+
+          <!-- Shots and saves (§0.19): one tap each, team from the possession, optional number after -->
+          <template v-if="canEnterShots">
+            <div class="grid grid-cols-2 gap-2 border-t border-header-200 dark:border-header-700 pt-3">
+              <UButton
+                block
+                variant="outline"
+                color="neutral"
+                :title="t('scoring.shots.shot_button_title')"
+                :aria-keyshortcuts="bindings.statShot || undefined"
+                @click="enterShot('SHOT')"
+              >
+                {{ t('scoring.shots.shot') }}
+                <kbd v-if="bindings.statShot" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(bindings.statShot) }}</kbd>
+              </UButton>
+              <UButton
+                block
+                variant="outline"
+                color="neutral"
+                :title="t('scoring.shots.save_button_title')"
+                :aria-keyshortcuts="bindings.statSave || undefined"
+                @click="enterShot('SAVE')"
+              >
+                {{ t('scoring.shots.save') }}
+                <kbd v-if="bindings.statSave" class="rounded border border-current/40 px-1 text-sm font-mono leading-4" :class="kbdClass">{{ shortcutKeyLabel(bindings.statSave) }}</kbd>
+              </UButton>
+            </div>
+          </template>
         </section>
       </div>
+
+      <!-- Shots and saves (§0.19 T6), out of the entry panel: totals on each pitch side, last facts in the middle -->
+      <ScoringShotLog
+        v-if="canEnterShots"
+        class="border-t pt-4"
+        :shots="scoringStore.shots"
+        :left-team="halfTeam('L').team"
+        :players="{ A: scoringStore.playersA, B: scoringStore.playersB }"
+        :can-score="canScore"
+        :highlight-uid="shotHighlight"
+        :number-prompt="shotNumber ? { uid: shotNumber.uid, digits: shotNumber.digits, unknown: shotNumber.unknown } : null"
+        @remove="removeShot"
+        @set-team="setShotTeam"
+        @set-player="setShotPlayer"
+      />
 
       <!-- Delete a fact (entry panel or timeline bin) -->
       <AdminConfirmModal
@@ -1783,12 +2078,26 @@ const toggleLock = async () => {
         :editing-uid="editingUid"
         :can-score="canEditFacts"
         :recent-count="isLive ? HISTORY_RECENT_COUNT : 0"
-        :team-a="match.equipeA ?? 'A'"
-        :team-b="match.equipeB ?? 'B'"
+        :team-a="`A — ${match.equipeA ?? 'A'}`"
+        :team-b="`B — ${match.equipeB ?? 'B'}`"
+        :left-team="halfTeam('L').team"
         @edit="startEdit"
         @remove="askDelete"
       />
       </template>
+
+      <!-- Pitch sides (§0.18): kick-off check (D15) and confirmed manual swap (D4) -->
+      <ScoringSidesModal
+        :open="sidesModal !== null"
+        :mode="sidesModal?.mode ?? 'check'"
+        :sides="sidesModal?.sides ?? sides"
+        :team-a="match.equipeA ?? 'A'"
+        :team-b="match.equipeB ?? 'B'"
+        :period="currentPeriod()"
+        :period-label="periodLabel(currentPeriod())"
+        @confirm="confirmSides"
+        @close="sidesModal = null"
+      />
 
       <!-- Leaving « Paramètres » with officials not saved -->
       <AdminConfirmModal
@@ -1833,7 +2142,7 @@ const toggleLock = async () => {
       <Teleport to="body">
         <div v-if="kbFrame" class="pointer-events-none fixed inset-0 z-[10000] border-4 border-amber-400" aria-hidden="true">
           <div class="absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-amber-400 px-3 py-1 text-sm font-medium text-amber-950 shadow">
-            <UIcon name="i-heroicons-command-line" class="size-4" />
+            <UIcon name="i-heroicons-command-line" class="size-5" />
             {{ t('scoring.keyboard.banner') }}
           </div>
         </div>
@@ -1850,6 +2159,7 @@ const toggleLock = async () => {
       <ScoringShortcutsModal
         :open="shortcutsOpen"
         :bindings="bindings"
+        :shot-stats="shotStatsEnabled"
         @close="shortcutsOpen = false"
         @set="setBinding"
         @reset="resetDefaults"
