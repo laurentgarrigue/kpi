@@ -1604,6 +1604,13 @@
     "officials_comite": "Comité de compétition",
     "officials_jury": "Jury d'appel",
     "officials_print": "Imprimer feuille d'instances",
+    "instances_print": {
+      "title": "Feuille d'instances : jury d'appel",
+      "help": "Le jury d'appel est proposé d'après les Désignations de la journée (3 membres, 4 aux Championnats de France, RG 12.2). Modifiez fonctions et noms avant l'impression : rien n'est enregistré. Une ligne vide n'est pas imprimée.",
+      "role": "Fonction",
+      "name": "Nom",
+      "print": "Imprimer"
+    },
     "no_results": "Aucune journée trouvée",
     "select_context": "Sélectionnez un événement, un groupe ou une compétition",
     "total": "Total : {count} journée(s)",
@@ -1621,7 +1628,7 @@
       "11": "Novembre",
       "12": "Décembre"
     },
-    "officials_by_designations": "Les officiels (RC, R1, représentant CNA ou officiel principal, juge arbitre ou chef arbitre, resp. contrôle matériel, resp. tables de marque, représentant des équipes, arbitres non-joueurs) se désignent avec le bouton « Officiels » de la journée ou dans Référentiels › Désignations."
+    "officials_by_designations": "Les officiels (RC, R1, représentant CNA ou officiel principal, juge arbitre ou chef arbitre, resp. contrôle matériel, resp. tables de marque, représentant des compétiteurs, arbitres non-joueurs) se désignent avec le bouton « Officiels » de la journée ou dans Référentiels › Désignations."
   },
   "games": {
     "init_starters": {

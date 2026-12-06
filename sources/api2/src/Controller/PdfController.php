@@ -9,12 +9,14 @@ use App\Pdf\LegacyPdfLinks;
 use App\Pdf\PdfAccessChecker;
 use App\Pdf\PdfCatalog;
 use App\Pdf\PdfContent;
+use App\Pdf\PdfDocumentProvider;
 use App\Pdf\PdfDocuments;
 use App\Pdf\PdfJournal;
 use App\Pdf\PdfLinkSigner;
 use App\Pdf\PdfRenderer;
 use App\Pdf\PdfRenderingFailed;
 use App\Pdf\PdfRequest;
+use App\Pdf\PdfTextOptions;
 use App\Pdf\PdfTheme;
 use App\Pdf\PublicPdfThrottle;
 use App\Security\MandateApplier;
@@ -97,7 +99,7 @@ class PdfController extends AbstractController
             return $this->error('Unknown document.', Response::HTTP_NOT_FOUND);
         }
         try {
-            $pdfRequest = PdfRequest::fromQuery($query, $provider->options());
+            $pdfRequest = self::requestOf($query, $provider);
         } catch (InvalidPdfRequest $e) {
             return $this->error($e->getMessage(), Response::HTTP_BAD_REQUEST);
         }
@@ -181,7 +183,7 @@ class PdfController extends AbstractController
         unset($query[self::PREVIEW_PARAMETER]);
 
         try {
-            $pdfRequest = PdfRequest::fromQuery($query, $provider->options());
+            $pdfRequest = self::requestOf($query, $provider);
         } catch (InvalidPdfRequest $e) {
             return $this->error($e->getMessage(), Response::HTTP_BAD_REQUEST);
         }
@@ -246,6 +248,16 @@ class PdfController extends AbstractController
     private static function inline(PdfContent $content): string
     {
         return sprintf('inline; filename="%s"', preg_replace('/[^A-Za-z0-9._-]/', '_', $content->filename));
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     *
+     * @throws InvalidPdfRequest
+     */
+    private static function requestOf(array $query, PdfDocumentProvider $provider): PdfRequest
+    {
+        return PdfRequest::fromQuery($query, $provider->options(), $provider instanceof PdfTextOptions ? $provider->textOptions() : []);
     }
 
     private static function signedPath(string $document): string
