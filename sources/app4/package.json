@@ -1,6 +1,6 @@
 {
   "name": "kpi-admin",
-  "version": "1.45.16",
+  "version": "1.45.17",
   "private": true,
   "type": "module",
   "scripts": {
