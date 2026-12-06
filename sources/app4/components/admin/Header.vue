@@ -296,15 +296,14 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
       { to: '/cms/media', icon: 'heroicons:photo', label: t('menu.cms_media') },
       { to: '/cms/forms', icon: 'heroicons:clipboard-document-list', label: t('menu.cms_forms') },
     ]
-    if (authStore.canAdministerContent) {
+    // Structure of the public website: profile 1 only (ADM-CMS-01, ADM-CMS-33).
+    if (authStore.isSuperAdmin) {
       editorial.push(
         { to: '/cms/menu', icon: 'heroicons:bars-3', label: t('menu.cms_menu') },
         { to: '/cms/home', icon: 'heroicons:home', label: t('menu.cms_home') },
         { to: '/cms/redirects', icon: 'heroicons:arrow-uturn-right', label: t('menu.cms_redirects') },
+        { to: '/cms/categories', icon: 'heroicons:tag', label: t('menu.cms_categories') },
       )
-    }
-    if (authStore.isSuperAdmin) {
-      editorial.push({ to: '/cms/categories', icon: 'heroicons:tag', label: t('menu.cms_categories') })
     }
     groups.push({
       key: 'editorial',

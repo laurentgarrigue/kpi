@@ -52,7 +52,7 @@ export const useAuthStore = defineStore('auth', {
       return canEditContent(this.profile, this.user?.capabilities)
     },
 
-    // Menu, home blocks, redirections, deletion: profile 1–2 only
+    // Deletion and the Editor capability: profile 1–2 only (menu, home, redirections: profile 1, isSuperAdmin)
     canAdministerContent(): boolean {
       return canAdministerContent(this.profile)
     },

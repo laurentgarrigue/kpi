@@ -18,9 +18,9 @@ Live, Droits), visible si l'utilisateur a la **capacité Rédacteur** ou un prof
 | `/cms/articles`, `/cms/articles/new`, `/cms/articles/{id}` | Liste et édition des articles | Rédacteur, ≤ 2 |
 | `/cms/pages`, `/cms/pages/new`, `/cms/pages/{id}` | Liste et édition des pages | Rédacteur, ≤ 2 |
 | `/cms/media` | Médiathèque et albums | Rédacteur, ≤ 2 |
-| `/cms/menu` | Menu « Le kayak-polo » | ≤ 2 |
-| `/cms/home` | Blocs d'accueil | ≤ 2 |
-| `/cms/redirects` | Redirections 301 | ≤ 2 |
+| `/cms/menu` | Menu « Le kayak-polo » | 1 |
+| `/cms/home` | Blocs d'accueil | 1 |
+| `/cms/redirects` | Redirections 301 | 1 |
 | `/cms/categories` | Catégories des actualités | 1 |
 | `/cms/forms`, `/cms/forms/new`, `/cms/forms/{id}`, `/cms/forms/{id}/entries` | Formulaires et inscriptions | Rédacteur, ≤ 2 |
 
@@ -134,7 +134,10 @@ Une image insérée dans un corps garde le lien avec sa fiche : le texte alterna
 sont ceux de la fiche **au moment de l'affichage** (FEATURE_CMS.md § 3.2). Corriger la fiche suffit ; inutile de
 réinsérer l'image (ADM-CMS-18).
 
-## 5. Menu, accueil, redirections (profils ≤ 2)
+## 5. Menu, accueil, redirections (profil 1)
+
+Réservés au profil 1 depuis le 06/12/2026 (profils ≤ 2 auparavant) : la structure du site public n'est plus
+modifiable par le profil 2, qui garde les contenus, les suppressions et l'attribution de la capacité Rédacteur.
 
 - **Menu** : arbre à **trois niveaux** (13/10/2026), chaque niveau distingué par un badge « Niveau n », un retrait
   et une couleur de filet ; entrées (libellés FR / EN, type de cible : page, article ou adresse, et destination),
@@ -162,7 +165,8 @@ réinsérer l'image (ADM-CMS-18).
 ## 7. Critères d'acceptation
 
 - **ADM-CMS-01** — Le groupe « Éditorial » du menu Admin n'apparaît qu'avec la capacité Rédacteur ou un profil ≤ 2 ;
-  Menu, Accueil et Redirections seulement pour les profils ≤ 2.
+  Menu, Accueil, Redirections et Catégories seulement pour le profil 1 (menu, écrans et routes api2 : 403 au profil 2
+  et au Rédacteur) ; la suppression définitive et la capacité Rédacteur restent aux profils ≤ 2.
 - **ADM-CMS-02** — Un article ne peut être publié sans titre FR, slug valide et au moins une catégorie.
 - **ADM-CMS-03** — L'éditeur produit un HTML accepté tel quel par le filtre d'api2 (aucune perte de mise en forme
   autorisée).

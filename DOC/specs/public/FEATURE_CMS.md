@@ -88,19 +88,20 @@ lecture (cache d'app3 : 60 s). Les autres images (adresse externe, média suppri
 - Nouvelle **capacité « Rédacteur »** (✅ Q-P4-1), indépendante du niveau de profil (un rédacteur peut être niveau 8) :
   table `kp_user_capability (user_code, capability)` avec `capability = 'editor'` ; exposée à app4 dans
   `user.capabilities` (`/auth/login`, `/auth/me`, `/auth/refresh`).
-- Profils **1 et 2** : toutes les actions éditoriales sans capacité explicite (cohérent avec le bypass de
-  DROITS_PAR_PROFIL.md).
+- Profils **1 et 2** : les actions du Rédacteur sans capacité explicite, plus la suppression définitive et
+  l'attribution de la capacité. La **structure du site** (menu, accueil, redirections, catégories) est réservée au
+  **profil 1** depuis le 06/12/2026.
 - Matrice reportée dans [DROITS_PAR_PROFIL.md](../DROITS_PAR_PROFIL.md) § Éditorial :
 
-| Action | Rédacteur | Profils 1–2 | Autres |
-|---|---|---|---|
-| Créer / modifier articles, pages, médias, albums | ✅ | ✅ | ❌ |
-| Publier / dépublier, programmer | ✅ | ✅ | ❌ |
-| Archiver (corbeille : statut `archived`) | ✅ | ✅ | ❌ |
-| Supprimer définitivement | ❌ | ✅ | ❌ |
-| Formulaires (FEATURE_FORMS.md) | ✅ | ✅ | ❌ |
-| Menu éditorial, blocs d'accueil, redirections | ❌ | ✅ | ❌ |
-| Attribuer la capacité Rédacteur (page Utilisateurs) | ❌ | ✅ | ❌ |
+| Action | Rédacteur | Profil 2 | Profil 1 | Autres |
+|---|---|---|---|---|
+| Créer / modifier articles, pages, médias, albums | ✅ | ✅ | ✅ | ❌ |
+| Publier / dépublier, programmer | ✅ | ✅ | ✅ | ❌ |
+| Archiver (corbeille : statut `archived`) | ✅ | ✅ | ✅ | ❌ |
+| Supprimer définitivement | ❌ | ✅ | ✅ | ❌ |
+| Formulaires (FEATURE_FORMS.md) | ✅ | ✅ | ✅ | ❌ |
+| Attribuer la capacité Rédacteur (page Utilisateurs) | ❌ | ✅ | ✅ | ❌ |
+| Menu éditorial, blocs d'accueil, redirections, catégories | ❌ | ❌ | ✅ | ❌ |
 
 Toutes les écritures passent par l'authentification JWT d'app4 et sont journalisées dans le **journal
 d'administration existant** (`kp_journal`, page Journal d'app4), comme le reste de l'administration.

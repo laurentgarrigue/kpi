@@ -12,12 +12,13 @@ d'accueil et formulaires d'inscription du nouveau site public sont gérés depui
 
 ## Qui peut faire quoi ?
 
-| Action | Rédacteur | Profils 1–2 |
-|---|:---:|:---:|
-| Articles, pages, médias, formulaires et inscriptions | ✅ | ✅ |
-| Menu « Le kayak-polo », blocs d'accueil, redirections | ❌ | ✅ |
-| Supprimer un article, une page, un média | ❌ | ✅ |
-| Catégories des actualités | ❌ | profil 1 |
+| Action | Rédacteur | Profil 2 | Profil 1 |
+|---|:---:|:---:|:---:|
+| Articles, pages, médias, formulaires et inscriptions | ✅ | ✅ | ✅ |
+| Supprimer un article, une page, un média, un formulaire | ❌ | ✅ | ✅ |
+| Donner le droit Rédacteur | ❌ | ✅ | ✅ |
+| Menu « Le kayak-polo », blocs d'accueil, redirections | ❌ | ❌ | ✅ |
+| Catégories des actualités | ❌ | ❌ | ✅ |
 
 Le droit **Rédacteur** s'attribue dans la fiche d'un utilisateur (Admin › Utilisateurs) : case **« Rédacteur du site
 public »** (profils 1–2 seulement). Le menu Admin affiche alors la rubrique Éditorial.
@@ -104,7 +105,7 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 - **Albums** : les médias utilisés par les articles et les pages sont rangés automatiquement dans les albums
   « Articles » et « Pages ».
 
-## Menu, accueil, redirections (profils 1–2)
+## Menu, accueil, redirections (profil 1)
 
 - **Menu « Le kayak-polo »** : jusqu'à **trois niveaux** (entrée, sous-entrée, sous-sous-entrée), chaque entrée
   menant à une page, un article ou une adresse ; ordre avec les flèches haut / bas.

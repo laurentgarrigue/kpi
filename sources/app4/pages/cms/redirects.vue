@@ -3,7 +3,7 @@ import type { CmsRedirect } from '~/types/cms'
 import { validationErrors } from '~/utils/cms'
 
 // 301 redirections of old addresses (PAGE_CMS.md § 5): WordPress permalinks (import) and manual entries.
-definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialAdmin: true })
+definePageMeta({ layout: 'admin', middleware: ['auth', 'editorial'], editorialSuperAdmin: true })
 
 const { t } = useI18n()
 const cms = useCmsApi()

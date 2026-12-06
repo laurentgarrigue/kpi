@@ -26,12 +26,21 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertSame(5, $this->requestAs('TADMIN', 'GET', '/admin/cms/articles')['total']);
     }
 
-    public function testAdmCms01MenuHomeRedirectsAndDeletionAreForProfiles1And2(): void
+    public function testAdmCms01MenuHomeAndRedirectsAreForProfile1Only(): void
     {
-        foreach (['/admin/cms/menu', '/admin/cms/home-blocks', '/admin/cms/redirects', '/admin/cms/editors'] as $uri) {
+        foreach (['/admin/cms/menu', '/admin/cms/home-blocks', '/admin/cms/redirects'] as $uri) {
             $this->requestAs('TEDIT', 'GET', $uri, expectedStatus: 403);
-            $this->requestAs('TADMIN', 'GET', $uri);
+            $this->requestAs('TADMIN', 'GET', $uri, expectedStatus: 403);
+            $this->requestAs('TSUPER', 'GET', $uri);
         }
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', ['items' => []], 403);
+        $this->requestAs('TSUPER', 'POST', '/admin/cms/redirects', ['from_path' => '/a', 'to_path' => '/news'], 403);
+    }
+
+    public function testAdmCms01EditorsAndDeletionAreForProfiles1And2(): void
+    {
+        $this->requestAs('TEDIT', 'GET', '/admin/cms/editors', expectedStatus: 403);
+        $this->requestAs('TADMIN', 'GET', '/admin/cms/editors');
         $this->requestAs('TEDIT', 'DELETE', '/admin/cms/articles/9603', expectedStatus: 403);
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/articles/9603');
         self::assertFalse($this->connection->fetchOne('SELECT 1 FROM kp_cms_article WHERE id = 9603'));
@@ -97,10 +106,10 @@ final class AdminCmsEndpointsTest extends ApiTestCase
 
     public function testCnt04MenuIsReplacedAndValidated(): void
     {
-        $errors = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', ['items' => [['label_fr' => '', 'target_kind' => 'page', 'target_ref' => '999999']]], 400);
+        $errors = $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', ['items' => [['label_fr' => '', 'target_kind' => 'page', 'target_ref' => '999999']]], 400);
         self::assertSame(['items.0.label_fr' => 'required', 'items.0.target_ref' => 'invalid'], $errors['errors']);
 
-        $menu = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', ['items' => [
+        $menu = $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', ['items' => [
             ['label_fr' => 'Découvrir', 'label_en' => 'Discover', 'target_kind' => 'page', 'target_ref' => '9701', 'children' => [
                 ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702'],
             ]],
@@ -113,7 +122,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
 
     public function testCnt04GroupEntryIsALabelWithoutDestinationThatNeedsSubEntries(): void
     {
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', ['items' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', ['items' => [
             ['label_fr' => 'Ressources', 'target_kind' => 'group', 'target_ref' => 'ignoré', 'children' => [
                 ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702'],
             ]],
@@ -134,7 +143,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
                 ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702', 'published' => false],
             ]],
         ]];
-        $saved = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', $items);
+        $saved = $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', $items);
         self::assertFalse($saved[0]['published']);
         self::assertTrue($saved[1]['published'], 'publiée par défaut');
         self::assertSame([['label' => 'Visible', 'path' => 'https://www.ffck.org', 'external' => true, 'children' => []]], $this->getJson('/menu'));
@@ -166,7 +175,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
                 ['label_fr' => 'Arbitrage', 'target_kind' => 'page', 'target_ref' => '9702', 'children' => [$level3]],
             ]],
         ]];
-        $menu = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', $tree);
+        $menu = $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', $tree);
         self::assertSame('FFCK', $menu[0]['children'][0]['children'][0]['label_fr']);
         self::assertSame(
             [['label' => 'FFCK', 'path' => 'https://www.ffck.org', 'external' => true, 'children' => []]],
@@ -174,20 +183,20 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         );
 
         $tree['items'][0]['children'][0]['children'][0]['children'] = [$level3];
-        $errors = $this->requestAs('TADMIN', 'PUT', '/admin/cms/menu', $tree, 400);
+        $errors = $this->requestAs('TSUPER', 'PUT', '/admin/cms/menu', $tree, 400);
         self::assertSame(['items.0.children.0.children.0.children' => 'too_deep'], $errors['errors']);
     }
 
     public function testCnt06AlertIsShownBetweenItsDates(): void
     {
-        $blocks = $this->requestAs('TADMIN', 'GET', '/admin/cms/home-blocks');
+        $blocks = $this->requestAs('TSUPER', 'GET', '/admin/cms/home-blocks');
         $alert = array_values(array_filter($blocks, static fn (array $block): bool => $block['kind'] === 'alert'))[0];
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $alert['id'], 'enabled' => true, 'config' => ['level' => 'important', 'text_fr' => 'Bassin fermé', 'from' => '2000-01-01', 'to' => '9999-12-31']],
         ]]);
         self::assertSame(['kind' => 'alert', 'level' => 'important', 'text' => 'Bassin fermé'], $this->getJson('/home')[0]);
 
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $alert['id'], 'enabled' => true, 'config' => ['level' => 'info', 'text_fr' => 'Passée', 'from' => '2000-01-01', 'to' => '2000-01-02']],
         ]]);
         self::assertNotContains('alert', array_column($this->getJson('/home'), 'kind'));
@@ -207,10 +216,10 @@ final class AdminCmsEndpointsTest extends ApiTestCase
 
     public function testRedirectsAreManaged(): void
     {
-        self::assertSame(['from_path' => 'invalid', 'to_path' => 'invalid'], $this->requestAs('TADMIN', 'POST', '/admin/cms/redirects', ['from_path' => 'x', 'to_path' => ''], 400)['errors']);
-        $id = $this->requestAs('TADMIN', 'POST', '/admin/cms/redirects', ['from_path' => '/?p=123', 'to_path' => '/news'], 201)['id'];
+        self::assertSame(['from_path' => 'invalid', 'to_path' => 'invalid'], $this->requestAs('TSUPER', 'POST', '/admin/cms/redirects', ['from_path' => 'x', 'to_path' => ''], 400)['errors']);
+        $id = $this->requestAs('TSUPER', 'POST', '/admin/cms/redirects', ['from_path' => '/?p=123', 'to_path' => '/news'], 201)['id'];
         self::assertSame(['to' => '/news', 'code' => 301], $this->getJson('/redirect?path=' . urlencode('/?p=123')));
-        $this->requestAs('TADMIN', 'DELETE', '/admin/cms/redirects/' . $id);
+        $this->requestAs('TSUPER', 'DELETE', '/admin/cms/redirects/' . $id);
     }
 
     public function testAdmCms33CategoriesAreManagedByProfile1Only(): void
@@ -268,7 +277,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
     public function testAdmCms20PartnersExposeTheThumbnailOfTheirLogo(): void
     {
         $partners = $this->block('partners');
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $partners['id'], 'enabled' => true, 'config' => ['partners' => [
                 ['name' => 'Avec logo', 'url' => 'https://a.example', 'media_id' => 9501, 'logo' => 'ignoré'],
                 ['name' => 'Sans logo', 'url' => '', 'media_id' => null],
@@ -289,13 +298,13 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertFalse($photo['enabled']);
         self::assertSame([], $photo['config']['albums']);
 
-        $errors = $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $errors = $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [999999]]],
         ]], 400);
         self::assertSame(['blocks.0.albums' => 'invalid'], $errors['errors']);
 
         $album = $this->album('photos-test');
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $photo['id'], 'enabled' => true, 'config' => ['albums' => [$album, $album]]],
         ]]);
         self::assertSame([$album], $this->block('photo_of_day')['config']['albums']);
@@ -329,7 +338,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
 
         $this->connection->update('kp_cms_media', ['album_id' => $documents], ['id' => 9501]);
         $photo = $this->block('photo_of_day');
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $photo['id'], 'enabled' => false, 'config' => ['albums' => [$documents]]],
         ]]);
         self::assertNotContains('photo_of_day', array_column($this->getJson('/home'), 'kind'), 'bloc désactivé');
@@ -338,7 +347,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
     /** @return array<string, mixed> bloc d'accueil tel que l'édite app4 */
     private function block(string $kind): array
     {
-        $blocks = array_column($this->requestAs('TADMIN', 'GET', '/admin/cms/home-blocks'), null, 'kind');
+        $blocks = array_column($this->requestAs('TSUPER', 'GET', '/admin/cms/home-blocks'), null, 'kind');
         self::assertArrayHasKey($kind, $blocks);
 
         return $blocks[$kind];
@@ -352,7 +361,7 @@ final class AdminCmsEndpointsTest extends ApiTestCase
     /** @param list<int> $albums */
     private function enablePhotoOfDay(array $albums): void
     {
-        $this->requestAs('TADMIN', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/home-blocks', ['blocks' => [
             ['id' => $this->block('photo_of_day')['id'], 'enabled' => true, 'config' => ['albums' => $albums]],
         ]]);
     }
