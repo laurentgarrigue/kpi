@@ -6,6 +6,10 @@
 **Remplace** : `kpmatchs.php`, `kpterrains.php`, `kpdetails.php`, `kpchart.php`, `kpphases.php`,
 `kpclassement.php`, `kpstats.php` et la barre `kpnavgroup.tpl`
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Objectif
 
 Toute l'information publique d'une compétition sur une page à onglets, avec un passage direct vers les

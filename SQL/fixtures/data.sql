@@ -358,12 +358,13 @@ INSERT INTO `kp_journee`
 
 -- Rendez-vous hors événement (GET /fixtures, PAGE_HOME.md HOME-09b) : deux compétitions du groupe TSTDIV (section
 -- Divers) aux mêmes dates et lieu, rattachées à aucun événement → un rendez-vous « competition » chacune, RDX avec son logo.
+-- RDX est une CP (formation saisie en coupe) : en section Divers, elle reste présentée par journée, pas par groupe.
 INSERT INTO `kp_competition`
   (`Code`, `Code_saison`, `Code_niveau`, `Libelle`, `Soustitre`, `Soustitre2`, `Web`, `BandeauLink`, `LogoLink`, `SponsorLink`,
    `Titre_actif`, `Bandeau_actif`, `Logo_actif`, `Code_ref`, `GroupOrder`, `Code_typeclt`, `Code_tour`, `Nb_equipes`,
    `Statut`, `Qualifies`, `Elimines`, `Publication`) VALUES
   ('RDX', '2999', 'NAT', 'Rencontre Libre', NULL, NULL, NULL, '', 'logo-rdx.png', '',
-   'O', 'N', 'O', 'TSTDIV', 2, 'CHPT', 1, 2, 'ATT', 0, 0, 'O');
+   'O', 'N', 'O', 'TSTDIV', 2, 'CP', 1, 2, 'ATT', 0, 0, 'O');
 INSERT INTO `kp_journee`
   (`Id`, `Code_competition`, `Code_saison`, `Date_debut`, `Date_fin`, `Nom`, `Libelle`, `Lieu`, `Departement`, `Etat`, `Type`, `Phase`, `Niveau`, `Etape`, `Nbequipes`, `Publication`) VALUES
   (9262, 'RDV', '2999', '2999-08-01', '2999-08-01', 'Rencontre estivale', 'RDV J2', 'Lacville', '33', 'O', 'C', 'Journée 2', 1, 1, 2, 'O'),

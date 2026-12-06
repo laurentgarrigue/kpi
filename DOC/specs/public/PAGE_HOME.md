@@ -3,6 +3,10 @@
 **Phase** : 1 (version minimale) → 4a (version éditoriale) — **Statut** : ✅ Validée (08/10/2026, retours intégrés) — 🚀 Livrée (beta) ; rendez-vous élargis aux journées hors événement (15/10/2026)
 **Route** : `/` (FR), `/en` (EN) — **Remplace** : accueil WordPress (à la bascule)
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Objectif
 
 En phase 1 : une page d'accueil sobre qui présente le site, oriente vers les résultats et le suivi en direct,
@@ -107,13 +111,14 @@ ou d'indisponibilité, cartes événement / groupe) sont inchangées.
   plus lointain ; ceux en cours portent le badge « En cours ».
 - **HOME-08** — `/events/{mode}` expose `start` et `end` sans modifier les autres champs (test d'intégration api2).
 - **HOME-09** — Les journées publiées rattachées à aucun événement publié apparaissent avec leurs dates et lieu :
-  - compétition **CP** (tournoi à phases) : une carte par groupe, au libellé du groupe dans la langue de la page,
+  - compétition **CP** (tournoi à phases) hors section « Divers » : une carte par groupe, au libellé du groupe dans la langue de la page,
     qui mène à `/groups/{saison}/{code}` ;
   - autre type (**CHPT**) : une carte par journée, au **nom de la journée** (à défaut le titre de la compétition),
     qui mène aux matchs de la compétition `/competitions/{saison}/{code}` ; « Suivre en direct » ouvre le groupe
     dans app2.
   Une journée d'un événement publié n'apparaît que par son événement.
-- **HOME-09b** — Exception : une compétition CHPT de la section « Divers » (stage, formation, plénière) est un
+- **HOME-09b** — Exception : une compétition de la section « Divers » (stage, formation, plénière), **quel que soit
+  son type** (CHPT ou CP), a une carte par journée, au nom de la journée, comme un CHPT. C'est un
   rendez-vous sans match : sa carte mène à la page Infos de la compétition `/competitions/{saison}/{code}/info`
   (bouton « Voir les infos »), sans « Suivre en direct » ni ICS. Aux dates du prochain événement, groupes et
   journées figurent dans son « Au programme ».

@@ -352,7 +352,8 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
         self::assertSame('2999-04-02', $fixtures['today']);
         // Événements publiés (9002/9004 non publiés exclus) ; 9221 et 9261 n'apparaissent que par leur événement 79.
-        // TSTDIV (CHPT, section « Divers ») : un rendez-vous par journée, au nom de la journée, avec le logo de sa compétition.
+        // TSTDIV (section « Divers ») : un rendez-vous par journée, au nom de la journée, avec le logo de sa compétition,
+        // y compris RDX saisie en CP (une formation n'est jamais présentée par groupe).
         self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'competition:RDV', 'competition:RDX'], self::fixtureKeys($fixtures['upcoming']));
         self::assertSame(
             [

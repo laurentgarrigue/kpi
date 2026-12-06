@@ -7,6 +7,10 @@
 
 **Remplace** : `kpmatchs.php` / `kpterrains.php` en mode `event=E` ou `Compet=*&Group=G` (choix « Tous »)
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Objectif
 
 Voir **tous les matchs** d'un événement (un tournoi réunissant plusieurs compétitions sur un même lieu) ou
