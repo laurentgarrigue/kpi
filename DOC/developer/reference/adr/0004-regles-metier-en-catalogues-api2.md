@@ -17,6 +17,8 @@ Catalogues existants au 2026-11-22 :
 | Journal | `src/Journal/JournalCategories.php` | Familles d'actions du journal d'activité |
 | Cumuls de cartons | `src/Discipline/SuspensionCatalog.php` ([FEATURE_CARD_SUSPENSIONS.md](../../../specs/FEATURE_CARD_SUSPENSIONS.md)) | Seuils de cartons et suspensions de l'art. 50, versionnés par saison (ajouté le 2026-11-25) |
 | Barème fair-play | `src/Discipline/FairPlayRules.php` ([FEATURE_CARTON_NOIR.md](../../../specs/FEATURE_CARTON_NOIR.md) § 6.2) | Points par carton du score fair-play des statistiques, versionnés par saison (ajouté le 2026-12-01) |
+| Nature des événements | `src/Event/EventNatureRules.php` ([FEATURE_EVENT_NATURE.md](../../../specs/FEATURE_EVENT_NATURE.md)) | Ordre de priorité, proposition d'après les compétitions, Championnats de France (RG 12.2), rubrique 7.2 par nature, versionnés par saison (ajouté le 2026-12-06) ; les codes stables sont dans `EventNature` |
+| Jury d'appel | `src/Designation/AppealJuryRules.php` ([FEATURE_EVENT_NATURE.md](../../../specs/FEATURE_EVENT_NATURE.md)) | Composition du jury d'appel par niveau (RG 12.2), versionnée par saison (ajouté le 2026-12-06) |
 
 Il n'existait **aucun catalogue** de cumuls de cartons au 2026-11-22 ; il a été ajouté depuis (ligne « Cumuls de cartons »).
 

@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Event\EventNature;
+use App\Event\EventNatures;
 use App\Trait\AdminLoggableTrait;
 use App\Trait\DateValidationTrait;
 use Doctrine\DBAL\Connection;
@@ -27,8 +29,23 @@ class AdminEventController extends AbstractController
     use DateValidationTrait;
 
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
+        private readonly EventNatures $natures,
     ) {
+    }
+
+    /**
+     * Catalogue des natures d'événement, dans l'ordre de priorité (FEATURE_EVENT_NATURE.md NAT-01).
+     */
+    #[Route('/natures', name: 'admin_events_natures', methods: ['GET'])]
+    public function natures(Request $request): JsonResponse
+    {
+        $lang = (string) $request->query->get('lang', 'fr');
+
+        return $this->json(array_map(
+            static fn (EventNature $nature): array => ['code' => $nature->value, 'label' => $nature->label($lang)],
+            EventNature::cases(),
+        ));
     }
 
     /**
@@ -87,8 +104,10 @@ class AdminEventController extends AbstractController
         $result = $stmt->executeQuery($params);
         $events = $result->fetchAllAssociative();
 
+        $natures = $this->natures->of(array_map(static fn (array $event): int => (int) $event['Id'], $events));
+
         // Format events
-        $items = array_map(function ($event) {
+        $items = array_map(function ($event) use ($natures) {
             return [
                 'id' => (int) $event['Id'],
                 'libelle' => $event['Libelle'],
@@ -98,6 +117,7 @@ class AdminEventController extends AbstractController
                 'publication' => $event['Publication'] === 'O',
                 'app' => $event['app'] === 'O',
                 'nbGamedays' => (int) $event['nb_gamedays'],
+                ...$natures[(int) $event['Id']]->toArray(),
             ];
         }, $events);
 
@@ -136,6 +156,7 @@ class AdminEventController extends AbstractController
             'dateFin' => $event['Date_fin'],
             'publication' => $event['Publication'] === 'O',
             'app' => $event['app'] === 'O',
+            ...$this->natures->ofEvent($id)->toArray(),
         ]);
     }
 
@@ -238,6 +259,16 @@ class AdminEventController extends AbstractController
             return $this->json(['message' => 'Invalid dateFin format'], Response::HTTP_BAD_REQUEST);
         }
 
+        // Nature (FEATURE_EVENT_NATURE.md NAT-06): absent = unchanged, null = no longer confirmed
+        $natureGiven = array_key_exists('nature', $data);
+        $nature = null;
+        if ($natureGiven && $data['nature'] !== null) {
+            $nature = is_string($data['nature']) ? EventNature::tryFrom($data['nature']) : null;
+            if ($nature === null) {
+                return $this->json(['message' => 'Unknown nature'], Response::HTTP_BAD_REQUEST);
+            }
+        }
+
         // Update event
         $sql = "UPDATE kp_evenement
                 SET Libelle = ?, Lieu = ?, Date_debut = ?, Date_fin = ?
@@ -249,12 +280,17 @@ class AdminEventController extends AbstractController
         // Log action
         $this->logActionForEvent('Modif Evenement', null, "Id $id: $libelle");
 
+        if ($natureGiven && $this->updateNature($id, $nature)) {
+            $this->logActionForEvent('Nature Evenement', $id, $nature?->value ?? 'non confirmée');
+        }
+
         return $this->json([
             'id' => $id,
             'libelle' => $libelle,
             'lieu' => $lieu ?: null,
             'dateDebut' => $dateDebut,
             'dateFin' => $dateFin,
+            ...$this->natures->ofEvent($id)->toArray(),
         ]);
     }
 
@@ -389,4 +425,13 @@ class AdminEventController extends AbstractController
         ]);
     }
 
+
+    /** Records the confirmed nature; true when it changed. */
+    private function updateNature(int $id, ?EventNature $nature): bool
+    {
+        return $this->connection->executeStatement(
+            'UPDATE kp_evenement SET nature = ? WHERE Id = ? AND NOT (nature <=> ?)',
+            [$nature?->value, $id, $nature?->value],
+        ) > 0;
+    }
 }

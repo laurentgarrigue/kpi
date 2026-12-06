@@ -1,0 +1,133 @@
+# Spécification - Nature des événements
+
+> **Statut** : 🚧 lot 1 implémenté sur `claude/event-nature` (2026-12-06) ; lots 2 à 4 à faire.
+> **Données** : colonne `kp_evenement.nature` (migration Doctrine). **Règles métier** (ADR-0004), versionnées par
+> saison et décrites dans l'état PDF « Règles métier » ([FEATURE_RULES_CATALOG_PDF.md](FEATURE_RULES_CATALOG_PDF.md)) :
+> `App\Event\EventNatureRules` (nature) et `App\Designation\AppealJuryRules` (jury d'appel, RG 12.2).
+> **Droits** : confirmer ou changer la nature = profils 1–2 (page Événements, `ROLE_ADMIN`) ; lecture = tous les
+> écrans qui lisent l'événement.
+> **Consommateurs** : composition du jury d'appel (RG 12.2, feuille d'instances), classement national des clubs
+> (art. 7.2, [PAGE_CLASSEMENT_NATIONAL_CLUBS.md](PAGE_CLASSEMENT_NATIONAL_CLUBS.md)), relevé des faits pour les
+> rétributions (annexe 8, [FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md) § 6).
+
+---
+
+## 1. Besoin
+
+KPI devine aujourd'hui à trois endroits, chacun à sa façon, si un événement est une compétition internationale
+officielle, une finale ou une journée ordinaire :
+
+- le classement des clubs (7.2) regroupe les journées par organisateur, lieu et dates et en déduit la nature (§ 5.7) ;
+  les questions I-13 (« qu'est-ce qu'une finale ? ») et N-4 (internationaux) restent ouvertes, et toute compétition de la
+  section International vaut aujourd'hui 7.2.1, tournoi non officiel compris ;
+- le relevé des faits (annexe 8) ne sait qu'une journée accueillait une finale que si le bilan de journée le déclare ;
+- la feuille d'instances propose toujours un jury de trois membres, alors que le règlement RG 12.2 en prévoit quatre,
+  avec une autre composition, aux Championnats de France.
+
+Une **nature**, proposée par KPI et confirmée par un profil 1–2, donne une réponse unique à ces trois questions.
+
+## 2. Décisions
+
+| # | Sujet | Décision |
+|---|---|---|
+| N1 | Où | Une colonne `nature` sur `kp_evenement` (`VARCHAR(30) NULL`, `NULL` = non confirmée). Les **codes** stables et leurs libellés sont dans `App\Event\EventNature` ; tout ce qui découle du règlement est dans des catalogues de règles métier **versionnés par saison** (ADR-0004, N9). app4 les reçoit par l'API et ne les réimplémente pas. |
+| N2 | Valeurs | Voir § 3 : elles reprennent les rubriques 7.2, plus le tournoi international non officiel, la finale de Coupe de France et « autre ». |
+| N3 | Proposition | Sans nature confirmée, KPI en **propose** une d'après les compétitions des journées de l'événement (§ 4). La proposition n'est pas enregistrée : elle est recalculée à chaque lecture. |
+| N4 | Confirmation | Un profil 1–2 confirme la proposition ou choisit une autre valeur dans la page Événements ; il peut revenir à « non confirmée ». |
+| N5 | Nature effective | La nature confirmée, sinon la proposée. Une journée prend la nature effective de son événement ; rattachée à plusieurs événements, celle qui vient en premier dans l'ordre du § 3. Une journée sans événement n'a pas de nature. |
+| N6 | Championnats de France (RG 12.2) | Une finale de championnat (une ou plusieurs divisions) est un Championnat de France au sens de RG 12.2 (2026-12-06). La finale de Coupe de France l'est aussi **à confirmer** : liste `frenchChampionships` de `EventNatureRules`, qui la contient en attendant. |
+| N7 | Niveau du jury hors Championnats de France | Déduit de la compétition de la journée (2026-12-06) : nationale (`N…`, `CF…`) = jury national et interrégional ; sinon régional. |
+| N8 | Tournoi international | Un tournoi international non officiel est une nature à part ; il ne rapporte pas de points en 7.2.1 (2026-12-06). |
+| N9 | Évolutions du règlement | Une saison peut changer l'ordre de priorité, la proposition (préfixe `CF` de la Coupe de France), les natures qui valent un Championnat de France, la rubrique 7.2 de chaque nature (`EventNatureRules`) ou la composition du jury d'appel (`AppealJuryRules`) : on ajoute une **version qui commence à cette saison**, les saisons antérieures gardent la leur (même modèle que `FairPlayRules`). Le périmètre national et les compétitions finales des catégories restent ceux de l'échelle du classement des clubs de la saison (`kp_club_ranking_category`). La saison d'un événement est la plus récente de ses journées. Demande du 2026-12-06. |
+
+## 3. Valeurs
+
+Dans l'ordre de priorité (N5) :
+
+Version 1 (toutes les saisons) :
+
+| Code | Libellé | Classement 7.2 | Jury d'appel |
+|---|---|---|---|
+| `INTERNATIONAL_OFFICIAL` | Compétition internationale officielle (ECA Cup, Championnats d'Europe ou du Monde) | 7.2.1 | selon le niveau (N7) |
+| `FINAL_MULTI` | Finale de championnats (plusieurs divisions ou catégories) | 7.2.2 | Championnats de France |
+| `FINAL_SINGLE` | Finale de championnat (une division ou catégorie) | 7.2.3 | Championnats de France |
+| `CUP_FINAL` | Finale de Coupe de France | 7.2.3 | Championnats de France si N6 |
+| `DAY_MULTI` | Journée multiple de compétitions nationales | 7.2.4 | selon le niveau (N7) |
+| `DAY_SINGLE` | Journée simple de compétition nationale | 7.2.6 | selon le niveau (N7) |
+| `INTERNATIONAL_OTHER` | Tournoi international non officiel | aucun point | selon le niveau (N7) |
+| `OTHER` | Autre (régional, tournoi, divers) | aucun point | selon le niveau (N7) |
+
+Libellés anglais dans le catalogue.
+
+## 4. Proposition (N3)
+
+Mêmes règles que le classement des clubs (§ 5.7), sur les journées de l'événement et les catégories de la saison
+(`kp_club_ranking_category`, compétition finale de chaque catégorie) :
+
+1. une compétition de la section « International » (`kp_groupe.section = 1` du groupe de la compétition, comme le
+   classement ; pas le niveau `INT`, que portent aussi des tournois) → `INTERNATIONAL_OFFICIAL` ;
+2. sinon, les compétitions finales de catégories : deux catégories ou plus → `FINAL_MULTI` ; une seule, de Coupe de
+   France (code de catégorie `CF…`) → `CUP_FINAL` ; une seule autre → `FINAL_SINGLE` ;
+3. sinon, les compétitions nationales (`N…`, `CF…`) : deux catégories ou plus → `DAY_MULTI` ; une → `DAY_SINGLE` ;
+4. sinon `OTHER`. Un événement sans journée n'a pas de proposition.
+
+## 5. Critères d'acceptation
+
+Les tests portent le code du critère dans leur nom.
+
+**Lot 1 — donnée, proposition, page Événements**
+
+- **NAT-01** — Étant donné le catalogue, alors chaque nature a un code, un libellé français et anglais et son ordre de
+  priorité ; `GET /admin/events/natures` le rend.
+- **NAT-02** — Étant donné un événement dont une journée est d'une compétition de la section International, alors la nature proposée est
+  `INTERNATIONAL_OFFICIAL`.
+- **NAT-03** — Étant donné un événement dont les journées sont les finales de deux catégories, alors `FINAL_MULTI` ;
+  d'une seule catégorie `CF…`, `CUP_FINAL` ; d'une seule autre, `FINAL_SINGLE`.
+- **NAT-04** — Étant donné un événement de journées nationales de deux catégories, alors `DAY_MULTI` ; d'une seule,
+  `DAY_SINGLE` ; sans compétition nationale, `OTHER` ; sans journée, aucune proposition.
+- **NAT-05** — `GET /admin/events` et `GET /admin/events/{id}` rendent `nature` (confirmée ou `null`),
+  `proposedNature` et `effectiveNature`.
+- **NAT-06** — Étant donné un profil 1–2, quand il enregistre une nature du catalogue sur un événement
+  (`PUT /admin/events/{id}` avec `nature`), alors elle est confirmée et journalisée ; `null` la retire ; une valeur
+  hors catalogue → `400` ; un profil 3 et plus → `403` (droit de la page).
+- **NAT-07** — app4, page Événements : une colonne « Nature » affiche la nature effective, en italique avec la mention
+  « proposée » tant qu'elle n'est pas confirmée ; le formulaire de modification offre « Non confirmée (proposée : …) »,
+  qui laisse la proposition s'appliquer, puis la liste du catalogue. Enregistrer l'événement sans toucher à la nature
+  ne la confirme pas.
+- **NAT-12** — Les règles de la nature (`EventNatureRules`) et la composition du jury d'appel (`AppealJuryRules`) sont
+  des catalogues versionnés par saison (`forSeason`) ; chacun a son descripteur (`event-natures`, `appeal-jury`) dans
+  l'état PDF « Règles métier ».
+
+**Lot 2 — jury d'appel (après la feuille d'instances modifiable, INST-01 à 05)**
+
+La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et ses tests sont livrés avec le lot 1
+(NAT-12), son branchement sur la feuille d'instances au lot 2.
+
+- **NAT-08** — Étant donné une journée dont l'événement est un Championnat de France (N6), alors la composition
+  proposée du jury (INST-02) a quatre lignes : membre du Bureau exécutif ou son représentant (président du jury, voix
+  double en cas de blocage), président du comité régional d'accueil ou son représentant, membre du Conseil fédéral
+  ou son représentant nommé par le président du Conseil fédéral, président de la Commission nationale d'activité ou
+  son représentant ; les noms viennent des Désignations `JURY_APPEL` dans l'ordre, puis restent vides.
+- **NAT-09** — Sinon, trois lignes : président de la Commission nationale d'activité (niveau national et
+  interrégional) ou régionale de l'activité (niveau régional, N7) ou son représentant, président du jury ; responsable
+  de l'organisation ou son représentant, non compétiteur (R1) ; représentant des chefs d'équipe, entraîneurs ou
+  compétiteurs.
+
+**Lot 3 — classement national des clubs (7.2)**
+
+- **NAT-10** — Étant donné un événement organisé (§ 5.7) dont une journée appartient à un événement KPI de nature
+  confirmée, alors il prend cette nature ; `INTERNATIONAL_OTHER` et `OTHER` ne rapportent pas de point ;
+  `CUP_FINAL` vaut 7.2.3. Sans nature confirmée, la règle actuelle s'applique (les alertes « à vérifier » restent).
+
+**Lot 4 — relevé des faits (annexe 8)**
+
+- **NAT-11** — Étant donné une journée dont l'événement est une finale (`FINAL_MULTI`, `FINAL_SINGLE`, `CUP_FINAL`),
+  alors le fait « finale accueillie » est relevé sans attendre le bilan ; la case « finale » du bilan est
+  pré-cochée et la réponse du bilan, si elle est donnée, l'emporte.
+
+## 6. Questions ouvertes
+
+- **Q1** — La finale de Coupe de France reçoit-elle le jury des Championnats de France (N6) ? En attendant : oui.
+- **Q2** — Une journée nationale qui n'est rattachée à aucun événement KPI n'a pas de nature : faut-il un
+  rattachement systématique des journées nationales à un événement ? Le classement (lot 3) garde son regroupement
+  propre pour elles.

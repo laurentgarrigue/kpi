@@ -193,7 +193,8 @@
       "app": "App",
       "associate": "Associate",
       "nb_gamedays": "Gamedays/Phases",
-      "actions": "Actions"
+      "actions": "Actions",
+      "nature": "Nature"
     },
     "form": {
       "add_title": "Add event",
@@ -249,6 +250,13 @@
       "link_all_hint": "Select between 1 and {max} competitions to link in bulk.",
       "unlink_all": "Unlink all",
       "unlink_all_done": "{count} gameday unlinked | {count} gamedays unlinked"
+    },
+    "nature": {
+      "label": "Nature",
+      "proposed": "proposed",
+      "unconfirmed": "Not confirmed",
+      "unconfirmed_with_proposal": "Not confirmed (proposed: {nature})",
+      "help": "Proposed by KPI from the competitions of the gamedays; a confirmed nature prevails (club ranking, appeal jury, fees)."
     }
   },
   "groups": {
@@ -895,6 +903,8 @@
         "scoring": "Scoring game rules",
         "card-suspensions": "Card tallies and suspensions",
         "fair-play": "Fair-play scale",
+        "event-natures": "Event natures",
+        "appeal-jury": "Appeal jury composition",
         "medals": "Medals and thresholds",
         "equipment": "Equipment control",
         "pdf-documents": "PDF documents"

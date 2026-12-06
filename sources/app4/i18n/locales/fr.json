@@ -193,7 +193,8 @@
       "app": "App",
       "associate": "Associer",
       "nb_gamedays": "Journées/Phases",
-      "actions": "Actions"
+      "actions": "Actions",
+      "nature": "Nature"
     },
     "form": {
       "add_title": "Ajouter un événement",
@@ -249,6 +250,13 @@
       "link_all_hint": "Sélectionnez entre 1 et {max} compétitions pour associer en masse.",
       "unlink_all": "Tout désassocier",
       "unlink_all_done": "{count} journée dissociée | {count} journées dissociées"
+    },
+    "nature": {
+      "label": "Nature",
+      "proposed": "proposée",
+      "unconfirmed": "Non confirmée",
+      "unconfirmed_with_proposal": "Non confirmée (proposée : {nature})",
+      "help": "Proposée par KPI d'après les compétitions des journées ; une nature confirmée l'emporte (classement des clubs, jury d'appel, rétributions)."
     }
   },
   "groups": {
@@ -896,6 +904,8 @@
         "scoring": "Règles de jeu du scoring",
         "card-suspensions": "Cumuls de cartons et suspensions",
         "fair-play": "Barème fair-play",
+        "event-natures": "Nature des événements",
+        "appeal-jury": "Composition du jury d'appel",
         "medals": "Médailles et seuils",
         "equipment": "Contrôle équipement",
         "pdf-documents": "Documents PDF"

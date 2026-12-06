@@ -3,10 +3,12 @@
 namespace App\Tests\Unit\RuleCatalog;
 
 use App\AgeCategory\AgeCategoryRuleDescriber;
+use App\Designation\AppealJuryRulesDescriber;
 use App\Discipline\FairPlayRulesDescriber;
 use App\Discipline\SuspensionCatalog;
 use App\Discipline\SuspensionCatalogDescriber;
 use App\Eligibility\PlayerEligibilityRules;
+use App\Event\EventNatureRulesDescriber;
 use App\Eligibility\PlayerEligibilityRulesDescriber;
 use App\Pdf\PdfCatalog;
 use App\Pdf\PdfCatalogDescriber;
@@ -37,6 +39,8 @@ final class RuleCatalogDescribersTest extends TestCase
         yield 'scoring' => [new ScoringRulesDescriber(), 'scoring'];
         yield 'card-suspensions' => [new SuspensionCatalogDescriber(), 'card-suspensions'];
         yield 'fair-play' => [new FairPlayRulesDescriber(), 'fair-play'];
+        yield 'event-natures' => [new EventNatureRulesDescriber(), 'event-natures'];
+        yield 'appeal-jury' => [new AppealJuryRulesDescriber(), 'appeal-jury'];
         yield 'equipment' => [new EquipmentRulesDescriber(), 'equipment'];
         yield 'pdf-documents' => [new PdfCatalogDescriber(), 'pdf-documents'];
     }

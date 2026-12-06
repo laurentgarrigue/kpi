@@ -83,12 +83,18 @@ final class Scale
     /** Categories with a final competition: their gamedays are finals (§ 5.7). */
     public function isFinalCompetition(string $competition): bool
     {
+        return $this->finalCategoryOf($competition) !== null;
+    }
+
+    /** The category whose final competition this is, null when it is not a final. */
+    public function finalCategoryOf(string $competition): ?Category
+    {
         foreach ($this->categories as $category) {
             if ($category->finalCode === $competition) {
-                return true;
+                return $category;
             }
         }
 
-        return false;
+        return null;
     }
 }

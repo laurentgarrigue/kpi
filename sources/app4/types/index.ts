@@ -71,6 +71,10 @@ export interface Event {
   publication: boolean
   app: boolean
   nbGamedays: number
+  // Nature (FEATURE_EVENT_NATURE.md NAT-05) : confirmée (null = non), proposée par KPI, effective
+  nature: string | null
+  proposedNature: string | null
+  effectiveNature: string | null
 }
 
 // Event form data (for create/update)
