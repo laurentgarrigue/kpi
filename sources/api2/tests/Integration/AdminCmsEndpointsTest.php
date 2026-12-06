@@ -213,6 +213,58 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         $this->requestAs('TADMIN', 'DELETE', '/admin/cms/redirects/' . $id);
     }
 
+    public function testAdmCms33CategoriesAreManagedByProfile1Only(): void
+    {
+        foreach (['TADMIN', 'TEDIT'] as $user) {
+            $this->requestAs($user, 'GET', '/admin/cms/categories/manage', expectedStatus: 403);
+            $this->requestAs($user, 'POST', '/admin/cms/categories', ['label_fr' => 'X'], 403);
+        }
+        $categories = $this->requestAs('TSUPER', 'GET', '/admin/cms/categories/manage');
+        self::assertSame([1 => 1, 2 => 2, 3 => 0, 4 => 1], array_column($categories, 'articles', 'id'), 'nombre d\'articles par catégorie');
+    }
+
+    public function testAdmCms33CategoryIsCreatedWithASlugFromItsFrenchLabelAndAppendedLast(): void
+    {
+        self::assertSame(['label_fr' => 'required'], $this->requestAs('TSUPER', 'POST', '/admin/cms/categories', ['label_fr' => ' '], 400)['errors']);
+        self::assertSame(['slug' => 'taken'], $this->requestAs('TSUPER', 'POST', '/admin/cms/categories', ['label_fr' => 'Équipes de France'], 400)['errors']);
+        self::assertSame(['slug' => 'invalid'], $this->requestAs('TSUPER', 'POST', '/admin/cms/categories', ['label_fr' => 'X', 'slug' => 'Pas Valide'], 400)['errors']);
+
+        $id = $this->requestAs('TSUPER', 'POST', '/admin/cms/categories', ['label_fr' => 'Jeunes & Espoirs', 'label_en' => 'Youth'], 201)['id'];
+
+        self::assertSame(5, $id);
+        $last = $this->getJson('/news/categories');
+        self::assertSame(['slug' => 'jeunes-espoirs', 'label' => 'Jeunes & Espoirs'], end($last));
+        self::assertSame('Ajout catégorie', $this->connection->fetchOne("SELECT Actions FROM kp_journal WHERE Users = 'TSUPER' ORDER BY Id DESC"));
+    }
+
+    public function testAdmCms33CategoryLabelsChangeButNotItsSlug(): void
+    {
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/categories/4', ['label_fr' => 'Vie fédérale', 'label_en' => '', 'slug' => 'autre']);
+
+        $category = $this->requestAs('TSUPER', 'GET', '/admin/cms/categories/manage')[3];
+        self::assertSame(['id' => 4, 'slug' => 'reglements-vie-federale', 'label_fr' => 'Vie fédérale', 'label_en' => '', 'articles' => 1], $category);
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/categories/99', ['label_fr' => 'X'], 404);
+    }
+
+    public function testAdmCms33CategoriesAreReorderedAsAWhole(): void
+    {
+        self::assertSame(['ids' => 'invalid'], $this->requestAs('TSUPER', 'PUT', '/admin/cms/categories/order', ['ids' => [4, 3, 2]], 400)['errors']);
+
+        $this->requestAs('TSUPER', 'PUT', '/admin/cms/categories/order', ['ids' => [4, 3, 2, 1]]);
+
+        self::assertSame(['reglements-vie-federale', 'competitions-regionales-open-internationales', 'competitions-nationales', 'equipes-de-france'], array_column($this->getJson('/news/categories'), 'slug'));
+    }
+
+    public function testAdmCms33OnlyAnUnusedCategoryIsDeleted(): void
+    {
+        self::assertSame('in_use', $this->requestAs('TSUPER', 'DELETE', '/admin/cms/categories/1', expectedStatus: 409)['error']);
+
+        $this->requestAs('TSUPER', 'DELETE', '/admin/cms/categories/3');
+
+        self::assertSame([1, 2, 4], array_column($this->requestAs('TSUPER', 'GET', '/admin/cms/categories/manage'), 'id'));
+        $this->requestAs('TSUPER', 'DELETE', '/admin/cms/categories/3', expectedStatus: 404);
+    }
+
     public function testAdmCms20PartnersExposeTheThumbnailOfTheirLogo(): void
     {
         $partners = $this->block('partners');

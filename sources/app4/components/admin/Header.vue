@@ -303,6 +303,9 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
         { to: '/cms/redirects', icon: 'heroicons:arrow-uturn-right', label: t('menu.cms_redirects') },
       )
     }
+    if (authStore.isSuperAdmin) {
+      editorial.push({ to: '/cms/categories', icon: 'heroicons:tag', label: t('menu.cms_categories') })
+    }
     groups.push({
       key: 'editorial',
       label: t('menu.editorial'),

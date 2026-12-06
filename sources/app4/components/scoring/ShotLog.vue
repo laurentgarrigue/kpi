@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ScoringPlayer, ScoringShot } from '~/types/scoring'
 import { playerByNumber, shotTotals } from '~/utils/scoringShots'
-import { CLOCK_KEYS_ATTRIBUTE } from '~/utils/scoringKeyboard'
+import { CLOCK_KEYS_ATTRIBUTE, digitsOnly, isNonDigitCharacter } from '~/utils/scoringKeyboard'
 
 /**
  * Shot log of the scoring console (PAGE_SCORING.md §0.19 T6): totals per team, then the last shots and
@@ -69,11 +69,10 @@ const editNumber = async (s: ScoringShot) => {
   numberInput?.focus()
   numberInput?.select()
 }
-const DIGIT = /^\d$/
 /** Digits only (SHOT-20): a pasted value keeps its digits. */
 const onNumberInput = (event: Event) => {
   const input = event.target as HTMLInputElement
-  const digits = input.value.replace(/\D/g, '')
+  const digits = digitsOnly(input.value)
   if (digits !== input.value) input.value = digits
   if (numberEdit.value) numberEdit.value.value = digits
 }
@@ -81,8 +80,7 @@ const onNumberKey = (event: KeyboardEvent, s: ScoringShot) => {
   const edit = numberEdit.value
   if (!edit || (s.team !== 'A' && s.team !== 'B')) return
   // Any other character is not typed; it still bubbles, so the clock keys answer (SHOT-20).
-  const typesCharacter = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
-  if (typesCharacter && !DIGIT.test(event.key)) { event.preventDefault(); return }
+  if (isNonDigitCharacter(event)) { event.preventDefault(); return }
   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); numberEdit.value = null; return }
   if (event.key !== 'Enter') return
   event.preventDefault()

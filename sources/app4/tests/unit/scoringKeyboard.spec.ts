@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clockKeysActive, keyboardState, keyboardFrameShown, keyboardKeysActive } from '../../utils/scoringKeyboard'
+import { clockKeysActive, digitsOnly, isNonDigitCharacter, keyboardState, keyboardFrameShown, keyboardKeysActive } from '../../utils/scoringKeyboard'
 
 /**
  * Le clavier répond-il ? (PAGE_SCORING.md §0.14) — état calculé pour le liseré, les touches
@@ -59,5 +59,24 @@ describe('clockKeysActive — touches des chronos affichées actives (SHOT-20)',
   it('sont coupées fenêtre sans focus ou raccourcis coupés', () => {
     expect(clockKeysActive('window', true)).toBe(false)
     expect(clockKeysActive('off', true)).toBe(false)
+  })
+})
+
+describe('champs de numéro — chiffres seuls (SHOT-20, SCO-NUM-01)', () => {
+  const key = (k: string, modifiers: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey', boolean>> = {}) =>
+    ({ key: k, ctrlKey: false, metaKey: false, altKey: false, ...modifiers })
+
+  it('n’écrit pas une lettre, un signe ou une espace', () => {
+    for (const k of ['a', 'B', '/', '*', '-', '+', ' ']) expect(isNonDigitCharacter(key(k))).toBe(true)
+  })
+
+  it('écrit les chiffres et laisse les touches de contrôle et les combinaisons', () => {
+    for (const k of ['0', '7', 'Enter', 'Escape', 'Backspace', 'ArrowLeft', 'Tab']) expect(isNonDigitCharacter(key(k))).toBe(false)
+    expect(isNonDigitCharacter(key('v', { ctrlKey: true }))).toBe(false)
+    expect(isNonDigitCharacter(key('v', { metaKey: true }))).toBe(false)
+  })
+
+  it('ne garde que les chiffres d’une valeur collée', () => {
+    expect(digitsOnly(' A12b ')).toBe('12')
   })
 })

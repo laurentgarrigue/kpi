@@ -21,6 +21,7 @@ Live, Droits), visible si l'utilisateur a la **capacité Rédacteur** ou un prof
 | `/cms/menu` | Menu « Le kayak-polo » | ≤ 2 |
 | `/cms/home` | Blocs d'accueil | ≤ 2 |
 | `/cms/redirects` | Redirections 301 | ≤ 2 |
+| `/cms/categories` | Catégories des actualités | 1 |
 | `/cms/forms`, `/cms/forms/new`, `/cms/forms/{id}`, `/cms/forms/{id}/entries` | Formulaires et inscriptions | Rédacteur, ≤ 2 |
 
 **Contexte de travail** : non applicable (pages globales). Droits : [DROITS_PAR_PROFIL.md](DROITS_PAR_PROFIL.md)
@@ -46,6 +47,22 @@ site public », profils 1–2).
 - En tête de page, une **flèche de retour** (icône seule, 20 px, même bouton que l'en-tête des pages d'administration)
   à gauche du titre ramène à la liste (ADM-CMS-19).
 
+### 2.1 Catégories (profil 1, 06/12/2026)
+
+Écran **Éditorial › Catégories**, visible du profil 1 seulement (ADM-CMS-33). La liste n'est plus figée par script :
+
+- **ajout** : libellé FR (obligatoire), libellé EN (facultatif : repli sur le FR), adresse (`slug`, facultative :
+  tirée du libellé FR) ; la catégorie arrive en dernière position ;
+- **libellés** modifiables ligne par ligne ; l'**adresse ne change plus** après la création (elle figure dans les liens
+  du site, `/news?category=…`) ;
+- **ordre** : flèches monter / descendre (ordre des cases de l'édition d'un article et du filtre du site) ;
+- **suppression** d'une catégorie qu'**aucun article** n'utilise (colonne « Articles ») ; sinon le bouton est grisé.
+
+api2 (`ROLE_SUPER_ADMIN`) : `GET /admin/cms/categories/manage` (avec `articles`), `POST /admin/cms/categories`,
+`PUT /admin/cms/categories/{id}`, `PUT /admin/cms/categories/order` (`ids` : toutes les catégories, dans le nouvel
+ordre), `DELETE /admin/cms/categories/{id}` (409 `in_use` si utilisée). Chaque écriture est journalisée et purge le
+cache d'app3. La liste simple `GET /admin/cms/categories` reste ouverte aux Rédacteurs (édition d'un article).
+
 ## 3. Pages
 
 Comme les articles, sans catégories, signature, liens ni programmation ; avec **page parente** (liste) et slug
@@ -56,7 +73,8 @@ vérifié (réservés : FEATURE_CMS.md § 6). Liste arborescente (indentation pa
 Grille de vignettes (recherche, filtres : images / documents, album, mot clé), envoi par glisser-déposer ou
 sélection (images JPEG, PNG, WebP ; documents PDF, Word, Excel, PowerPoint, OpenDocument, CSV ; 20 Mo max), fiche du
 média : aperçu (icône du type pour un document), texte alternatif FR / EN (obligatoire pour une image), crédit, album,
-**mots clés**, URL à copier, **Remplacer le fichier** (même URL), suppression (profils 1–2, refusée si le média est
+**mots clés**, adresse affichée au-dessus du bouton « Copier l'adresse » et un clic sur l'aperçu l'agrandit en plein
+écran (ADM-CMS-34), **Remplacer le fichier** (même URL), suppression (profils 1–2, refusée si le média est
 utilisé). Albums : créer, renommer, choisir la couverture. Le sélecteur de médias de l'éditeur réutilise cette grille
 dans une fenêtre modale.
 
@@ -253,6 +271,15 @@ réinsérer l'image (ADM-CMS-18).
   médiathèque et de la fenêtre de choix montrent la même icône. Une seule feuille de style,
   `kpi-layer/app/assets/css/document-links.css`, copiée telle quelle dans app4 (test d'identité). Le libellé « (PDF) » ajouté après le lien disparaît. L'icône est
   décorative : le texte du lien suffit (pas de texte ajouté pour les lecteurs d'écran).
+- **ADM-CMS-33** — **Catégories (profil 1).** Le menu Éditorial montre « Catégories » au seul profil 1 ; l'écran et
+  les routes d'écriture répondent 403 aux autres (profil 2 et Rédacteur compris). Ajouter « Jeunes & Espoirs » sans
+  adresse crée `jeunes-espoirs` en dernière position, visible aussitôt dans `GET /news/categories` ; une adresse déjà
+  prise → `slug: taken`, mal formée → `slug: invalid`, libellé FR vide → `label_fr: required`. Modifier une catégorie
+  change ses libellés, jamais son adresse. L'ordre s'envoie en entier (une liste incomplète → `ids: invalid`). Une
+  catégorie utilisée par un article ne se supprime pas (409 `in_use`, bouton grisé) ; une catégorie libre, si.
+- **ADM-CMS-34** — **Fiche d'un média.** Au choix d'un média, son adresse (`/media/…`, sans `?v=`) s'affiche
+  au-dessus du bouton « Copier l'adresse ». Un clic sur l'aperçu d'une image l'affiche en plein écran sur fond
+  sombre ; un clic ou `Échap` le referme.
 - **ADM-CMS-13** — La colonne de droite des articles, des pages et la tête des formulaires indiquent la date et
   l'auteur (nom, sinon code) de la dernière modification (`updated_by_name`, api2) ; les articles y ajoutent la date
   de publication quand elle existe. Les pages et formulaires n'ont pas de date de publication en base.

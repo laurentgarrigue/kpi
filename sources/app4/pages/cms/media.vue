@@ -27,6 +27,14 @@ const errors = ref<Record<string, string>>({})
 const albumTitle = ref('')
 const albumOpen = ref(false)
 const replaceInput = useTemplateRef<HTMLInputElement>('replaceInput')
+/** Full screen view of the selected image (ADM-CMS-34): closed by a click or Escape. */
+const zoomed = ref(false)
+const zoomOverlay = useTemplateRef<HTMLButtonElement>('zoomOverlay')
+watch(zoomed, async (open) => {
+  if (!open) return
+  await nextTick()
+  zoomOverlay.value?.focus()
+})
 /** Checked media by id: kept across pages and filters, refreshed after each load. */
 const checked = ref(new Map<number, CmsMedia>())
 const selection = computed(() => [...checked.value.values()])
@@ -163,8 +171,11 @@ const selectedAlbum = computed({
   set: (value: string) => { if (selected.value) selected.value.album_id = value === 'none' ? null : Number(value) },
 })
 
+/** Address of a media without its cache-busting query (ADM-CMS-34). */
+const mediaPath = (url: string) => url.split('?')[0] ?? url
+
 async function copyUrl(url: string) {
-  await navigator.clipboard.writeText(url.split('?')[0] ?? url)
+  await navigator.clipboard.writeText(mediaPath(url))
   toast.add({ title: t('cms.media.url_copied'), color: 'success', duration: 2000 })
 }
 
@@ -234,12 +245,15 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
 
       <CmsMediaBulkPanel v-if="checked.size > 0" :selection="selection" :albums="albums" @saved="onBulkSaved" @clear="clearSelection" @deleted="onBulkDeleted" />
       <aside v-else-if="selected" class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="media-details">
-        <img v-if="selected.mime.startsWith('image/')" :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-48 w-full rounded object-contain">
+        <button v-if="selected.mime.startsWith('image/')" type="button" class="block w-full cursor-zoom-in" :aria-label="t('cms.media.zoom')" data-testid="media-zoom" @click="zoomed = true">
+          <img :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-48 w-full rounded object-contain">
+        </button>
         <p v-else class="flex justify-center py-4"><CmsDocumentBadge :name="selected.name" large /></p>
         <p class="break-all text-sm font-medium">{{ selected.name }}</p>
         <p class="text-sm text-header-600 dark:text-header-300">
           {{ selected.mime }} · {{ formatBytes(selected.size, locale === 'en' ? 'en-GB' : 'fr-FR') }}<template v-if="selected.width"> · {{ selected.width }}×{{ selected.height }}</template>
         </p>
+        <p class="break-all font-mono text-sm text-header-600 dark:text-header-300" data-testid="media-path">{{ mediaPath(selected.url) }}</p>
         <UButton size="sm" variant="outline" icon="heroicons:clipboard" @click="copyUrl(selected.url)">{{ t('cms.media.copy_url') }}</UButton>
         <UFormField :label="t('cms.media.alt_fr')" :required="selected.mime.startsWith('image/')" :error="errors.alt_fr ? t(`cms.errors.${errors.alt_fr}`) : undefined">
           <UInput v-model="selected.alt_fr" class="w-full" />
@@ -273,6 +287,21 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
       @close="pendingFiles = []"
       @uploaded="onUploaded"
     />
+
+    <Teleport to="body">
+      <button
+        v-if="zoomed && selected"
+        ref="zoomOverlay"
+        type="button"
+        class="fixed inset-0 z-9999 flex cursor-zoom-out items-center justify-center bg-black/85 p-4"
+        :aria-label="t('common.close')"
+        data-testid="media-zoomed"
+        @click="zoomed = false"
+        @keydown.esc="zoomed = false"
+      >
+        <img :src="mediaSrc(selected.url, legacyBaseUrl)" :alt="selected.alt_fr" class="max-h-full max-w-full object-contain">
+      </button>
+    </Teleport>
 
     <AdminModal :open="albumOpen" :title="t('cms.media.new_album')" @close="albumOpen = false">
       <form class="space-y-3" @submit.prevent="createAlbum">

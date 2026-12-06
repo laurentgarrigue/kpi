@@ -148,6 +148,7 @@ profil d'un utilisateur, quel que soit son niveau. Les profils 1–2 ont tous ce
 | Archiver (corbeille) | ✅ | ✅ | ❌ |
 | Supprimer définitivement | ❌ | ✅ | ❌ |
 | Menu éditorial, blocs d'accueil, redirections | ❌ | ✅ | ❌ |
+| Catégories des actualités (ajout, libellés, ordre, suppression) | ❌ | profil 1 seulement | ❌ |
 | Formulaires : créer, modifier, inscriptions, export | ✅ | ✅ | ❌ |
 
 ---

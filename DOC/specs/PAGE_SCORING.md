@@ -656,6 +656,18 @@ route et de l'exclusion de la consolidation (SHOT-13, 15). Tests fonctionnels à
 - **Limite connue** : la possession n'est connue que de la console qui a tapé le départ 60 s ; après un
   rechargement, ou sur une seconde console, les tirs sont « équipe ? » jusqu'au départ 60 s suivant (T4).
 
+### 0.20 Retours de la table de marque (2026-12-06)
+
+| Décision | Pourquoi |
+|---|---|
+| Le champ **« N° du joueur »** d'un but ou d'un carton n'accepte **que des chiffres** (une valeur collée garde ses chiffres), comme le n° d'un tir (SHOT-20) : `Entrée` valide le numéro, `Échap` abandonne la saisie, `←` / `→` choisit toujours l'équipe. Marqué `data-clock-keys` : les touches du **chrono de jeu et du chronomètre de tir** (`Espace`, `/`, `*`, `-`, `+`) y répondent ; les lettres des faits n'y écrivent rien et n'y déclenchent rien (SHOT-09). Règle commune `isNonDigitCharacter` (`utils/scoringKeyboard.ts`) | `/` ou `Espace` tapés pendant la saisie d'un but s'écrivaient dans le champ au lieu de piloter les chronos |
+| Sur **smartphone** (< `md`), les boutons **40 s** et **Arrêt** passent **sous les deux 60 s** (`ScoringShotclock`, retour à la ligne) | les cinq boutons sur une ligne débordaient sur un écran étroit |
+
+| # | Étant donné | Quand | Alors |
+|---|---|---|---|
+| **SCO-NUM-01** | un but armé (`B`), le focus dans « N° du joueur », chrono de jeu en marche | je tape `a`, `/`, `7`, `Espace`, `Entrée` | `a` n'écrit rien ; `/` lance 60 s pour l'équipe de gauche ; `7` s'écrit ; `Espace` arrête le chrono de jeu ; `Entrée` choisit le n° 7 (unique) et passe au temps ; `Échap` aurait abandonné la saisie |
+| **SCO-MOB-01** | la console sur un smartphone | je regarde le chronomètre de tir | les deux 60 s sur une ligne, 40 s et Arrêt sur la ligne du dessous |
+
 ## 1. Contexte et objectif
 
 Le **Scoring** est l'outil de gestion du déroulé d'un match de kayak-polo : chronomètre,

@@ -6,7 +6,7 @@ import type { DisplayKind, DisplayOptions } from '~/utils/scoringDisplayOptions'
 import { closureWarnings, type ClosureWarning } from '~/utils/scoringClosure'
 import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
-import { clockKeysActive, isEditableTarget, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
+import { CLOCK_KEYS_ATTRIBUTE, clockKeysActive, digitsOnly, isEditableTarget, isNonDigitCharacter, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
 import { CARD_REASONS } from '~/utils/scoringCardReasons'
 import { SHOT_NUMBER_WINDOW_MS, appendShotDigit, playerByNumber, possessionTeam, shotTeam, shotclockHistory, type ShotclockHistoryCommand } from '~/utils/scoringShots'
 import { possessionConflict, startForSides, teamOnSide, toggleSidesForPeriod, type LastPossession, type PitchSide, type Sides } from '~/utils/scoringSides'
@@ -1006,8 +1006,12 @@ const playerCandidates = computed(() => playerQuery.value.trim()
   : [])
 /** Matrics to highlight in each roster while a number is being typed. */
 const candidateMatrics = computed(() => new Set(playerCandidates.value.map(p => p.matric)))
+// Digits only, like the number of a shot (SCO-NUM-01): any other character is not typed but bubbles, so the
+// clock keys answer from the field (`data-clock-keys`); Entrée validates the number, Échap drops the entry.
 const onPlayerQueryKey = (event: KeyboardEvent) => {
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  if (isNonDigitCharacter(event)) {
+    event.preventDefault()
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     playerQueryTeam.value = event.key === 'ArrowLeft' ? 'A' : 'B'
   } else if (event.key === 'Enter') {
@@ -1019,7 +1023,11 @@ const onPlayerQueryKey = (event: KeyboardEvent) => {
     clearEntry()
   }
 }
-watch(playerQuery, () => { playerQueryTeam.value = null })
+watch(playerQuery, (query) => {
+  const digits = digitsOnly(query) // a pasted value keeps its digits
+  if (digits !== query) playerQuery.value = digits
+  playerQueryTeam.value = null
+})
 
 const inputOf = (el: { $el?: HTMLElement } | HTMLElement | null): HTMLInputElement | null => {
   const root = (el as { $el?: HTMLElement })?.$el ?? (el as HTMLElement | null)
@@ -1865,6 +1873,7 @@ const toggleLock = async () => {
               inputmode="numeric"
               autocomplete="off"
               :placeholder="t('scoring.entry.player_number_placeholder')"
+              v-bind="{ [CLOCK_KEYS_ATTRIBUTE]: '' }"
               @keydown="onPlayerQueryKey"
             />
             <p class="mt-1 text-center text-sm text-header-600 dark:text-header-300">
