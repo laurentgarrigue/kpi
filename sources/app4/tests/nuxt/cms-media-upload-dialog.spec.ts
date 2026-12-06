@@ -1,4 +1,5 @@
-// PAGE_CMS.md § 4, ADM-CMS-22/23 — upload dialog of the media library: album, alternative texts, credit, photo reduction.
+// PAGE_CMS.md § 4, ADM-CMS-22/23/27 — upload dialog of the media library: album, alternative texts, credit, keywords,
+// photo reduction.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
@@ -7,7 +8,7 @@ import type { CmsAlbum } from '../../types/cms'
 import { bodyButton, track } from './modal-helpers'
 import { t } from './helpers'
 
-const api = vi.hoisted(() => ({ uploadMedia: vi.fn() }))
+const api = vi.hoisted(() => ({ uploadMedia: vi.fn(), mediaKeywords: vi.fn() }))
 mockNuxtImport('useCmsApi', () => () => api)
 
 const albums: CmsAlbum[] = [
@@ -37,7 +38,8 @@ const chooseAlbum = async (wrapper: Awaited<ReturnType<typeof mount>>, value: st
 const send = () => bodyButton(t('cms.media.upload'))!.click()
 
 beforeEach(() => {
-  api.uploadMedia.mockReset().mockResolvedValue({})
+  api.uploadMedia.mockReset().mockResolvedValue({ id: 1 })
+  api.mediaKeywords.mockReset().mockResolvedValue([{ keyword: 'jeunes', count: 3 }, { keyword: 'arbitres', count: 0 }])
 })
 
 describe('CmsMediaUploadDialog', () => {
@@ -80,7 +82,7 @@ describe('CmsMediaUploadDialog', () => {
     const wrapper = await mount([photo('a.jpg'), pdf()], 3)
     await type('credit', 'J. Dupont')
     send()
-    await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[2]]))
+    await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[[{ id: 1 }, { id: 1 }]]]))
     const meta = { alt_fr: 'Championnat de France', alt_en: 'French championship', credit: 'J. Dupont', resize: '1', album_id: '3' }
     expect(api.uploadMedia).toHaveBeenNthCalledWith(1, expect.objectContaining({ name: 'a.jpg' }), meta)
     expect(api.uploadMedia).toHaveBeenNthCalledWith(2, expect.objectContaining({ name: 'rules.pdf' }), meta)
@@ -99,7 +101,7 @@ describe('CmsMediaUploadDialog', () => {
     api.uploadMedia.mockRejectedValueOnce({ error: 'validation_failed', errors: { file: 'type' } })
     const wrapper = await mount([pdf(), pdf()])
     send()
-    await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[1]]))
+    await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toEqual([[[{ id: 1 }]]]))
     expect(api.uploadMedia).toHaveBeenCalledTimes(2)
   })
 
@@ -109,5 +111,30 @@ describe('CmsMediaUploadDialog', () => {
     expect(select.props('portal')).toBe(false)
     // Without a portal, the fields under it (positioned) would be drawn over the list.
     expect(select.props('ui')).toMatchObject({ content: expect.stringMatching(/\bz-50\b/) })
+  })
+
+  // ADM-CMS-27
+  it('offers the known keywords and sends the chosen ones with every file', async () => {
+    const wrapper = await mount([photo('a.jpg'), pdf()], 3)
+    await vi.waitFor(() => expect(document.body.querySelector('[data-testid="keywords-suggestions"]')?.textContent).toContain('arbitres'))
+    bodyButton('jeunes')!.click()
+    await nextTick()
+    const field = document.body.querySelector<HTMLInputElement>('[data-testid="media-upload-keywords"] [data-testid="keywords-field"] input, [data-testid="media-upload-keywords"] input[data-testid="keywords-field"]')!
+    field.value = 'Situation  de JEU,'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    send()
+    await vi.waitFor(() => expect(wrapper.emitted('uploaded')).toHaveLength(1))
+    expect(api.uploadMedia).toHaveBeenNthCalledWith(2, expect.objectContaining({ name: 'rules.pdf' }), expect.objectContaining({ keywords: ['jeunes', 'situation de jeu'] }))
+  })
+
+  it('starts with no keyword each time it opens', async () => {
+    const wrapper = await mount([photo()])
+    bodyButton('jeunes')?.click()
+    await vi.waitFor(() => expect(document.body.querySelector('[data-testid="media-upload-keywords"] ul')).not.toBeNull())
+    await wrapper.setProps({ files: [] })
+    await wrapper.setProps({ files: [photo()] })
+    await nextTick()
+    expect(document.body.querySelector('[data-testid="media-upload-keywords"] ul')).toBeNull()
   })
 })

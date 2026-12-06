@@ -49,8 +49,13 @@ le navigateur toutes les 30 secondes et proposé à la réouverture.
 - **Image** : cliquez sur une image pour choisir sa largeur (100 à 600 px, ou taille d'origine) ; la hauteur suit.
 - **Lien** : cliquez dans un lien pour modifier, dans la fenêtre qui s'ouvre à côté, son texte, son adresse et
   « Ouvrir dans un nouvel onglet », puis **Appliquer** (ou **Retirer le lien**). La case est cochée d'office pour un
-  site externe ou un document (PDF), décochée pour une page du site. Le bouton « Lien » de la barre crée un lien sur le
-  texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un nouvel onglet.
+  site externe ou un document (PDF, tableur…), décochée pour une page du site. Le bouton « Lien » de la barre crée un
+  lien sur le texte sélectionné avec le même formulaire ; un document inséré depuis la médiathèque s'ouvre dans un
+  nouvel onglet. **Choisir dans la médiathèque** fait pointer le lien vers un média (recherche comprise) ; pour un
+  lien vers un document de la médiathèque, la fenêtre rappelle le document (icône, nom) et propose **Changer le
+  document**. Le texte du lien prend le nom du nouveau fichier s'il était vide ou portait le nom de l'ancien.
+- **Icône des documents** : un lien vers un PDF, un document Word / OpenDocument, un tableur (Excel, ODS, CSV) ou une
+  présentation est précédé d'une petite pastille colorée portant son extension, dans l'éditeur comme sur le site.
 - **Source HTML** (dernier bouton de la barre) : affiche le HTML du contenu pour le copier, le coller ou le corriger,
   puis **Appliquer**. Ce qui n'est pas autorisé (styles, scripts, balises inconnues) est retiré à l'enregistrement.
 
@@ -62,14 +67,26 @@ l'arborescence (`/le-kayak-polo/arbitrage`). Certaines adresses sont réservées
 
 ## Médiathèque
 
-- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : JPEG, PNG, WebP, PDF (20 Mo
+- Envoi par glisser-déposer ou sélection, un ou plusieurs fichiers à la fois : images JPEG, PNG, WebP ; documents
+  PDF, Word (doc, docx), Excel (xls, xlsx), PowerPoint (ppt, pptx), OpenDocument (odt, ods, odp), CSV (20 Mo
   maximum). Une fenêtre demande alors l'**album**, le **texte alternatif** FR / EN (pré-rempli avec le titre de
-  l'album, modifiable) et le **crédit**, appliqués à tous les fichiers envoyés. La case **« Réduire les photos trop
+  l'album, modifiable), le **crédit** et les **mots clés**, appliqués à tous les fichiers envoyés. La même fenêtre
+  s'ouvre quand on envoie un fichier depuis un article, une page ou l'accueil (bouton « Envoyer des fichiers » de la
+  fenêtre « Médiathèque ») : un seul fichier envoyé y est choisi directement. La case **« Réduire les photos trop
   grandes »** (cochée par défaut) ramène le plus grand côté d'une photo à 2560 px : largement assez pour un affichage
   plein écran, pour un poids de 0,5 à 2 Mo au lieu de 4 à 12 Mo. Les métadonnées des photos (position GPS…) sont
   toujours supprimées, et les variantes affichées par le site (jusqu'à 1920 px) générées automatiquement.
+- **Mots clés** : étiquettes libres pour retrouver les médias (« international », « jeunes », « arbitres »,
+  « situation de jeu », « table de marque »…). Tapez-les et validez par Entrée ou une virgule, ou cliquez sur un mot
+  clé proposé (déjà utilisés ou liste de départ). Ils ne sont pas affichés sur le site.
+- **Rechercher** : le champ de recherche trouve les médias par nom de fichier, texte alternatif, album ou mot clé
+  (tous les mots tapés doivent être trouvés, sans tenir compte des majuscules ni des accents) ; les filtres type,
+  album et mot clé s'y ajoutent. Les mêmes outils sont dans la fenêtre « Médiathèque » de l'éditeur, de l'image de
+  une, des logos de partenaires et des liens.
 - **Sélection multiple** : cochez des vignettes (ou « Tout sélectionner » pour la page) ; la colonne de droite permet
-  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection. Seuls les champs que
+  alors de changer d'un coup le texte alternatif, le crédit ou l'album de toute la sélection, d'**ajouter des mots
+  clés** à tous les médias cochés ou d'en **retirer** un (cliquez sur sa pastille, qui indique combien de médias de
+  la sélection le portent ; recliquez pour annuler). Seuls les champs que
   vous modifiez sont enregistrés (« Valeurs multiples » signale un champ qui diffère d'un média à l'autre).
   **Supprimer la sélection** (profils 1–2) supprime, après confirmation, les médias cochés qui ne sont utilisés
   nulle part ; ceux qui sont utilisés sont gardés et restent cochés, avec un message qui les compte.

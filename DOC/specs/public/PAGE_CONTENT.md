@@ -17,8 +17,9 @@ le gabarit du site, les rendre accessibles par un menu administrable, et rendre 
 2. Gabarit : fil d'Ariane (pages parentes), `<h1>`, corps (mêmes styles que les articles, PAGE_NEWS.md § 2.2.3 ;
    texte alternatif et crédit des images : NEWS-12),
    **sommaire** automatique si la page a au moins 3 titres `h2` (ancres), liste des sous-pages s'il y en a.
-3. Documents PDF de la médiathèque : lien suivi de leur type (« Règlement 2026 (PDF) ») ; la taille n'est pas connue
-   du corps HTML (évolution possible : l'ajouter à l'insertion depuis la médiathèque).
+3. Documents de la médiathèque (PDF, Word, Excel, PowerPoint, OpenDocument, CSV) : lien précédé de l'icône de son
+   type (CNT-11, 06/12/2026 ; remplace le « (PDF) » ajouté après le lien) ; la taille n'est pas connue du corps HTML
+   (évolution possible : l'ajouter à l'insertion depuis la médiathèque).
 4. Inconnue ou non publiée → 404 du site ; slug réservé : jamais servi par cette route (FEATURE_CMS.md § 6).
 
 ## 3. Menu éditorial
@@ -79,6 +80,9 @@ d'Ariane `BreadcrumbList` ; sommaire dans un `<nav aria-label="Sommaire">`.
 - **CNT-10** — Le bloc « Photo du jour » n'apparaît dans `GET /home` que s'il est actif et qu'au moins une image
   existe dans les albums activés ; la photo vient de l'un de ces albums, est la même toute la journée et est
   affichée sous les dernières actualités avec sa légende et son crédit (`©`).
+- **CNT-11** — Dans le corps d'une page ou d'un article, un lien vers un fichier `.pdf`, `.doc(x)`, `.odt`,
+  `.xls(x)`, `.ods`, `.csv`, `.ppt(x)` ou `.odp` est précédé d'une icône décorative de sa famille (PDF, texte, tableur,
+  présentation) qui porte l'extension ; aucun « (PDF) » n'est ajouté après (PAGE_CMS.md ADM-CMS-32).
 - **CNT-07** — `sitemap.xml` contient les pages et articles publiés, pas les brouillons.
 
 ## 8. Hors périmètre

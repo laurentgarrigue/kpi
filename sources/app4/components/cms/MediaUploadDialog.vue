@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import type { CmsAlbum } from '~/types/cms'
+import type { CmsAlbum, CmsMedia } from '~/types/cms'
 import { formatBytes, validationErrors } from '~/utils/cms'
 
-// Upload dialog of the media library (PAGE_CMS.md § 4, ADM-CMS-22/23): the album, alternative texts, credit and photo
-// reduction chosen here apply to every file. The album titles fill the alternative texts as long as they are untouched.
+// Upload dialog of the media library and of the media picker (PAGE_CMS.md § 4, ADM-CMS-22/23/27/29): the album,
+// alternative texts, credit, keywords and photo reduction chosen here apply to every file. The album titles fill the
+// alternative texts as long as they are untouched. `uploaded` gives the media created.
 const props = defineProps<{ files: File[], albums: CmsAlbum[], albumId: number | null }>()
-const emit = defineEmits<{ close: [], uploaded: [count: number] }>()
+const emit = defineEmits<{ close: [], uploaded: [media: CmsMedia[]] }>()
 const { t, locale } = useI18n()
 const toast = useToast()
 const cms = useCmsApi()
+const { keywords: knownKeywords, refresh: refreshKeywords } = useMediaKeywords()
 
 const NO_ALBUM = 'none'
 const album = ref(NO_ALBUM)
 const altFr = ref('')
 const altEn = ref('')
 const credit = ref('')
+const keywords = ref<string[]>([])
 const resize = ref(true)
 const errors = ref<Record<string, string>>({})
 const uploading = ref(false)
@@ -37,6 +40,7 @@ function reset() {
   altFr.value = ''
   altEn.value = ''
   credit.value = ''
+  keywords.value = []
   resize.value = true
   errors.value = {}
   filled = { fr: '', en: '' }
@@ -53,28 +57,37 @@ async function send() {
   const meta = {
     alt_fr: altFr.value, alt_en: altEn.value, credit: credit.value, resize: resize.value ? '1' : '0',
     ...(album.value === NO_ALBUM ? {} : { album_id: album.value }),
+    ...(keywords.value.length > 0 ? { keywords: keywords.value } : {}),
   }
   uploading.value = true
-  let sent = 0
+  const sent: CmsMedia[] = []
   try {
     for (const file of props.files) {
       try {
-        await cms.uploadMedia(file, meta)
-        sent++
+        sent.push(await cms.uploadMedia(file, meta))
       } catch (failure) {
-        const code = validationErrors(failure).file
+        const fieldErrors = validationErrors(failure)
+        const code = fieldErrors.file
+        if (fieldErrors.keywords) errors.value = { keywords: fieldErrors.keywords }
         toast.add({ title: file.name, description: code ? t(`cms.errors.file_${code}`) : t('common.error'), color: 'error', duration: 5000 })
       }
     }
   } finally {
     uploading.value = false
   }
-  if (sent > 0) toast.add({ title: t('common.success'), description: t('cms.media.uploaded', { n: sent }, sent), color: 'success', duration: 3000 })
+  if (sent.length > 0) {
+    toast.add({ title: t('common.success'), description: t('cms.media.uploaded', { n: sent.length }, sent.length), color: 'success', duration: 3000 })
+    if (keywords.value.length > 0) refreshKeywords()
+  }
   emit('uploaded', sent)
 }
 
 watch(album, fillFromAlbum)
-watch(open, (isOpen) => { if (isOpen) reset() }, { immediate: true })
+watch(open, (isOpen) => {
+  if (!isOpen) return
+  reset()
+  refreshKeywords()
+}, { immediate: true })
 </script>
 
 <template>
@@ -99,6 +112,9 @@ watch(open, (isOpen) => { if (isOpen) reset() }, { immediate: true })
       </UFormField>
       <UFormField :label="t('cms.media.credit')">
         <UInput v-model="credit" class="w-full" data-testid="media-upload-credit" />
+      </UFormField>
+      <UFormField :label="t('cms.media.keywords')" :help="t('cms.media.keywords_help')" :error="errors.keywords ? t(`cms.errors.${errors.keywords}`) : undefined">
+        <CmsKeywordsInput v-model="keywords" :suggestions="knownKeywords.map(item => item.keyword)" data-testid="media-upload-keywords" />
       </UFormField>
       <UCheckbox v-model="resize" :label="t('cms.media.resize')" :description="t('cms.media.resize_help')" data-testid="media-upload-resize" />
       <div class="flex justify-end gap-2">

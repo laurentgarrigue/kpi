@@ -39,6 +39,7 @@ InnoDB / `utf8mb4`. Pas de dépendance à la base WordPress après l'import.
 | `kp_cms_page` | `id`, `slug` (unique, hors segments réservés § 6), `parent_id`, `title_*`, `body_*`, `status`, `seo_*`, `legacy_wp_id`, horodatages |
 | `kp_cms_menu_item` | `id`, `parent_id`, `position`, `label_fr`, `label_en`, `target_kind` (`page`\|`article`\|`url`\|`group`, ce dernier sans `target_ref`), `target_ref`, `published` (0 = entrée et sous-menu masqués) |
 | `kp_cms_media` | `id`, `path` (relatif à `HOST_MEDIA_PATH/content/`), `mime`, `width`, `height`, `size`, `alt_fr`, `alt_en`, `credit`, `album_id`, `uploaded_by`, horodatages |
+| `kp_cms_media_keyword` | `media_id`, `keyword` (minuscules, 50 car. max ; PAGE_CMS.md ADM-CMS-27, migration `Version20261206100000`) |
 | `kp_cms_album` | `id`, `slug`, `title_*`, `cover_media_id` |
 | `kp_cms_home_block` | `id`, `kind` (`featured`\|`latest_news`\|`alert`\|`partners`), `position`, `enabled`, `config` (JSON : ids d'articles, texte d'alerte FR/EN, niveau, dates d'affichage, partenaires) |
 | `kp_cms_redirect` | `from_path` (unique), `to_path`, `code` (301), `hits` — permaliens WordPress et articles non repris (§ 8) |
@@ -131,7 +132,8 @@ Recherche globale (FEATURE_SEARCH.md § 2.5) : nouvelles catégories `news` et `
 ### 5.2 Administration (app4, authentifié)
 
 CRUD `/admin/cms/articles`, `/admin/cms/pages`, `/admin/cms/menu`, `/admin/cms/media` (envoi multipart, 20 Mo
-max, remplacement `PUT …/file`), `/admin/cms/albums`, `/admin/cms/home-blocks`, `/admin/cms/redirects`,
+max, remplacement `PUT …/file`, recherche `?q=&keyword=&type=&album=`, mots clés `GET /admin/cms/media/keywords` :
+PAGE_CMS.md ADM-CMS-27/28), `/admin/cms/albums`, `/admin/cms/home-blocks`, `/admin/cms/redirects`,
 `GET /admin/cms/categories`, `GET|PUT /admin/cms/editors` (capacité Rédacteur). Prévisualisation : `GET /admin/cms/articles/{id}/preview-token` →
 jeton signé à durée courte (15 min) accepté par `GET /news/{slug}?preview=…` (non mis en cache).
 

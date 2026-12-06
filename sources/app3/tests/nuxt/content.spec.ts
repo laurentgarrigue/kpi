@@ -44,6 +44,11 @@ describe('editorial pages (PAGE_CONTENT.md § 2)', () => {
     expect(figure.find('figcaption .kpi-media-credit').text()).toBe('© CNA')
   })
 
+  it('CNT-11: links of the body to documents get the icon of their type (document-links.css of kpi-layer)', async () => {
+    const wrapper = await mountRoute('/le-kayak-polo/arbitrage')
+    expect(wrapper.find('[data-testid="content-body"]').classes()).toContain('kpi-doc-links')
+  })
+
   it('CNT-02: another path redirects (301) to the page path', async () => {
     await mountRoute('/arbitrage')
     expect(navigate).toHaveBeenCalledWith('/le-kayak-polo/arbitrage', { redirectCode: 301 })

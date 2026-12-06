@@ -374,6 +374,7 @@ INSERT INTO `kp_journee`
 -- migration. Mots de passe : aucun (les tests signent un JWT directement).
 DELETE FROM `kp_user`;
 DELETE FROM `kp_user_capability`;
+DELETE FROM `kp_cms_media_keyword`;
 DELETE FROM `kp_cms_media`;
 DELETE FROM `kp_cms_article`;
 DELETE FROM `kp_cms_article_category`;
