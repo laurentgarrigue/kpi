@@ -4,7 +4,7 @@
 
 La page **Pool Arbitres** permet de gérer un référentiel global d'arbitres, regroupés en groupes (typiquement des nations : FRA, GER, ESP…). Contrairement aux équipes ordinaires, le pool **n'est pas rattaché à une saison ni au contexte de travail** : il est accessible à tout moment, quel que soit le contexte sélectionné.
 
-Ce pool alimente l'autocomplete d'attribution des arbitres dans la page Matchs (groupe « Pool Arbitres » de `/admin/games/autocomplete/referees`).
+Ce pool alimente l'autocomplete d'attribution des arbitres dans la page Matchs (groupe « Pool Arbitres » de `/admin/games/autocomplete/referees`). Ce groupe y est précédé des juges arbitres, resp. contrôle matériel et arbitres non-joueurs désignés sur la journée du match, même hors pool ([PAGE_MATCHS.md](PAGE_MATCHS.md) § 7.2).
 
 **Route** : `/referees-pool`
 
