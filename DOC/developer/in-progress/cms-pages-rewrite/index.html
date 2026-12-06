@@ -441,48 +441,63 @@ audience: 'Tables de marque (profil 9), R1', status: 'Publié',
 seoTitle: 'Table de marque : la console de scoring de KPI',
 seoDesc: 'La console de scoring remplace la feuille de marque en ligne : saisir un match de kayak-polo en direct dans KPI, avant, pendant et après le match.',
 images: [
-  'Garder l\'exemple de feuille de marque papier (exemplefeuillematch.png), en pleine largeur.',
-  'Ajouter 2 captures de la console de scoring : 1) en match (chrono, score, listes des joueurs, boutons But et cartons) ; 2) la fenêtre « Clore le match » (score affiché / buts saisis, heure de fin, commentaires).',
-  'Ajouter le bas d\'une feuille de marque PDF imprimée montrant le QR code et l\'identifiant du match.'
+  'kpi-scoring-parametres.png et kpi-scoring.png : remplacer les fichiers de la médiathèque par les versions numérotées (dossier captures/), avec « Remplacer le fichier » pour garder la même adresse.',
+  'feuille-de-marque-manuscrite-game140.png : utilisée telle quelle, la description suit ses repères 1 à 12.',
+  'L\'ancien exemple exemplefeuillematch.png n\'est plus utilisé dans cette page.'
 ],
 checks: [
-  'Vocabulaire : « console de scoring » partout, en rappelant une fois « anciennement feuille de marque en ligne » ; le bouton de l\'Administration s\'appelle Scoring.',
-  'Chrono de tir 60/40 et carton noir : formulation à valider avec le règlement 2027-2030 et le juge arbitre.',
-  'La feuille papier reste-t-elle le document signé ? (oui selon la spec de la console) À confirmer.'
+  'Option « Tirs et arrêts » (repère 4 des Paramètres) : vérifier qu\'elle ajoute bien la saisie des tirs et des arrêts du gardien.',
+  'Mode « Score seul » : vérifier qu\'il est bien proposé dans le menu « En direct » (repère 8).',
+  'Feuille de marque en version française : la page montre la version anglaise (Coupe d\'Europe) ; ajouter une phrase si les intitulés diffèrent.'
 ],
-body: `<p>La table de marque fait foi : <strong>score, buteurs, cartons et temps de jeu</strong> partent de là vers les classements, les statistiques et KPI App. Elle se tient en direct dans la <strong>console de scoring</strong> de l'Administration KPI, sur ordinateur ou tablette, et sur la <strong>feuille de marque papier</strong>, signée en fin de match.</p>
-<blockquote><p><strong>Nouveau vocabulaire.</strong> La <strong>console de scoring</strong> remplace la « feuille de marque en ligne » (versions V2 et V3), retirée de KPI. On y saisit le match en direct ; la <strong>feuille de marque</strong> désigne désormais seulement le document papier ou PDF, et la <strong>feuille de match</strong> le résultat publié dans KPI App et sur le site.</p></blockquote>
-<h2>Avant le match</h2>
+body: `<p>La table de marque fait foi : <strong>score, buteurs, cartons et temps de jeu</strong> partent de là vers les classements, les statistiques et KPI App. Elle tient le match en direct dans la <strong>console de scoring</strong> de l'Administration KPI, sur ordinateur ou tablette, et sur la <strong>feuille de marque papier</strong>, signée en fin de match.</p>
+<blockquote><p><strong>Nouveau vocabulaire.</strong> La <strong>console de scoring</strong> remplace la « feuille de marque en ligne » (versions V2 et V3), retirée de KPI. La <strong>feuille de marque</strong> désigne désormais le document papier ou PDF, et la <strong>feuille de match</strong> le résultat publié dans KPI App et sur le site.</p></blockquote>
+<h2>Avant le match : préparer la console</h2>
+<p>Ouvrez la console : dans l'Administration, menu <strong>Matchs</strong>, bouton <strong>Scoring</strong> du match, ou scannez le QR code de la feuille de marque. Elle s'ouvre sur l'écran <strong>Paramètres</strong>.</p>
+<p><img src="/media/content/2026/12/kpi-scoring-parametres.png" alt="Console de scoring, écran Paramètres, avec les repères numérotés de 1 à 8"></p>
 <ol>
-<li><strong>Ouvrez la console de scoring</strong> : dans l'Administration, menu <strong>Matchs</strong>, bouton <strong>Scoring</strong> du match. Plus rapide : scannez le <strong>QR code</strong> imprimé en bas à droite de la feuille de marque, au-dessus de l'identifiant du match.</li>
-<li><strong>Vérifiez</strong> la date, l'heure, le terrain, les deux équipes et les deux arbitres.</li>
-<li><strong>Renseignez les officiels</strong> : secrétaire, chronométreur, chronométreur de tir, juges de ligne.</li>
-<li><strong>Reportez les changements de composition</strong> annoncés par les coachs : retrait d'un joueur, numéro, capitaine. Seuls les joueurs inscrits sur la feuille de présence de l'équipe peuvent être ajoutés.</li>
-<li>Sur papier : heure, équipes, arbitres, noms des officiels de table (initiales pour les matchs suivants).</li>
+<li><strong>Charger le match</strong> : tapez son numéro ou son identifiant (« ID# », imprimé sous le QR code de la feuille de marque), puis <strong>Charger</strong>. Entre deux matchs, <strong>Match suivant du terrain</strong> ouvre directement le suivant.</li>
+<li><strong>Vérifier le match</strong> : identifiant, type (<strong>Classement</strong>, ou <strong>Élimination</strong> quand il faut un vainqueur) et publication. Ces informations se modifient seulement depuis la gestion du match.</li>
+<li><strong>Vérifier les compositions</strong>, équipe par équipe, d'après ce qu'annoncent les coachs : <strong>numéro</strong> de chaque joueur, <strong>statut</strong> (Capitaine, Staff), <strong>corbeille</strong> pour retirer un joueur absent. <strong>Recharger les présents</strong> reprend la feuille de présence de l'équipe : seuls les joueurs qui y sont inscrits peuvent jouer.</li>
+<li><strong>Saisie</strong> : l'option <strong>Tirs et arrêts</strong> ajoute la saisie des tirs et des arrêts du gardien. Elle est facultative et ne vaut que pour cet appareil.</li>
+<li><strong>Officiels</strong> : secrétaire, chronométreur, chronométreur de tir et juges de ligne ; les arbitres sont déjà renseignés. Puis <strong>Enregistrer</strong>.</li>
+<li>Le bandeau vert <strong>Feuille de match prête</strong> confirme que les effectifs, les numéros, les capitaines et les officiels sont complets. Sinon, il indique ce qui manque.</li>
+<li><strong>Déroulement</strong> passe à l'écran du match.</li>
+<li><strong>Mode</strong> : <strong>En direct</strong> pendant le match ; <strong>Post-match</strong> pour saisir après coup un match rouvert ; <strong>Score seul</strong> si personne ne peut noter les buteurs : on tient alors seulement le score, la période et le statut, et les buteurs se complètent ensuite d'après la feuille papier.</li>
 </ol>
-<p><img src="/media/content/2026/10/exemplefeuillematch.png" alt="Exemple de feuille de marque papier remplie" width="832" height="550"></p>
-<h2>Pendant le match</h2>
-<ol start="6">
-<li><strong>Coup d'envoi</strong> : lancez le chrono. Le match passe « En cours » dans KPI App et sur le site.</li>
-<li><strong>À chaque fait de jeu</strong>, enregistrez-le du côté de l'équipe concernée :
-<ul>
-<li><strong>but</strong> : le numéro du buteur ;</li>
-<li><strong>carton</strong> vert, jaune, rouge ou noir : le numéro du joueur et le <strong>motif</strong>, quelle que soit la couleur.</li>
-</ul>
-Le temps est pris sur le chrono ; corrigez-le si besoin pour qu'il corresponde au panneau d'affichage.</li>
-<li><strong>Pénalités et chrono de tir</strong> : la console les décompte et les affiche sous le score de chaque équipe.</li>
-<li><strong>Mi-temps et changement de période</strong> : quand le chrono est à 0:00, le bouton <strong>»</strong> passe à la période suivante. Vérifiez que le score correspond au panneau d'affichage et, sur papier, notez le score et tracez un trait.</li>
-</ol>
-<blockquote><p><strong>Pas le temps de noter les buteurs ?</strong> Le <strong>mode score seul</strong> (+1 / −1 par équipe) garde au moins le score à jour en direct. Les détails se complètent ensuite d'après la feuille papier.</p></blockquote>
-<h2>Fin du match</h2>
-<ol start="10">
-<li><strong>Vainqueur obligatoire</strong> : en match éliminatoire, il n'y a pas de match nul ; les prolongations départagent les équipes.</li>
-<li>Bouton <strong>Clore le match…</strong> : KPI compare le score affiché et les buts saisis, et propose de les aligner s'ils diffèrent. Indiquez l'heure de fin et les commentaires (réserves des capitaines, rapport de l'arbitre).</li>
-<li>Sur papier : heure de fin, score final, puis <strong>signatures</strong> des arbitres et des capitaines.</li>
-<li>Le <strong>verrouillage</strong> du match, qui rend le résultat définitif, est fait par le R1, le représentant CNA ou le responsable de compétition, après contrôle de la feuille.</li>
+<h2>Pendant le match : l'écran Déroulement</h2>
+<p><img src="/media/content/2026/12/kpi-scoring.png" alt="Console de scoring, écran Déroulement, avec les repères numérotés de 1 à 9"></p>
+<ol>
+<li><strong>Démarrer</strong> (ou la touche <strong>Espace</strong>) lance et arrête le chrono de jeu. Le premier départ fait passer le match « En cours » sur le site et dans KPI App. Le chrono est <strong>rouge à l'arrêt</strong>, vert en marche ; un clic sur ses chiffres permet de le corriger.</li>
+<li><strong>Statut et période</strong>. Quand le chrono arrive à 0:00, un bouton <strong>»</strong> passe à la période suivante ; en match éliminatoire à égalité, il propose les prolongations. <strong>Côtés</strong> inverse l'affichage pour suivre le côté du terrain de chaque équipe.</li>
+<li><strong>Choisir le fait de jeu</strong> : <strong>But</strong>, carton <strong>vert</strong>, <strong>jaune</strong>, <strong>rouge</strong> ou <strong>noir</strong>, au clic ou au clavier (lettres B, V, J, R, N). Pour un carton, la liste des motifs s'ouvre : le motif est obligatoire, quelle que soit la couleur. Les pénalités en cours s'affichent sous le score de chaque équipe.</li>
+<li><strong>Choisir le joueur</strong> dans la liste de son équipe, ou taper son numéro. L'ordre est libre : on peut aussi choisir le joueur d'abord, puis le fait.</li>
+<li><strong>Temps du fait de jeu</strong> : il se fige dès que vous commencez la saisie, même si le chrono continue. Ajustez-le (−60 à +60 s) pour qu'il corresponde au panneau d'affichage, puis validez.</li>
+<li><strong>Chrono de tir</strong> : <strong>60 ▶</strong> relance 60 secondes pour l'équipe qui a le ballon (B ou A), <strong>40 s</strong> relance 40 secondes après un rebond offensif, <strong>Arrêt</strong> le remet en attente (« -- »). La touche du clavier est indiquée sur chaque bouton. Le haut-parleur déclenche le buzzer.</li>
+<li><strong>Clore le match…</strong> à la fin du temps réglementaire ou des prolongations : KPI compare le score affiché et les buts saisis, propose de les aligner s'ils diffèrent, puis demande l'heure de fin et les commentaires des officiels (réserves des capitaines, rapport de l'arbitre).</li>
+<li><strong>Chronologie</strong> : tous les faits du match. Cliquez une ligne pour la modifier, survolez-la pour la supprimer. <strong>Feuille A|B</strong> et <strong>Terrain B|A</strong> choisissent l'ordre des colonnes.</li>
+<li><strong>Verrouillage</strong> (cadenas) : il rend le résultat définitif. Il est fait par le R1, le représentant CNA ou le responsable de compétition, après contrôle de la feuille papier signée ; la table de marque ne verrouille pas.</li>
 </ol>
 <p>Une erreur sur un match clos et pas encore verrouillé ? <strong>Rouvrez-le</strong>, corrigez, puis <strong>clôturez-le à nouveau</strong>.</p>
-<h2>Les feuilles papier</h2>
+<h2>La feuille de marque papier, case par case</h2>
+<p>Elle est tenue en même temps que la console et signée en fin de match : c'est la référence en cas de réclamation. Exemple d'une feuille remplie (version anglaise d'une compétition internationale ; la version française a la même disposition) :</p>
+<p><img src="/media/content/2026/12/feuille-de-marque-manuscrite-game140.png" alt="Feuille de marque remplie à la main, avec les repères numérotés de 1 à 12"></p>
+<ol>
+<li><strong>Vérifiez</strong> la date, l'heure, le numéro du match et le terrain.</li>
+<li><strong>Vérifiez</strong> la présence de l'arbitre principal (1) et de l'arbitre secondaire (2).</li>
+<li><strong>Écrivez le nom des officiels</strong> : secrétaire, chronométreur, chronométreur de tir, juges de ligne. Les initiales suffisent pour les matchs suivants.</li>
+<li><strong>Reportez les changements de composition</strong> annoncés par les coachs : capitaine (« Cap »), numéro changé, joueur absent barré. Faites les mêmes changements dans la console (repère 3 de l'écran Paramètres).</li>
+<li><strong>Heure de début</strong>, juste avant le coup d'envoi.</li>
+<li><strong>Un fait de jeu par ligne</strong>, du côté de l'équipe concernée : le temps affiché au panneau, le numéro du joueur (avec le motif entre parenthèses pour un carton) et une croix dans la colonne <strong>Goal</strong> (but) ou dans celle du carton : <strong>Gc</strong> vert, <strong>Yc</strong> jaune, <strong>Rc</strong> rouge, <strong>Bc</strong> noir. Le numéro doit être lisible et sans rature.</li>
+<li><strong>Un trait</strong> sur toute la largeur à chaque changement de période (mi-temps, prolongation).</li>
+<li><strong>Vainqueur obligatoire</strong> : le match ne peut pas finir sur un nul ; les prolongations départagent les équipes.</li>
+<li><strong>Score à la mi-temps</strong>, puis <strong>score final</strong>. À chaque fois, vérifiez qu'il correspond à la console et au panneau d'affichage.</li>
+<li><strong>Heure de fin</strong>.</li>
+<li><strong>Remarques</strong> : réserves, blessure, incident. S'il n'y a rien à signaler, barrez la case et écrivez « RAS ».</li>
+<li><strong>Signatures</strong> après le match : capitaine A, capitaine B et premier arbitre.</li>
+</ol>
+<p>En bas à droite, le <strong>QR code</strong> et l'<strong>identifiant</strong> du match ouvrent directement le match dans la console de scoring.</p>
+<h2>Où trouver les feuilles</h2>
 <ul>
 <li>Les feuilles de marque nominatives (équipes, joueurs, arbitres, QR code) s'impriment depuis <strong>Matchs › Actions › Feuilles de marque (PDF)</strong>.</li>
 <li>En secours : <a href="/FeuilleMatchVierge.pdf" target="_blank">feuille de marque vierge (PDF)</a>.</li>
