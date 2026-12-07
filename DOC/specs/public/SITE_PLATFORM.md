@@ -46,6 +46,11 @@ nouvelle variable n'est ajoutée à `docker/.env`.
 ### 4.1 Rendu et cache
 - SSR pour toutes les pages. Les règles de cache (`routeRules`, SWR) sont fixées **par la spec de chaque
   page** ; le socle n'en impose aucune.
+- Le cache de pages (stockage `cache` de Nitro) est **borné en mémoire** : au-delà d'un plafond en octets et en
+  nombre d'entrées, les pages les moins récemment servies sont évincées. Sans plafond, chaque URL distincte
+  (saison × compétition × onglet × langue × requête × payload) reste en mémoire pour toujours : une fois le site
+  exploré par les moteurs, le tas Node atteint sa limite et le serveur redémarre toutes les heures (incident du
+  2026-12-07, lendemain de la bascule de `www`).
 - Les appels à api2 passent par `useApi2` (layer) : URL interne côté serveur, URL publique côté navigateur.
 - Une erreur d'api2 ne fait **jamais** tomber la page entière : le bloc concerné affiche un état
   « données indisponibles » et le reste de la page est rendu.
@@ -117,6 +122,9 @@ beta ne doit pas provoquer le rollback du reste). Elle le sera en phase 5 (`/hea
 - **PLT-07** — Le payload (`{page}/_payload.json`) de chaque page mise en cache est servi (200) : les règles de
   cache (`routeRules`) couvrent la page **et** son payload, sinon chaque préchargement de lien (`NuxtLink`) est
   une 404 et le payload mis en cache n'est jamais utilisé.
+- **PLT-08** — Le cache de pages est borné : quand on y écrit plus de pages que son plafond en octets, les moins
+  récemment utilisées sont évincées, la taille totale reste sous le plafond, et les clés restantes restent listables
+  (purge CMS-07).
 
 ## 9. Hors périmètre / questions ouvertes
 
