@@ -450,7 +450,8 @@ Spec : [SITE_REDIRECTS.md](../../specs/public/SITE_REDIRECTS.md) (routage § 3, 
 
 **Principe** : la PR change le routage Traefik de `docker/compose.prod.yaml`. **La release prod qui la contient EST la
 bascule** : ne pas la déployer avant le jour J. Une autre release prod d'ici là se fait depuis un tag antérieur à la fusion.
-`beta.*` n'est pas maintenu (décision du 20/11/2026) : son routeur disparaît, sans redirection.
+`beta.*` est redirigé en 301 vers le site, chemin et requête conservés (RDR-18, décision du 07/12/2026, qui remplace
+« pas de maintien » du 20/11).
 
 **Décisions du 05/12/2026** : P1 (scoring publié aux profils 1 à 6 et 9) et Q-R8 validés ; relecture du contenu WordPress
 (C4) faite ; `/admin/`, `Login.php` et `AdminChoice.php` **restent sur Apache** jusqu'à la phase 6 (quatre PDF d'app4 passent
@@ -497,7 +498,7 @@ reconstruit par le déploiement : `make app3_generate_preprod` puis `make app4_g
 | 9 | app4 › Éditorial : « Prévisualiser » un article | ouvre `https://preprod.kayak-polo.info/news/…?preview=…` (plus `beta.`) | ☐ |
 | 10 | Un PDF avec QR code (api2) | le QR mène à `https://preprod.kayak-polo.info/…` | ☐ |
 | 11 | **Parité RDR-16** : rejouer les 200 URL les plus demandées en prod (commande 5 de SITE_REDIRECTS.md § 11.1, sur le VPS de prod), voir ci-dessous | aucun `5xx`, aucune boucle ; `404` et `410` relus un par un | ☐ |
-| 12 | `https://beta.preprod.kayak-polo.info/` | ne répond plus (aucun routeur) | ☐ |
+| 12 | `curl -sI 'https://beta.preprod.kayak-polo.info/competitions?x=1' \| grep -iE '^HTTP\|^location'` | `301` → `https://preprod.kayak-polo.info/competitions?x=1` (RDR-18) | ☐ |
 
 ```bash
 # 11. Parité : les 200 chemins legacy et WordPress les plus fréquents, rejoués sur la préprod (lecture seule)
@@ -539,7 +540,7 @@ Puis sur le VPS (`/data/kpi`), si le déploiement ne l'a pas fait : `make app3_g
 | 6 | `curl -s https://www.kayak-polo.info/robots.txt` ; `curl -sI https://www.kayak-polo.info/ \| grep -i x-robots` | `Allow: /` + `Sitemap: https://www.kayak-polo.info/sitemap.xml` ; **aucun** `X-Robots-Tag` | ☐ |
 | 7 | `curl -sI https://kayak-polo.info/api2/seasons \| head -1` ; `curl -sI https://kayak-polo.info/api/ \| head -1` | réponses directes, **sans** redirection (app2 les appelle en cross-origin) | ☐ |
 | 8 | Tests 4 à 10 du § 5.3 sur `www.kayak-polo.info` | idem | ☐ |
-| 9 | `https://beta.kayak-polo.info/` | ne répond plus | ☐ |
+| 9 | `curl -sI 'https://beta.kayak-polo.info/competitions?x=1' \| grep -iE '^HTTP\|^location'` | `301` → `https://www.kayak-polo.info/competitions?x=1` (RDR-18) | ☐ |
 | 10 | 🌐 Search Console : soumettre `https://www.kayak-polo.info/sitemap.xml` ; inspecter 10 anciennes URL (`kpclassement.php`, `kpmatchs.php`, un permalien, `/?p=ID`…) et demander l'indexation de leur cible | ☐ |
 | 11 | 📊 Matomo M2 (annotation) | ☐ |
 | 12 | Journal Traefik de la journée : proportion 301 / 404 / 5xx sur `www` | pic de 5xx = retour arrière | ☐ |

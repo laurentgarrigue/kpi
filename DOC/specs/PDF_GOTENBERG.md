@@ -550,9 +550,9 @@ par le même script que les jetons.
   **Dès la beta** : l'URL est construite à partir du paramètre api2 existant `PUBLIC_SITE_URL` (aujourd'hui
   `https://beta.${KPI_DOMAIN_NAME}`, domaine principal après la bascule), jamais codée en dur. Chaque document déclare
   le chemin de sa page app3 (`PdfContent::$publicPath`) une fois celle-ci livrée ; sans chemin, pas de QR code.
-  Les QR codes imprimés pendant la beta pointent vers `beta.*`, qui **n'est pas maintenu après la bascule** (décision du
-  20/11/2026, [SITE_REDIRECTS.md § 7](public/SITE_REDIRECTS.md)) : ces exemplaires cesseront de fonctionner ; `PUBLIC_SITE_URL`
-  passe au domaine principal le jour de la bascule.
+  Les QR codes imprimés pendant la beta pointent vers `beta.*`, **redirigé en 301 vers `www`** après la bascule, chemin
+  conservé (décision du 07/12/2026, RDR-18, [SITE_REDIRECTS.md § 7](public/SITE_REDIRECTS.md)) : ces exemplaires restent
+  valables ; `PUBLIC_SITE_URL` passe au domaine principal le jour de la bascule.
 - Mêmes conventions visuelles que les composants app3 équivalents : un tableau de classement PDF reprend
   colonnes, ordre et codes couleur du classement de [PAGE_COMPETITION.md](public/PAGE_COMPETITION.md) ; une liste
   de matchs reprend la présentation du calendrier / des résultats.
