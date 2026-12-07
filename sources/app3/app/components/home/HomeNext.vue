@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dateTile, formatEventDates } from '~/utils/events'
+import { dateTile, formatEventDates, validDay } from '~/utils/events'
 import { NEW_TAB_ATTRS } from '~/utils/links'
 import { fixturePath, fixturePlace, fixtureTitle, hasLiveView, liveUrl, relativeWhen, type Fixture, type ProgrammeFixture } from '~/utils/fixtures'
 import { eventIcsUrl } from '~/utils/page-links'
@@ -15,7 +15,7 @@ const { app2BaseUrl, api2BaseUrl } = useRuntimeConfig().public
 const when = computed(() => relativeWhen(props.fixture.start ?? props.today, props.fixture.end, props.today))
 const live = computed(() => when.value.kind === 'now')
 const tile = computed(() => dateTile(props.fixture.start, props.fixture.end, language.value))
-const month = computed(() => new Intl.DateTimeFormat(language.value, { month: 'long', timeZone: 'UTC' }).format(new Date(props.fixture.end ?? props.fixture.start ?? props.today)))
+const month = computed(() => new Intl.DateTimeFormat(language.value, { month: 'long', timeZone: 'UTC' }).format(new Date(validDay(props.fixture.end) ?? validDay(props.fixture.start) ?? props.today)))
 const where = computed(() => [fixturePlace(props.fixture), formatEventDates(props.fixture.start, props.fixture.end, language.value)].filter(Boolean).join(', '))
 </script>
 

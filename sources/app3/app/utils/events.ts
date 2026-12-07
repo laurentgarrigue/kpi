@@ -15,14 +15,19 @@ export type Dated = Pick<PublicEvent, 'start' | 'end'>
 
 const PARIS_TIME_ZONE = 'Europe/Paris'
 
+/** A `YYYY-MM-DD` day, or `null` for a missing or invalid one: legacy rows hold `0000-00-00`, which `Intl` rejects. */
+export function validDay(date: string | null): string | null {
+  return date !== null && !Number.isNaN(Date.parse(date)) ? date : null
+}
+
 /** Last day: the end date, or the start date when the end is missing. */
 function lastDay(item: Dated): string | null {
-  return item.end ?? item.start
+  return validDay(item.end) ?? validDay(item.start)
 }
 
 /** First day: the start date, or the end date when the start is missing. */
 function firstDay(item: Dated): string | null {
-  return item.start ?? item.end
+  return validDay(item.start) ?? validDay(item.end)
 }
 
 /** Years in which at least one dated event takes place, most recent first. */
@@ -58,23 +63,23 @@ export function todayInParis(now: Date): string {
 
 /** Localised date or date range (« 12–14 juin 2026 »); empty without any date. */
 export function formatEventDates(start: string | null, end: string | null, locale: string): string {
-  const first = start ?? end
+  const first = validDay(start) ?? validDay(end)
   if (!first) {
     return ''
   }
   // Dates are calendar days: format them in UTC so that no time zone shifts the day.
   const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const last = end ?? first
+  const last = validDay(end) ?? first
   return format.formatRange(new Date(first), new Date(last))
 }
 
 /** Date tile of an event card: « 3–5 » over « juil. » (CMP-18); `null` without any date. */
 export function dateTile(start: string | null, end: string | null, locale: string): { days: string, month: string } | null {
-  const first = start ?? end
+  const first = validDay(start) ?? validDay(end)
   if (!first) {
     return null
   }
-  const last = end ?? first
+  const last = validDay(end) ?? first
   const day = (date: string) => String(Number(date.slice(8, 10)))
   const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(new Date(last))
   return { days: first === last ? day(first) : `${day(first)}–${day(last)}`, month }
@@ -82,12 +87,12 @@ export function dateTile(start: string | null, end: string | null, locale: strin
 
 /** Short localised date or range, for lists: « 3–5 juil. », « 30 juin – 2 juil. » (EVL-03); empty without a date. */
 export function shortEventDates(start: string | null, end: string | null, locale: string): string {
-  const first = start ?? end
+  const first = validDay(start) ?? validDay(end)
   if (!first) {
     return ''
   }
   const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-  return format.formatRange(new Date(first), new Date(end ?? first))
+  return format.formatRange(new Date(first), new Date(validDay(end) ?? first))
 }
 
 /** Upcoming events (last day today or later) in order, then past ones, the latest first (EVL-03). */
