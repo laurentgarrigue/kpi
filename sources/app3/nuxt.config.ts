@@ -1,6 +1,7 @@
 // app3 — public website (DOC/specs/public/). Server-side rendered, deployed on beta.* until the switch-over.
 import { version } from './package.json'
 import { DEFAULT_LOCALE, LOCALES } from './shared/locales'
+import { PAGE_CACHE_STORAGE } from './shared/page-cache'
 
 // Cache durations set by each page spec, stale-while-revalidate.
 // Home page and competitions list: 5 minutes (PAGE_HOME.md § 3, PAGE_COMPETITIONS.md § 3).
@@ -61,6 +62,11 @@ export default defineNuxtConfig({
   colorMode: {
     preference: 'system',
     fallback: 'light',
+  },
+
+  // The pages cached by the route rules below live in memory, bounded (SITE_PLATFORM.md § 4.1, PLT-08).
+  nitro: {
+    storage: { cache: PAGE_CACHE_STORAGE },
   },
 
   // Cache per page, as set by each page spec.
