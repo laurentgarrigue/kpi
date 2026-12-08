@@ -42,7 +42,7 @@ dans cette liste : c'est ce qui les fait atterrir sur le middleware.
 | `kpi` (Apache) | domaine nu **et** `www` : la liste ci-dessous (app2 appelle `/api` et `/img` du domaine nu en cross-origin : pas de redirection possible) | 60 |
 | `app3_bare` | domaine nu, hors `/api2` et `/admin2` : 301 vers `www` | 20 |
 | `app3` | `www`, hors `/api2` et `/admin2` : tout le reste | 10 |
-| `app3_beta` | `beta.*`, tous chemins : 301 vers `www` (§ 7) | — |
+| `app3_beta` | `beta.*`, tous chemins : 301/308 vers `www` (§ 7) | — |
 
 Le routeur `beta.*` ne sert plus le site : il redirige vers `www` (§ 7). **Retour arrière** : restaurer les labels de la version précédente (`kpi` = hôte
 seul, sans priorité ; `app3` sur `beta.*`), `docker compose up -d` ; aucune donnée n'est touchée.
@@ -237,7 +237,7 @@ la liste explicite (§ 3). À la phase 6 : arrêt de `dbwp`, la liste Apache per
 
 | Cas | Décision |
 |---|---|
-| `https://beta.kayak-polo.info/{chemin}` | **301** → `https://www.kayak-polo.info/{chemin}`, chemin et requête conservés, tous chemins (décision du 07/12/2026, qui remplace celle du 20/11 « pas de maintien ») : les QR codes et liens diffusés pendant la bêta restent valables. Préprod : `beta.preprod.kayak-polo.info` → `preprod.kayak-polo.info` |
+| `https://beta.kayak-polo.info/{chemin}` | **301/308** → `https://www.kayak-polo.info/{chemin}`, chemin et requête conservés, tous chemins (décision du 07/12/2026, qui remplace celle du 20/11 « pas de maintien » ; RDR-22) : les QR codes et liens diffusés pendant la bêta restent valables. Préprod : `beta.preprod.kayak-polo.info` → `preprod.kayak-polo.info` |
 | `https://kayak-polo.info/{chemin}` | **301** → `https://www.kayak-polo.info/{chemin}` (forme canonique : `www`, § 8). **Redirigé aujourd'hui** : à vérifier après la bascule, car cette redirection est portée par le routeur par défaut actuel (Q-R5). Hors `/api2` et `/admin2` qui ont déjà leurs routeurs |
 | `http://…` | Redirection HTTP → HTTPS par Traefik (déjà en place), **un seul saut** vers l'URL finale |
 
@@ -301,7 +301,7 @@ Chaque critère est couvert par un test nommé d'après lui (`RDR-nn`), unitaire
 - **RDR-13** — Règles § 6.2 : `/feed/` et `/?feed=rss2` → `/rss.xml` ; `/category/{slug}/` → `/news?category={slug}` ; `/?s=x` → `/search?q=x` ; `/sitemap_index.xml` → `/sitemap.xml` ; `/comments/feed/` → 410 ; `/wp-json/` → 410 **après** la phase 6 seulement (avant : servi par Apache).
 - **RDR-14** — Toute règle ajoutée après la bascule (§ 9) arrive avec un test ; la table des cas ne diminue jamais.
 - **RDR-15** — Domaine : `kayak-polo.info` → `www` en **301**, chemin et requête conservés, un seul saut depuis HTTP ; `/api2` et `/admin2` ne sont pas affectés. Vérifié en préprod avant la production.
-- **RDR-18** — `beta.*` → site en **301**, chemin et requête conservés, tous chemins (`curl -sI 'https://beta.kayak-polo.info/competitions?x=1'` → `location: https://www.kayak-polo.info/competitions?x=1`) ; en préprod, `beta.preprod.kayak-polo.info` → `preprod.kayak-polo.info`.
+- **RDR-22** — `beta.*` → site en **301 ou 308** (Traefik v3 émet **308** : permanent, méthode conservée), chemin et requête conservés, tous chemins (`curl -sI 'https://beta.kayak-polo.info/competitions?x=1'` → `location: https://www.kayak-polo.info/competitions?x=1`) ; en préprod, `beta.preprod.kayak-polo.info` → `preprod.kayak-polo.info`.
 - **RDR-16** — Parité de bascule (préprod, avant la prod) : un script rejoue **la liste des 200 URL legacy et WordPress les plus fréquentes** extraite des journaux Apache des 12 derniers mois ; chacune finit en `200` (ou 410 / 404 listés et validés), **aucune en 5xx ni en boucle**. Le rapport est joint à la PR de la bascule.
 - **RDR-17** — Les chemins du § 3 (`/frame_*.php`, `/Pdf*.php`, `/kpqr.php`…) répondent toujours depuis Apache après l'inversion du routage Traefik, et **aucun `kp*.php` n'y est routé**.
 - **RDR-20** — `/live/…`, `/kptv.php`, `/kptvscenario.php`, `/scenario.php`, `/kpadmin.php`, `/tv.php`, `/feuillemarque.php` et `/gamereport.php` répondent **410** sur `www` après la bascule, et ne figurent pas dans la liste Apache du § 3. `/admin/…`, `/Login.php` et `/AdminChoice.php` restent servis par Apache jusqu'à la phase 6 (§ 3).
@@ -421,6 +421,6 @@ RDR-16 (le script de parité en rejoue chaque chemin sur la préprod).
 | Q-R9 | ✅ Tranchée le 26/11/2026 : `/app/` → 301 vers `https://app.kayak-polo.info/` (RDR-21) | — |
 | Q-R4 | Schéma d'URL anglais de WordPress (WP Multilang) : `/en/…` ou `?lang=en` ? | Implémenté pour les deux : les URL structurelles en `/en/…` gardent le préfixe (§ 6.2), les permaliens passent par la table. À vérifier dans le suivi des 404 (§ 9) |
 | Q-R5 | ✅ `kayak-polo.info` est aujourd'hui redirigé vers `www` (20/11/2026). **À vérifier après la bascule** : la redirection survit-elle à l'inversion du routage Traefik ? | Test RDR-15 en préprod, puis contrôle en production le jour J |
-| Q-R6 | ✅ Durée de maintien : `beta.*` **redirigé vers `www`** (décision du 07/12/2026, revient sur « non maintenu » du 20/11 ; RDR-18). Autres redirections : 1 an, puis revue sur les `hits` | — |
+| Q-R6 | ✅ Durée de maintien : `beta.*` **redirigé vers `www`** (décision du 07/12/2026, revient sur « non maintenu » du 20/11 ; RDR-22). Autres redirections : 1 an, puis revue sur les `hits` | — |
 | Q-R7 | ✅ Aucun consommateur externe des scripts de données (`json-events.php`, `searchClubs.php`…) | Ils ne restent sur Apache que pour l'admin et les écrans, puis 410 en phase 6 |
 | Q-R8 | ✅ Outils internes inventoriés (20/11/2026) : `kptv.php`, `kptvscenario.php`, `scenario.php` (panneau TV legacy), `kpadmin.php` (non fonctionnel), `tv.php` (incrustations legacy), `feuillemarque.php` / `gamereport.php` (feuille de marque V2) ; **tout `/admin/` a été repris dans app4**, et `/live/` est remplacé par les overlays d'app4 (les fichiers de cache `sources/live/cache/` restent lus sur disque par api2, sans passer par HTTP), ainsi que `Login.php` et `AdminChoice.php`. Rien à garder après la bascule : 410, une fois le scoring publié (P1) | — |
