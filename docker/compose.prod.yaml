@@ -419,7 +419,7 @@ services:
         labels:
             - "traefik.enable=true"
             # Bascule de www (SITE_REDIRECTS.md § 3, § 7) : le site public est le routeur par défaut de www.${KPI_DOMAIN_NAME},
-            # sous la liste explicite d'Apache (priorité 60). L'ancien hôte beta.* redirige vers le site (RDR-18, décision du 07/12/2026).
+            # sous la liste explicite d'Apache (priorité 60). L'ancien hôte beta.* redirige vers le site (RDR-22, décision du 07/12/2026).
             - "traefik.http.routers.app3.rule=Host(`www.${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)"
             - "traefik.http.routers.app3.priority=10"
             - "traefik.http.routers.app3.entrypoints=websecure"
@@ -442,7 +442,7 @@ services:
             - "traefik.http.routers.app3_bare.tls.certresolver=myresolver"
             - "traefik.http.routers.app3_bare.middlewares=site-to-www"
             - "traefik.http.routers.app3_bare.service=app3"
-            # Ancien site bêta → www, tous chemins, chemin et requête conservés (QR codes imprimés pendant la bêta, RDR-18).
+            # Ancien site bêta → www, tous chemins, chemin et requête conservés (QR codes imprimés pendant la bêta, RDR-22).
             - "traefik.http.routers.app3_beta.rule=Host(`beta.${KPI_DOMAIN_NAME}`)"
             - "traefik.http.routers.app3_beta.entrypoints=websecure"
             - "traefik.http.routers.app3_beta.tls=true"
