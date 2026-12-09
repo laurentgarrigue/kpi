@@ -26,10 +26,10 @@ Variante `.post.noir` pour les cases du carton noir (15, 19, 20, 22).
 | Case | Sujet | Relais KPI (48 h) |
 |---|---|---|
 | 3 (jeu. 3 déc.) | Objectif zéro papier | sam. 5 déc. : console de marque, feuilles de présence |
-| 14 (lun. 14 déc.) | Nouvelles règles de surclassement (case permutée avec la 4 le 2 déc., règles à confirmer) | à partir du mer. 16 déc., ou janvier : vérification des compositions (surclassement) dans KPI, une fois les nouvelles règles confirmées et appliquées |
 | 15 (mar. 15 déc.) | Carton noir | jeu. 17 déc. |
 | 17 (jeu. 17 déc.) | Chrono de tir 60 / 40 | sam. 19 déc. |
 | 21-22 | Suspensions, départage | janvier (pause KPI du 21 déc. au 3 janv.) |
+| 24 (jeu. 24 déc.) | Nouvelles règles de surclassement (case déplacée du 4 au 14 déc. le 2 déc., puis au 24 déc. le 9 déc. : règles toujours à confirmer) | janvier (pause KPI du 21 déc. au 3 janv.) : vérification des compositions (surclassement) dans KPI, une fois les nouvelles règles confirmées et appliquées |
 
 Si le carton noir et le chrono 60 / 40 ne sont pas encore en production dans KPI (C14, C15), le relais devient
 « ça arrive dans KPI » avec une maquette ; la démonstration complète reste à sa date du plan KPI.

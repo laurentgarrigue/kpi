@@ -205,31 +205,24 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > • la 1re mi-temps est terminée ➡️ le score est acquis ;
 > • sinon ➡️ le match est à rejouer, dans la mesure du possible.
 
-## Lundi 14 décembre — Santé et sécurité 🔗
+## Lundi 14 décembre — Arbitrage
 
-**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
-- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
-  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
+**Visuel** — *Arbitrage* · Les *arbitres* en 2027
+- Une mission de service public, en toute neutralité · Chasuble CNA, chaussures fermées · Formation de janvier : directement sur le nouveau règlement
 
 **Texte**
 
-> 🩺 Case n° 14 : de nouvelles règles de surclassement.
+> 🧑‍⚖️ Case n° 14 : les arbitres, au cœur du nouveau règlement.
 >
-> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
-> de la commission médicale.
+> • Les arbitres exercent une mission de service public : aucun signe d'appartenance religieuse ou politique pendant
+> le service.
+> • Tenue : chasuble CNA en priorité, haut sans publicité de la même couleur pour les deux arbitres, chaussures
+> fermées (adieu les claquettes 🩴).
+> • L'arbitre peut arrêter le match à tout moment et faire quitter la zone de compétition à toute personne.
 >
-> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
-> • les U18 et les +40 ans doivent avoir un simple surclassement ;
-> • les U15 et les +60 ans doivent avoir un double surclassement.
->
-> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
+> Les stagiaires de la formation de janvier 2027 seront les premiers formés directement sur le nouveau règlement 💪
 >
 > 👀 Demain, LA grande nouveauté du règlement. Ne ratez pas la case n° 15…
-
-> ⚠️ **Règles de surclassement en attente de confirmation** (changement probable). Case permutée avec la n° 4 le
-> 2 décembre pour laisser le temps d'obtenir les précisions. À relire et à ajuster **avant le 14 décembre** ; si les
-> règles ne sont pas confirmées, repli possible sur un post plus général (principe, sans liste de compétitions ni
-> catégories d'âge).
 
 ## Mardi 15 décembre — Cartons 🔗 ⭐
 
@@ -372,22 +365,30 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > • Les pénalités pour retard sont prélevées directement sur le compte du club.
 > • Coupe d'Europe : si la phase Élite ne peut pas être jouée, c'est le 2e de la phase régulière qui est qualifié.
 
-## Jeudi 24 décembre — Arbitrage
+## Jeudi 24 décembre — Santé et sécurité 🔗
 
-**Visuel** — *Arbitrage* · Les *arbitres* en 2027
-- Une mission de service public, en toute neutralité · Chasuble CNA, chaussures fermées · Formation de janvier : directement sur le nouveau règlement
+**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
+- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
+  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
 
 **Texte**
 
-> 🧑‍⚖️ Case n° 24 : les arbitres, au cœur du nouveau règlement.
+> 🩺 Case n° 24 : de nouvelles règles de surclassement.
 >
-> • Les arbitres exercent une mission de service public : aucun signe d'appartenance religieuse ou politique pendant
-> le service.
-> • Tenue : chasuble CNA en priorité, haut sans publicité de la même couleur pour les deux arbitres, chaussures
-> fermées (adieu les claquettes 🩴).
-> • L'arbitre peut arrêter le match à tout moment et faire quitter la zone de compétition à toute personne.
+> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
+> de la commission médicale.
 >
-> Les stagiaires de la formation de janvier 2027 seront les premiers formés directement sur le nouveau règlement 💪
+> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
+> • les U18 et les +40 ans doivent avoir un simple surclassement ;
+> • les U15 et les +60 ans doivent avoir un double surclassement.
+>
+> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
+
+> ⚠️ **Règles de surclassement toujours en attente de confirmation** (changement probable). Case déplacée du 4 au
+> 14 décembre le 2 décembre, puis du 14 au 24 décembre le 9 décembre, pour laisser le temps d'obtenir les précisions
+> (permutée avec la case 4 « contacts », puis avec la case 14 « arbitres »). À relire et à ajuster **avant le
+> 24 décembre** ; si les règles ne sont pas confirmées, repli possible sur un post plus général (principe, sans liste
+> de compétitions ni catégories d'âge).
 
 ## Vendredi 25 décembre — Récapitulatif 🎁
 
