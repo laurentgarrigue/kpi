@@ -235,12 +235,16 @@ scripts, force brute) et mal adapté à une charge répartie sur des milliers d'
 Dans cet ordre, en mesurant entre chaque étape :
 
 1. ✅ **Voir avant d'agir : fait** (journal Traefik avec `User-Agent` et `Referer`, résultats au § 2.4).
-2. **Refuser la signature qui fait 68 % du trafic** (§ 4.4) : `User-Agent` `Macintosh … Chrome/145.0.0.0` écarté par
+2. ✅ **Codé, à déployer (préprod d'abord)** : **Refuser la signature qui fait 68 % du trafic** (§ 4.4) : `User-Agent` `Macintosh … Chrome/145.0.0.0` écarté par
    Traefik avant Node (condition ajoutée à la règle du routeur `app3`, ou routeur de plus haute priorité). À essayer
    en préprod, **à surveiller** (le robot peut changer de version : prévoir une règle sur « version de Chrome trop
    ancienne » plutôt que sur le seul 145, à calibrer). Effet attendu : jusqu'à 88 % du temps de service retiré.
-3. **Réduire la demande** : préchargement des liens au survol seulement (§ 4.1) et `/_nuxt/*` servis hors de Node.
+3. ✅ **Codé, à déployer** : **Réduire la demande** : préchargement des liens au survol seulement (§ 4.1) et `/_nuxt/*` servis hors de Node.
    Retire aussi la cause du « 25 payloads par page » pour les robots qui exécuteraient encore le JavaScript.
+   Réalisé : `LINK_PREFETCH_ON` (PLT-09) ; `/_nuxt/*` servi par nginx via le préfixe `/app3-static` (routeur Traefik
+   `nginx_app3_static`, priorité 80). Routeur `app3_robot` (priorité 11, `noop@internal` : 418) sur la signature exacte.
+   **À surveiller après déploiement** : part des 418 dans le journal, disparition des `_payload.json` en rafale, et que
+   le robot ne change pas de version (sinon élargir la règle).
 4. **Limiter par IP dans Traefik** (§ 4.3), valeurs calibrées sur le journal, d'abord en préprod. Protège contre
    les deux grosses IP (21 %) et contre toute future rafale ; sans effet persistant, sans risque pour le live.
 5. **Deux instances (variante A)** si les coupures persistent après 2 à 4 : c'est la seule réponse au symptôme
