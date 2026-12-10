@@ -57,7 +57,7 @@ starting container »), et sans serveur il n'y a plus de routeur, donc un 404. S
 - **Le serveur est petit** : VPS à **2 vCPU**, 8 Go de RAM, charge moyenne 3,6 (> 2 cœurs), 7 % de vol de CPU
   (`st`). Node n'utilise qu'un cœur ; api2 (FrankenPHP), MariaDB, Apache et Traefik se partagent le reste.
 
-### 2.3 Ce que les mesures ne disent pas
+### 2.3 Ce que les premières mesures ne disaient pas (levé au § 2.4)
 
 - **Robot ou humain ?** Le journal Traefik n'enregistre ni `User-Agent` ni `Referer` (`"-" "-"` partout : Traefik
   les supprime par défaut). On ne peut donc pas séparer les robots des visiteurs, ni savoir si les `_payload.json`
@@ -65,6 +65,40 @@ starting container »), et sans serveur il n'y a plus de routeur, donc un 404. S
   lien visible (jusqu'à plusieurs dizaines par page), ce qui multiplie les requêtes par visite.
 - Les deux grosses IP n'ont pas de nom inverse (DNS) : leur identité est inconnue.
 - Une fenêtre de 2 h un mardi matin : pas de mesure un week-end de compétition.
+
+### 2.4 Mesures avec `User-Agent` et `Referer` (10 décembre)
+
+Journal Traefik avec les deux en-têtes (branche `feat/access-log-user-agent`, appliquée le 9 décembre à 23:33 UTC).
+Fenêtre **9 décembre 23:33 → 10 décembre 21:44 UTC (22 h)** : 441 521 requêtes sur le routeur `app3` (5,6/s en
+moyenne), 44 872 IP distinctes. Classement par `User-Agent`, script jetable :
+
+| Famille | Requêtes | IP distinctes | Part du temps de service | Moyenne |
+|---|---|---|---|---|
+| **`Macintosh … Chrome/145.0.0.0`** (un seul UA, voir ci-dessous) | **300 899 (68,2 %)** | 8 831 | **88,3 %** | 2 084 ms |
+| Autres navigateurs (Chrome 133 à 159, Firefox, Safari…) | 97 329 (22,0 %) | 36 233 | 9,8 % | 713 ms |
+| Robots déclarés (Bing, Google, Apple, DataForSEO, Petal, Meta…) | 16 079 (3,6 %) | 511 | 1,1 % | 499 ms |
+| **ClaudeBot** (Anthropic, se déclare) | 27 214 (6,2 %) | 6 | 0,9 % | 223 ms |
+
+**Constats**
+1. **Une seule signature fait 68 % des requêtes et 88 % du temps de service.** Un seul `User-Agent`, `Chrome/145.0.0.0`
+   sous macOS, alors que les vrais visiteurs ont des versions de Chrome variées (133 à 159) et mises à jour. Ce n'est
+   pas un navigateur de visiteur : 99 % de ses pages arrivent **sans `Referer`** (8 347 sur 8 408), 8 151 de ses 8 831 IP
+   n'ont fait que quelques requêtes (**réseau de proxys à IP tournantes**), et chaque page entraîne **25 `_payload.json`
+   et 9 fichiers `_nuxt`** (contre 0,4 et 0,2 pour les autres navigateurs). C'est un navigateur automatisé qui exécute
+   le JavaScript : toutes les pages se rendent en entier, tous les liens visibles sont préchargés.
+2. **Les `_payload.json` ne viennent donc pas de visiteurs** : 100 % de ceux des « navigateurs » portent un `Referer`
+   interne, c'est le préchargement de `NuxtLink` déclenché par ce robot. La piste « préchargement au survol » du § 4.1
+   devient **la bonne réponse**, et non plus une hypothèse.
+3. **Le limiteur par IP du § 4.3 ne l'attraperait pas** (IP tournantes, médiane 1 requête par IP). Un filtre sur le
+   **`User-Agent`** (§ 4.4) l'attrape, avec très peu de risque : aucun visiteur réel n'a ce profil.
+4. **ClaudeBot** : 6 IP seulement (dont `216.73.217.109` pour 22 048 requêtes), 223 ms en moyenne, peu coûteux. Lui,
+   un limiteur par IP ou un `robots.txt` le traitent. Décision éditoriale (§ 4.4).
+5. **Coupures toujours actives** : minutes sans route (404 sans service) à 05:52, 07:41, 08:45, 16:28, 18:55 et 20:13 UTC
+   le 10 décembre ; le healthcheck de vps-manager a alerté à 09:45 (heure locale). `kpi_app3` : 0 redémarrage, 362 Mo.
+   Le goulot est donc bien la charge de ce trafic automatisé.
+
+Les 499 (client qui abandonne) sont 7,9 % pour cette famille, 1,7 % pour les autres navigateurs : les visiteurs réels
+sont ralentis par la file d'attente que crée le robot.
 
 ## 3. Hypothèse d'origine écartée
 
@@ -200,17 +234,19 @@ scripts, force brute) et mal adapté à une charge répartie sur des milliers d'
 
 Dans cet ordre, en mesurant entre chaque étape :
 
-1. **Voir avant d'agir (aucun risque, 1 h)** : enregistrer `User-Agent` et `Referer` dans le journal Traefik
-   (`accessLog.fields.headers`) pour **séparer robots et visiteurs** (Q2). Sans cela, toutes les décisions suivantes
-   restent des paris.
-2. **Réduire la demande** : préchargement des liens au survol seulement (§ 4.1) et `/_nuxt/*` servis hors de Node.
-   Effet probable fort, sans bloquer qui que ce soit.
-3. **Limiter par IP dans Traefik** (§ 4.3), valeurs calibrées sur le journal, d'abord en préprod. Protège contre
+1. ✅ **Voir avant d'agir : fait** (journal Traefik avec `User-Agent` et `Referer`, résultats au § 2.4).
+2. **Refuser la signature qui fait 68 % du trafic** (§ 4.4) : `User-Agent` `Macintosh … Chrome/145.0.0.0` écarté par
+   Traefik avant Node (condition ajoutée à la règle du routeur `app3`, ou routeur de plus haute priorité). À essayer
+   en préprod, **à surveiller** (le robot peut changer de version : prévoir une règle sur « version de Chrome trop
+   ancienne » plutôt que sur le seul 145, à calibrer). Effet attendu : jusqu'à 88 % du temps de service retiré.
+3. **Réduire la demande** : préchargement des liens au survol seulement (§ 4.1) et `/_nuxt/*` servis hors de Node.
+   Retire aussi la cause du « 25 payloads par page » pour les robots qui exécuteraient encore le JavaScript.
+4. **Limiter par IP dans Traefik** (§ 4.3), valeurs calibrées sur le journal, d'abord en préprod. Protège contre
    les deux grosses IP (21 %) et contre toute future rafale ; sans effet persistant, sans risque pour le live.
-4. **Deux instances (variante A)** si les coupures persistent après 1 à 3 : c'est la seule réponse au symptôme
+5. **Deux instances (variante A)** si les coupures persistent après 2 à 4 : c'est la seule réponse au symptôme
    « 404 sur `www` », à condition de **traiter la purge** et d'accepter que **le gain CPU reste limité tant que le VPS
    a 2 vCPU** (passer à 4 vCPU change la valeur de cette option).
-5. **fail2ban : ne pas l'utiliser pour ce cas.** Si on le fait, selon § 5.
+6. **fail2ban : ne pas l'utiliser pour ce cas.** Si on le fait, selon § 5.
 
 Le healthcheck (`timeout`, `retries`) n'est **pas** à assouplir : décision déjà prise, car cela masquerait la
 saturation sans la traiter.
@@ -220,9 +256,9 @@ saturation sans la traiter.
 | # | Question | Comment y répondre |
 |---|---|---|
 | Q1 | ✅ Traefik retire-t-il un conteneur `unhealthy` de son routage ? | **Oui** (§ 2.1). Reste à l'observer sur la 3.6.15 : `--log.level=DEBUG` ou sonde en échec en préprod |
-| Q2 | Quelle part du trafic vient de robots, quelle part de visiteurs (préchargements compris) ? | journal avec `User-Agent` et `Referer` (§ 7, étape 1), sur 24 h dont une soirée de compétition |
+| Q2 | ✅ Quelle part du trafic vient de robots ? | **Au moins 68 % + 6 % (ClaudeBot) + 3,6 % de robots déclarés** : § 2.4. À refaire un week-end de compétition |
 | Q3 | Que fait le trafic un week-end de compétition ? | même journal, comparer samedi/dimanche à un mardi |
-| Q4 | Les deux grosses IP sont-elles des robots légitimes à ralentir ou à refuser ? | `User-Agent`, recherche inverse (`whois`), choix éditorial |
+| Q4 | ✅ Les grosses IP (§ 2.2) : qui est-ce ? | `216.73.217.x` = ClaudeBot (se déclare) ; `136.243.220.211` = DataForSeoBot (se déclare) ; reste à décider : accepter, ralentir ou refuser (choix éditorial) |
 | Q5 | Veut-on un VPS à 4 vCPU ? | coût contre bénéfice : conditionne l'intérêt des instances multiples |
 | Q6 | Peut-on bloquer `_payload.json` dans `robots.txt` sans dégrader l'indexation ? | essai en préprod + Search Console |
 
