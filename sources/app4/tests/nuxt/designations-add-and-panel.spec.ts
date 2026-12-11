@@ -94,6 +94,20 @@ describe('AddModal', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
+  it('keeps the form open, without saving, when the no-email confirmation is cancelled', async () => {
+    api.get.mockResolvedValue({ exists: false })
+    const wrapper = await open({ role: 'DELEGUE_CNA', label: 'N1H', scopeType: 'EVENEMENT', scopeIds: ['7'] })
+    await choose(wrapper)
+    submit().click()
+    await flushPromises()
+    // Le dernier « Annuler » du document est celui de la confirmation, ouverte par-dessus le formulaire.
+    ;[...document.body.querySelectorAll('button')].filter(b => b.textContent?.trim() === t('common.cancel')).at(-1)!.click()
+    await flushPromises()
+    expect(api.post).not.toHaveBeenCalled()
+    expect(document.body.textContent).not.toContain(t('designations.add.no_email_confirm_title'))
+    expect(wrapper.emitted('saved')).toBeUndefined()
+  })
+
   it('refuses an invalid email: submit disabled and the error shown', async () => {
     api.get.mockResolvedValue({ exists: false })
     const wrapper = await open({ role: 'DELEGUE_CNA', label: 'N1H', scopeType: 'EVENEMENT', scopeIds: ['7'] })
