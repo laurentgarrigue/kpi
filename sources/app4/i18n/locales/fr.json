@@ -3226,7 +3226,7 @@
     "rankings_outro_body": "Ce n'est qu'une fois les phases consolidées que l'affectation automatique des équipes peut être lancée depuis la page Matchs. Sans consolidation, les équipes qualifiées ne peuvent pas être reportées. Vous pouvez revoir ce tutoriel à tout moment depuis l'aide.",
     "designations_label": "Désignations des officiels",
     "designations_intro_title": "Désignations : le principe",
-    "designations_intro_body": "Cette page sert à désigner les responsables (RC, responsables d'équipe) et les officiels de chaque journée, puis à suivre ce qui manque. Une case rouge signale un rôle requis non pourvu ; elle passe au vert dès la première désignation. Le triangle d'alerte signale une personne sans email (ni compte ni mandat) ou du club d'une équipe engagée. Seules les compétitions de votre contexte de travail sont affichées.",
+    "designations_intro_body": "Cette page sert à désigner les responsables (RC, responsables d'équipe) et les officiels de chaque journée, puis à suivre ce qui manque. Une case rouge signale un rôle requis non pourvu ; elle passe au vert dès la première désignation, et une case neutre est un rôle facultatif non pourvu. Le triangle d'alerte signale une personne sans email (ni compte ni mandat) ou du club d'une équipe engagée. Seules les compétitions de votre contexte de travail sont affichées.",
     "designations_tabs_title": "Trois onglets",
     "designations_tabs_body": "« Couverture » est le tableau de suivi. Pour les profils 1 et 2, « Récapitulatif » compte les désignations par personne et par club sur une période (export CSV ou Excel), et « Relevé des faits » prépare les rétributions et pénalités.",
     "designations_display_title": "Affichage",

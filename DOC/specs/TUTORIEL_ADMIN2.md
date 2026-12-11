@@ -83,7 +83,8 @@ d'étape conditionnel, pour garder le moteur simple.
 ## Tour "designations" (version 1) — profils ≤ 3 uniquement
 Auto-déclenché à la 1re arrivée sur `/designations` (les profils 1 à 3 ouvrent la page).
 
-1. anchor `''` — principe de la page et couleurs des cases (rouge / orange / vert).
+1. anchor `''` — principe de la page et couleurs des cases (rouge = requis non pourvu, vert = pourvu dès la première
+   désignation, neutre = facultatif non pourvu ; plus d'orange).
 2. anchor `designations-tabs` — onglets Couverture, Récapitulatif et Relevé des faits
    (les deux derniers pour les profils 1 et 2).
 3. anchor `designations-display` — menu « Affichage » (manques seulement, colonnes)

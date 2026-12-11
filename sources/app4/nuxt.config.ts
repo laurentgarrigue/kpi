@@ -78,7 +78,9 @@ export default defineNuxtConfig({
   // chunk hash). easytimer.js is UMD/CJS and used by the Scoring console.
   vite: {
     optimizeDeps: {
-      include: ['easytimer.js']
+      // driver.js est importé dynamiquement (useGuidedTour) : sans pré-bundle, Vite le découvre
+      // au lancement du tour, recharge la page et le tutoriel avorte.
+      include: ['easytimer.js', 'driver.js']
     }
   },
 

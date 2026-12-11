@@ -3214,7 +3214,7 @@
     "rankings_outro_body": "Only once phases are consolidated can the automatic team assignment be run from the Games page. Without consolidation, qualified teams cannot be carried over. You can replay this tutorial at any time from the help page.",
     "designations_label": "Officials designations",
     "designations_intro_title": "Designations: how it works",
-    "designations_intro_body": "This page is used to designate the managers (competition organisers, team managers) and the officials of each gameday, then to track what is missing. A red cell flags a required role not filled; it turns green with the first designation. The warning triangle flags a person without an email (no account, no mandate) or from the club of an engaged team. Only the competitions of your work context are shown.",
+    "designations_intro_body": "This page is used to designate the managers (competition organisers, team managers) and the officials of each gameday, then to track what is missing. A red cell flags a required role not filled; it turns green with the first designation, and a neutral cell is an optional role not filled. The warning triangle flags a person without an email (no account, no mandate) or from the club of an engaged team. Only the competitions of your work context are shown.",
     "designations_tabs_title": "Three tabs",
     "designations_tabs_body": "\"Coverage\" is the tracking table. For profiles 1 and 2, \"Summary\" counts the designations per person and per club over a period (CSV or Excel export), and \"Facts statement\" prepares fees and penalties.",
     "designations_display_title": "Display",
