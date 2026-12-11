@@ -8,7 +8,9 @@
 >   l'adversaire** (§ 7.2, mesures et règle du « match disputé »), nouvelles questions Q9–Q15 ;
 > - **v3 (2026-12-11)** : décisions Q9–Q15 ; la règle du « match disputé » est **remplacée** par une **liste
 >   « esprit sportif »** de compétitions par saison, où les médailles de domination n'existent pas (§ 7.2) ;
->   médaille *Jeu collectif* mesurée ; **vagues de publication revues selon les étoiles** (§ 8.1) ; Q16–Q19.
+>   médaille *Jeu collectif* mesurée ; **vagues de publication revues selon les étoiles** (§ 8.1) ; Q16–Q19 ;
+> - **v4 (2026-12-11)** : décisions Q16–Q19 ; *Cage inviolée* reste attribuée dans la liste « esprit sportif » ;
+>   **badge « Esprit sportif »** sur ces compétitions dans les rubriques médailles (§ 7.2). Plus aucune question ouverte.
 >
 > Spec : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (§ 3.2 catalogue, § 5.4 seuils).
 > Calendrier de publication : [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 3.4 (vagues).
@@ -302,14 +304,17 @@ refuse jamais au cas par cas.
    des seuils, et copiée avec eux dans `kp_medal_season` (une saison passée garde sa liste). Exemple pour 2027 :
    N15, N18, N21, CF15, UNSS et N2D (féminines). Le nom « esprit sportif » plutôt que « jeunes » : la liste peut
    inclure des compétitions féminines ou de développement.
-2. Dans ces compétitions, les **médailles de domination ne sont pas attribuées** : *Large victoire*, *Cage
-   inviolée*, et les **paliers 2 et 3** de *Série* (7 et 9 buts) et de *Buteur* (*Quadruplé*, *Quintuplé*), ainsi que
-   *Quadruplé consécutif*. Le palier 1 reste (*Série* 5 buts, *Triplé*).
-3. **Une seule phrase d'explication**, affichée sur la page `/medals`, sur les statistiques de la compétition et
-   dans l'explication de chaque médaille concernée : « Dans les compétitions jeunes et de développement, KPI ne
-   distingue pas les larges victoires ni les gros totaux de buts : on y récompense le jeu, pas l'écart. » Toutes les
-   équipes d'une même compétition ont les mêmes règles : la question « pourquoi eux et pas nous ? » ne se pose
-   pas.
+2. Dans ces compétitions, les **médailles de domination ne sont pas attribuées** : *Large victoire*, les
+   **paliers 2 et 3** de *Série* (7 et 9 buts) et de *Buteur* (*Quadruplé*, *Quintuplé*), et *Quadruplé consécutif*.
+   Le palier 1 reste (*Série* 5 buts, *Triplé*). *Cage inviolée* **reste attribuée** (Q16) : bien défendre n'est
+   pas contraire à l'esprit sportif.
+3. **Un badge « Esprit sportif »** (Q17) sur ces compétitions, **dans toutes les rubriques médailles** : statistiques
+   de médailles de la compétition et de l'événement (app2, app3), médailles de la page équipe d'app2, feuille de
+   match d'app2, page `/medals` (liste des compétitions concernées), et dans l'admin (catalogue, statistiques). **Au
+   survol** (ou au toucher sur mobile), son explication, générée depuis la liste des médailles exclues de la saison :
+   « Compétition Esprit sportif : pas de médaille *Large victoire*, *Quadruplé*, *Quintuplé*, *Quadruplé
+   consécutif*, ni de *Série* de 7 buts ou plus. On y récompense le jeu, pas l'écart. » Toutes les équipes d'une même
+   compétition ont les mêmes règles : la question « pourquoi eux et pas nous ? » ne se pose pas.
 4. Les médailles de **caractère** restent et sont mises en avant sur les pages de ces compétitions : *Réplique*,
    *Résistance*, *Infériorité*, *Retour au score*, *Remontée*, *Égalisation salvatrice*, *Supériorité*, le
    **Fair-play du groupe** (piste C, 35 % des équipes de jeunes sans carton sur tout un groupe) et **Jeu collectif**
@@ -318,8 +323,8 @@ refuse jamais au cas par cas.
    ses statistiques ; la **collection** (piste D) d'une équipe se compte sur les médailles qui existent dans ses
    compétitions (« 9 / 19 » au lieu de « 9 / 24 »).
 
-Effet mesuré chez les jeunes : *Large victoire* (20,6 % des équipes-matchs) et *Cage inviolée* (6,5 %)
-disparaissent ; *Quadruplé* et plus (15,6 %) aussi ; *Triplé* (39,5 %) et *Série* palier 1 restent.
+Effet mesuré chez les jeunes : *Large victoire* (20,6 % des équipes-matchs) et *Quadruplé* et plus (15,6 %)
+disparaissent ; *Triplé* (39,5 %), *Série* palier 1 et *Cage inviolée* (6,5 %) restent.
 
 L'incitation à « écraser » disparaît là où elle pèse : il n'y a plus rien à gagner à creuser l'écart au-delà de
 5 buts, ni à faire marquer toujours le même joueur.
@@ -373,7 +378,7 @@ les médailles qui demandent une timeline fiable), avec les seuils 2027 :
 
 | Vague | Date (plan) | Médailles publiées (app2 + app3) | Étoiles | Par journée de 100 matchs | Code nécessaire avant |
 |---|---|---|---|---|---|
-| **1 — Révélation** | Semaine du 15/03, après la J1 | *Cage inviolée* (11), *Triplé consécutif* (6), *Infériorité* (5), *Entrée express* (3), *Dernières secondes* (3), *Prolongation* (2), *Résistance* (1), étiquette *Suspense* (6 matchs) + classements *Médailles des joueurs* et *des équipes* | ★★★ et ★★★★ | ≈ 30 médailles, 6 matchs étiquetés | **A** (étoiles), et la liste « esprit sportif » (sinon *Cage inviolée* attendra la vague 2) |
+| **1 — Révélation** | Semaine du 15/03, après la J1 | *Cage inviolée* (11), *Triplé consécutif* (6), *Infériorité* (5), *Entrée express* (3), *Dernières secondes* (3), *Prolongation* (2), *Résistance* (1), étiquette *Suspense* (6 matchs) + classements *Médailles des joueurs* et *des équipes* | ★★★ et ★★★★ | ≈ 30 médailles, 6 matchs étiquetés | **A** (étoiles) |
 | **1 bis — Légendaires « à débloquer »** | Même semaine | *But en or*, *Quadruplé consécutif*, *Remontée*, *Retour au score*, *Égalisation salvatrice*, *Marathon* : visibles dans le catalogue public avec leurs ★★★★★, **sans titulaire au départ** | ★★★★★ | ≈ 4 au total, souvent 0 | A |
 | **2 — Les temps forts** | J2 (avril) | *Série* palier 1 (24), *Réplique* (16), *Supériorité* (22), *De bout en bout* (37), *Buteur* paliers 2 et 3 (*Quadruplé*, *Quintuplé* : 20), *Large victoire* (31, hors liste), **Jeu collectif** (≈ 22) ; paliers 2 et 3 de *Série* | ★★ (paliers ★★★) | ≈ 170 | **B** (paliers), liste « esprit sportif », *Jeu collectif* |
 | **3 — Les arbitres** | Mai-juin | Médailles d'arbitre et statistiques *Matchs arbitrés*, *Médailles des arbitres* (inchangé) ; étiquettes *Chassé-croisé* et *Partie d'échecs* si l'on veut | à mesurer dans l'admin ; étiquettes ★★★★ | — | — |
@@ -422,21 +427,18 @@ vague 3.
 | # | Question | Décision |
 |---|---|---|
 | Q9 | Tri du catalogue de l'admin ? | **Dans les deux sens** sur *Type*, *Données*, *Attributions {saison}*, *Statut* et *Étoiles* (nouvelle colonne). |
-| Q10 | Règle du « match disputé » ? | **Écartée**, trop difficile à expliquer ; remplacée par la **liste « esprit sportif »** (§ 7.2), à valider (Q16). |
+| Q10 | Règle du « match disputé » ? | **Écartée**, trop difficile à expliquer ; remplacée par la **liste « esprit sportif »** (§ 7.2). |
 | Q11 | Quelles compétitions sont concernées ? | **Une liste de codes par saison** (peut inclure N2D, féminines). |
 | Q12 | Quel écart ? | **`bigWinMargin`** (5). Avec la liste « esprit sportif », plus aucune règle ne dépend de l'écart, sauf *Large victoire* elle-même. |
 | Q13 | Médaille *Jeu collectif* ? | **Oui** (§ 7.2). |
 | Q14 | *Entrée express* à 15 s ? | **Oui.** |
 | Q15 | Paliers *Série* 5 / 7 / 9 et *Buteur* 3 / 4 / 5, *Large victoire* sans palier ? | **Oui.** |
+| Q16 | Médailles non attribuées dans la liste « esprit sportif » ? | **Oui**, *Large victoire*, paliers 2 et 3 de *Série* et de *Buteur*, *Quadruplé consécutif* ; **sauf *Cage inviolée***, qui reste. |
+| Q17 | Liste 2027 ? | **N15, N18, N21, CF15, UNSS, N2D**, + un **badge « Esprit sportif »** sur ces compétitions dans les rubriques médailles, explication au survol (§ 7.2). |
+| Q18 | *Jeu collectif* à 5 buteurs (★★) ? | **Oui**, seuil `teamPlayScorers` = 5. |
+| Q19 | Vagues revues selon les étoiles (§ 8.1) ? | **Oui** ; reportées dans le plan de communication (§ 3.4). |
 
-### 10.3 Questions ouvertes
-
-| # | Question | Proposition |
-|---|---|---|
-| Q16 | Liste « esprit sportif » (§ 7.2) : médailles non attribuées dans ses compétitions = *Large victoire*, *Cage inviolée*, paliers 2 et 3 de *Série* et de *Buteur*, *Quadruplé consécutif* ? | Oui. |
-| Q17 | Contenu de la liste 2027 ? | N15, N18, N21, CF15, UNSS, N2D ; à compléter par toi. |
-| Q18 | *Jeu collectif* : seuil 5 buteurs (★★) ? | Oui, nouveau seuil `teamPlayScorers` = 5. |
-| Q19 | Vagues revues (§ 8.1) : ★ jamais publiées, ★★★–★★★★ à la révélation, ★★★★★ « à débloquer », ★★ à la J2 ? | Oui ; reporter dans le plan de communication (fait, § 3.4). |
+Plus aucune question ouverte.
 
 Suite : amender la spec ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 3, § 4, § 5, § 7, § 9.3,
 § 11) avec A, B, C, D, *Jeu collectif* et la liste « esprit sportif », critères d'acceptation compris, avant toute
