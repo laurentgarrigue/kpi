@@ -74,7 +74,7 @@ final class RoleCatalogTest extends TestCase
         $expected = [
             'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 5, 'BUREAU_CNA' => 2,
             'ARBITRE_NJ' => null, 'REP_EQUIPES' => null, 'JURY_APPEL' => null, 'MEMBRE_CNA' => null,
-            'CHEF_CONTROLE' => null, 'RESP_TABLES' => null,
+            'CHEF_CONTROLE' => 10, 'RESP_TABLES' => null,
         ];
         foreach ($expected as $code => $profile) {
             self::assertSame($profile, RoleCatalog::get($code)->mandateProfile, $code);

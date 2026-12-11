@@ -292,7 +292,7 @@ liste dans le détail), événement, journée, matchs, et les autres paramètres
 | Rôle | SUPER_ADMIN | ADMIN | DIVISION | COMPETITION | DELEGATE | ORGANIZER | TEAM | VIEWER | SCORER | SCRUTINEER |
 
 Rôles hérités utilisés ci-dessous : `ROLE_ADMIN` = 1–2 · `ROLE_ORGANIZER` = 1–6 · `ROLE_VIEWER` = 1–8 ·
-`ROLE_SCORER` = 1–9 · `ROLE_PRESENCE_VIEWER` = 1–8 + 10 · `ROLE_SCRUTINEER` = 1, 2, 10.
+`ROLE_SCORER` = 1–9 · `ROLE_PRESENCE_VIEWER` = 1–8 + 10 · `ROLE_SCRUTINEER` = 1, 2, 5, 10.
 Les profils 1–2 ne sont jamais limités par le périmètre ([DROITS_PAR_PROFIL.md](DROITS_PAR_PROFIL.md), bypass).
 
 ### 7.1 Méthode
@@ -313,7 +313,7 @@ référence : **le contrôle se fait dans api2**, l'affichage des liens dans app
 | `presence` + `view=category&category=U21` | FeuillePresenceU21 | Documents, section Contrôle (1–6) | `ROLE_ORGANIZER` + périmètre |
 | `presence` + `view=birthyear` | FeuillePresenceNaissance | Documents, section Contrôle (1–2) | `ROLE_ADMIN` |
 | `presence` + `visa=1` | FeuillePresenceVisa | Équipes (1–2) ; Documents, section Équipes (1–6, 8) ; Présence équipe (tous) | `ROLE_ORGANIZER` + périmètre (I2) |
-| `scrutineering-control` | FeuilleControle, …EN | Équipes, menu global (1–2) et par équipe (1, 2, 10) ; Scrutineering (1, 2, 10) ; Présence équipe (tous) | `ROLE_SCRUTINEER` (+ périmètre pour le profil 10) (cf. I1) |
+| `scrutineering-control` | FeuilleControle, …EN | Équipes, menu global (1, 2, 5) et par équipe (1, 2, 5, 10) ; Scrutineering (1, 2, 5, 10) ; Présence équipe (tous) | `ROLE_SCRUTINEER` (+ périmètre pour le profil 10) (cf. I1) |
 | `referees-pool` | FeuillePoolArbitres | Pool arbitres (menu 1–2, API `ROLE_ADMIN`) | `ROLE_ADMIN` |
 | `instances` | FeuilleInstances (feuille jury) | Journées, fenêtre « Officiels » (1–8) | `ROLE_VIEWER` + périmètre (journée) |
 

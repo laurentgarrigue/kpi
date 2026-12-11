@@ -164,6 +164,16 @@ final class DesignationMandatesTest extends ApiTestCase
         );
     }
 
+    public function testMan15TheChiefScrutineerGetsAScrutineerMandate(): void
+    {
+        $this->designate(['role' => 'CHEF_CONTROLE', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9814]);
+
+        self::assertSame(
+            ['libelle' => 'Resp. contrôle matériel 2998', 'niveau' => 10, 'filtre_competition' => '|NDES|', 'filtre_journee' => '9801'],
+            $this->mandate('9814', 'CHEF_CONTROLE'),
+        );
+    }
+
     public function testMan09TheTeamManagerMandateIsLimitedToTheClubOfTheTeam(): void
     {
         $this->designate(['role' => 'RESP_EQUIPE', 'scopeType' => 'EQUIPE', 'scopeId' => '9801', 'matric' => 9814]);

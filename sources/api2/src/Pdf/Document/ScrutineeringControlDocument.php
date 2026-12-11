@@ -16,7 +16,7 @@ use App\Pdf\Presence\PresenceRepository;
 /**
  * Equipment control sheet (`scrutineering-control`, ex-FeuilleControle / …EN, PDF_GOTENBERG.md § 7.2): one page per
  * team with the status of the kayak, vest and helmet and the number of paddles recorded by the scrutineering page;
- * the staff follows the players. ROLE_SCRUTINEER (profiles 1, 2, 10), every team of the competitions of the mandate.
+ * the staff follows the players. ROLE_SCRUTINEER (profiles 1, 2, 5, 10), every team of the competitions of the mandate.
  */
 final class ScrutineeringControlDocument implements PdfDocumentProvider
 {

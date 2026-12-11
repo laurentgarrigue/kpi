@@ -94,7 +94,8 @@ final class RoleCatalog
             // Même profil que le représentant CNA, désigné en même temps (D8) : un seul mandat pour les deux (MAN-14)
             new RoleDefinition('JUGE_ARBITRE', 'Juge arbitre', self::GAMEDAY_SCOPES, 5, $required, $optional,
                 legacyColumns: ['ChefArbitre'], labelEn: 'Referee Manager', otherLabel: 'Chef arbitre'),
-            new RoleDefinition('CHEF_CONTROLE', 'Resp. contrôle matériel', self::GAMEDAY_SCOPES, null, $optional, $optional,
+            // Mandat « Contrôle équipement » (profil 10) : contrôle matériel des équipes de ses compétitions (D8)
+            new RoleDefinition('CHEF_CONTROLE', 'Resp. contrôle matériel', self::GAMEDAY_SCOPES, 10, $optional, $optional,
                 labelEn: 'Chief Scrutineer'),
             new RoleDefinition('RESP_TABLES', 'Resp. tables de marque', self::GAMEDAY_SCOPES, null, $optional, $optional,
                 labelEn: 'Chief Table Official'),
