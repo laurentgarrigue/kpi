@@ -5,7 +5,10 @@
 >   sensibilité aux seuils, question des points, autres pistes, paramétrage proposé et questions Q1–Q8 ;
 > - **v2 (2026-12-11)** : décisions du propriétaire (Q1–Q8, § 10), pistes **A, B, C et D retenues dès 2027**
 >   (§ 7), **seuils 2027 arrêtés** et comparés au paramétrage initial (§ 8), **jeunes : ne pas inciter à écraser
->   l'adversaire** (§ 7.2, mesures et règle du « match disputé »), nouvelles questions Q9–Q15.
+>   l'adversaire** (§ 7.2, mesures et règle du « match disputé »), nouvelles questions Q9–Q15 ;
+> - **v3 (2026-12-11)** : décisions Q9–Q15 ; la règle du « match disputé » est **remplacée** par une **liste
+>   « esprit sportif »** de compétitions par saison, où les médailles de domination n'existent pas (§ 7.2) ;
+>   médaille *Jeu collectif* mesurée ; **vagues de publication revues selon les étoiles** (§ 8.1) ; Q16–Q19.
 >
 > Spec : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (§ 3.2 catalogue, § 5.4 seuils).
 > Calendrier de publication : [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 3.4 (vagues).
@@ -32,10 +35,12 @@
    qu'il faut mettre en avant. Pistes complémentaires en § 7 : **paliers** d'une même médaille, **médailles de
    tournoi ou de saison**, **collection** (nombre de médailles différentes).
 
-**Décisions du 11/12/2026** (§ 10) : pas de points ; **étoiles** et catalogue classé par nombre d'attributions ;
+**Décisions du 11/12/2026** (§ 10) : pas de points ; **étoiles**, catalogue de l'admin triable dans les deux sens ;
 seuils 2027 du § 8 (*Remontée* reste à 3 buts) ; *Fair-play* de match non publiée en 2027 ; pistes **A** (étoiles)
 et **B** (paliers) tout de suite, **C** (médailles de groupe ou de saison) et **D** (collection) dès 2027 ; pour les
-**jeunes**, trouver comment ne pas récompenser l'écrasement d'un adversaire plus faible (§ 7.2), ce qui encadre B.
+**jeunes**, ne pas récompenser l'écrasement d'un adversaire plus faible : une **liste « esprit sportif »** de
+compétitions par saison où les médailles de domination n'existent pas, et une médaille *Jeu collectif* (§ 7.2) ;
+**vagues** revues selon les étoiles : aucune ★ publiée (§ 8.1).
 
 ## 1. Méthode
 
@@ -210,12 +215,12 @@ Si un total est voulu plus tard, le faire **par niveau** (« 3 médailles ★★
 
 | Piste | Décision (11/12/2026) | Principe | Calcul |
 |---|---|---|---|
-| **A. Niveau de rareté affiché** | **Retenue, 2027** | 1 à 5 étoiles par médaille (paliers du § 3), sous le blason, dans la page `/medals` et dans le catalogue de l'admin, avec « obtenue par 1 équipe sur N ». Les médailles s'affichent de la plus rare à la plus commune. Le catalogue de l'admin est **classé par nombre d'attributions**. | Avec les seuils de la saison (§ 7.1). |
-| **B. Paliers d'une même médaille** | **Retenue, 2027**, encadrée par § 7.2 | Une médaille à plusieurs seuils ; seul le palier le plus haut est attribué (§ 7.1). | Au fil de l'eau, comme aujourd'hui. |
+| **A. Niveau de rareté affiché** | **Retenue, 2027** | 1 à 5 étoiles par médaille (paliers du § 3), sous le blason, dans la page `/medals` et dans le catalogue de l'admin, avec « obtenue par 1 équipe sur N ». Les médailles s'affichent de la plus rare à la plus commune. Dans le catalogue de l'admin, nouvelle colonne **Étoiles** et **tri dans les deux sens** sur *Type*, *Données*, *Attributions {saison}*, *Statut* et *Étoiles* (Q9). | Avec les seuils de la saison (§ 7.1). |
+| **B. Paliers d'une même médaille** | **Retenue, 2027** (Q15), sans les paliers hauts dans la liste « esprit sportif » (§ 7.2) | Une médaille à plusieurs seuils ; seul le palier le plus haut est attribué (§ 7.1). | Au fil de l'eau, comme aujourd'hui. |
 | **C. Médailles de groupe ou de saison** | **Retenue, 2027** | Distinctions calculées sur un **groupe** (toutes les phases d'une compétition, ex. toutes les poules de N3) ou sur la **saison** : *Fair-play du groupe*, *Muraille* (cages inviolées répétées), *Régularité*… (§ 7.1). | **En fin de saison** ou **sur action de l'administrateur** (profil 1). |
 | **D. Collection** | **Retenue, 2027** | Nombre de médailles différentes obtenues par une équipe ou un joueur (« 9 / 24 »). | **En fin de saison.** |
 | **E. Exploit contre plus fort** | Plus tard | Bonus quand la médaille est obtenue contre un adversaire mieux classé. | Demande une mesure de la force des équipes. |
-| **Seuils par catégorie** | **Non** | Remplacés par la règle du **match disputé** chez les jeunes (§ 7.2) : la médaille garde la même définition partout. | — |
+| **Seuils par catégorie** | **Non** | Remplacés par une **liste « esprit sportif »** de compétitions, par saison, où les médailles de domination ne sont pas attribuées (§ 7.2) : une médaille garde la même définition partout où elle existe. | — |
 
 ### 7.1 À spécifier pour chaque piste
 
@@ -229,20 +234,20 @@ Si un total est voulu plus tard, le faire **par niveau** (« 3 médailles ★★
   de saison. Pas de recalcul en cours de saison : une médaille ne doit pas perdre une étoile en mars.
 - **Échelle** : p par équipe-match, paliers ×3 (§ 3), pour les médailles d'équipe et de joueur. Les étiquettes et
   les médailles d'arbitre se mesurent par match.
-- **Catalogue de l'admin** : tri par la colonne *Attributions* de la saison du contexte (Q9 : du plus attribué au
-  moins attribué, ce qui revient à trier de ★ à ★★★★★).
+- **Catalogue de l'admin** : colonne **Étoiles** ajoutée ; tri **croissant ou décroissant** (clic sur l'en-tête)
+  sur *Type*, *Données*, *Attributions {saison}*, *Statut* et *Étoiles* (Q9).
 
 **B — paliers.** Les paliers ne s'appliquent qu'aux médailles dont le seuil n'est pas le nom. Seul le plus haut
 palier atteint est attribué, une fois. Proposition, mesurée sur 2024–2026 (p par équipe-match) :
 
-| Médaille | Palier 1 | Palier 2 | Palier 3 | Jeunes (§ 7.2) |
+| Médaille | Palier 1 | Palier 2 | Palier 3 | Liste « esprit sportif » (§ 7.2) |
 |---|---|---|---|---|
-| *Série* | 5 buts — 14,3 % ★★ | 7 buts — 5,9 % ★★★ | 9 buts — 2,6 % ★★★ | Match disputé seulement |
+| *Série* | 5 buts — 14,3 % ★★ | 7 buts — 5,9 % ★★★ | 9 buts — 2,6 % ★★★ | Palier 1 seulement |
 | *Réplique* | 15 s — 9,7 % ★★ | 10 s — 4,5 % ★★★ | 5 s — 1,0 % ★★★★ | Sans changement |
 | *Entrée express* | 15 s — 2,0 % ★★★★ | 10 s — 0,8 % ★★★★ | — | Sans changement |
 | *Résistance* | 2 exclusions — 0,8 % ★★★★ | 3 exclusions — 0,1 % ★★★★★ | — | Sans changement |
-| *Buteur* (*Triplé* → *Quadruplé* → *Quintuplé*) | 3 buts — 30 % ★ | 4 buts — 10,1 % ★★ | 5 buts — 3,5 % ★★★ | Match disputé seulement |
-| *Large victoire* | 5 buts — 15,5 % ★★ | — | — | **Pas de palier, non attribuée** |
+| *Buteur* (*Triplé* → *Quadruplé* → *Quintuplé*) | 3 buts — 30 % ★ | 4 buts — 10,1 % ★★ | 5 buts — 3,5 % ★★★ | Palier 1 seulement (*Triplé*) |
+| *Large victoire* | 5 buts — 15,5 % ★★ | — | — | **Non attribuée** |
 
 - *Triplé* et *Quadruplé* deviennent les paliers d'une même médaille : on ne cumule plus *Triplé* + *Quadruplé* pour
   4 buts. Même chose pour les versions consécutives. Les noms restent (« Triplé », « Quadruplé »).
@@ -263,7 +268,7 @@ après le dernier match d'un groupe.
 actives et publiées. Plus utile pour les équipes (corrélation 0,47 à 0,60 avec les victoires) que pour les joueurs
 (0,87 à 0,89 avec les buts, § 6).
 
-### 7.2 Jeunes : ne pas récompenser l'écrasement
+### 7.2 Jeunes et féminines : récompenser le jeu, pas l'écart
 
 Chez les jeunes (N15, N18, N21, CF15, UNSS), les écarts sont plus grands : **41 %** des matchs finissent avec au
 moins 5 buts d'écart (26 à 27 % ailleurs), **19 %** avec au moins 8 (9 à 10 %). Une bonne part des médailles de
@@ -281,28 +286,60 @@ buts se gagne dans ces matchs déséquilibrés :
 
 (p par équipe-match ; « écart » = écart final au score.)
 
-**Proposition : la règle du « match disputé »** (pas un seuil par catégorie) :
+#### Règle du « match disputé » : écartée (Q10)
 
-1. Dans les compétitions **jeunes**, les médailles qui récompensent le volume de buts ou la domination
-   (*Triplé*, *Quadruplé* et leurs paliers, versions consécutives, *Série*, *De bout en bout*, *Cage inviolée*)
-   ne s'attribuent que si l'écart final est **inférieur à `bigWinMargin`** (5 buts). Un triplé dans un match à
-   12-1 n'est plus distingué ; un triplé dans un match à 6-5, si. Chez les jeunes, *Triplé* passe ainsi de 39,5 % à
-   16 % des équipes par match.
-2. *Large victoire* n'est **pas attribuée** chez les jeunes.
-3. Les médailles de **caractère** restent : *Réplique*, *Résistance*, *Infériorité*, *Retour au score*,
-   *Remontée*, *Égalisation salvatrice*, *Supériorité*, et le **Fair-play du groupe** (piste C), mis en avant sur
-   les pages des compétitions jeunes.
-4. **Paliers (B)** : ils suivent la même règle ; chez les jeunes, un palier de *Série* ou de *Buteur* ne s'obtient
-   que dans un match disputé. *Large victoire* n'a pas de palier, nulle part.
+La v2 proposait de n'attribuer ces médailles que si l'écart final était inférieur à 5 buts. Elle est **difficile à
+expliquer** : « pourquoi notre triplé ne compte pas ? », « pourquoi l'autre équipe a eu la médaille et pas nous,
+avec une victoire plus serrée ? ». Une médaille qui existe mais se refuse selon le score du match crée plus de
+questions qu'elle n'en règle.
 
-À trancher (Q10–Q12) : étendre la règle à toutes les catégories (elle divise par deux *Triplé* et *Série* partout,
-et rend les médailles de buts plus rares et plus méritées) ; la liste des compétitions « jeunes » (catégorie d'âge
-de la compétition, à relier au catalogue des catégories d'âge d'api2) ; l'écart retenu (5 buts = `bigWinMargin`, ou
-un seuil propre `contestedMargin`).
+#### Proposition : une liste « esprit sportif » de compétitions
 
-Une médaille de **jeu collectif** (au moins 4 buteurs différents dans l'équipe) a été mesurée : 27,6 % des
-équipes-matchs chez les jeunes, mais **91 % vont au vainqueur**. Elle ne récompense pas l'esprit sportif plus que
-*Triplé* ; elle ne vaudrait qu'avec la règle du match disputé (Q13).
+Le principe : **une médaille existe ou n'existe pas dans une compétition**, pour toutes ses équipes, mais elle ne se
+refuse jamais au cas par cas.
+
+1. **Une liste de codes de compétition par saison** (Q11), réglée par le profil 1 dans l'onglet **Saisons**, à côté
+   des seuils, et copiée avec eux dans `kp_medal_season` (une saison passée garde sa liste). Exemple pour 2027 :
+   N15, N18, N21, CF15, UNSS et N2D (féminines). Le nom « esprit sportif » plutôt que « jeunes » : la liste peut
+   inclure des compétitions féminines ou de développement.
+2. Dans ces compétitions, les **médailles de domination ne sont pas attribuées** : *Large victoire*, *Cage
+   inviolée*, et les **paliers 2 et 3** de *Série* (7 et 9 buts) et de *Buteur* (*Quadruplé*, *Quintuplé*), ainsi que
+   *Quadruplé consécutif*. Le palier 1 reste (*Série* 5 buts, *Triplé*).
+3. **Une seule phrase d'explication**, affichée sur la page `/medals`, sur les statistiques de la compétition et
+   dans l'explication de chaque médaille concernée : « Dans les compétitions jeunes et de développement, KPI ne
+   distingue pas les larges victoires ni les gros totaux de buts : on y récompense le jeu, pas l'écart. » Toutes les
+   équipes d'une même compétition ont les mêmes règles : la question « pourquoi eux et pas nous ? » ne se pose
+   pas.
+4. Les médailles de **caractère** restent et sont mises en avant sur les pages de ces compétitions : *Réplique*,
+   *Résistance*, *Infériorité*, *Retour au score*, *Remontée*, *Égalisation salvatrice*, *Supériorité*, le
+   **Fair-play du groupe** (piste C, 35 % des équipes de jeunes sans carton sur tout un groupe) et **Jeu collectif**
+   (ci-dessous).
+5. Les médailles non attribuées dans une compétition de la liste n'apparaissent ni sur ses feuilles de match ni dans
+   ses statistiques ; la **collection** (piste D) d'une équipe se compte sur les médailles qui existent dans ses
+   compétitions (« 9 / 19 » au lieu de « 9 / 24 »).
+
+Effet mesuré chez les jeunes : *Large victoire* (20,6 % des équipes-matchs) et *Cage inviolée* (6,5 %)
+disparaissent ; *Quadruplé* et plus (15,6 %) aussi ; *Triplé* (39,5 %) et *Série* palier 1 restent.
+
+L'incitation à « écraser » disparaît là où elle pèse : il n'y a plus rien à gagner à creuser l'écart au-delà de
+5 buts, ni à faire marquer toujours le même joueur.
+
+#### Jeu collectif (Q13)
+
+Une médaille d'équipe *Jeu collectif · Team Play* : **au moins N buteurs différents** dans le match (hors
+entraîneur). Mesure 2024–2026, p par équipe-match :
+
+| Seuil | Jeunes | Autres | Part gagnée par le vainqueur |
+|---|---:|---:|---:|
+| 4 buteurs | 27,6 % ★ | 25,7 % ★ | 87–89 % |
+| **5 buteurs** | **12,4 % ★★** | **10,3 % ★★** | 96–98 % |
+| 6 buteurs | 4,3 % ★★★ | 2,9 % ★★★ | 100 % |
+
+Elle va surtout au vainqueur, mais elle **change la façon de gagner** : dans un match déséquilibré, faire marquer
+tout le monde plutôt que son meilleur buteur est justement le comportement à encourager. Proposition : seuil
+**5 buteurs** (★★), nouveau seuil `teamPlayScorers`, attribuée **partout**, mise en avant dans la liste « esprit
+sportif ». Données **S** (les buteurs suffisent, pas besoin des temps) : elle existe aussi en N21 et UNSS, sans
+timeline.
 
 ## 8. Seuils 2027 arrêtés
 
@@ -318,22 +355,41 @@ avais préparés avant l'étude (capture de l'admin) ; p mesuré sur 2024–2026
 | `thrillerLeadChanges` (*Suspense*) | 3 | 3 | **2** | 6,9 % des matchs | ★★★ | Rend *Suspense* visible : environ 60 matchs nationaux par saison au lieu de 10 (Q6). |
 | `seesawEqualizers` (*Chassé-croisé*) | 4 | 4 | **5** | 1,1 % des matchs | ★★★★ | *Chassé-croisé* redevient plus rare que *Suspense* (Q6). |
 | `comebackDeficit` (*Remontée*, *Retour au score*) | 3 | 3 | **3** | 0,4 % | ★★★★★ | Médaille légendaire, aussi par défaut (Q3). |
-| `bigWinMargin` (*Large victoire*) | 5 | 5 | **5** | 15,5 % | ★★ | Q4 ; sert aussi d'écart du « match disputé » (§ 7.2). |
+| `bigWinMargin` (*Large victoire*) | 5 | 5 | **5** | 15,5 % | ★★ | Q4, Q12. |
 | `lateWindowSeconds`, `marathonOvertimes`, `penaltyKillExclusions`, `hatTrickGoals`, `quadrupleGoals`, `goalFestTopPercent`, `chessMatchMaxGoals`, `goalTimingSliceSeconds` | 30, 2, 2, 3, 4, 10, 2, 120 | identiques | **inchangés** | — | — | Rareté déjà marquée, ou seuil qui est le nom de la médaille. |
 
 Ton paramétrage initial allait dans le bon sens (*Réplique*, *Entrée express*) ; l'étude va plus loin sur *Série*
 (5 au lieu de 4) et corrige l'ordre *Suspense* / *Chassé-croisé*.
 
-Côté publication (sans recalcul), en cohérence avec les vagues du plan de communication :
+### 8.1 Vagues de publication selon les étoiles
 
-- **Fair-play de match** : **non publiée en 2027** (81 % des équipes, Q7). Remplacée par le *Fair-play du groupe*
-  (piste C), calculé en fin de saison ou à la demande.
-- **Premier but**, **But de la victoire** : publiées comme **jalons du match** sur la feuille de match (app2),
-  dernières dans l'ordre d'affichage (★).
-- **Tiebreaker** : reste non publiée (6,6 %, se confond avec *But de la victoire*).
-- Les vagues « des plus rares aux plus fréquentes » du plan restent valables ; avec ces seuils, *Série* et
-  *Réplique* peuvent être publiées plus tôt. Les étoiles (A) et les paliers (B) demandent du code : à livrer avant
-  la révélation (semaine du 15/03/2027) pour qu'elles soient visibles dès la vague 1, sinon à une vague suivante.
+Les vagues du plan de communication ([§ 3.4](PLAN_COMMUNICATION_SAISON_2027.md)) allaient « des plus rares aux plus
+fréquentes ». Avec les étoiles, la règle devient : **pas de ★**, d'abord les **★★★ et ★★★★** (assez rares pour
+valoir quelque chose, assez fréquentes pour avoir des exemples réels dès la J1), les **★★★★★ présentées comme
+« à débloquer »**, puis les **★★**, et les médailles de groupe et de saison quand les groupes se terminent.
+
+Volume attendu sur une journée nationale d'environ 100 matchs (p par équipe-match × 200 équipes-matchs, × 0,84 pour
+les médailles qui demandent une timeline fiable), avec les seuils 2027 :
+
+| Vague | Date (plan) | Médailles publiées (app2 + app3) | Étoiles | Par journée de 100 matchs | Code nécessaire avant |
+|---|---|---|---|---|---|
+| **1 — Révélation** | Semaine du 15/03, après la J1 | *Cage inviolée* (11), *Triplé consécutif* (6), *Infériorité* (5), *Entrée express* (3), *Dernières secondes* (3), *Prolongation* (2), *Résistance* (1), étiquette *Suspense* (6 matchs) + classements *Médailles des joueurs* et *des équipes* | ★★★ et ★★★★ | ≈ 30 médailles, 6 matchs étiquetés | **A** (étoiles), et la liste « esprit sportif » (sinon *Cage inviolée* attendra la vague 2) |
+| **1 bis — Légendaires « à débloquer »** | Même semaine | *But en or*, *Quadruplé consécutif*, *Remontée*, *Retour au score*, *Égalisation salvatrice*, *Marathon* : visibles dans le catalogue public avec leurs ★★★★★, **sans titulaire au départ** | ★★★★★ | ≈ 4 au total, souvent 0 | A |
+| **2 — Les temps forts** | J2 (avril) | *Série* palier 1 (24), *Réplique* (16), *Supériorité* (22), *De bout en bout* (37), *Buteur* paliers 2 et 3 (*Quadruplé*, *Quintuplé* : 20), *Large victoire* (31, hors liste), **Jeu collectif** (≈ 22) ; paliers 2 et 3 de *Série* | ★★ (paliers ★★★) | ≈ 170 | **B** (paliers), liste « esprit sportif », *Jeu collectif* |
+| **3 — Les arbitres** | Mai-juin | Médailles d'arbitre et statistiques *Matchs arbitrés*, *Médailles des arbitres* (inchangé) ; étiquettes *Chassé-croisé* et *Partie d'échecs* si l'on veut | à mesurer dans l'admin ; étiquettes ★★★★ | — | — |
+| **4 — Fin des groupes et de saison** | À la fin de chaque groupe, puis fin de saison (avant les Europe pour les groupes terminés) | **Médailles de groupe** (*Fair-play du groupe*, *Muraille*…) calculées à la fin d'un groupe ou à la demande ; **collection** en fin de saison | — | une par groupe | **C**, **D** |
+| Jamais publiées en 2027 | — | *Premier but*, *But de la victoire*, *Triplé* seul (palier 1 de *Buteur*), *Fair-play* de match, *But de la délivrance* | ★ (et ★★★ pour *Délivrance*, qui se confond avec *But de la victoire*) | — | — |
+
+**Les ★ ne sont pas activées**, comme tu le pressentais : *Premier but* et *But de la victoire* tombent dans
+presque chaque match, *Triplé* et *Fair-play* de match pour 30 % et 81 % des équipes. Les montrer comme des médailles
+dévaluerait les autres. Elles restent **calculées** (étoiles, statistiques *Premier but gagnant*, collection) mais
+non publiées ; la feuille de match d'app2 montre déjà les buts et les buteurs.
+
+Les ★★★★★ annoncées « à débloquer » dès la révélation donnent une raison de suivre chaque journée : le premier
+*But en or* ou la première *Remontée* de la saison devient une actualité à part entière (publication dédiée).
+
+Les étoiles des médailles d'**arbitre** ne sont pas mesurées par cette étude (§ 1) : à lire dans l'admin avant la
+vague 3.
 
 ## 9. Mesurer à nouveau
 
@@ -361,17 +417,28 @@ Côté publication (sans recalcul), en cohérence avec les vagues du plan de com
 | Q8 | Médailles de groupe ou de saison (C) et collection (D) ? | **Oui, dès 2027** : C sur un groupe (toutes phases) ou une saison, en fin de saison ou à la demande de l'administrateur ; D en fin de saison. A et B **immédiatement**. |
 | — | Seuils par catégorie ? | **Non**, mais chez les jeunes, ne pas inciter les équipes fortes à écraser les plus faibles et privilégier l'esprit sportif (§ 7.2). |
 
-### 10.2 Questions ouvertes
+### 10.2 Décidé le 11/12/2026 (suite)
+
+| # | Question | Décision |
+|---|---|---|
+| Q9 | Tri du catalogue de l'admin ? | **Dans les deux sens** sur *Type*, *Données*, *Attributions {saison}*, *Statut* et *Étoiles* (nouvelle colonne). |
+| Q10 | Règle du « match disputé » ? | **Écartée**, trop difficile à expliquer ; remplacée par la **liste « esprit sportif »** (§ 7.2), à valider (Q16). |
+| Q11 | Quelles compétitions sont concernées ? | **Une liste de codes par saison** (peut inclure N2D, féminines). |
+| Q12 | Quel écart ? | **`bigWinMargin`** (5). Avec la liste « esprit sportif », plus aucune règle ne dépend de l'écart, sauf *Large victoire* elle-même. |
+| Q13 | Médaille *Jeu collectif* ? | **Oui** (§ 7.2). |
+| Q14 | *Entrée express* à 15 s ? | **Oui.** |
+| Q15 | Paliers *Série* 5 / 7 / 9 et *Buteur* 3 / 4 / 5, *Large victoire* sans palier ? | **Oui.** |
+
+### 10.3 Questions ouvertes
 
 | # | Question | Proposition |
 |---|---|---|
-| Q9 | Sens du tri du catalogue par nombre d'attributions ? | Du plus attribué au moins attribué (★ en haut), inversable par clic sur la colonne. |
-| Q10 | Règle du **match disputé** (§ 7.2) : jeunes seulement, ou toutes catégories ? | Jeunes en 2027 ; à étendre après une saison si les médailles de buts restent trop fréquentes. |
-| Q11 | Quelles compétitions sont « jeunes » ? | Catégorie d'âge de la compétition (U15, U18, U21, UNSS), plutôt qu'une liste de codes. |
-| Q12 | Écart du match disputé : `bigWinMargin` (5) ou un seuil propre ? | `bigWinMargin` : une seule notion d'écart, une seule explication. |
-| Q13 | Médaille *Jeu collectif* (au moins 4 buteurs différents) ? | Seulement avec la règle du match disputé ; sinon non (91 % au vainqueur). |
-| Q14 | *Entrée express* à 15 s (★★★★, 2 %) ou 20 s (★★★, 3,8 %) ? | 15 s, ton paramétrage ; repasser à 20 s si la médaille reste invisible à la vague 1. |
-| Q15 | Paliers (B) de *Série* 5 / 7 / 9 et *Buteur* 3 / 4 / 5 (§ 7.1) ? | Oui ; *Large victoire* sans palier. |
+| Q16 | Liste « esprit sportif » (§ 7.2) : médailles non attribuées dans ses compétitions = *Large victoire*, *Cage inviolée*, paliers 2 et 3 de *Série* et de *Buteur*, *Quadruplé consécutif* ? | Oui. |
+| Q17 | Contenu de la liste 2027 ? | N15, N18, N21, CF15, UNSS, N2D ; à compléter par toi. |
+| Q18 | *Jeu collectif* : seuil 5 buteurs (★★) ? | Oui, nouveau seuil `teamPlayScorers` = 5. |
+| Q19 | Vagues revues (§ 8.1) : ★ jamais publiées, ★★★–★★★★ à la révélation, ★★★★★ « à débloquer », ★★ à la J2 ? | Oui ; reporter dans le plan de communication (fait, § 3.4). |
 
-Suite : amender la spec ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 3, § 5, § 7, § 11)
-avec A, B, C, D et la règle du match disputé, critères d'acceptation compris, avant toute ligne de code.
+Suite : amender la spec ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 3, § 4, § 5, § 7, § 9.3,
+§ 11) avec A, B, C, D, *Jeu collectif* et la liste « esprit sportif », critères d'acceptation compris, avant toute
+ligne de code. Ordre de livraison conseillé : A et la liste avant la révélation (15/03), B et *Jeu collectif* avant la
+J2, C avant la fin des premiers groupes, D en fin de saison.

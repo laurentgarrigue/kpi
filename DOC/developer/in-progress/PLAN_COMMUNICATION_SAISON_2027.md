@@ -155,24 +155,27 @@ dans app4, ou par la tâche planifiée toutes les 10 minutes). Rien ne garantit 
 arbitres que le public connaît, plutôt qu'une démonstration. La fonctionnalité est déployée en production **sans aucune médaille publiée**
 (C30) ; l'équipe vérifie les calculs dans l'admin sur les tournois de janvier et de février.
 
-**Principe** : peu de médailles au départ (6), puis de **nouvelles médailles « débloquées » au fil de la saison**, en
-commençant par les **plus rares (moins de 0,2 médaille par match)** : elles ont plus de valeur, et chaque vague
-donne une raison de revenir. Les médailles fréquentes (premier but, triplé, but de la victoire) arrivent en dernier,
-juste avant les Europe.
+**Principe** (revu le 11/12/2026 selon les **étoiles de rareté**, [étude § 8.1](MATCH_MEDALS_CALIBRATION_STUDY.md)) :
+chaque médaille porte de 1 à 5 étoiles selon sa rareté. **Aucune médaille ★ n'est publiée** (trop fréquentes :
+premier but, but de la victoire, triplé, fair-play de match). La révélation montre les **★★★ et ★★★★**, assez rares
+pour valoir quelque chose et assez fréquentes pour avoir des exemples réels dès la J1 ; les **★★★★★** sont annoncées
+« **à débloquer** », sans titulaire au départ ; les **★★** arrivent à la J2 ; les **médailles de groupe** et la
+**collection** à la fin des groupes et de la saison. Chaque vague donne une raison de revenir.
 
-**Fréquences mesurées** sur la saison 2026 (base de dev, 1 866 matchs éligibles dont 1 489 à timeline fiable),
-en médailles par match éligible ; pour une journée d'environ 100 matchs, multiplier par 100 :
+**Volumes attendus** (compétitions nationales 2024–2026, seuils 2027), en médailles pour une journée d'environ 100
+matchs :
 
-| Vague | Date proposée | Médailles publiées (app2 + app3) | Médailles / match | Pourquoi |
+| Vague | Date proposée | Médailles publiées (app2 + app3) | Étoiles · médailles par journée de 100 matchs | Pourquoi |
 |---|---|---|---|---|
-| **1 — Révélation** | **Semaine du 15 mars**, après validation des matchs de la J1 | Supériorité · Powerplay (É, J) · Cage inviolée · Clean Sheet (É) · Entrée express · Fast Start (J) · Triplé consécutif · Natural Hat-trick (J) · Infériorité · Shorthanded (É, J) · But en or · Golden Goal (É, J) + classements **Médailles des joueurs** et **Médailles des équipes** | 0,18 · 0,12 · 0,10 · 0,06 · 0,05 · 0,02 | Six familles différentes (élan, supériorité, défense, finition, endurance), toutes rares ; ~50 médailles sur une journée de 100 matchs : de quoi illustrer chaque médaille par un exemple réel de la J1, assez peu pour compter |
-| **2 — Le suspense** | J2 (avril, date à confirmer) | Réplique · Bounce Back (É, J) · Quadruplé · Four-goal Haul (J) · Dernières secondes · Late Winner (É, J) · Remontée · Comeback (É) · Égalisation salvatrice · Lifeline (É, J) | 0,13 · 0,19 · 0,02 · < 0,01 · < 0,01 | Les médailles du « money time » : des histoires de fin de match à raconter |
-| **3 — Les arbitres** | Mai-juin (une journée nationale) | Match couperet · Knockout · Prolongation · Extra Time · But en or · Golden Goal · Suspense · Thriller (arbitres) + étiquette **Suspense · Thriller** + Résistance · Penalty Kill · Prolongation · Marathon · Retour au score (équipes) + statistique **Médailles des arbitres** et **Matchs arbitrés** (app3) | 0,11 · 0,02 · 0,02 · < 0,01 · — · 0,01 · 0,03 · < 0,01 · < 0,01 | Valoriser l'engagement des arbitres ; jamais de classement par cartons (spec § 3.5) |
-| **4 — Grand public, en anglais** | Début septembre, avant les Europe | Premier but · Opener · But de la victoire · Game Winner · Triplé · Hat-trick · Série · Scoring Run · De bout en bout · Wire to Wire · Large victoire · Big Win · Match fluide · Smooth Game (arbitres) · Fair-play (app3) + statistiques **Supériorité %** et **Premier but gagnant** (app3) | 0,80 · 0,73 · 0,55 · 0,37 · 0,35 · 0,30 · 0,64 · 1,6 | Les médailles fréquentes, faciles à comprendre pour un public international qui découvre KPI aux Europe |
-| Non publiées | — | But de la délivrance · Tiebreaker (se confond avec *But de la victoire*), Calme plat · Dead Calm (aucun cas en 2026), Chassé-croisé, Festival, Partie d'échecs, statistiques d'arbitrage autres que les deux ci-dessus | 0,11 · 0 · … | Restent dans l'admin ; à réévaluer pour la saison 2028 |
+| **1 — Révélation** | **Semaine du 15 mars**, après validation des matchs de la J1 | Cage inviolée · Clean Sheet (É) · Triplé consécutif · Natural Hat-trick (J) · Infériorité · Shorthanded (É, J) · Entrée express · Fast Start (J) · Dernières secondes · Late Winner (É, J) · Prolongation · Extra Time (É) · Résistance · Penalty Kill (É) + étiquette **Suspense · Thriller** + classements **Médailles des joueurs** et **Médailles des équipes** | ★★★–★★★★ · 11 · 6 · 5 · 3 · 3 · 2 · 1 · 6 matchs | Environ 30 médailles réelles sur la J1 : de quoi illustrer chacune par un exemple, assez peu pour qu'elles comptent |
+| **1 bis — Légendaires « à débloquer »** | Même semaine | But en or · Golden Goal · Quadruplé consécutif · Natural Four-goal Haul · Remontée · Comeback · Retour au score · Fightback · Égalisation salvatrice · Lifeline · Marathon : visibles avec leurs ★★★★★, sans titulaire | ★★★★★ · environ 4 au total, souvent 0 | Le premier titulaire de la saison devient une actualité à part entière |
+| **2 — Les temps forts** | J2 (avril, date à confirmer) | Série · Scoring Run (5 buts, paliers 7 et 9) · Réplique · Bounce Back (15 s) · Supériorité · Powerplay · De bout en bout · Wire to Wire · Quadruplé et Quintuplé (paliers 2 et 3 de *Buteur*) · Large victoire · Big Win (hors compétitions « esprit sportif ») · **Jeu collectif · Team Play** (5 buteurs) | ★★ (paliers ★★★) · 24 · 16 · 22 · 37 · 20 · 31 · 22 | Les médailles fréquentes mais pas banales ; *Jeu collectif* mis en avant chez les jeunes |
+| **3 — Les arbitres** | Mai-juin (une journée nationale) | Match couperet · Knockout · Prolongation · Extra Time · But en or · Golden Goal · Suspense · Thriller (arbitres) + statistiques **Médailles des arbitres** et **Matchs arbitrés** (app3) | à mesurer dans l'admin (Match fluide probablement ★, non publiée) | Valoriser l'engagement des arbitres ; jamais de classement par cartons (spec § 3.5) |
+| **4 — Fin des groupes et de saison** | À la fin de chaque groupe (avant les Europe pour ceux qui sont terminés), puis en fin de saison | **Médailles de groupe** (Fair-play du groupe, …) et **collection** (« 9 / 24 ») | une par groupe | Bilans de saison, valeur d'esprit sportif |
+| Non publiées en 2027 | — | Premier but · Opener, But de la victoire · Game Winner, Triplé · Hat-trick seul, Fair-play de match, But de la délivrance · Tiebreaker, Calme plat · Dead Calm, Chassé-croisé, Festival, Partie d'échecs, statistiques d'arbitrage autres que les deux ci-dessus | ★ (ou confusion, ou trop peu de cas) | Restent calculées dans l'admin |
 
-Mesure des compétitions nationales 2024–2026 et seuils proposés pour 2027 (*Série*, *Réplique*, *Suspense*,
-*Remontée*, *Fair-play*) : [MATCH_MEDALS_CALIBRATION_STUDY.md](MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
+Mesure des compétitions nationales 2024–2026, seuils 2027 arrêtés, étoiles, paliers, liste « esprit sportif » et
+*Jeu collectif* : [MATCH_MEDALS_CALIBRATION_STUDY.md](MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
 plus tardive. L'ordre exact des vagues 2 à 4 peut suivre l'actualité (ex. publier *But en or* arbitre le week-end
 d'un match décidé en prolongation). Écart avec la spec : le « premier lot public » de la spec (§ 4) est remplacé par
 ce calendrier de publication (C31).
