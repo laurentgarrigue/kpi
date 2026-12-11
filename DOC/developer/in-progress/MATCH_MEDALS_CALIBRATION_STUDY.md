@@ -2,7 +2,10 @@
 
 > **Statut** : étude / aide à la décision. Aucune ligne de code engagée.
 > - v1 (2026-12-11) : mesure sur les compétitions nationales 2024, 2025 et 2026, rareté de chaque médaille,
->   sensibilité aux seuils, question des points, autres pistes, paramétrage proposé et questions Q1–Q8.
+>   sensibilité aux seuils, question des points, autres pistes, paramétrage proposé et questions Q1–Q8 ;
+> - **v2 (2026-12-11)** : décisions du propriétaire (Q1–Q8, § 10), pistes **A, B, C et D retenues dès 2027**
+>   (§ 7), **seuils 2027 arrêtés** et comparés au paramétrage initial (§ 8), **jeunes : ne pas inciter à écraser
+>   l'adversaire** (§ 7.2, mesures et règle du « match disputé »), nouvelles questions Q9–Q15.
 >
 > Spec : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (§ 3.2 catalogue, § 5.4 seuils).
 > Calendrier de publication : [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 3.4 (vagues).
@@ -28,6 +31,11 @@
    rares (★★★ et plus) racontent bien autre chose que les buts (corrélation de rang 0,6 seulement) : ce sont elles
    qu'il faut mettre en avant. Pistes complémentaires en § 7 : **paliers** d'une même médaille, **médailles de
    tournoi ou de saison**, **collection** (nombre de médailles différentes).
+
+**Décisions du 11/12/2026** (§ 10) : pas de points ; **étoiles** et catalogue classé par nombre d'attributions ;
+seuils 2027 du § 8 (*Remontée* reste à 3 buts) ; *Fair-play* de match non publiée en 2027 ; pistes **A** (étoiles)
+et **B** (paliers) tout de suite, **C** (médailles de groupe ou de saison) et **D** (collection) dès 2027 ; pour les
+**jeunes**, trouver comment ne pas récompenser l'écrasement d'un adversaire plus faible (§ 7.2), ce qui encadre B.
 
 ## 1. Méthode
 
@@ -157,7 +165,8 @@ réplique » dans les 30 s. Sous 15 s, c'est une vraie contre-attaque éclair.
    et *Retour au score* récompensent aussi les perdants : ce sont elles qui apportent quelque chose que le
    classement ne dit pas.
 7. **Effet du niveau** : chez les jeunes, les écarts de niveau gonflent *Triplé*, *Quadruplé* et *Large victoire*.
-   Des seuils par catégorie compliqueraient l'explication (« Triplé = 3 buts » partout) : non conseillé.
+   Des seuils par catégorie compliqueraient l'explication (« Triplé = 3 buts » partout) : non conseillé. Le vrai
+   sujet est ailleurs : ne pas **récompenser l'écrasement** d'un adversaire plus faible (§ 7.2).
 8. **Biais de saisie** : sans timeline fiable, pas de médaille **T** (N21 et UNSS n'en ont aucune). Pour une
    médaille isolée, c'est sans conséquence ; pour un total, si.
 9. **Écart de documentation** : la spec § 3.2 écrit « moins de *60 s* » (*Réplique*) et « *60* dernières secondes »
@@ -197,41 +206,134 @@ rang (Spearman) entre le total de médailles et le résultat sportif, selon troi
 donner à chaque médaille un **niveau de rareté** affiché, qui sert au tri et à la mise en avant, jamais à un total.
 Si un total est voulu plus tard, le faire **par niveau** (« 3 médailles ★★★★ »), pas en points.
 
-## 7. Autres pistes
+## 7. Pistes retenues
 
-| Piste | Principe | Intérêt | Coût |
+| Piste | Décision (11/12/2026) | Principe | Calcul |
 |---|---|---|---|
-| **A. Niveau de rareté affiché** (recommandée) | Chaque médaille porte de 1 à 5 étoiles (paliers du § 3), sous le blason et dans la page `/medals`, avec « obtenue par 1 équipe sur N », mesuré sur les saisons calculées. Le tri des médailles (feuille de match, fiche équipe) se fait du plus rare au plus commun. | Répond directement à la question : la valeur se voit, sans arithmétique. Se recalcule seul chaque saison. Ne dépend ni des buts ni du classement. | Petit : une colonne calculée par saison (ou un champ du catalogue), un rendu sur le blason. Spec à amender (§ 3.1, § 7.3). |
-| **B. Paliers d'une même médaille** | Une médaille à plusieurs seuils au lieu de plusieurs médailles : *Série* 5 / 7 / 9 buts, *Large victoire* 5 / 8 / 12, *Remontée* 2 / 3, *Réplique* 15 / 10 s, *Triplé* → *Quadruplé* → *Quintuplé*… Seul le palier le plus haut est attribué. | Évite d'empiler *Triplé* + *Quadruplé* + *consécutifs* pour un même exploit ; rend les médailles rares atteignables par étapes. | Moyen : règles et seuils multiples, migration du catalogue, blason à paliers. Pour plus tard (2028). |
-| **C. Médailles de tournoi ou de saison** | Distinctions calculées sur un **événement** ou une **saison** : *Fair-play du tournoi* (aucun carton sur tous les matchs de l'équipe), *Triplé ×5 dans la saison*, *Cage inviolée ×3*… | Redonne de la valeur aux médailles de match trop fréquentes (*Fair-play*) ; crée des objectifs de saison. Hors périmètre actuel de la spec (§ 11 : « agrégats de saison »). | Moyen : nouvelle portée « événement / saison », calcul après le dernier match. |
-| **D. Collection** | Afficher le **nombre de médailles différentes** obtenues par une équipe ou un joueur (« 9 / 24 »), à la manière d'un album. | Récompense la variété plutôt que le volume ; moins corrélé au résultat (0,47–0,60 pour les équipes). | Faible : agrégat sur les données existantes. Pour les joueurs, encore très lié aux buts (0,87–0,89). |
-| **E. Exploit contre plus fort** | Bonus (ou médaille dédiée) quand la médaille est obtenue contre un adversaire mieux classé. | Neutralise l'effet « les forts gagnent toutes les médailles ». | Élevé : demande une mesure de la force des équipes. Pas avant d'avoir A. |
-| ~~Seuils par catégorie~~ | Seuils différents pour les jeunes ou par division. | — | Non conseillé : l'explication d'une médaille doit être la même partout ; la rareté (piste A) peut, elle, être affichée par catégorie. |
+| **A. Niveau de rareté affiché** | **Retenue, 2027** | 1 à 5 étoiles par médaille (paliers du § 3), sous le blason, dans la page `/medals` et dans le catalogue de l'admin, avec « obtenue par 1 équipe sur N ». Les médailles s'affichent de la plus rare à la plus commune. Le catalogue de l'admin est **classé par nombre d'attributions**. | Avec les seuils de la saison (§ 7.1). |
+| **B. Paliers d'une même médaille** | **Retenue, 2027**, encadrée par § 7.2 | Une médaille à plusieurs seuils ; seul le palier le plus haut est attribué (§ 7.1). | Au fil de l'eau, comme aujourd'hui. |
+| **C. Médailles de groupe ou de saison** | **Retenue, 2027** | Distinctions calculées sur un **groupe** (toutes les phases d'une compétition, ex. toutes les poules de N3) ou sur la **saison** : *Fair-play du groupe*, *Muraille* (cages inviolées répétées), *Régularité*… (§ 7.1). | **En fin de saison** ou **sur action de l'administrateur** (profil 1). |
+| **D. Collection** | **Retenue, 2027** | Nombre de médailles différentes obtenues par une équipe ou un joueur (« 9 / 24 »). | **En fin de saison.** |
+| **E. Exploit contre plus fort** | Plus tard | Bonus quand la médaille est obtenue contre un adversaire mieux classé. | Demande une mesure de la force des équipes. |
+| **Seuils par catégorie** | **Non** | Remplacés par la règle du **match disputé** chez les jeunes (§ 7.2) : la médaille garde la même définition partout. | — |
 
-## 8. Paramétrage proposé pour 2027
+### 7.1 À spécifier pour chaque piste
 
-Changements faisables **sans code** (onglet **Saisons**, seuils par défaut, profil 1, puis *Recalculer* 2027),
-avant la publication de la vague 1. p mesuré sur 2024–2026.
+**A — étoiles.**
 
-| Seuil | Actuel → proposé | p actuel → p proposé | Niveau | Raison |
-|---|---|---|:-:|---|
-| `scoringRunGoals` | 3 → **5** | 42,3 % → 14,3 % | ★ → ★★ | Une série de 3 buts arrive dans 69 % des matchs ; à 5, c'est un vrai temps fort (27 % des matchs). |
-| `bounceBackSeconds` | 30 → **15** | 37,2 % → 9,7 % | ★ → ★★ | À 30 s, la remise en jeu suffit ; à 15 s, c'est une réplique immédiate. |
-| `thrillerLeadChanges` | 3 → **2** | 1,2 % → 6,9 % | ★★★★ → ★★★ | Rend *Suspense* (publiée, et base d'une médaille d'arbitre) visible : environ 60 matchs nationaux par saison au lieu de 10. |
-| `seesawEqualizers` | 4 → **5** | 4,3 % → 1,1 % | — | Rétablit l'ordre attendu : *Chassé-croisé* plus rare que *Suspense*. Non publiée : sans urgence. |
-| `comebackDeficit` | 3 → **2** (voir Q3) | 0,4 % → 2,9 % (*Remontée*) | ★★★★★ → ★★★ | *Remontée* est au premier lot public : environ 50 par saison au lieu de 7, sur une moyenne de 8 buts par match, 2 buts d'écart est déjà un vrai retard. |
-| `bigWinMargin` | 5 (inchangé, voir Q4) | 15,5 % | ★★ | Acceptable ; 8 buts donnerait 5,9 % (★★★) si l'on veut une médaille plus rare. |
-| `fastStartSeconds`, `lateWindowSeconds`, `penaltyKillExclusions`, `marathonOvertimes`, `hatTrickGoals`, `quadrupleGoals`, `chessMatchMaxGoals` | inchangés | — | — | Rareté déjà marquée, ou seuil qui est le nom de la médaille. |
+- Le niveau dépend du seuil : changer `scoringRunGoals` change la rareté de *Série*. Le niveau se fixe donc **par
+  saison**, avec ses seuils (copie dans `kp_medal_season`, comme les seuils), pour que les étoiles d'une saison
+  passée ne bougent pas.
+- **Source de la rareté** : pour 2027, une saison qui commence, la mesure de cette étude (2024–2026, recalculée avec
+  les seuils 2027 du § 8). Les saisons suivantes : la mesure des saisons précédentes calculées, rafraîchie en fin
+  de saison. Pas de recalcul en cours de saison : une médaille ne doit pas perdre une étoile en mars.
+- **Échelle** : p par équipe-match, paliers ×3 (§ 3), pour les médailles d'équipe et de joueur. Les étiquettes et
+  les médailles d'arbitre se mesurent par match.
+- **Catalogue de l'admin** : tri par la colonne *Attributions* de la saison du contexte (Q9 : du plus attribué au
+  moins attribué, ce qui revient à trier de ★ à ★★★★★).
 
-Et côté publication (sans recalcul), en cohérence avec les vagues du plan de communication :
+**B — paliers.** Les paliers ne s'appliquent qu'aux médailles dont le seuil n'est pas le nom. Seul le plus haut
+palier atteint est attribué, une fois. Proposition, mesurée sur 2024–2026 (p par équipe-match) :
 
-- **Fair-play** : **ne pas publier** la version « match » (81 %), aujourd'hui prévue sur app3 en vague 4 ; la
-  redéfinir à l'échelle du tournoi (piste C) pour 2028.
-- **Premier but**, **But de la victoire** : publier comme **jalons du match** sur la feuille de match (app2),
-  derniers dans l'ordre d'affichage ; pas dans les mises en avant.
+| Médaille | Palier 1 | Palier 2 | Palier 3 | Jeunes (§ 7.2) |
+|---|---|---|---|---|
+| *Série* | 5 buts — 14,3 % ★★ | 7 buts — 5,9 % ★★★ | 9 buts — 2,6 % ★★★ | Match disputé seulement |
+| *Réplique* | 15 s — 9,7 % ★★ | 10 s — 4,5 % ★★★ | 5 s — 1,0 % ★★★★ | Sans changement |
+| *Entrée express* | 15 s — 2,0 % ★★★★ | 10 s — 0,8 % ★★★★ | — | Sans changement |
+| *Résistance* | 2 exclusions — 0,8 % ★★★★ | 3 exclusions — 0,1 % ★★★★★ | — | Sans changement |
+| *Buteur* (*Triplé* → *Quadruplé* → *Quintuplé*) | 3 buts — 30 % ★ | 4 buts — 10,1 % ★★ | 5 buts — 3,5 % ★★★ | Match disputé seulement |
+| *Large victoire* | 5 buts — 15,5 % ★★ | — | — | **Pas de palier, non attribuée** |
+
+- *Triplé* et *Quadruplé* deviennent les paliers d'une même médaille : on ne cumule plus *Triplé* + *Quadruplé* pour
+  4 buts. Même chose pour les versions consécutives. Les noms restent (« Triplé », « Quadruplé »).
+- *Remontée* reste à **3 buts** (Q3) : pas de palier, la médaille est déjà ★★★★★ (4 buts : 1 cas en 3 saisons).
+- *Large victoire* n'a **pas de palier** : récompenser un écart de 8 puis de 12 buts pousse à écraser l'adversaire,
+  chez les jeunes comme ailleurs.
+
+**C — médailles de groupe ou de saison.** Périmètre **groupe** (toutes les compétitions d'un groupe, toutes phases
+comprises) ou **saison** (toutes les compétitions nationales d'une équipe ou d'un joueur). Mesure 2024–2026 de la
+première candidate, *Fair-play du groupe* (aucun carton sur tous les matchs du groupe, au moins 4 matchs) :
+**35 %** des équipes de jeunes (43 sur 123), **11 %** des autres (31 sur 281). C'est une vraie distinction, et elle
+valorise l'esprit sportif là où il compte (§ 7.2). Autres candidates, à mesurer dans la spec : *Muraille* (au moins
+N cages inviolées), *Régularité* (une médaille ★★★ ou plus dans N matchs), *Sans faute* (aucune défaite du groupe).
+Calcul en fin de saison, ou par un bouton *Calculer les médailles de groupe* de l'onglet **Saisons** (profil 1),
+après le dernier match d'un groupe.
+
+**D — collection.** En fin de saison : par équipe et par joueur, médailles différentes obtenues sur les médailles
+actives et publiées. Plus utile pour les équipes (corrélation 0,47 à 0,60 avec les victoires) que pour les joueurs
+(0,87 à 0,89 avec les buts, § 6).
+
+### 7.2 Jeunes : ne pas récompenser l'écrasement
+
+Chez les jeunes (N15, N18, N21, CF15, UNSS), les écarts sont plus grands : **41 %** des matchs finissent avec au
+moins 5 buts d'écart (26 à 27 % ailleurs), **19 %** avec au moins 8 (9 à 10 %). Une bonne part des médailles de
+buts se gagne dans ces matchs déséquilibrés :
+
+| Médaille (seuils actuels) | Jeunes, tous matchs | Jeunes, écart < 5 | Autres, tous matchs | Autres, écart < 5 |
+|---|---:|---:|---:|---:|
+| *Triplé* | 39,5 % | 16,0 % | 26,2 % | 12,5 % |
+| *Quadruplé* | 15,6 % | 5,1 % | 7,9 % | 2,5 % |
+| *Triplé consécutif* | 6,8 % | 3,1 % | 2,4 % | 1,0 % |
+| *Série* (3 buts) | 48,8 % | 24,3 % | 40,1 % | 22,5 % |
+| *De bout en bout* | 23,8 % | 9,7 % | 21,3 % | 11,3 % |
+| *Cage inviolée* | 6,5 % | 1,0 % | 5,4 % | 1,8 % |
+| *Large victoire* | 20,6 % | — | 13,4 % | — |
+
+(p par équipe-match ; « écart » = écart final au score.)
+
+**Proposition : la règle du « match disputé »** (pas un seuil par catégorie) :
+
+1. Dans les compétitions **jeunes**, les médailles qui récompensent le volume de buts ou la domination
+   (*Triplé*, *Quadruplé* et leurs paliers, versions consécutives, *Série*, *De bout en bout*, *Cage inviolée*)
+   ne s'attribuent que si l'écart final est **inférieur à `bigWinMargin`** (5 buts). Un triplé dans un match à
+   12-1 n'est plus distingué ; un triplé dans un match à 6-5, si. Chez les jeunes, *Triplé* passe ainsi de 39,5 % à
+   16 % des équipes par match.
+2. *Large victoire* n'est **pas attribuée** chez les jeunes.
+3. Les médailles de **caractère** restent : *Réplique*, *Résistance*, *Infériorité*, *Retour au score*,
+   *Remontée*, *Égalisation salvatrice*, *Supériorité*, et le **Fair-play du groupe** (piste C), mis en avant sur
+   les pages des compétitions jeunes.
+4. **Paliers (B)** : ils suivent la même règle ; chez les jeunes, un palier de *Série* ou de *Buteur* ne s'obtient
+   que dans un match disputé. *Large victoire* n'a pas de palier, nulle part.
+
+À trancher (Q10–Q12) : étendre la règle à toutes les catégories (elle divise par deux *Triplé* et *Série* partout,
+et rend les médailles de buts plus rares et plus méritées) ; la liste des compétitions « jeunes » (catégorie d'âge
+de la compétition, à relier au catalogue des catégories d'âge d'api2) ; l'écart retenu (5 buts = `bigWinMargin`, ou
+un seuil propre `contestedMargin`).
+
+Une médaille de **jeu collectif** (au moins 4 buteurs différents dans l'équipe) a été mesurée : 27,6 % des
+équipes-matchs chez les jeunes, mais **91 % vont au vainqueur**. Elle ne récompense pas l'esprit sportif plus que
+*Triplé* ; elle ne vaudrait qu'avec la règle du match disputé (Q13).
+
+## 8. Seuils 2027 arrêtés
+
+Décidés le 11/12/2026 (Q3 à Q7). À saisir dans l'onglet **Saisons** (seuils par défaut, profil 1), puis
+*Recalculer* 2027 avant la publication de la vague 1. La colonne « Paramétrage initial » reprend les seuils que tu
+avais préparés avant l'étude (capture de l'admin) ; p mesuré sur 2024–2026.
+
+| Seuil | Origine (`yaml`) | Paramétrage initial | **2027 arrêté** | p avec le seuil 2027 | Niveau | Raison |
+|---|---|---|---|---|:-:|---|
+| `scoringRunGoals` (*Série*) | 3 | 4 | **5** | 14,3 % | ★★ | À 4, encore 23 % des équipes et 43 % des matchs ; à 5, un vrai temps fort (Q5). |
+| `bounceBackSeconds` (*Réplique*) | 30 | 15 | **15** | 9,7 % | ★★ | Une réplique immédiate, pas la simple remise en jeu (Q5). |
+| `fastStartSeconds` (*Entrée express*) | 30 | 15 | **15** | 2,0 % | ★★★★ | Ton choix, conservé : environ 35 par saison sur les nationales (Q14). |
+| `thrillerLeadChanges` (*Suspense*) | 3 | 3 | **2** | 6,9 % des matchs | ★★★ | Rend *Suspense* visible : environ 60 matchs nationaux par saison au lieu de 10 (Q6). |
+| `seesawEqualizers` (*Chassé-croisé*) | 4 | 4 | **5** | 1,1 % des matchs | ★★★★ | *Chassé-croisé* redevient plus rare que *Suspense* (Q6). |
+| `comebackDeficit` (*Remontée*, *Retour au score*) | 3 | 3 | **3** | 0,4 % | ★★★★★ | Médaille légendaire, aussi par défaut (Q3). |
+| `bigWinMargin` (*Large victoire*) | 5 | 5 | **5** | 15,5 % | ★★ | Q4 ; sert aussi d'écart du « match disputé » (§ 7.2). |
+| `lateWindowSeconds`, `marathonOvertimes`, `penaltyKillExclusions`, `hatTrickGoals`, `quadrupleGoals`, `goalFestTopPercent`, `chessMatchMaxGoals`, `goalTimingSliceSeconds` | 30, 2, 2, 3, 4, 10, 2, 120 | identiques | **inchangés** | — | — | Rareté déjà marquée, ou seuil qui est le nom de la médaille. |
+
+Ton paramétrage initial allait dans le bon sens (*Réplique*, *Entrée express*) ; l'étude va plus loin sur *Série*
+(5 au lieu de 4) et corrige l'ordre *Suspense* / *Chassé-croisé*.
+
+Côté publication (sans recalcul), en cohérence avec les vagues du plan de communication :
+
+- **Fair-play de match** : **non publiée en 2027** (81 % des équipes, Q7). Remplacée par le *Fair-play du groupe*
+  (piste C), calculé en fin de saison ou à la demande.
+- **Premier but**, **But de la victoire** : publiées comme **jalons du match** sur la feuille de match (app2),
+  dernières dans l'ordre d'affichage (★).
 - **Tiebreaker** : reste non publiée (6,6 %, se confond avec *But de la victoire*).
-- Les vagues « des plus rares aux plus fréquentes » du plan restent valables ; avec les seuils proposés, *Série* et
-  *Réplique* passent sous la barre de 0,2 médaille par équipe-match et peuvent être publiées plus tôt.
+- Les vagues « des plus rares aux plus fréquentes » du plan restent valables ; avec ces seuils, *Série* et
+  *Réplique* peuvent être publiées plus tôt. Les étoiles (A) et les paliers (B) demandent du code : à livrer avant
+  la révélation (semaine du 15/03/2027) pour qu'elles soient visibles dès la vague 1, sinon à une vague suivante.
 
 ## 9. Mesurer à nouveau
 
@@ -243,15 +345,33 @@ Et côté publication (sans recalcul), en cohérence avec les vagues du plan de 
   comparer une médaille d'équipe.
 - Les médailles d'arbitre, non mesurées ici, se lisent de la même façon dans l'admin.
 
-## 10. Questions
+## 10. Décisions et questions
+
+### 10.1 Décidé le 11/12/2026
+
+| # | Question | Décision |
+|---|---|---|
+| Q1 | Des **points** additionnés par médaille ? | **Non.** |
+| Q2 | Afficher un **niveau de rareté** (piste A) ? | **Oui, en étoiles** ; le catalogue de l'admin est **classé par nombre d'attributions**. |
+| Q3 | *Remontée* / *Retour au score* : 2 ou 3 buts ? | **3 buts**, pour 2027 et par défaut. |
+| Q4 | *Large victoire* : 5 ou 8 buts ? | **5.** |
+| Q5 | *Série* à 5 buts, *Réplique* à 15 s ? | **Oui.** |
+| Q6 | *Suspense* à 2 changements de leader, *Chassé-croisé* à 5 égalisations ? | **Oui.** |
+| Q7 | *Fair-play* de match retirée de la publication ? | **Oui, pour 2027.** |
+| Q8 | Médailles de groupe ou de saison (C) et collection (D) ? | **Oui, dès 2027** : C sur un groupe (toutes phases) ou une saison, en fin de saison ou à la demande de l'administrateur ; D en fin de saison. A et B **immédiatement**. |
+| — | Seuils par catégorie ? | **Non**, mais chez les jeunes, ne pas inciter les équipes fortes à écraser les plus faibles et privilégier l'esprit sportif (§ 7.2). |
+
+### 10.2 Questions ouvertes
 
 | # | Question | Proposition |
 |---|---|---|
-| Q1 | Des **points** additionnés par médaille ? | **Non** pour 2027 (§ 6). |
-| Q2 | Afficher un **niveau de rareté** (piste A) ? Avec quel symbole (étoiles, nombre « 1 sur N », les deux) ? | Oui, étoiles + « 1 équipe sur N » ; demande un amendement de la spec et un peu de code (après validation). |
-| Q3 | *Remontée* / *Retour au score* : **2 buts** (≈ 50 par saison, lisible) ou **3 buts** (≈ 7, légendaire) ? | 2 buts pour 2027 ; la piste B (paliers 2 / 3) pour 2028. |
-| Q4 | *Large victoire* : garder 5 buts (★★) ou passer à 8 (★★★) ? | Garder 5 : médaille non publiée avant la vague 4. |
-| Q5 | Seuils de *Série* (5) et *Réplique* (15 s) proposés au § 8 : validés ? | Oui. |
-| Q6 | *Suspense* à 2 changements de leader, *Chassé-croisé* à 5 égalisations ? | Oui. |
-| Q7 | *Fair-play* : retirer la version « match » de la vague 4 et la redéfinir par tournoi en 2028 ? | Oui. |
-| Q8 | Médailles de **tournoi / saison** (piste C) et **collection** (piste D) : à spécifier pour 2028 ? | Oui, après une saison de recul sur les médailles de match. |
+| Q9 | Sens du tri du catalogue par nombre d'attributions ? | Du plus attribué au moins attribué (★ en haut), inversable par clic sur la colonne. |
+| Q10 | Règle du **match disputé** (§ 7.2) : jeunes seulement, ou toutes catégories ? | Jeunes en 2027 ; à étendre après une saison si les médailles de buts restent trop fréquentes. |
+| Q11 | Quelles compétitions sont « jeunes » ? | Catégorie d'âge de la compétition (U15, U18, U21, UNSS), plutôt qu'une liste de codes. |
+| Q12 | Écart du match disputé : `bigWinMargin` (5) ou un seuil propre ? | `bigWinMargin` : une seule notion d'écart, une seule explication. |
+| Q13 | Médaille *Jeu collectif* (au moins 4 buteurs différents) ? | Seulement avec la règle du match disputé ; sinon non (91 % au vainqueur). |
+| Q14 | *Entrée express* à 15 s (★★★★, 2 %) ou 20 s (★★★, 3,8 %) ? | 15 s, ton paramétrage ; repasser à 20 s si la médaille reste invisible à la vague 1. |
+| Q15 | Paliers (B) de *Série* 5 / 7 / 9 et *Buteur* 3 / 4 / 5 (§ 7.1) ? | Oui ; *Large victoire* sans palier. |
+
+Suite : amender la spec ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 3, § 5, § 7, § 11)
+avec A, B, C, D et la règle du match disputé, critères d'acceptation compris, avant toute ligne de code.
