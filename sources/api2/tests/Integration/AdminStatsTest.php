@@ -78,6 +78,19 @@ final class AdminStatsTest extends ApiTestCase
         self::assertEquals($sorted, $goals);
     }
 
+    public function testTeamFairPlayListsEveryTeamOfTheCompetitionsEvenWithoutCards(): void
+    {
+        $rows = $this->data('TADMIN', 'FairplayEquipe')['data'];
+
+        // RCH et RCP 2999 : 8 équipes, un seul carton (vert d'Alpha, match 9401). Les équipes sans carton ont 0 point
+        // et passent devant (moins = mieux), par ordre alphabétique.
+        self::assertSame([
+            ['RCH', 'Equipe Bravo', 0], ['RCH', 'Equipe Charlie', 0], ['RCH', 'Equipe Delta', 0],
+            ['RCP', 'Equipe Echo', 0], ['RCP', 'Equipe Foxtrot', 0], ['RCP', 'Equipe Golf', 0],
+            ['RCP', 'Equipe Hotel', 0], ['RCH', 'Equipe Alpha', 1],
+        ], array_map(static fn (array $row): array => [$row['competition'], $row['equipe'], $row['fairplay']], $rows));
+    }
+
     public function testRestrictedAnalysesAreDeniedAboveProfile6(): void
     {
         foreach (self::RESTRICTED_TYPES as $type) {

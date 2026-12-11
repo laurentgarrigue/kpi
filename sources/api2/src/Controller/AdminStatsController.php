@@ -794,23 +794,26 @@ class AdminStatsController extends AbstractController
     }
 
     /**
-     * FairplayEquipe - Team fairplay score
+     * FairplayEquipe - Team fairplay score: every team of the competitions, 0 for a team without any card
+     * (PAGE_STATISTIQUES.md § 3.4).
      */
     private function getFairplayEquipe(array $compets, string $codeSaison, int $limit): array
     {
         $fairPlayPoints = FairPlayRules::forSeason($codeSaison)->sqlPoints('b.Id_evt_match');
-        $sql = "SELECT d.Code_competition AS competition, f.Libelle AS equipe,
-                SUM({$fairPlayPoints}) AS fairplay
-                FROM kp_match_detail b, kp_match c, kp_journee d, kp_competition_equipe f
-                WHERE b.Id_match = c.Id
-                AND c.Id_journee = d.Id
-                AND d.Code_competition = f.Code_compet
-                AND d.Code_saison = f.Code_saison
-                AND d.Code_competition IN (:compets)
-                AND d.Code_saison = :saison
-                AND f.Id = IF(b.Equipe_A_B='A', c.Id_equipeA, c.Id_equipeB)
-                AND b.Id_evt_match IN ('V','J','R','D')
-                GROUP BY equipe
+        $sql = "SELECT f.Code_compet AS competition, f.Libelle AS equipe,
+                COALESCE(SUM({$fairPlayPoints}), 0) AS fairplay
+                FROM kp_competition_equipe f
+                LEFT JOIN kp_journee d
+                    ON (d.Code_competition = f.Code_compet AND d.Code_saison = f.Code_saison)
+                LEFT JOIN kp_match c
+                    ON (c.Id_journee = d.Id AND f.Id IN (c.Id_equipeA, c.Id_equipeB))
+                LEFT JOIN kp_match_detail b
+                    ON (b.Id_match = c.Id
+                        AND b.Equipe_A_B = IF(c.Id_equipeA = f.Id, 'A', 'B')
+                        AND b.Id_evt_match IN ('V','J','R','D'))
+                WHERE f.Code_compet IN (:compets)
+                AND f.Code_saison = :saison
+                GROUP BY f.Id, f.Code_compet, f.Libelle
                 ORDER BY fairplay ASC, equipe
                 LIMIT $limit";
 
