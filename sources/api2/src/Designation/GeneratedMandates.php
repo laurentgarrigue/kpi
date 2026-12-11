@@ -11,7 +11,8 @@ use App\Service\NotificationService;
  *   profil de base 8 limité aux compétitions de la Désignation ; un lien d'activation est envoyé (mécanisme du mot de passe oublié). Un compte existant n'est
  *   jamais modifié.
  * - Mandat : un par (compte, saison, rôle), recalculé depuis toutes les Désignations de ce rôle, supprimé quand il
- *   n'en reste plus. Les mandats saisis à la main (designation_role NULL) ne sont jamais touchés.
+ *   n'en reste plus. Un mandat saisi à la main (designation_role NULL) de même profil et limité à la même saison est
+ *   repris au lieu d'être doublé (MAN-13) ; les autres mandats saisis à la main ne sont jamais touchés (MAN-08).
  */
 final class GeneratedMandates
 {

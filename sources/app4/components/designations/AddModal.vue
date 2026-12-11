@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PlayerAutocomplete } from '~/types'
-import { roleLabel, scopeOfRow, type DesignationTarget, type RoleDefinition } from '~/utils/designations'
+import { isValidEmail, roleLabel, scopeOfRow, type DesignationTarget, type RoleDefinition } from '~/utils/designations'
 
 /**
  * Désigner un licencié (FEATURE_DESIGNATIONS.md § 8.4) : depuis une case du suivi ou depuis un bloc « Désignations ».
@@ -19,6 +19,12 @@ const saving = ref(false)
 /** null = pas encore vérifié ; l'email n'est demandé que si le licencié n'a pas de compte KPI (D5). */
 const hasAccount = ref<boolean | null>(null)
 const role = computed(() => (props.target ? props.roles[props.target.role] : undefined))
+/** Le champ email est proposé : rôle à mandat, licencié choisi et sans compte KPI. */
+const asksEmail = computed(() => !!role.value?.mandateProfile && !!person.value && hasAccount.value === false)
+const email = computed(() => draft.email.trim())
+const emailInvalid = computed(() => asksEmail.value && email.value !== '' && !isValidEmail(email.value))
+/** Sans email, ni compte ni mandat : on fait confirmer avant d'enregistrer. */
+const confirmingNoEmail = ref(false)
 
 const scopes = (target: DesignationTarget) => (target.kind
   ? (target.ids ?? []).map(id => scopeOfRow(target.kind!, id))
@@ -37,6 +43,20 @@ watch(person, async (selected) => {
   }
 })
 
+const submit = () => {
+  if (emailInvalid.value) return
+  if (asksEmail.value && email.value === '') {
+    confirmingNoEmail.value = true
+    return
+  }
+  save()
+}
+
+const confirmNoEmail = () => {
+  confirmingNoEmail.value = false
+  save()
+}
+
 const save = async () => {
   if (!props.target || !person.value) return
   saving.value = true
@@ -51,7 +71,7 @@ const save = async () => {
         authority: draft.authority,
         order: draft.order,
         quality: draft.quality || null,
-        email: draft.email || null,
+        email: email.value || null,
       })
       account = created.account
     }
@@ -67,14 +87,24 @@ const save = async () => {
 
 <template>
   <AdminModal :open="target !== null" focus-first-field :title="target ? t('designations.add.title', { role: roleLabel(roles[target.role], locale, target.national, target.role), line: target.label }) : ''" @close="emit('close')">
-    <form v-if="target" class="space-y-4" @submit.prevent="save">
+    <form v-if="target" class="space-y-4" novalidate @submit.prevent="submit">
       <div>
         <label class="block text-sm font-medium mb-1">{{ t('designations.add.person') }} *</label>
         <AdminPlayerAutocomplete v-model="person" :placeholder="t('designations.add.person_placeholder')" />
       </div>
-      <div v-if="role?.mandateProfile && person && hasAccount === false">
+      <div v-if="asksEmail">
         <label class="block text-sm font-medium mb-1" for="designation-email">{{ t('designations.add.email') }}</label>
-        <input id="designation-email" v-model="draft.email" type="email" class="w-full rounded border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 px-2 py-1" aria-describedby="designation-email-help">
+        <input
+          id="designation-email"
+          v-model="draft.email"
+          type="email"
+          maxlength="100"
+          class="w-full rounded border bg-white dark:bg-header-900 text-header-900 dark:text-header-50 px-2 py-1"
+          :class="emailInvalid ? 'border-danger-500' : 'border-header-300 dark:border-header-700'"
+          :aria-invalid="emailInvalid"
+          aria-describedby="designation-email-help"
+        >
+        <p v-if="emailInvalid" class="text-xs text-danger-600 dark:text-danger-300 mt-1" role="alert">{{ t('designations.add.email_invalid') }}</p>
         <p id="designation-email-help" class="text-xs text-header-500 mt-1">{{ t('designations.add.email_help') }}</p>
       </div>
       <div v-if="(role?.authorities.length ?? 0) > 1">
@@ -95,8 +125,18 @@ const save = async () => {
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" class="px-3 py-1.5 rounded border border-header-300 dark:border-header-700 text-sm" @click="emit('close')">{{ t('common.cancel') }}</button>
-        <button type="submit" class="px-3 py-1.5 rounded bg-primary-600 text-white text-sm disabled:opacity-50" :disabled="!person || saving">{{ t('designations.add.submit') }}</button>
+        <button type="submit" class="px-3 py-1.5 rounded bg-primary-600 text-white text-sm disabled:opacity-50" :disabled="!person || saving || emailInvalid">{{ t('designations.add.submit') }}</button>
       </div>
     </form>
   </AdminModal>
+  <AdminConfirmModal
+    :open="confirmingNoEmail"
+    variant="warning"
+    :title="t('designations.add.no_email_confirm_title')"
+    :message="t('designations.add.no_email_confirm_message', { name: person ? `${person.nom} ${person.prenom}` : '' })"
+    :confirm-text="t('designations.add.no_email_confirm')"
+    :cancel-text="t('common.cancel')"
+    @confirm="confirmNoEmail"
+    @close="confirmingNoEmail = false"
+  />
 </template>

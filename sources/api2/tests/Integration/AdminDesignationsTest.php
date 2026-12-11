@@ -91,11 +91,9 @@ final class AdminDesignationsTest extends ApiTestCase
         self::assertSame('duplicate', $error['error']);
     }
 
-    public function testASingleHolderRoleAlreadyHeldIs422(): void
+    public function testDes13ASecondDelegateOnTheSameScopeIsAccepted(): void
     {
-        $error = $this->create('TADMIN', ['role' => 'DELEGUE_CNA', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9812], 422);
-
-        self::assertSame('scope_full', $error['error']);
+        $this->create('TADMIN', ['role' => 'DELEGUE_CNA', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9812], 201);
     }
 
     public function testDes06ProfilesFourAndAboveCannotDesignateAndProfileThreeCan(): void

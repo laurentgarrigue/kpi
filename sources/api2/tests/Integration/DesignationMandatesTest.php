@@ -5,7 +5,7 @@ namespace App\Tests\Integration;
 use Doctrine\DBAL\Connection;
 
 /**
- * Comptes et mandats générés par les Désignations (FEATURE_DESIGNATIONS.md MAN-01 à MAN-11, ticket designations/06).
+ * Comptes et mandats générés par les Désignations (FEATURE_DESIGNATIONS.md MAN-01 à MAN-13, ticket designations/06).
  * Fixtures « désignations » : NDES 2998 (journées 9801, 9802 dans l'événement 9801), REGDES (journée 9803),
  * équipe 9801 (NDES, C001) ; licenciés 9812 et 9813 sans compte, 9814 (compte de profil 7), 9815 (compte de profil 2).
  */
@@ -102,10 +102,10 @@ final class DesignationMandatesTest extends ApiTestCase
         self::assertNotNull($this->account('9814'));
     }
 
-    public function testMan08AManualMandateIsNeverTouched(): void
+    public function testMan08AManualMandateOfAnotherProfileIsNeverTouched(): void
     {
         $this->connection->insert('kp_user_mandat', [
-            'user_code' => '9814', 'libelle' => 'Mandat à la main', 'niveau' => 6, 'filtre_saison' => '|2998|',
+            'user_code' => '9814', 'libelle' => 'Mandat à la main', 'niveau' => 5, 'filtre_saison' => '|2998|',
             'filtre_competition' => '|REGDES|', 'filtre_journee' => '', 'id_evenement' => '',
         ]);
         $created = $this->designate(['role' => 'R1', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9814]);
@@ -115,6 +115,25 @@ final class DesignationMandatesTest extends ApiTestCase
         self::assertSame(
             ['libelle' => 'Mandat à la main', 'filtre_competition' => '|REGDES|'],
             $this->connection->fetchAssociative("SELECT libelle, filtre_competition FROM kp_user_mandat WHERE user_code = '9814'"),
+        );
+    }
+
+    public function testMan13AManualMandateOfTheSameSeasonAndProfileIsUpdatedInsteadOfDuplicated(): void
+    {
+        $this->connection->insert('kp_user_mandat', [
+            'user_code' => '9814', 'libelle' => 'R1 à la main', 'niveau' => 6, 'filtre_saison' => '|2998|',
+            'filtre_competition' => '|REGDES|', 'filtre_journee' => '', 'id_evenement' => '',
+        ]);
+        $manualId = (int) $this->connection->lastInsertId();
+
+        $this->designate(['role' => 'R1', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9814]);
+
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_user_mandat WHERE user_code = '9814'"));
+        self::assertSame(
+            ['id' => $manualId, 'designation_role' => 'R1', 'filtre_competition' => '|NDES|'],
+            array_map(static fn ($value) => is_numeric($value) ? (int) $value : $value, $this->connection->fetchAssociative(
+                "SELECT id, designation_role, filtre_competition FROM kp_user_mandat WHERE user_code = '9814'"
+            ) ?: []),
         );
     }
 

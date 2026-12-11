@@ -156,13 +156,10 @@ final class RoleCatalogTest extends TestCase
         self::assertSame([], RoleCatalog::get('RESP_TABLES')->legacyColumns);
     }
 
-    public function testSingleHolderRoles(): void
+    public function testDes13OnlyNonPlayingRefereesAreLimitedPerScope(): void
     {
-        foreach (['DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'REP_EQUIPES'] as $code) {
-            self::assertSame(1, RoleCatalog::get($code)->maxPerScope, $code);
-        }
         self::assertSame(5, RoleCatalog::get('ARBITRE_NJ')->maxPerScope);
-        foreach (['JURY_APPEL', 'RC', 'CHEF_CONTROLE', 'RESP_TABLES'] as $code) {
+        foreach (['JURY_APPEL', 'RC', 'CHEF_CONTROLE', 'RESP_TABLES', 'DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'REP_EQUIPES'] as $code) {
             self::assertNull(RoleCatalog::get($code)->maxPerScope, $code);
         }
     }

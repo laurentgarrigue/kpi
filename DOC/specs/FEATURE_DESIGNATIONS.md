@@ -51,11 +51,12 @@ Périmètre technique : app4 (saisie), api2 (modèle, règles, PDF), app3 si bes
 | D23 | Autorité de désignation | Chaque Désignation porte qui l'a décidée : `CNA` (par défaut) ou `ORGANISATEUR`. Pour `ARBITRE_NJ` : désigné par le club organisateur → rétribution au club fournisseur ; désigné par la CNA (pool arbitres) → budget CNA, pas de rétribution au club. |
 | D24 | Ordre de livraison | 1. Fusion du classement national des clubs tel quel. 2. Désignations. 3. Bascule des calculateurs 7.3.1, 7.3.2, 7.3.4 sur `kp_designation`, la table d'alias restant pour les saisons antérieures. |
 | D25 | Contenu du bilan de journée | Structure validée le 2026-11-22, § 7. |
-| D26 | Rôles requis et états du suivi | Exigences par niveau dans le catalogue des rôles (nationales = codes `N…`, `CF…`) : RC requis partout ; responsable d'équipe, représentant CNA, R1 et juge arbitre requis en nationale (par équipe ou par journée, héritage compris) ; le reste facultatif, **à tous les niveaux, international compris** : aucun rôle de journée n'est « sans objet » (corrigé le 2026-11-27 : le délégué CNA et le jury d'appel étaient à tort sans objet hors nationale, ce qui masquait les titulaires repris sur les compétitions internationales). États : **rouge** = rôle requis non pourvu ; **orange** = pourvu par une personne sans email ; **vert** = pourvu (y compris par une personne du même club qu'une équipe engagée, signalée par le triangle d'alerte sans changer la couleur). Détail § 4. |
+| D26 | Rôles requis et états du suivi | Exigences par niveau dans le catalogue des rôles (nationales = codes `N…`, `CF…`) : RC requis partout ; responsable d'équipe, représentant CNA, R1 et juge arbitre requis en nationale (par équipe ou par journée, héritage compris) ; le reste facultatif, **à tous les niveaux, international compris** : aucun rôle de journée n'est « sans objet » (corrigé le 2026-11-27 : le délégué CNA et le jury d'appel étaient à tort sans objet hors nationale, ce qui masquait les titulaires repris sur les compétitions internationales). États : **rouge** = rôle requis non pourvu ; **vert** = pourvu, dès la première Désignation (une personne sans email ou du même club qu'une équipe engagée est signalée par le triangle d'alerte sans changer la couleur ; l'état orange « pourvu sans email » a été retiré le 2026-12-11). Détail § 4. |
 | D27 | Jury d'appel | Applicable à tous les niveaux (« membre du jury » hors nationale, D31). Composition par défaut (journées nationales) : délégué CNA (président de droit) + R1, repris de leurs Désignations, + un **représentant des compétiteurs** (rôle `REP_EQUIPES`, libellé « représentant des équipes » jusqu'au 2026-12-06, alimente la colonne legacy `Rep_athletes`). En finale, des Désignations `JURY_APPEL` avec qualité (« représentant FFCK », « membre du bureau CNA »…) complètent le jury. Le rapport de jury d'appel reprend la composition et peut la **modifier pour l'affaire** (absence, récusation), dans le rapport seulement. Le délégué CNA peut créer les Désignations `REP_EQUIPES` et `JURY_APPEL` de son périmètre (sans mandat). Le **représentant des clubs** n'existe que dans le bilan de journée et ne siège pas au jury. |
 | D28 | Rédacteurs et destinataires des rapports | **Incident** : tout officiel du périmètre (ou saisi pour un arbitre, D17) → délégué CNA et juge arbitre du périmètre, RC des compétitions concernées, copie au rédacteur. **Jury d'appel** : président du jury (délégué CNA) → bureau CNA, RC concernés, membres du jury, copie au rédacteur ; notification aux responsables des équipes en cause ; date et heure d'affichage sur site. **Évaluation d'arbitrage** : saisie par l'évaluateur s'il est déjà officiel du périmètre, sinon par le bureau CNA (pas de rôle évaluateur pour l'instant) → juge arbitre du périmètre, bureau CNA, copie au rédacteur ; **pas de copie à l'arbitre évalué** ; lecture réservée à ces personnes ; note sur 50 calculée (somme des 5 blocs sur 10). |
 | D29 | PDF vierge | Première version : PDF vierge **imprimable** seulement, généré par Gotenberg depuis le catalogue (annotation possible dans un lecteur PDF). Pas de PDF à champs ni de `.docx` tant que le terrain ne le demande pas. |
-| D31 | Libellés des rôles par niveau (2026-11-27) | Le libellé d'un rôle dépend du niveau de la compétition (nationale = `N…`, `CF…` ; « autres » = international, régional, tournois, continental, divers) et se traduit en anglais (un libellé anglais commun aux niveaux). Le catalogue (api2) les porte, app4 ne fait que choisir : `DELEGUE_CNA` = **Représentant CNA** (nationale) / **Officiel principal** (autres) / *Chief Official* (ex « Délégué CNA ») ; `RC` = **Responsable de compétition (RC)** / *Competition Organiser* ; `R1` = **Responsable organisation (R1)** / *Technical Organiser* ; `JUGE_ARBITRE` = **Juge arbitre** (nationale) / **Chef arbitre** (autres) / *Referee Manager* ; `JURY_APPEL` = **Membre du jury d'appel** (nationale) / **Membre du jury** (autres) / *Jury of Appeal member*. Deux rôles de journée ajoutés : `CHEF_CONTROLE` **Resp. contrôle matériel** / *Chief Scrutineer* et `RESP_TABLES` **Resp. tables de marque** / *Chief Table Official* (facultatifs, sans mandat ni colonne legacy ; **plusieurs titulaires possibles par périmètre** depuis le 2026-12-11, DES-13). Sans niveau connu (menus, récapitulatif, exports), les deux libellés français sont affichés : « Représentant CNA / Officiel principal ». Les codes des rôles ne changent pas. |
+| D31 | Libellés des rôles par niveau (2026-11-27) | Le libellé d'un rôle dépend du niveau de la compétition (nationale = `N…`, `CF…` ; « autres » = international, régional, tournois, continental, divers) et se traduit en anglais (un libellé anglais commun aux niveaux). Le catalogue (api2) les porte, app4 ne fait que choisir : `DELEGUE_CNA` = **Représentant CNA** (nationale) / **Officiel principal** (autres) / *Chief Official* (ex « Délégué CNA ») ; `RC` = **Responsable de compétition (RC)** / *Competition Organiser* ; `R1` = **Responsable organisation (R1)** / *Technical Organiser* ; `JUGE_ARBITRE` = **Juge arbitre** (nationale) / **Chef arbitre** (autres) / *Referee Manager* ; `JURY_APPEL` = **Membre du jury d'appel** (nationale) / **Membre du jury** (autres) / *Jury of Appeal member*. Deux rôles de journée ajoutés : `CHEF_CONTROLE` **Resp. contrôle matériel** / *Chief Scrutineer* et `RESP_TABLES` **Resp. tables de marque** / *Chief Table Official* (facultatifs, sans mandat ni colonne legacy ; plusieurs titulaires possibles par périmètre, D32). Sans niveau connu (menus, récapitulatif, exports), les deux libellés français sont affichés : « Représentant CNA / Officiel principal ». Les codes des rôles ne changent pas. |
+| D32 | Plusieurs titulaires et mandats existants (2026-12-11) | Tous les rôles de journée acceptent plusieurs titulaires par périmètre, sauf les arbitres non-joueurs (5 au plus) ; une colonne legacy à une valeur ne recopie que le premier titulaire, et le président du jury proposé (PDF Instances) est le premier représentant CNA. Un compte qui a déjà un mandat saisi à la main de même profil, limité à la même saison, voit ce mandat repris et mis à jour au lieu d'en recevoir un second (MAN-13). La fenêtre « Désigner » fait confirmer une Désignation sans email d'un licencié sans compte, et refuse un email invalide (DES-14). |
 | D30 | Reprise des saisies legacy | Deux sources coexistaient pour les officiels d'une journée : le texte des colonnes legacy de `kp_journee` (saisi avant les Désignations) et `kp_designation`. Les Désignations deviennent la source ; la commande `app:designations:backfill-legacy --season=AAAA [--apply]` (simulation par défaut) reprend en Désignations ce qui est lisible (licence entre parenthèses), sans jamais toucher à un rôle déjà désigné, et liste le reste. Le RC (`Responsable_insc`) est repris sur la compétition quand toutes ses journées désignent la même licence. Le club organisateur est identifié partout comme le fait le classement national des clubs : `Code_organisateur` d'abord, sinon le libellé (`OrganiserClubResolver`) ; le formulaire de journée et la copie de compétition enregistrent désormais le code et pas seulement le libellé. **Ordre : la bascule du classement (D24 étape 3) ne se fait qu'après la reprise de la saison concernée** ; tant qu'elle n'est pas faite, le classement continue de lire les colonnes legacy, qui restent recopiées depuis les Désignations. |
 
 ## 3. Questions ouvertes
@@ -94,8 +95,9 @@ scoring autonomes (`.scratch/scoring-ecrans-autonomes/`), cumuls de cartons et n
   | Représentant des compétiteurs | Facultatif (souvent désigné sur place) | Facultatif |
   | Autres membres du jury d'appel / du jury | Facultatif, sauf finales | Facultatif |
 
-- **États** : rouge (requis non pourvu), orange (pourvu sans email),
-  vert (pourvu ; l'officiel du même club qu'une équipe engagée reste vert, avec le triangle et le message d'alerte).
+- **États** : rouge (requis non pourvu), vert (pourvu dès la première Désignation ; une personne sans email ou
+  l'officiel du même club qu'une équipe engagée reste vert, avec le triangle et le message d'alerte). L'en-tête compte
+  les cases rouges et les cases dont un titulaire n'a pas d'email. Un trait sépare les compétitions.
 - **Récapitulatif par personne et par club** : nombre de désignations et de journées couvertes, en cours de saison et
   en fin de saison ; il alimente le calcul des rétributions.
 
@@ -228,10 +230,15 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   ligne (suivi, fenêtre « Officiels » d'une journée, fenêtre « Désigner »), dans la langue de l'interface, et les deux
   libellés français quand le niveau n'est pas connu. `CHEF_CONTROLE` et `RESP_TABLES` se désignent sur un événement,
   une compétition ou une journée, sans compte ni mandat.
-- **DES-13** — Étant donné un `CHEF_CONTROLE` ou un `RESP_TABLES` déjà désigné sur un périmètre, quand on en désigne un
-  autre sur le même périmètre, alors la Désignation est acceptée (pas de limite de nombre, D31) ; le suivi garde le bouton
-  « Désigner » sous les titulaires et les affiche tous, le pool arbitres d'un match propose tous les resp. contrôle
-  matériel désignés (ARB-POOL-01).
+- **DES-13** — Étant donné un représentant CNA, R1, juge arbitre, représentant des compétiteurs, resp. contrôle
+  matériel ou resp. tables de marque déjà désigné sur un périmètre, quand on en désigne un autre sur le même périmètre,
+  alors la Désignation est acceptée (pas de limite de nombre, D32) ; seuls les arbitres non-joueurs restent limités à 5
+  (`422 scope_full`). Le suivi garde le bouton « Désigner » sous les titulaires et les affiche tous ; le pool arbitres
+  d'un match propose tous les juges arbitres et resp. contrôle matériel désignés (ARB-POOL-01).
+- **DES-14** — Étant donné la fenêtre « Désigner » d'un rôle à mandat et un licencié sans compte, quand l'email est
+  vide, alors une confirmation « Désigner sans email ? » est demandée avant l'enregistrement ; quand l'email est
+  invalide (forme `nom@domaine.tld`, 100 caractères au plus), alors le message d'erreur s'affiche et le bouton
+  « Désigner » reste désactivé (api2 répond `400` de toute façon).
 
 **Absorption de `kp_rc` et legacy (D4, ADR-0002)**
 
@@ -263,7 +270,11 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   elle entre dans `filtre_journee` ; quand on la dissocie, elle en sort.
 - **MAN-07** — Étant donné la dernière Désignation d'un rôle et d'une saison supprimée, alors le mandat généré est
   supprimé et le compte est conservé.
-- **MAN-08** — Étant donné un mandat saisi à la main, alors aucune opération sur les Désignations ne le modifie.
+- **MAN-08** — Étant donné un mandat saisi à la main d'un autre profil que le rôle, ou ouvert sur d'autres saisons, alors
+  aucune opération sur les Désignations ne le modifie.
+- **MAN-13** — Étant donné un compte qui a un mandat saisi à la main de même profil que le rôle et limité à la saison
+  (`filtre_saison = |AAAA|`), quand on le désigne, alors ce mandat est repris (il devient généré) et mis à jour au lieu
+  d'en créer un second ; il suit ensuite les règles des mandats générés (MAN-07).
 - **MAN-09** — Étant donné un responsable d'équipe désigné, alors son mandat (profil 7) a
   `limitation_equipe_club` = le club de l'équipe.
 - **MAN-10** — Étant donné un membre du bureau CNA de profil de base 1 ou 2, alors aucun mandat n'est généré ; de
@@ -279,8 +290,8 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   liste des équipes sans responsable.
 - **SUI-03** — Étant donné une case pourvue par héritage, alors elle est distinguée d'une case pourvue en propre et
   indique d'où vient la Désignation.
-- **SUI-04** — Étant donné un juge arbitre du même club qu'une équipe engagée sur la journée, alors la case est
-  orange avec le motif ; idem pour une personne sans email.
+- **SUI-04** — Étant donné un juge arbitre du même club qu'une équipe engagée sur la journée, ou une personne sans
+  email, alors la case reste verte et le titulaire porte le triangle d'alerte (agrandi, avec le motif en infobulle).
 - **SUI-05** — Étant donné le filtre « seulement les manques », alors seules les lignes ayant au moins une case
   rouge sont listées.
 - **SUI-07** — Dans le récapitulatif, les phases d'une compétition de type CP de mêmes dates et lieu comptent pour

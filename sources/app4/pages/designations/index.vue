@@ -85,7 +85,7 @@ const season = computed(() => workContext.season)
 /** Seules les compétitions du contexte de travail actif s'affichent, filtres compris (SUI-09). */
 const contextCodes = computed(() => workContext.competitionCodes)
 const hasContext = computed(() => contextCodes.value.length > 0)
-const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, orange: 0 }))
+const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, noEmail: 0 }))
 /** Verrou d'une ligne : compétition terminée, ou rôle que le profil connecté ne peut pas désigner (consultation seule). */
 const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.profile)
 /** Libellé du rôle dans la langue de l'interface ; sans niveau (menus, récapitulatif), ceux des deux niveaux (DES-12). */
@@ -327,14 +327,19 @@ onMounted(async () => {
           </div>
         </div>
         <span class="text-sm"><span class="px-2 py-0.5 rounded bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100">{{ t('designations.count.red', { n: counts.red }) }}</span></span>
-        <span class="text-sm"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-100">{{ t('designations.count.orange', { n: counts.orange }) }}</span></span>
+        <span class="text-sm inline-flex items-center gap-1"><UIcon name="heroicons:exclamation-triangle" class="w-5 h-5 text-amber-600 dark:text-amber-400" />{{ t('designations.count.no_email', { n: counts.noEmail }) }}</span>
       </div>
 
       <p v-if="workContext.initialized && !hasContext" class="text-sm text-header-500">{{ t('designations.no_context') }}</p>
       <p v-else-if="loading" class="text-sm text-header-500">{{ t('common.loading') }}</p>
       <p v-else-if="matrix && matrix.competitions.length === 0" class="text-sm text-header-500">{{ t('designations.nothing') }}</p>
 
-      <section v-for="(competition, competitionIndex) in matrix?.competitions ?? []" :key="competition.code" class="mb-8">
+      <section
+        v-for="(competition, competitionIndex) in matrix?.competitions ?? []"
+        :key="competition.code"
+        class="mb-8"
+        :class="competitionIndex > 0 ? 'pt-6 border-t-2 border-header-300 dark:border-header-600' : ''"
+      >
         <h2 class="font-semibold mb-2 flex flex-wrap items-center gap-2">
           {{ competition.code }} — {{ competition.label }}
           <span v-if="competition.statut" class="px-2 py-0.5 text-xs font-medium rounded uppercase" :class="COMPETITION_STATUS_CLASSES[competition.statut]" :title="isCompetitionEnded(competition) ? t('competition.ended_description') : ''">

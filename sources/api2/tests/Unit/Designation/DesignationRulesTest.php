@@ -26,17 +26,16 @@ final class DesignationRulesTest extends TestCase
         self::assertSame(DesignationRules::ERROR_AUTHORITY, DesignationRules::validate('R1', ScopeType::Journee, Authority::Organisateur, 0));
     }
 
-    public function testASingleHolderRoleAlreadyHeldOnTheScopeIsRejected(): void
+    public function testALimitedRoleAlreadyFullOnTheScopeIsRejected(): void
     {
-        self::assertSame(DesignationRules::ERROR_FULL, DesignationRules::validate('DELEGUE_CNA', ScopeType::Evenement, Authority::Cna, 1));
         self::assertNull(DesignationRules::validate('ARBITRE_NJ', ScopeType::Journee, Authority::Cna, 4));
         self::assertSame(DesignationRules::ERROR_FULL, DesignationRules::validate('ARBITRE_NJ', ScopeType::Journee, Authority::Cna, 5));
         self::assertNull(DesignationRules::validate('JURY_APPEL', ScopeType::Journee, Authority::Cna, 12));
     }
 
-    public function testDes13SeveralChiefScrutineersAndChiefTableOfficialsMayBeDesignated(): void
+    public function testDes13SeveralHoldersOfAGamedayOfficialRoleMayBeDesignated(): void
     {
-        foreach (['CHEF_CONTROLE', 'RESP_TABLES'] as $role) {
+        foreach (['CHEF_CONTROLE', 'RESP_TABLES', 'DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'REP_EQUIPES'] as $role) {
             self::assertNull(DesignationRules::validate($role, ScopeType::Journee, Authority::Cna, 1), $role);
             self::assertNull(DesignationRules::validate($role, ScopeType::Evenement, Authority::Cna, 3), $role);
         }

@@ -11,7 +11,7 @@ consultable à volonté.
 - `composables/useGuidedTour.ts` : moteur (start / autostart / versioning / navigation
   / filtrage par profil). Nommé `useGuidedTour` et **pas** `useTour` : @nuxt/ui expose
   son propre `useTour` qui masquait le nôtre en build de prod.
-- `pages/help.vue` : doc statique (différences app1/app2, nouveautés, navigation).
+- `pages/help.vue` : doc statique (repères pour les utilisateurs de l'ancienne administration, fermée ; fonctions clés ; navigation).
 - Ancres `data-tour="..."` posées sur les éléments réels.
 - Versioning : localStorage `kpi_admin_tour_<id>_version`.
 
@@ -45,7 +45,7 @@ Tous les tours (accueil + pages) sont listés ensemble sur `/help`, filtrés par
 profil via `useAvailableTours()`.
 
 ## Tour MVP "welcome" (version 1)
-1. anchor `''` — accueil : bienvenue + rappel app1 vs app2.
+1. anchor `''` — accueil : bienvenue et rappel du menu « Aide et tutoriels ».
 2. anchor `mandate` (route `/`) — le choix du mandat (expliqué depuis le user-menu ;
    note : la vraie page de choix est `/select-mandate`, hors tour).
 3. anchor `work-context` (route `/`) — contexte de travail : saison + périmètre

@@ -3182,8 +3182,8 @@
     "success": "If an account matches this identifier, you will receive an email with a reset link valid for 48 hours."
   },
   "tour": {
-    "welcome_title": "Welcome to the new administration",
-    "welcome_body": "You know the old administration (Admin1). This is Admin2, the new interface. This short tutorial covers the essentials — you can relaunch it anytime via the \"?\" button in the top right.",
+    "welcome_title": "Welcome to the KPI administration",
+    "welcome_body": "Welcome to the KPI administration. This short tutorial covers the essentials: you can replay it at any time from \"Help and tutorials\", in your account menu at the top right.",
     "mandate_title": "Your mandate",
     "mandate_body": "After signing in, if you have several mandates (roles), you pick the one to work under. The active mandate is shown in this menu and can be switched at any time.",
     "work_context_title": "Your work context",
@@ -3202,7 +3202,7 @@
     "context_summary_body": "This reminder appears at the top of every page: it shows the current season and scope. Click \"Change\" to return to the home page and update your work context at any time.",
     "outro_title": "You're all set!",
     "outro_body": "That's it for the essentials. You're back on the home page: pick your work context to get started. You can replay this tutorial anytime via the \"?\" button in the top right.",
-    "welcome_label": "Getting started with Admin2",
+    "welcome_label": "Discovering the administration",
     "rankings_label": "Consolidating rankings",
     "rankings_intro_title": "Rankings: what's new",
     "rankings_intro_body": "Two new features on this page: the \"Tie-break justification\" to review ties, and consolidation of completed phases. Order matters: check the ties, then consolidate, and only then run the automatic team assignment in Games.",
@@ -3214,13 +3214,13 @@
     "rankings_outro_body": "Only once phases are consolidated can the automatic team assignment be run from the Games page. Without consolidation, qualified teams cannot be carried over. You can replay this tutorial at any time from the help page.",
     "designations_label": "Officials designations",
     "designations_intro_title": "Designations: how it works",
-    "designations_intro_body": "This page is used to designate the managers (competition organisers, team managers) and the officials of each gameday, then to track what is missing. Each cell is coloured: red = required role not filled, orange = filled by a person without an email (no account, no mandate), green = filled. Only the competitions of your work context are shown.",
+    "designations_intro_body": "This page is used to designate the managers (competition organisers, team managers) and the officials of each gameday, then to track what is missing. A red cell flags a required role not filled; it turns green with the first designation. The warning triangle flags a person without an email (no account, no mandate) or from the club of an engaged team. Only the competitions of your work context are shown.",
     "designations_tabs_title": "Three tabs",
     "designations_tabs_body": "\"Coverage\" is the tracking table. For profiles 1 and 2, \"Summary\" counts the designations per person and per club over a period (CSV or Excel export), and \"Facts statement\" prepares fees and penalties.",
     "designations_display_title": "Display",
     "designations_display_body": "The \"Display\" menu shows only the gaps and lets you choose the columns (roles, organising club). The picker on its left narrows the display to some competitions of the context. Your choices are remembered.",
     "designations_gameday_table_title": "Designate from a cell",
-    "designations_gameday_table_body": "In each table, the \"Designate\" button of a cell adds a person to the role. A designation made on the competition or the event applies to all its gamedays: it is shown in italics with its origin; a designation on a gameday replaces it for that gameday. Some roles accept several holders (chief scrutineer, chief table official, non-playing referees, jury of appeal): the button then stays available below the people already designated. The bin removes a designation made on the cell itself.",
+    "designations_gameday_table_body": "In each table, the \"Designate\" button of a cell adds a person to the role; it stays available below the people already designated, as every role may have several holders (up to 5 non-playing referees). A designation made on the competition or the event applies to all its gamedays: it is shown in italics with its origin; a designation on a gameday replaces it for that gameday. The bin removes a designation made on the cell itself.",
     "designations_copy_rc_title": "Copy the managers",
     "designations_copy_rc_body": "Profiles 1 and 2: this button carries the competition organisers of a previous season over to the same competitions, so they need not be entered again every season. Those already designated are kept.",
     "designations_outro_title": "Your turn",
@@ -3228,10 +3228,10 @@
   },
   "help": {
     "title": "Help and tutorials",
-    "subtitle": "Getting started with the new administration (Admin2).",
-    "diff_title": "Admin1 (old) vs Admin2 (new)",
-    "diff_body": "Admin2 gradually replaces the old administration. The data is the same: you still find competitions, teams, game days and games. The main differences are a work context (season + scope) applied across the whole application, unified menu navigation, and direct actions from tables.",
-    "features_title": "Key new features",
+    "subtitle": "Getting started with the KPI administration.",
+    "diff_title": "If you used the old administration",
+    "diff_body": "The old administration is no longer available: everything is now done here. The data has not changed: you still find your competitions, teams, game days and games. What changes in the way you work: a work context (season + scope) chosen once and applied to every page, a single menu for all sections, and direct actions from the tables.",
+    "features_title": "Key things to know",
     "nav_title": "Navigate efficiently",
     "nav_body": "1. Pick your mandate if you have several.\n2. Set your work context on the home page (season + scope).\n3. Use the menu or the home cards to reach the sections.\n4. In tables, use the action links to get straight to the point.\nYou can change the context and replay this tutorial at any time.",
     "tours_title": "Interactive tutorials",
@@ -3863,7 +3863,7 @@
     "only_gaps": "Gaps only",
     "count": {
       "red": "{n} required role(s) missing",
-      "orange": "{n} to check"
+      "no_email": "{n} holder(s) without email"
     },
     "nothing": "No competition to show.",
     "no_context": "No competition in the work context: choose a season and competitions in the context.",
@@ -3910,7 +3910,11 @@
       "authority": "Designated by",
       "order": "Order",
       "quality": "Capacity (optional)",
-      "submit": "Designate"
+      "submit": "Designate",
+      "email_invalid": "Invalid email address.",
+      "no_email_confirm_title": "Designate without an email?",
+      "no_email_confirm_message": "{name} has no KPI account and no email is entered: the designation will be saved without an account or a mandate.",
+      "no_email_confirm": "Designate without email"
     },
     "remove": {
       "label": "Remove {name}",

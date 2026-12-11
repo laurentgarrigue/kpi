@@ -5,13 +5,14 @@ import { holderLabel, isInherited, type CoverageCell, type CoverageHolder, type 
 const props = defineProps<{ cell: CoverageCell, kind: RowKind, canAdd: boolean, readonly?: boolean }>()
 const emit = defineEmits<{ add: [], remove: [holder: CoverageHolder] }>()
 const { t } = useI18n()
+const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`designations.warning.${w}`)).join(', ')
 </script>
 
 <template>
   <div class="flex flex-col gap-0.5 min-w-[8rem]">
     <span v-if="props.cell.status === 'not_applicable'" class="text-xs">{{ t('designations.not_applicable') }}</span>
     <span v-for="holder in props.cell.holders" :key="holder.designationId" class="inline-flex items-center gap-1" :class="{ italic: isInherited(holder, props.kind) }">
-      <Icon v-if="holder.warnings.length" name="heroicons:exclamation-triangle" class="w-3.5 h-3.5 shrink-0" :aria-label="holder.warnings.map(w => t(`designations.warning.${w}`)).join(', ')" />
+      <Icon v-if="holder.warnings.length" name="heroicons:exclamation-triangle" class="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" :aria-label="warningsOf(holder)" :title="warningsOf(holder)" />
       <span>{{ holderLabel(holder) }}</span>
       <span v-if="isInherited(holder, props.kind)" class="text-xs">({{ t(`designations.origin.${holder.origin}`) }})</span>
       <button

@@ -75,6 +75,36 @@ describe('AddModal', () => {
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ color: 'warning' }))
   })
 
+  it('asks for a confirmation before designating a person without account nor email (no account, no mandate)', async () => {
+    api.get.mockResolvedValue({ exists: false })
+    api.post.mockResolvedValue({ account: 'none' })
+    const wrapper = await open({ role: 'DELEGUE_CNA', label: 'N1H', scopeType: 'EVENEMENT', scopeIds: ['7'] })
+    await choose(wrapper)
+    submit().click()
+    await flushPromises()
+    expect(api.post).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain(t('designations.add.no_email_confirm_title'))
+    bodyButton(t('designations.add.no_email_confirm'))!.click()
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('/admin/designations', expect.objectContaining({ email: null }))
+    expect(wrapper.emitted('saved')).toHaveLength(1)
+  })
+
+  it('refuses an invalid email: submit disabled and the error shown', async () => {
+    api.get.mockResolvedValue({ exists: false })
+    const wrapper = await open({ role: 'DELEGUE_CNA', label: 'N1H', scopeType: 'EVENEMENT', scopeIds: ['7'] })
+    await choose(wrapper)
+    const email = document.body.querySelector<HTMLInputElement>('#designation-email')!
+    email.value = 'pas-un-email'
+    email.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(submit().disabled).toBe(true)
+    expect(document.body.textContent).toContain(t('designations.add.email_invalid'))
+    submit().click()
+    await flushPromises()
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
   it('does not ask for the email when the person already has an account', async () => {
     api.get.mockResolvedValue({ exists: true })
     const wrapper = await open({ role: 'DELEGUE_CNA', label: 'N1H', scopeType: 'EVENEMENT', scopeIds: ['7'] })
