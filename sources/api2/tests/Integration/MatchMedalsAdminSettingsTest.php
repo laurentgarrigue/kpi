@@ -25,7 +25,7 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
     public function testMed66OnlyProfileOneChangesTheThresholdsAndItIsJournalled(): void
     {
         $before = $this->requestAs('TSUPER', 'GET', '/admin/medals/seasons');
-        self::assertSame(30, $before['thresholds']['bounceBackSeconds']);
+        self::assertSame(15, $before['thresholds']['bounceBackSeconds']);
 
         $this->requestAs('TADMIN', 'PUT', '/admin/medals/thresholds', ['changes' => ['bounceBackSeconds' => 45]], 403);
         $changed = $this->requestAs('TSUPER', 'PUT', '/admin/medals/thresholds', ['changes' => ['bounceBackSeconds' => 45]]);
@@ -34,8 +34,8 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
         self::assertSame(['bounceBackSeconds' => 45], $changed['overrides']);
         $seasons = $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons');
         self::assertSame(45, $seasons['thresholds']['bounceBackSeconds'], 'profile 2 reads the current thresholds');
-        self::assertSame(30, $seasons['default_thresholds']['bounceBackSeconds'], 'the values of the file are kept');
-        self::assertSame(30, $seasons['seasons'][0]['thresholds']['bounceBackSeconds'], 'a computed season keeps its own');
+        self::assertSame(15, $seasons['default_thresholds']['bounceBackSeconds'], 'the values of the file are kept');
+        self::assertSame(15, $seasons['seasons'][0]['thresholds']['bounceBackSeconds'], 'a computed season keeps its own');
         self::assertTrue($seasons['seasons'][0]['differs']);
         self::assertStringContainsString('bounceBackSeconds', (string) $this->db->fetchOne("SELECT Journal FROM kp_journal WHERE Actions = 'Seuils médailles' ORDER BY Id DESC LIMIT 1"));
     }
@@ -57,6 +57,21 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
         yield 'not a number' => [['comebackDeficit' => 'abc']];
         yield 'unknown card' => [['permanentCards' => ['X']]];
         yield 'one good one bad' => [['bounceBackSeconds' => 40, 'hatTrickGoals' => -1]];
+        yield 'tiers out of order (MED-88)' => [['scoringRunGoals2' => 5]];
+        yield 'a lower tier above the next one' => [['bounceBackSeconds' => 8]];
+        yield 'invalid competition code' => [['sportSpiritCompetitions' => ['N15', 'a b']]];
+        yield 'competitions not a list' => [['sportSpiritCompetitions' => 'N15']];
+    }
+
+    public function testMed88TheSportSpiritListIsSavedAndFrozenWithTheSeason(): void
+    {
+        $saved = $this->requestAs('TSUPER', 'PUT', '/admin/medals/thresholds', ['changes' => ['sportSpiritCompetitions' => ['N15', 'N18']]]);
+        self::assertSame(['N15', 'N18'], $saved['thresholds']['sportSpiritCompetitions']);
+
+        static::getContainer()->get(MatchMedalService::class)->computeSeason('2998');
+
+        $seasons = $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons');
+        self::assertSame(['N15', 'N18'], $seasons['seasons'][0]['thresholds']['sportSpiritCompetitions']);
     }
 
     public function testMed67ResettingGoesBackToTheValuesOfTheFile(): void
@@ -64,7 +79,7 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
         $this->requestAs('TSUPER', 'PUT', '/admin/medals/thresholds', ['changes' => ['bounceBackSeconds' => 45, 'permanentCards' => ['D', 'R']]]);
         $reset = $this->requestAs('TSUPER', 'DELETE', '/admin/medals/thresholds');
 
-        self::assertSame(30, $reset['thresholds']['bounceBackSeconds']);
+        self::assertSame(15, $reset['thresholds']['bounceBackSeconds']);
         self::assertSame(['D'], $reset['thresholds']['permanentCards']);
         self::assertSame([], $reset['overrides']);
         $this->requestAs('TADMIN', 'DELETE', '/admin/medals/thresholds', expectedStatus: 403);
@@ -72,9 +87,9 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
 
     public function testMed67AValueEqualToTheFileIsNotStoredAsAnOverride(): void
     {
-        $saved = $this->requestAs('TSUPER', 'PUT', '/admin/medals/thresholds', ['changes' => ['bounceBackSeconds' => 30, 'hatTrickGoals' => 4]]);
+        $saved = $this->requestAs('TSUPER', 'PUT', '/admin/medals/thresholds', ['changes' => ['bounceBackSeconds' => 15, 'teamPlayScorers' => 4]]);
 
-        self::assertSame(['hatTrickGoals' => 4], $saved['overrides']);
+        self::assertSame(['teamPlayScorers' => 4], $saved['overrides']);
     }
 
     public function testMed68RecomputingASeasonFreezesTheCurrentThresholdsAndLeavesTheOthersAlone(): void

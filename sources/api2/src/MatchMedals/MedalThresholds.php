@@ -9,7 +9,10 @@ namespace App\MatchMedals;
  */
 final readonly class MedalThresholds
 {
-    /** @param list<string> $permanentCards */
+    /**
+     * @param list<string> $permanentCards
+     * @param list<string> $sportSpiritCompetitions
+     */
     public function __construct(
         public int $bounceBackSeconds,
         public int $comebackDeficit,
@@ -32,6 +35,17 @@ final readonly class MedalThresholds
         public int $chessMatchMaxGoals,
         public int $goalTimingSliceSeconds,
         public int $refereeMinGames,
+        public int $scoringRunGoals2,
+        public int $scoringRunGoals3,
+        public int $bounceBackSeconds2,
+        public int $bounceBackSeconds3,
+        public int $fastStartSeconds2,
+        public int $penaltyKillExclusions2,
+        public int $quintupleGoals,
+        public int $teamPlayScorers,
+        public int $groupMinGames,
+        public int $groupWallCleanSheets,
+        public array $sportSpiritCompetitions,
     ) {
     }
 
@@ -44,7 +58,7 @@ final readonly class MedalThresholds
         }
         $args = [];
         foreach (self::names() as $name) {
-            $args[$name] = $name === 'permanentCards' ? array_values(array_map('strval', (array) $values[$name])) : (int) $values[$name];
+            $args[$name] = in_array($name, self::LISTS, true) ? array_values(array_map('strval', (array) $values[$name])) : (int) $values[$name];
         }
 
         return new self(...$args);
@@ -57,8 +71,25 @@ final readonly class MedalThresholds
         'marathonOvertimes' => [1, 10], 'exclusionSeconds' => [10, 600], 'regularPeriodSeconds' => [60, 1800], 'extraPeriodSeconds' => [30, 900],
         'thrillerLeadChanges' => [1, 20], 'seesawEqualizers' => [1, 20], 'goalFestTopPercent' => [1, 100], 'goalFestMinGames' => [1, 1000],
         'chessMatchMaxGoals' => [1, 20], 'goalTimingSliceSeconds' => [30, 1200], 'refereeMinGames' => [1, 100],
+        'scoringRunGoals2' => [3, 30], 'scoringRunGoals3' => [4, 40], 'bounceBackSeconds2' => [1, 600], 'bounceBackSeconds3' => [1, 600],
+        'fastStartSeconds2' => [1, 600], 'penaltyKillExclusions2' => [2, 10], 'quintupleGoals' => [4, 30], 'teamPlayScorers' => [2, 12],
+        'groupMinGames' => [1, 50], 'groupWallCleanSheets' => [1, 50],
     ];
     public const CARD_CODES = ['V', 'J', 'R', 'D'];
+    /** Thresholds holding a list of codes rather than an integer. */
+    private const LISTS = ['permanentCards', 'sportSpiritCompetitions'];
+    private const COMPETITION_CODE = '/^[A-Za-z0-9_-]{1,12}$/';
+    /**
+     * Tiers of one medal must stay ordered (§ 13.1): each list goes from the first tier to the highest, `<` when a
+     * higher tier asks for more (goals, exclusions), `>` when it asks for less (seconds).
+     */
+    private const LADDERS = [
+        ['<', ['scoringRunGoals', 'scoringRunGoals2', 'scoringRunGoals3']],
+        ['>', ['bounceBackSeconds', 'bounceBackSeconds2', 'bounceBackSeconds3']],
+        ['>', ['fastStartSeconds', 'fastStartSeconds2']],
+        ['<', ['penaltyKillExclusions', 'penaltyKillExclusions2']],
+        ['<', ['hatTrickGoals', 'quadrupleGoals', 'quintupleGoals']],
+    ];
 
     /** @return array<string, array{int, int}> inclusive range of each integer threshold */
     public static function limits(): array
@@ -79,6 +110,14 @@ final readonly class MedalThresholds
     {
         $valid = [];
         foreach ($changes as $name => $value) {
+            if ($name === 'sportSpiritCompetitions') {
+                $codes = is_array($value) ? array_values(array_unique(array_map(static fn (mixed $c): string => trim((string) $c), $value))) : null;
+                if ($codes === null || array_filter($codes, static fn (string $c): bool => preg_match(self::COMPETITION_CODE, $c) !== 1) !== []) {
+                    throw new \InvalidArgumentException('Invalid sportSpiritCompetitions: competition codes expected');
+                }
+                $valid[$name] = $codes;
+                continue;
+            }
             if ($name === 'permanentCards') {
                 $cards = is_array($value) ? array_values(array_unique(array_map('strval', $value))) : null;
                 if ($cards === null || array_diff($cards, self::CARD_CODES) !== []) {
@@ -98,6 +137,25 @@ final readonly class MedalThresholds
         }
 
         return $valid;
+    }
+
+    /**
+     * Checks that the tiers of each medal stay ordered in a complete set of thresholds (§ 13.1, MED-88).
+     *
+     * @param array<string, mixed> $thresholds
+     *
+     * @throws \InvalidArgumentException naming the first ladder out of order
+     */
+    public static function assertOrdered(array $thresholds): void
+    {
+        foreach (self::LADDERS as [$order, $names]) {
+            for ($i = 1, $n = count($names); $i < $n; ++$i) {
+                [$low, $high] = [(int) $thresholds[$names[$i - 1]], (int) $thresholds[$names[$i]]];
+                if ($order === '<' ? $low >= $high : $low <= $high) {
+                    throw new \InvalidArgumentException(sprintf('Invalid %s: must be %s %s', $names[$i], $order === '<' ? 'greater than' : 'less than', $names[$i - 1]));
+                }
+            }
+        }
     }
 
     /** @return array<string, int|list<string>> */

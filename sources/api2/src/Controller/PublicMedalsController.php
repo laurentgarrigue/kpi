@@ -49,12 +49,14 @@ final class PublicMedalsController extends AbstractController
             return new UnicodeJsonResponse(['error' => 'invalid_parameter'], 400);
         }
         $thresholds = $this->catalog->thresholdsOf($season);
+        $stars = $this->catalog->starsOf($season);
 
         return $this->cached([
             'season' => $season,
             'seasons' => $seasons,
+            'sport_spirit' => $this->catalog->sportSpirit($thresholds),
             'items' => array_map(fn (array $row): array => [
-                ...$this->catalog->present($row, $thresholds),
+                ...$this->catalog->present($row, $thresholds, $stars),
                 'surfaces' => array_keys(array_filter(['app2' => $row['published_app2'], 'app3' => $row['published_app3']])),
             ], $this->catalog->visible($surface)),
         ]);

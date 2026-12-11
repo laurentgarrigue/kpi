@@ -15,6 +15,7 @@ final class MatchMedalService
         private readonly MatchMedalRepository $repository,
         private readonly MatchMedalCalculator $calculator,
         private readonly MedalSettings $settings,
+        private readonly MedalRarity $rarity,
         #[Autowire('%match_medals.rules_version%')] private readonly int $rulesVersion,
         #[Autowire(service: 'services_resetter')] private readonly ResetInterface $servicesResetter,
     ) {
@@ -43,14 +44,18 @@ final class MatchMedalService
     }
 
     /**
-     * Full computation of one season with the CURRENT thresholds and rules version; other seasons untouched.
+     * Full computation of one season with the CURRENT thresholds and rules version, and its rarity stars measured on the
+     * previous seasons (§ 13.6); other seasons untouched.
      *
      * @return array{computed: int, removed: int}
      */
     public function computeSeason(string $season, string $user = 'system'): array
     {
         $this->settings->unmarkDeleted($season, $user);
-        $this->repository->saveSeason($season, $this->settings->thresholds(), $this->rulesVersion);
+        $thresholds = $this->settings->thresholds();
+        $this->repository->saveSeason($season, $thresholds, $this->rulesVersion);
+        $rarity = $this->rarity->measure($season, MedalThresholds::fromArray($thresholds), $this->repository->retiredCodes());
+        $this->repository->saveStars($season, $rarity['stars'], $rarity['source']);
         $games = $this->repository->validatedGameIds($season);
         $this->refreshBatch($games);
         $orphans = $this->repository->orphanGameIds($season);

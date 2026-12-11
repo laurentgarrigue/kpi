@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\MatchMedals\Catalog\MedalCatalog;
 use App\MatchMedals\Catalog\MedalSurface;
+use App\MatchMedals\GroupMedalService;
 use App\MatchMedals\MatchMedalReader;
 use App\MatchMedals\MedalAudit;
 use App\MatchMedals\MatchMedalService;
@@ -48,6 +49,7 @@ final class AdminMedalsController extends AbstractController
         private readonly MedalComputeJob $job,
         private readonly SeasonComputeLauncher $launcher,
         private readonly MedalAudit $audit,
+        private readonly GroupMedalService $groups,
     ) {
     }
 
@@ -61,11 +63,13 @@ final class AdminMedalsController extends AbstractController
         }
         $counts = $season === null ? [] : $this->awardCounts($season);
         $thresholds = $this->catalog->thresholdsOf($season);
+        $stars = $this->catalog->starsOf($season);
 
         return $this->json([
             'season' => $season,
+            'sport_spirit' => $this->catalog->sportSpirit($thresholds),
             'items' => array_map(fn (array $row): array => [
-                ...$this->catalog->present($row, $thresholds),
+                ...$this->catalog->present($row, $thresholds, $stars),
                 'explanation_fr_template' => $row['explanation_fr'],
                 'explanation_en_template' => $row['explanation_en'],
                 'status' => $row['status'],
@@ -152,6 +156,8 @@ final class AdminMedalsController extends AbstractController
                 'games_count' => (int) $s['games_count'],
                 'reliable_games_count' => (int) $s['reliable_games_count'],
                 'issues' => $issues[$s['season']] ?? [],
+                'stars_source' => $s['stars_source'],
+                'group_medals' => (int) $this->connection->fetchOne('SELECT COUNT(*) FROM kp_group_medal WHERE season = ?', [$s['season']]),
             ], $this->connection->fetchAllAssociative('SELECT * FROM kp_medal_season ORDER BY season DESC')),
         ]);
     }
@@ -200,6 +206,18 @@ final class AdminMedalsController extends AbstractController
         $this->launcher->launch($season, $user);
 
         return $this->json(['job' => $this->job->status()], Response::HTTP_ACCEPTED);
+    }
+
+    #[Route('/seasons/{season}/groups', name: 'admin_medals_season_groups', methods: ['POST'], requirements: ['season' => '\d{4}'])]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    #[OA\Post(path: '/admin/medals/seasons/{season}/groups', summary: 'Computes the group medals of a season, for its finished groups (replaces them; journalled). Profile 1 only (§ 13.5)')]
+    public function computeGroups(string $season): JsonResponse
+    {
+        if ($this->connection->fetchOne('SELECT 1 FROM kp_saison WHERE Code = ?', [$season]) === false) {
+            return $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json($this->groups->computeSeason($season, $this->user()));
     }
 
     #[Route('/seasons/{season}', name: 'admin_medals_season_delete', methods: ['DELETE'], requirements: ['season' => '\d{4}'])]
@@ -277,6 +295,7 @@ final class AdminMedalsController extends AbstractController
             'SELECT md.code, COUNT(*) FROM kp_match_medal md INNER JOIN kp_match_insight i ON (i.match_id = md.match_id) WHERE i.season = ? GROUP BY md.code',
             [$season],
         ));
+        $counts += array_map('intval', $this->connection->fetchAllKeyValue('SELECT code, COUNT(*) FROM kp_group_medal WHERE season = ? GROUP BY code', [$season]));
         foreach ($this->connection->fetchFirstColumn("SELECT labels FROM kp_match_insight WHERE season = ? AND labels <> '[]'", [$season]) as $labels) {
             foreach (json_decode((string) $labels, true) as $label) {
                 $counts[$label] = ($counts[$label] ?? 0) + 1;

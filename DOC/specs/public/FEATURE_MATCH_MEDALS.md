@@ -2,6 +2,9 @@
 
 **Phase** : transverse (après la phase 4, avant ou pendant la phase 5) — **Statut** : ✅ Validée (09/11/2026,
 maquettes comprises) — ✅ En production (PR #393, checklist close le 14/11/2026, § 12)
+**Amendement saison 2027** (11/12/2026) : étoiles de rareté, paliers, *Jeu collectif*, compétitions « Esprit sportif »,
+médailles de groupe, collection, seuils 2027 — § 13, critères MED-82 à MED-99. Fondé sur
+[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md).
 **Surfaces** : app3 (site public), app2 (PWA résultats), app4 (admin2, profils 1–2) — **Données** : api2, sans
 saisie supplémentaire
 **Remplace** : — (nouveauté)
@@ -95,25 +98,25 @@ Les seuils en *italique* sont des paramètres (§ 5.4). Portée : É = équipe, 
 |---|---|---|---|---|---|---|
 | `opener` | **Premier but · Opener** | É, J | L'équipe et le joueur qui ouvrent le score. | Élan | T | **app2, app3** |
 | `wire_to_wire` | **De bout en bout · Wire to Wire** | É | Ouvre le score, n'est jamais rejointe, et gagne. | Élan | T | — (admin) |
-| `scoring_run` | **Série · Scoring Run** | É | Marque au moins *3* buts consécutifs sans en encaisser (une médaille par série). | Élan | T | — (admin) |
-| `fast_start` | **Entrée express · Fast Start** | J | Marque dans les *30* premières secondes d'une mi-temps. | Élan | T | — (admin) |
-| `bounce_back` | **Réplique · Bounce Back** | É, J | Marque moins de *60 s* après avoir encaissé un but (une médaille par but). | Réaction | T | — (admin) |
+| `scoring_run` | **Série · Scoring Run** | É | Marque au moins *5* buts consécutifs sans en encaisser (une médaille par série). Paliers § 13.2. | Élan | T | — (admin) |
+| `fast_start` | **Entrée express · Fast Start** | J | Marque dans les *15* premières secondes d'une mi-temps. Paliers § 13.2. | Élan | T | — (admin) |
+| `bounce_back` | **Réplique · Bounce Back** | É, J | Marque moins de *15 s* après avoir encaissé un but (une médaille par but). Paliers § 13.2. | Réaction | T | — (admin) |
 | `comeback` | **Remontée · Comeback** | É | Menée d'au moins *3* buts, finit par gagner. | Réaction | T | **app2, app3** |
 | `fightback` | **Retour au score · Fightback** | É | Menée d'au moins *3* buts, obtient le match nul (match sans prolongation). | Réaction | T | — (admin) |
 | `game_winner` | **But de la victoire · Game Winner** | J | Marque le but décisif (§ 5.5). | Réaction | T | **app2** |
 | `tiebreaker` | **But de la délivrance · Tiebreaker** | J | Marque le dernier but du match, à égalité, pour une victoire d'un but (cas du but en or). | Réaction | T | — (admin) |
-| `late_winner` | **Dernières secondes · Late Winner** | É, J | Marque le but décisif dans les *60* dernières secondes du temps réglementaire. | Réaction | T | — (admin) |
-| `lifeline` | **Égalisation salvatrice · Lifeline** | É, J | Égalise dans les *60* dernières secondes de la 2ᵉ mi-temps et arrache la prolongation. | Réaction | T | — (admin) |
+| `late_winner` | **Dernières secondes · Late Winner** | É, J | Marque le but décisif dans les *30* dernières secondes du temps réglementaire. | Réaction | T | — (admin) |
+| `lifeline` | **Égalisation salvatrice · Lifeline** | É, J | Égalise dans les *30* dernières secondes de la 2ᵉ mi-temps et arrache la prolongation. | Réaction | T | — (admin) |
 | `extra_time` | **Prolongation · Extra Time** | É | Le match va en prolongation (les deux équipes). | Endurance | S | — (admin) |
 | `marathon` | **Marathon · Marathon** | É | Le match atteint au moins une *2ᵉ* prolongation (les deux équipes). | Endurance | S | — (admin) |
 | `golden_goal` | **But en or · Golden Goal** | É, J | Gagne en prolongation ; le joueur marque le but en or. | Endurance | S | **app2, app3** |
 | `powerplay` | **Supériorité · Powerplay** | É, J | Marque en supériorité numérique (une médaille par but). | Supériorité numérique | T | **app2, app3** |
 | `shorthanded` | **Infériorité · Shorthanded** | É, J | Marque en infériorité numérique (une médaille par but). | Supériorité numérique | T | — (admin) |
-| `penalty_kill` | **Résistance · Penalty Kill** | É | Traverse au moins *2* exclusions sans encaisser de but pendant celles-ci. | Supériorité numérique | T | — (admin) |
-| `hat_trick` | **Triplé · Hat-trick** | J | Marque au moins *3* buts dans le match. | Finition | S | **app2, app3** |
-| `natural_hat_trick` | **Triplé consécutif · Natural Hat-trick** | J | Marque *3* buts consécutifs du match, sans autre but entre eux. | Finition | T | — (admin) |
-| `quadruple` | **Quadruplé · Four-goal Haul** | J | Marque au moins *4* buts dans le match. | Finition | S | — (admin) |
-| `natural_quadruple` | **Quadruplé consécutif · Natural Four-goal Haul** | J | Marque *4* buts consécutifs du match, sans autre but entre eux. | Finition | T | — (admin) |
+| `penalty_kill` | **Résistance · Penalty Kill** | É | Traverse au moins *2* exclusions sans encaisser de but pendant celles-ci. Paliers § 13.2. | Supériorité numérique | T | — (admin) |
+| `hat_trick` | **Triplé · Hat-trick** | J | Marque *3* buts dans le match (palier 1 de *Buteur*, § 13.2 : 4 buts donnent *Quadruplé* à la place). | Finition | S | **app2, app3** |
+| `natural_hat_trick` | **Triplé consécutif · Natural Hat-trick** | J | Marque *3* buts consécutifs du match, sans autre but entre eux (palier 1, § 13.2). | Finition | T | — (admin) |
+| `quadruple` | **Quadruplé · Four-goal Haul** | J | Marque *4* buts dans le match (palier 2 de *Buteur*, § 13.2). | Finition | S | — (admin) |
+| `natural_quadruple` | **Quadruplé consécutif · Natural Four-goal Haul** | J | Marque *4* buts consécutifs du match, sans autre but entre eux (palier 2, § 13.2). | Finition | T | — (admin) |
 | `clean_sheet` | **Cage inviolée · Clean Sheet** | É | N'encaisse aucun but. | Défense | S | **app2, app3** |
 | `big_win` | **Large victoire · Big Win** | É | Gagne avec au moins *5* buts d'écart. | Défense | S | — (admin) |
 | `fair_play` | **Fair-play · Fair Play** | É | Ne reçoit aucun carton dans le match. | Esprit sportif | S | **app3** |
@@ -127,8 +130,8 @@ qu'elle a subi.
 
 | Code | Nom FR · EN | Explication | Données | Publication initiale |
 |---|---|---|---|---|
-| `thriller` | **Suspense · Thriller** | Au moins *3* changements de leader (§ 5.5). | T | **app2, app3** |
-| `seesaw` | **Chassé-croisé · Seesaw** | Au moins *4* égalisations. | T | — (admin) |
+| `thriller` | **Suspense · Thriller** | Au moins *2* changements de leader (§ 5.5). | T | **app2, app3** |
+| `seesaw` | **Chassé-croisé · Seesaw** | Au moins *5* égalisations. | T | — (admin) |
 | `goal_fest` | **Festival · Goal Fest** | Total de buts parmi les *10 %* les plus élevés de la compétition (au moins *10* matchs éligibles). | S | — (admin) |
 | `chess_match` | **Partie d’échecs · Chess Match** | Au plus *2* buts dans le match : un match tactique, où chaque but se joue comme un coup. | S | — (admin) |
 
@@ -300,24 +303,28 @@ l'équipe qui marque ; **en infériorité** dans le cas inverse ; ni l'un ni l'a
 
 Tous les seuils sont réunis dans **un seul fichier de configuration d'api2** (`config/packages/match_medals.yaml`, lu par un
 objet `MedalThresholds`), **communs à toutes les compétitions**. Aucun seuil n'est écrit ailleurs (ni dans les règles,
-ni dans les explications, qui les citent par variable). Valeurs initiales :
+ni dans les explications, qui les citent par variable). Valeurs du fichier depuis la saison 2027 (§ 13.1 ; entre
+parenthèses, les valeurs d'origine de 2026) :
 
 | Paramètre | Valeur | Utilisé par |
 |---|---|---|
-| `bounceBackSeconds` | 30 | `bounce_back` |
+| `bounceBackSeconds` / `bounceBackSeconds2` / `bounceBackSeconds3` | 15 (30) / 10 / 5 | `bounce_back`, `bounce_back_2`, `bounce_back_3` |
 | `comebackDeficit` | 3 | `comeback`, `fightback` |
-| `scoringRunGoals` | 3 | `scoring_run` |
+| `scoringRunGoals` / `scoringRunGoals2` / `scoringRunGoals3` | 5 (3) / 7 / 9 | `scoring_run`, `scoring_run_2`, `scoring_run_3` |
 | `lateWindowSeconds` | 30 | `late_winner`, `lifeline` |
-| `fastStartSeconds` | 30 | `fast_start` |
+| `fastStartSeconds` / `fastStartSeconds2` | 15 (30) / 10 | `fast_start`, `fast_start_2` |
 | `hatTrickGoals` | 3 | `hat_trick`, `natural_hat_trick` |
-| `quadrupleGoals` | 4 | `quadruple`, `natural_quadruple` |
+| `quadrupleGoals` / `quintupleGoals` | 4 / 5 | `quadruple`, `natural_quadruple` / `quintuple` |
 | `bigWinMargin` | 5 | `big_win` |
-| `penaltyKillExclusions` | 2 | `penalty_kill` |
+| `penaltyKillExclusions` / `penaltyKillExclusions2` | 2 / 3 | `penalty_kill`, `penalty_kill_2` |
+| `teamPlayScorers` | 5 | `team_play` (§ 13.3) |
+| `groupMinGames` / `groupWallCleanSheets` | 4 / 3 | médailles de groupe (§ 13.5) |
+| `sportSpiritCompetitions` | `[N15, N18, N21, CF15, UNSS, N2D]` | compétitions « Esprit sportif » (§ 13.4) |
 | `marathonOvertimes` | 2 | `marathon` |
 | `exclusionSeconds` | 120 | § 5.3 (`V`, `J`, `R`) |
 | `permanentCards` | `[D]` | § 5.3 |
 | `regularPeriodSeconds` / `extraPeriodSeconds` | 600 / 300 | § 5.2 |
-| `thrillerLeadChanges` / `seesawEqualizers` | 3 / 4 | étiquettes |
+| `thrillerLeadChanges` / `seesawEqualizers` | 2 (3) / 5 (4) | étiquettes |
 | `goalFestTopPercent` / `goalFestMinGames` / `chessMatchMaxGoals` | 10 / 10 / 2 | étiquettes |
 | `goalTimingSliceSeconds` | 120 | `goal_timing`, `referee_card_timing` |
 | `refereeMinGames` | 5 | statistiques d'arbitrage (§ 3.5) |
@@ -686,7 +693,7 @@ Les profils au-delà de 2 ne voient ni la page ni les éléments non publiés. L
   indicateurs de cartons affichent « — » et il apparaît dans `referee_games`.
 - **MED-55** — Les statistiques d'arbitrage sont triées par nombre de matchs arbitrés puis par nom, jamais par
   nombre de cartons.
-- **MED-71** — Étant donné un joueur auteur de 4 buts, alors `quadruple` (en plus de `hat_trick`, les médailles
+- **MED-71** — *(rules v3 ; depuis la v4, les paliers ne se cumulent plus : MED-85)* Étant donné un joueur auteur de 4 buts, alors `quadruple` (en plus de `hat_trick`, les médailles
   « au moins N buts » se cumulent) ; avec 3 buts, pas de `quadruple`. Si les 4 buts se suivent sans but adverse ni
   d'un autre joueur entre eux, alors `natural_quadruple` en plus ; un but adverse entre eux l'écarte.
 - **MED-72** — Étant donné un match 0-0 sans carton arbitré par X et Y, alors X et Y reçoivent `ref_calm_game` (et
@@ -761,13 +768,66 @@ Les profils au-delà de 2 ne voient ni la page ni les éléments non publiés. L
 - **MED-70** — L'admin demande une confirmation avant de recalculer ou de supprimer, et la dit en une phrase (saison,
   nombre de matchs, conséquence) ; le profil 2 ne voit aucun bouton d'action.
 
+**Saison 2027 : paliers, Jeu collectif, Esprit sportif, groupes, étoiles, collection** (11/12/2026, § 13)
+
+- **MED-82** — Étant donné une série de 9 buts consécutifs de A (seuils 5 / 7 / 9), alors A reçoit une seule médaille,
+  `scoring_run_3`, repérée au 9ᵉ but ; une série de 6 donne `scoring_run`, de 7 ou 8 `scoring_run_2`.
+- **MED-83** — Étant donné un but marqué 4 s après un but adverse (seuils 15 / 10 / 5 s), alors l'équipe et le buteur
+  reçoivent `bounce_back_3` et rien d'autre de cette échelle ; à 7 s, `bounce_back_2` ; à 12 s, `bounce_back` ; à 15 s,
+  rien.
+- **MED-84** — Étant donné un but à 8 s du début d'une mi-temps, alors `fast_start_2` seul ; à 12 s, `fast_start`.
+  Étant donné 3 exclusions de B traversées sans encaisser, alors B reçoit `penalty_kill_2` seul ; 2, `penalty_kill`.
+- **MED-85** — Étant donné un joueur auteur de 5 buts, alors `quintuple` seul (ni `quadruple` ni `hat_trick`) ; 4 buts,
+  `quadruple` seul ; 3 buts, `hat_trick`. Quatre buts consécutifs d'un joueur donnent `natural_quadruple` seul.
+- **MED-86** — Étant donné 5 joueurs différents de A qui marquent (`teamPlayScorers = 5`), alors A reçoit `team_play`,
+  même sans timeline fiable ; 4 buteurs plus des buts d'un entraîneur ou sans joueur : pas de `team_play`.
+- **MED-87** — Étant donné un match de N15 avec N15 dans `sportSpiritCompetitions`, alors ni `big_win`, ni
+  `scoring_run_2` / `_3`, ni `quadruple`, `quintuple`, `natural_quadruple` ne sont attribués ; une série de 9 buts y
+  donne `scoring_run`, 5 buts d'un joueur `hat_trick`, une cage inviolée `clean_sheet`. Le même match dans une
+  compétition hors liste les attribue.
+- **MED-88** — Étant donné des seuils d'une échelle non ordonnés (ex. `scoringRunGoals2` ≤ `scoringRunGoals`), alors
+  `PUT /admin/medals/thresholds` répond 400 et n'enregistre rien ; une liste « Esprit sportif » avec un code invalide
+  aussi. Une liste valide est copiée dans les seuils de la saison au calcul complet.
+- **MED-89** — `GET /medals/catalog?season=` renvoie `sport_spirit` (compétitions, médailles retenues, explications FR
+  et EN générées depuis leurs noms) et, par élément, `sport_spirit_withheld`, `stars` et `rate`.
+- **MED-90** — La feuille de match d'un match de compétition « Esprit sportif » renvoie `medals.sport_spirit = true` ;
+  une statistique dont toutes les compétitions sont dans la liste renvoie `summary.sport_spirit = true`, et `false`
+  dès qu'une ne l'est pas.
+- **MED-91** — Dans app2 (feuille de match, page équipe) et app3 (statistiques de médailles, page `/medals`), un
+  périmètre « Esprit sportif » affiche le badge « Esprit sportif », dont l'explication apparaît au survol et au
+  toucher (`title` et texte accessible) ; dans l'admin, le badge marque les médailles retenues du catalogue.
+- **MED-92** — Étant donné une équipe sans carton sur ses 4 matchs d'un groupe terminé, alors le calcul des médailles
+  de groupe lui donne `group_fair_play` ; avec 3 matchs, ou un carton, non. Au moins 3 cages inviolées sur au moins 4
+  matchs : `group_wall` ; aucune défaite sur au moins 4 matchs : `group_unbeaten`.
+- **MED-93** — Étant donné un groupe dont un match publié n'est pas validé, alors il ne reçoit aucune médaille de
+  groupe ; un second calcul, une fois le groupe terminé, les attribue et remplace celles de la saison sans doublon.
+- **MED-94** — `POST /admin/medals/seasons/{season}/groups` est réservé au profil 1 (403 au profil 2), journalisé, et
+  renvoie le nombre de groupes calculés et de médailles ; les médailles de groupe apparaissent dans les médailles
+  d'équipe de la fiche équipe d'app3 et de la page équipe d'app2 (périmètre du groupe), si elles sont publiées sur la
+  surface. *Supprimer les calculs* de la saison les efface.
+- **MED-95** — Au calcul complet d'une saison, ses étoiles sont mesurées sur les trois saisons précédentes (niveau
+  national), recalculées en mémoire avec les seuils de la saison : une médaille obtenue par 4 % des équipes-matchs
+  possibles a 3 étoiles, par 0,5 % 5 étoiles ; rien n'est écrit pour les saisons mesurées. `sync` ne change pas les
+  étoiles.
+- **MED-96** — Une médaille T se mesure sur les seuls matchs à timeline fiable ; une médaille retenue « Esprit
+  sportif » sans les matchs des compétitions de la liste ; sans aucun match possible, `stars = null`.
+- **MED-97** — Les médailles d'une équipe (app2, app3) et d'un match (app2) s'affichent de la plus rare à la plus
+  commune, chaque blason avec ses étoiles sous lui et un `aria-label` qui les dit.
+- **MED-98** — Dans le catalogue de l'admin, la colonne Étoiles s'affiche et un clic sur l'en-tête Type, Données,
+  Attributions, Statut ou Étoiles trie la liste, un second clic inverse l'ordre ; par défaut, attributions
+  décroissantes.
+- **MED-99** — `medals_collection` donne pour chaque équipe le nombre de médailles différentes obtenues et le nombre
+  de médailles existant dans ses compétitions (sans les médailles retenues pour une équipe dont toutes les compétitions
+  du périmètre sont « Esprit sportif ») ; la `rules_version` passe à 4.
+
 ## 11. Hors périmètre et questions ouvertes
 
 **Hors périmètre (lots suivants)** :
 
 - Incrustations TV / live (« Premier but ! », « Supériorité » en direct) : demanderait le calcul sur matchs non
   validés.
-- Fiche joueur publique et collection de carrière.
+- Fiche joueur publique, collection de joueur et collection de carrière (la collection d'équipe de la saison est au § 13.7).
+- Exploit contre plus fort (piste E de l'étude) et seuils par catégorie (remplacés par la liste « Esprit sportif », § 13.4).
 - Tirs (`T`) et arrêts (`A`) : médailles de gardien et d'efficacité dès que ces faits seront saisis régulièrement.
 - Agrégats de saison toutes compétitions, palmarès historique des médailles, badges partageables.
 - Statistiques par rôle d'arbitre (impossible sans saisie de l'arbitre auteur de chaque carton).
@@ -821,3 +881,135 @@ Livrée sur la branche `claude/optimistic-cray-9nl0r6` ; déploiement : [rollout
 - app4 : médailles d'un match dans la page Matchs (l'endpoint `/admin/medals/games/{id}` existe).
 - Symbole du but (§ 7.2) : ballon dans le Scoring d'app4 et dans les PDF (fait dans app2).
 
+
+## 13. Saison 2027 : rareté, paliers, esprit sportif, groupes, collection (amendement du 11/12/2026)
+
+Décisions Q1 à Q19 de l'[étude de calibrage](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md) (§ 10).
+Les règles changent : `rules_version` passe à **4** ; chaque saison concernée se recalcule depuis l'admin (§ 6.3).
+
+### 13.1 Seuils 2027
+
+Les seuils du fichier deviennent ceux arrêtés pour 2027 (§ 5.4) : *Série* 5 buts, *Réplique* 15 s, *Entrée express*
+15 s, *Suspense* 2 changements de leader, *Chassé-croisé* 5 égalisations ; *Remontée* reste à 3 buts, *Large
+victoire* à 5. Les remplacements déjà enregistrés dans l'admin gardent la priorité. Les nouveaux seuils (paliers,
+*Jeu collectif*, groupes, liste « Esprit sportif ») s'ajoutent à la même liste, se modifient au même endroit
+(profil 1) et sont copiés avec les autres dans `kp_medal_season`. Une saison calculée avant leur existence les prend
+dans les seuils actuels tant qu'elle n'est pas recalculée.
+
+Les seuils d'une même échelle doivent rester **ordonnés** (sinon 400, rien n'est enregistré) :
+`scoringRunGoals < scoringRunGoals2 < scoringRunGoals3`, `bounceBackSeconds > bounceBackSeconds2 > bounceBackSeconds3`,
+`fastStartSeconds > fastStartSeconds2`, `penaltyKillExclusions < penaltyKillExclusions2`,
+`hatTrickGoals < quadrupleGoals < quintupleGoals`.
+
+### 13.2 Paliers (piste B)
+
+Une médaille à paliers a **un code par palier** (chacun son nom, son explication, ses étoiles, ses surfaces) ; pour
+une même occurrence (une série, un but, une équipe dans un match, un joueur dans un match), **seul le plus haut palier
+atteint est attribué**, une fois. Les paliers ne se cumulent pas.
+
+| Échelle | Palier 1 | Palier 2 | Palier 3 | Occurrence |
+|---|---|---|---|---|
+| *Série* | `scoring_run` **Série · Scoring Run** (*5* buts) | `scoring_run_2` **Grande série · Big Run** (*7*) | `scoring_run_3` **Série record · Epic Run** (*9*) | une série de buts consécutifs d'une équipe ; repère : le but qui atteint le palier |
+| *Réplique* | `bounce_back` **Réplique · Bounce Back** (< *15* s) | `bounce_back_2` **Réplique éclair · Quick Response** (< *10* s) | `bounce_back_3` **Réplique immédiate · Instant Response** (< *5* s) | un but (équipe et buteur) |
+| *Entrée express* | `fast_start` **Entrée express · Fast Start** (< *15* s) | `fast_start_2` **Entrée fulgurante · Lightning Start** (< *10* s) | — | un but (buteur) |
+| *Résistance* | `penalty_kill` **Résistance · Penalty Kill** (*2* exclusions) | `penalty_kill_2` **Grande résistance · Heroic Penalty Kill** (*3*) | — | une équipe dans un match |
+| *Buteur* | `hat_trick` **Triplé** (*3* buts) | `quadruple` **Quadruplé** (*4*) | `quintuple` **Quintuplé · Five-goal Haul** (*5*) | un joueur dans un match |
+| *Buteur consécutif* | `natural_hat_trick` **Triplé consécutif** (*3*) | `natural_quadruple` **Quadruplé consécutif** (*4*) | — | une suite de buts d'un même joueur |
+
+- *Remontée* (*3* buts) et *Large victoire* (*5* buts) n'ont **pas** de palier.
+- Un palier **non attribuable** (retiré, ou retenu dans une compétition « Esprit sportif », § 13.4) laisse la place
+  au plus haut palier attribuable : une série de 9 buts en N15 donne *Série*.
+- Les pictogrammes des paliers 2 et 3 reprennent celui du palier 1 (`icon`), *Quintuplé* celui de *Quadruplé*.
+
+### 13.3 Jeu collectif
+
+| Code | Nom FR · EN | Portée | Explication | Famille | Données |
+|---|---|---|---|---|---|
+| `team_play` | **Jeu collectif · Team Play** | É | Au moins *5* joueurs différents marquent dans le match (hors entraîneur, buts sans joueur exclus). | Esprit sportif | S |
+
+Attribuée **partout**, compétitions « Esprit sportif » comprises (★★, 10 à 12 % des équipes-matchs).
+
+### 13.4 Compétitions « Esprit sportif »
+
+- **Liste par saison** de codes de compétition (`sportSpiritCompetitions`, § 5.4), réglée par le profil 1 dans
+  l'onglet **Saisons**, à côté des seuils, copiée avec eux (une saison passée garde sa liste). 2027 et valeur du
+  fichier : N15, N18, N21, CF15, UNSS, N2D. Codes de 1 à 12 caractères (lettres, chiffres, `_`, `-`), sans doublon.
+- **Médailles retenues** dans ces compétitions (paramètre de code `match_medals.sport_spirit_withheld`, changer la
+  liste = changer une règle) : `big_win`, `scoring_run_2`, `scoring_run_3`, `quadruple`, `quintuple`,
+  `natural_quadruple`. *Cage inviolée* reste attribuée (Q16). Une médaille retenue n'est **jamais** calculée pour un
+  match d'une compétition de la liste, pour aucune des deux équipes.
+- **Badge « Esprit sportif »** sur ces compétitions dans toutes les rubriques médailles : feuille de match et page
+  équipe d'app2, statistiques de médailles d'app2 et d'app3, page `/medals` d'app3 (liste des compétitions
+  concernées), catalogue de l'admin (sur les médailles retenues) et statistiques de l'admin. Au survol (au toucher sur
+  mobile), son explication, **générée** depuis les noms des médailles retenues : « Compétition Esprit sportif : pas de
+  médaille Large victoire, Grande série, Série record, Quadruplé, Quintuplé ni Quadruplé consécutif. On y récompense
+  le jeu, pas l'écart. » (même chose en anglais).
+- API : `GET /medals/catalog` et `GET /admin/medals/catalog` renvoient `sport_spirit: { competitions, withheld,
+  explanation_fr, explanation_en }` pour la saison ; chaque élément du catalogue porte `sport_spirit_withheld`
+  (booléen). La feuille de match (`medals.sport_spirit`), les médailles d'équipe d'app2 et les statistiques
+  (`summary.sport_spirit`) disent si leur périmètre est « Esprit sportif » : vrai quand **toutes** ses compétitions
+  sont dans la liste.
+
+### 13.5 Médailles de groupe (piste C)
+
+Distinctions d'**équipe** sur un **groupe** (toutes les compétitions d'un `Code_ref` d'une saison, toutes phases
+comprises), stockées à part (`kp_group_medal`), type de catalogue **`group`**, données **S**.
+
+| Code | Nom FR · EN | Explication | Mesure 2024–2026 (jeunes / autres) |
+|---|---|---|---|
+| `group_fair_play` | **Fair-play du groupe · Group Fair Play** | Aucun carton sur tous ses matchs du groupe (au moins *4* matchs). | 35 % / 11 % |
+| `group_wall` | **Muraille · The Wall** | Au moins *3* cages inviolées sur ses matchs du groupe (au moins *4* matchs). | 14 % / 9 % |
+| `group_unbeaten` | **Invaincu · Unbeaten** | Aucune défaite sur ses matchs du groupe (au moins *4* matchs). | 8 % / 5 % |
+
+- Une équipe = un numéro d'équipe (`kp_competition_equipe.Numero`) ; ses matchs = les matchs **éligibles calculés**
+  du groupe (§ 5.1).
+- **Groupe terminé seulement** : un groupe n'est calculé que si tous les matchs de ses journées publiées sont validés.
+- **Calcul** : bouton *Calculer les médailles de groupe* de l'onglet **Saisons** (profil 1, après confirmation),
+  `POST /admin/medals/seasons/{season}/groups` (synchrone, journalisé), ou commande
+  `app:match-medals:groups --season=AAAA` (cible `make api2_match_medals_groups season=AAAA`), en fin de saison ou
+  après la fin d'un groupe. Le calcul **remplace** les médailles de groupe de la saison (groupes terminés) ; il n'est
+  ni lancé par `sync`, ni par le calcul complet. *Supprimer les calculs* d'une saison les efface aussi.
+- **Affichage** : avec les médailles d'équipe, compteur 1, sans lien vers des matchs : fiche équipe d'app3 (saison) et
+  page équipe d'app2 (périmètre du groupe ou de l'événement : celles des groupes des compétitions du périmètre).
+- Pas d'étoiles pour les médailles de groupe en 2027 (une par groupe : pas comparable à une médaille de match).
+
+### 13.6 Étoiles de rareté (piste A)
+
+- **Échelle** (p = part des attributions possibles qui la reçoivent) : ★ p ≥ 25 %, ★★ 8 à 25 %, ★★★ 2,5 à 8 %,
+  ★★★★ 0,8 à 2,5 %, ★★★★★ < 0,8 %.
+- **Mesure** : sur les matchs éligibles des **trois saisons précédentes**, compétitions de niveau national
+  (`kp_competition.Code_niveau = 'NAT'`), **recalculés en mémoire avec les seuils et la liste « Esprit sportif » de la
+  saison mesurée** (rien n'est écrit pour ces saisons). Médaille d'équipe ou de joueur : équipes-matchs qui la
+  reçoivent (au moins une fois) / équipes-matchs possibles (matchs à timeline fiable pour une médaille T ; sans les
+  matchs des compétitions où elle est retenue). Étiquette : matchs étiquetés / matchs. Médaille d'arbitre : arbitres
+  désignés qui la reçoivent / couples match-arbitre désigné. Sans aucun match possible : pas d'étoiles. *Festival*
+  (décidé à la lecture), statistiques et médailles de groupe : pas d'étoiles.
+- **Quand** : au **calcul complet** d'une saison (§ 6.3), stockées dans `kp_medal_season.stars` (`{ code: { stars,
+  rate } }`) avec la période mesurée (`stars_source`, ex. « 2024–2026 »). Ni `sync` ni la validation d'un match ne les
+  changent : une médaille ne perd pas une étoile en mars. Pour 2027, le calcul de la saison mesure 2024–2026.
+- **Affichage** : sous le blason (« ★★★ », `aria-label` « 3 étoiles sur 5, obtenue par 4 % des équipes »), dans la
+  page `/medals`, sur la feuille de match et la page équipe d'app2, la fiche équipe d'app3 et le catalogue de l'admin.
+  Les listes de médailles d'une équipe, d'un joueur ou d'un match se trient **de la plus rare à la plus commune**
+  (étoiles, puis nombre, puis ordre du catalogue). `GET /medals/catalog` et `GET /admin/medals/catalog` renvoient
+  `stars` et `rate` par élément (null sans mesure).
+- **Catalogue de l'admin** : colonne **Étoiles** ; tri **croissant ou décroissant** (clic sur l'en-tête) sur *Type*,
+  *Données*, *Attributions {saison}*, *Statut* et *Étoiles* ; tri par défaut : *Attributions*, décroissant (Q2).
+
+### 13.7 Collection (piste D)
+
+| Kind | Nom FR · EN | Explication (calcul) |
+|---|---|---|
+| `medals_collection` | **Collection · Collection** | Par équipe : nombre de médailles **différentes** obtenues (médailles de match de l'équipe et de ses joueurs, publiées sur la surface) sur le nombre de médailles qui existent dans ses compétitions (« 9 / 19 » : sans celles retenues quand toutes ses compétitions du périmètre sont « Esprit sportif »). |
+
+Calculée à la lecture, comme les autres statistiques ; **publiée en fin de saison** depuis l'admin (une collection en
+cours de saison n'a pas de sens). Équipes seulement (corrélation 0,87 à 0,89 entre collection et buts pour les
+joueurs : rien de plus que le classement des buteurs).
+
+### 13.8 Publication 2027
+
+Les vagues sont des **réglages de publication** de l'admin (§ 9.3), sans code : vague 1 (★★★ et ★★★★) à la
+révélation, vague 1 bis (★★★★★ « à débloquer », visibles dans `/medals` même sans titulaire), vague 2 (★★, paliers,
+*Jeu collectif*) à la J2, arbitres en mai-juin, médailles de groupe et collection en fin de groupe et de saison
+([plan de communication § 3.4](../../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md)). Les ★ (*Premier
+but*, *But de la victoire*, *Triplé* seul, *Fair-play* de match) et *But de la délivrance* restent calculées mais ne
+sont pas publiées en 2027.

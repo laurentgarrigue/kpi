@@ -58,13 +58,17 @@ final class MedalStats
         $thresholds = $this->catalog->thresholdsOf($scope->season);
         $data = new MedalStatsData($this->connection, $scope, $thresholds);
         $visible = [...$this->catalog->visibleCodes($surface, 'medal'), ...$this->catalog->visibleCodes($surface, 'label')];
-        $result = $stat->compute(new MedalStatQuery($data, $visible, $thresholds, $limit));
+        $collectible = array_column(array_filter(
+            $this->catalog->visible($surface, 'medal'),
+            static fn (array $row): bool => preg_match('/[TP]/', (string) $row['scopes']) === 1,
+        ), 'code');
+        $result = $stat->compute(new MedalStatQuery($data, $visible, $thresholds, $limit, $collectible, $this->catalog->sportSpiritWithheld()));
 
         return [
             'kind' => $kind,
             'columns' => $stat->columns(),
             'rows' => $result['rows'],
-            'summary' => $result['summary'] ?? (object) [],
+            'summary' => [...($result['summary'] ?? []), 'sport_spirit' => MedalCatalog::isSportSpirit($scope->competitions, $thresholds)],
             'games_count' => count($data->games()),
             'reliable_games_count' => count($data->games(true)),
             'needs_reliable_timeline' => $stat->needsReliableTimeline(),

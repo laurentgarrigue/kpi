@@ -95,7 +95,7 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         self::assertContains('game_winner', $codes, 'app2 only, still explained');
         self::assertNotContains('wire_to_wire', $codes, 'not published');
         $hatTrick = array_values(array_filter($catalog['items'], static fn (array $i): bool => $i['code'] === 'hat_trick'))[0];
-        self::assertSame('Marque au moins 3 buts dans le match.', $hatTrick['explanation_fr']);
+        self::assertSame('Marque 3 buts dans le match (au-delà : Quadruplé, Quintuplé).', $hatTrick['explanation_fr']);
         self::assertSame('medals/icons/hat_trick.svg', $hatTrick['icon']);
         self::assertStringContainsString('<path', $hatTrick['icon_svg']);
         self::assertSame(['2998'], $catalog['seasons']);
@@ -109,7 +109,7 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         $items = $this->getJson('/medals/catalog?season=2998')['items'];
         $hatTrick = array_values(array_filter($items, static fn (array $i): bool => $i['code'] === 'hat_trick'))[0];
 
-        self::assertSame('Marque au moins 4 buts dans le match.', $hatTrick['explanation_fr']);
+        self::assertSame('Marque 4 buts dans le match (au-delà : Quadruplé, Quintuplé).', $hatTrick['explanation_fr']);
     }
 
     public function testMed47TheTeamMedalsOfTheSeasonLeadToTheirGames(): void
@@ -147,7 +147,7 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         self::assertNotSame([], $event['team']);
 
         // another gameday holds none of the games: nothing to show, but the team exists
-        self::assertSame(['team' => [], 'players' => []], $this->getJson('/event/80/team/9361/medals'));
+        self::assertSame(['sport_spirit' => false, 'team' => [], 'players' => []], $this->getJson('/event/80/team/9361/medals'));
     }
 
     public function testMed64TheMedalsOfATeamInACompetitionAreThoseOfTheGroupWhenTheGroupHasOnlyThatCompetition(): void
@@ -191,7 +191,7 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
     public function testMed40AdminEndpointsAreForProfilesOneAndTwo(): void
     {
         $this->requestAs('TDIV', 'GET', '/admin/medals/catalog', expectedStatus: 403);
-        self::assertCount(54, $this->requestAs('TSUPER', 'GET', '/admin/medals/catalog?season=2998')['items']);
+        self::assertCount(66, $this->requestAs('TSUPER', 'GET', '/admin/medals/catalog?season=2998')['items']);
     }
 
     public function testMed36PublishingAnElementShowsItsHistoryWithoutRecomputing(): void
@@ -218,7 +218,7 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
     public function testAdminStatisticsCoverEveryActiveKindWithTheMinimumGamesRule(): void
     {
         $kinds = array_column($this->requestAs('TSUPER', 'GET', '/admin/medals/stats')['kinds'], 'code');
-        self::assertCount(20, $kinds);
+        self::assertCount(21, $kinds);
 
         foreach ($kinds as $kind) {
             $stat = $this->requestAs('TSUPER', 'GET', "/admin/medals/stats/$kind?season=2998&competitions=MED");

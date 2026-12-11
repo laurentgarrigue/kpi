@@ -28,10 +28,12 @@ final class MedalCatalog implements ResetInterface
     /** @var list<array<string, mixed>>|null */
     private ?array $rows = null;
 
+    /** @param list<string> $sportSpiritWithheld medals never awarded in a « Esprit sportif » competition (§ 13.4) */
     public function __construct(
         private readonly Connection $connection,
         private readonly MedalSettings $settings,
         #[Autowire('%kernel.project_dir%/public')] private readonly string $publicDir,
+        #[Autowire('%match_medals.sport_spirit_withheld%')] private readonly array $sportSpiritWithheld = [],
     ) {
     }
 
@@ -110,8 +112,64 @@ final class MedalCatalog implements ResetInterface
         }, $text);
     }
 
-    /** @return array<string, mixed> what the public endpoints expose of an element */
-    public function present(array $row, MedalThresholds $thresholds): array
+    /**
+     * Rarity stars a season was given at its full computation (§ 13.6); empty for a season never computed, or computed
+     * before stars existed.
+     *
+     * @return array<string, array{stars: int, rate: float}>
+     */
+    public function starsOf(?string $season): array
+    {
+        $json = $season === null ? false : $this->connection->fetchOne('SELECT stars FROM kp_medal_season WHERE season = ?', [$season]);
+        $stars = $json === false || $json === null ? null : json_decode((string) $json, true);
+
+        return is_array($stars) ? $stars : [];
+    }
+
+    /** @return list<string> */
+    public function sportSpiritWithheld(): array
+    {
+        return $this->sportSpiritWithheld;
+    }
+
+    /**
+     * The « Esprit sportif » competitions of a season and their badge explanation, generated from the names of the
+     * medals they withhold (§ 13.4, MED-89).
+     *
+     * @return array{competitions: list<string>, withheld: list<string>, explanation_fr: string, explanation_en: string}
+     */
+    public function sportSpirit(MedalThresholds $thresholds): array
+    {
+        $withheld = array_values(array_filter($this->all(), fn (array $r): bool => $r['status'] === 'active' && in_array($r['code'], $this->sportSpiritWithheld, true)));
+
+        return [
+            'competitions' => $thresholds->sportSpiritCompetitions,
+            'withheld' => array_column($withheld, 'code'),
+            'explanation_fr' => sprintf('Compétition Esprit sportif : pas de médaille %s. On y récompense le jeu, pas l’écart.', self::enumerate(array_column($withheld, 'name_fr'), ' ni ')),
+            'explanation_en' => sprintf('Sportsmanship competition: no %s medal. Here we reward the play, not the margin.', self::enumerate(array_column($withheld, 'name_en'), ' or ')),
+        ];
+    }
+
+    /** True when every competition of a perimeter is in the « Esprit sportif » list (§ 13.4, MED-90). @param list<string> $competitions */
+    public static function isSportSpirit(array $competitions, MedalThresholds $thresholds): bool
+    {
+        return $competitions !== [] && array_diff($competitions, $thresholds->sportSpiritCompetitions) === [];
+    }
+
+    /** « A, B ni C » @param list<string> $names */
+    private static function enumerate(array $names, string $last): string
+    {
+        $tail = array_pop($names);
+
+        return $names === [] ? (string) $tail : implode(', ', $names).$last.$tail;
+    }
+
+    /**
+     * @param array<string, array{stars: int, rate: float}> $stars of the season (starsOf())
+     *
+     * @return array<string, mixed> what the public endpoints expose of an element
+     */
+    public function present(array $row, MedalThresholds $thresholds, array $stars = []): array
     {
         return [
             'code' => $row['code'],
@@ -125,6 +183,9 @@ final class MedalCatalog implements ResetInterface
             'explanation_en' => self::render($row['explanation_en'], $thresholds),
             'icon' => sprintf(self::ICON_PATH, $this->iconName($row)),
             'icon_svg' => $this->iconMarkup($this->iconName($row)),
+            'stars' => $stars[$row['code']]['stars'] ?? null,
+            'rate' => $stars[$row['code']]['rate'] ?? null,
+            'sport_spirit_withheld' => in_array($row['code'], $this->sportSpiritWithheld, true),
         ];
     }
 

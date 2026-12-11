@@ -40,7 +40,7 @@ final class MatchMedalRepository
     {
         $row = $this->connection->fetchAssociative(
             'SELECT m.Id, m.Type, m.Periode, m.ScoreA, m.ScoreB, m.Validation, m.Publication match_publication,
-                j.Publication gameday_publication, j.Code_saison season, m.Id_equipeA, m.Id_equipeB,
+                j.Publication gameday_publication, j.Code_saison season, j.Code_competition competition, m.Id_equipeA, m.Id_equipeB,
                 m.Matric_arbitre_principal, m.Matric_arbitre_secondaire, '.self::SOURCE_HASH_SQL.' hash
             FROM kp_match m INNER JOIN kp_journee j ON (j.Id = m.Id_journee) WHERE m.Id = ?',
             [$matchId],
@@ -88,6 +88,7 @@ final class MatchMedalRepository
                 $row['Id_equipeA'] !== null && $row['Id_equipeB'] !== null,
                 $events,
                 $referees,
+                (string) $row['competition'],
             ),
             'season' => (string) $row['season'],
             'teams' => ['A' => $row['Id_equipeA'] === null ? null : (int) $row['Id_equipeA'], 'B' => $row['Id_equipeB'] === null ? null : (int) $row['Id_equipeB']],
@@ -145,6 +146,7 @@ final class MatchMedalRepository
             foreach ($games as $gameId) {
                 $this->deleteRows($gameId);
             }
+            $this->connection->executeStatement('DELETE FROM kp_group_medal WHERE season = ?', [$season]);
             $this->connection->executeStatement('DELETE FROM kp_medal_season WHERE season = ?', [$season]);
         });
 
@@ -242,6 +244,38 @@ final class MatchMedalRepository
             ON DUPLICATE KEY UPDATE thresholds = VALUES(thresholds), rules_version = VALUES(rules_version), computed_at = VALUES(computed_at)',
             [$season, json_encode($thresholds, JSON_THROW_ON_ERROR), $rulesVersion],
         );
+    }
+
+    /**
+     * Rarity stars of a season, frozen at its full computation (§ 13.6).
+     *
+     * @param array<string, array{stars: int, rate: float}> $stars
+     */
+    public function saveStars(string $season, array $stars, ?string $source): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE kp_medal_season SET stars = ?, stars_source = ? WHERE season = ?',
+            [json_encode((object) $stars, JSON_THROW_ON_ERROR), $source, $season],
+        );
+    }
+
+    /**
+     * Validated games of national competitions (kp_competition.Code_niveau = 'NAT') of some seasons: the sample of the
+     * rarity stars (§ 13.6).
+     *
+     * @param list<string> $seasons
+     *
+     * @return array<int, string> season by game id
+     */
+    public function nationalGameIds(array $seasons): array
+    {
+        return array_map('strval', $this->connection->fetchAllKeyValue(
+            "SELECT m.Id, j.Code_saison FROM kp_match m INNER JOIN kp_journee j ON (j.Id = m.Id_journee)
+            INNER JOIN kp_competition c ON (c.Code = j.Code_competition AND c.Code_saison = j.Code_saison)
+            WHERE m.Validation = 'O' AND c.Code_niveau = 'NAT' AND j.Code_saison IN (?) ORDER BY m.Id",
+            [$seasons],
+            [ArrayParameterType::STRING],
+        ));
     }
 
     /** Counts shown in the admin (§ 9.3). */
