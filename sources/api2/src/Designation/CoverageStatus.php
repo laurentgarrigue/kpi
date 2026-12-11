@@ -3,14 +3,13 @@
 namespace App\Designation;
 
 /**
- * État d'une case du suivi de couverture (FEATURE_DESIGNATIONS.md D26) : rouge = rôle requis non pourvu ; orange =
- * pourvu par une personne sans email ; vert = pourvu (y compris par une personne du club d'une équipe engagée, que
- * l'alerte signale sans changer la couleur) ; vide = facultatif non pourvu.
+ * État d'une case du suivi de couverture (FEATURE_DESIGNATIONS.md D26) : rouge = rôle requis non pourvu ; vert = pourvu
+ * dès la première Désignation (une personne sans email ou du club d'une équipe engagée est signalée par l'alerte de son
+ * titulaire, sans changer la couleur) ; vide = facultatif non pourvu.
  */
 enum CoverageStatus: string
 {
     case Red = 'red';
-    case Orange = 'orange';
     case Green = 'green';
     case Empty = 'empty';
     case NotApplicable = 'not_applicable';
@@ -23,11 +22,6 @@ enum CoverageStatus: string
         }
         if ($holders === []) {
             return $requirement === Requirement::Required ? self::Red : self::Empty;
-        }
-        foreach ($holders as $holder) {
-            if (!$holder->hasEmail) {
-                return self::Orange;
-            }
         }
 
         return self::Green;

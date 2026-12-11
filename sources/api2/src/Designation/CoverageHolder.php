@@ -2,7 +2,7 @@
 
 namespace App\Designation;
 
-/** Ce qui compte d'un titulaire pour l'état d'une case (D26) : email connu (compte), club d'une équipe engagée. */
+/** Alertes d'un titulaire du suivi (D26), sans effet sur la couleur de la case : sans email (ni compte ni mandat), club d'une équipe engagée. */
 final class CoverageHolder
 {
     public const WARNING_NO_EMAIL = 'no_email';

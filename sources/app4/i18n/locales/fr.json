@@ -3194,8 +3194,8 @@
     "success": "Si un compte correspond à cet identifiant, vous recevrez un email avec un lien de réinitialisation valable 48h."
   },
   "tour": {
-    "welcome_title": "Bienvenue dans la nouvelle administration",
-    "welcome_body": "Vous connaissez l'ancienne administration (Admin1). Voici Admin2, la nouvelle interface. Ce court tutoriel présente l'essentiel — vous pourrez le relancer à tout moment via le bouton « ? » en haut à droite.",
+    "welcome_title": "Bienvenue dans l'administration KPI",
+    "welcome_body": "Bienvenue dans l'administration KPI. Ce court tutoriel présente l'essentiel : vous pourrez le relancer à tout moment depuis « Aide et tutoriels », dans le menu de votre compte en haut à droite.",
     "mandate_title": "Votre mandat",
     "mandate_body": "Après authentification, si vous disposez de plusieurs mandats (rôles), vous choisissez celui sous lequel travailler. Le mandat actif est rappelé dans ce menu et peut être changé à tout moment.",
     "work_context_title": "Votre contexte de travail",
@@ -3214,7 +3214,7 @@
     "context_summary_body": "Ce rappel est présent en haut de chaque page : il affiche la saison et le périmètre en cours. Cliquez sur « Modifier » pour revenir à la page d'accueil et changer votre contexte de travail à tout moment.",
     "outro_title": "Vous êtes prêt !",
     "outro_body": "Voilà pour l'essentiel. Vous êtes de retour sur la page d'accueil : choisissez votre contexte de travail pour commencer. Vous pouvez revoir ce tutoriel à tout moment via le bouton « ? » en haut à droite.",
-    "welcome_label": "Découverte d'Admin2",
+    "welcome_label": "Découverte de l'administration",
     "rankings_label": "Consolidation des classements",
     "rankings_intro_title": "Classements : ce qui change",
     "rankings_intro_body": "Deux nouveautés sur cette page : la « Justification du départage » pour contrôler les égalités, et la consolidation des phases terminées. L'ordre compte : on vérifie les égalités, puis on consolide, et seulement ensuite on lance l'affectation automatique des équipes dans Matchs.",
@@ -3223,14 +3223,27 @@
     "rankings_consolidate_title": "2. Consolider la phase",
     "rankings_consolidate_body": "Cela concerne les compétitions de type Coupe/Tournoi (CP). Une fois les égalités vérifiées, cochez « Consolider la phase » sur chaque phase de poule terminée. La consolidation fige le classement : les valeurs ne sont plus modifiables en ligne, et c'est ce classement figé qui servira de référence.",
     "rankings_outro_title": "3. Puis l'affectation dans Matchs",
-    "rankings_outro_body": "Ce n'est qu'une fois les phases consolidées que l'affectation automatique des équipes peut être lancée depuis la page Matchs. Sans consolidation, les équipes qualifiées ne peuvent pas être reportées. Vous pouvez revoir ce tutoriel à tout moment depuis l'aide."
+    "rankings_outro_body": "Ce n'est qu'une fois les phases consolidées que l'affectation automatique des équipes peut être lancée depuis la page Matchs. Sans consolidation, les équipes qualifiées ne peuvent pas être reportées. Vous pouvez revoir ce tutoriel à tout moment depuis l'aide.",
+    "designations_label": "Désignations des officiels",
+    "designations_intro_title": "Désignations : le principe",
+    "designations_intro_body": "Cette page sert à désigner les responsables (RC, responsables d'équipe) et les officiels de chaque journée, puis à suivre ce qui manque. Une case rouge signale un rôle requis non pourvu ; elle passe au vert dès la première désignation, et une case neutre est un rôle facultatif non pourvu. Le triangle d'alerte signale une personne sans email (ni compte ni mandat) ou du club d'une équipe engagée. Seules les compétitions de votre contexte de travail sont affichées.",
+    "designations_tabs_title": "Trois onglets",
+    "designations_tabs_body": "« Couverture » est le tableau de suivi. Pour les profils 1 et 2, « Récapitulatif » compte les désignations par personne et par club sur une période (export CSV ou Excel), et « Relevé des faits » prépare les rétributions et pénalités.",
+    "designations_display_title": "Affichage",
+    "designations_display_body": "Le menu « Affichage » permet de n'afficher que les manques et de choisir les colonnes (rôles, club organisateur). Le sélecteur à sa gauche restreint l'affichage à certaines compétitions du contexte. Vos choix sont mémorisés.",
+    "designations_gameday_table_title": "Désigner dans une case",
+    "designations_gameday_table_body": "Dans chaque tableau, le bouton « Désigner » d'une case ajoute une personne au rôle ; il reste disponible sous les personnes déjà désignées, car chaque rôle peut avoir plusieurs titulaires (jusqu'à 5 arbitres non-joueurs). Une désignation faite sur la compétition ou l'événement vaut pour toutes ses journées : elle apparaît en italique, avec son origine ; une désignation sur une journée la remplace pour cette journée. La corbeille retire une désignation propre à la case.",
+    "designations_copy_rc_title": "Copier les RC",
+    "designations_copy_rc_body": "Profils 1 et 2 : ce bouton reprend les RC d'une saison précédente sur les mêmes compétitions, pour ne pas les ressaisir à chaque saison. Ceux déjà désignés sont conservés.",
+    "designations_outro_title": "À vous de jouer",
+    "designations_outro_body": "Les désignations génèrent les mandats des personnes concernées et alimentent le pool des arbitres des matchs. Vous pouvez revoir ce tutoriel à tout moment depuis « Aide et tutoriels »."
   },
   "help": {
     "title": "Aide et tutoriels",
-    "subtitle": "Prise en main de la nouvelle administration (Admin2).",
-    "diff_title": "Admin1 (ancienne) vs Admin2 (nouvelle)",
-    "diff_body": "Admin2 remplace progressivement l'ancienne administration. Les données sont les mêmes : vous retrouvez compétitions, équipes, journées et matchs. Les principales différences sont l'ajout d'un contexte de travail (saison + périmètre) appliqué à toute l'application, une navigation par menu unifiée, et des actions directes depuis les tableaux.",
-    "features_title": "Les nouveautés essentielles",
+    "subtitle": "Prise en main de l'administration KPI.",
+    "diff_title": "Si vous utilisiez l'ancienne administration",
+    "diff_body": "L'ancienne administration n'est plus accessible : tout se fait désormais ici. Les données n'ont pas changé : vous retrouvez vos compétitions, équipes, journées et matchs. Ce qui change dans la façon de travailler : un contexte de travail (saison + périmètre) choisi une fois et appliqué à toutes les pages, un menu unique pour toutes les sections, et des actions directes depuis les tableaux.",
+    "features_title": "L'essentiel à connaître",
     "nav_title": "Naviguer efficacement",
     "nav_body": "1. Choisissez votre mandat si vous en avez plusieurs.\n2. Définissez votre contexte de travail sur l'accueil (saison + périmètre).\n3. Utilisez le menu ou les cartes d'accueil pour accéder aux sections.\n4. Dans les tableaux, servez-vous des liens d'action pour aller droit au but.\nVous pouvez modifier le contexte et relancer ce tutoriel à tout moment.",
     "tours_title": "Tutoriels interactifs",
@@ -3862,7 +3875,7 @@
     "only_gaps": "Seulement les manques",
     "count": {
       "red": "{n} rôle(s) requis non pourvu(s)",
-      "orange": "{n} à vérifier"
+      "no_email": "{n} titulaire(s) sans email"
     },
     "nothing": "Aucune compétition à afficher.",
     "no_context": "Aucune compétition dans le contexte de travail : choisissez une saison et des compétitions dans le contexte.",
@@ -3909,7 +3922,11 @@
       "authority": "Désigné par",
       "order": "Ordre",
       "quality": "Qualité (facultatif)",
-      "submit": "Désigner"
+      "submit": "Désigner",
+      "email_invalid": "Adresse email invalide.",
+      "no_email_confirm_title": "Désigner sans email ?",
+      "no_email_confirm_message": "{name} n'a pas de compte KPI et aucun email n'est saisi : la Désignation sera enregistrée sans compte ni mandat.",
+      "no_email_confirm": "Désigner sans email"
     },
     "remove": {
       "label": "Retirer {name}",

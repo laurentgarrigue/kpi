@@ -33,10 +33,10 @@ Il est confié à un **profil dédié**, le **profil 10 « Contrôle équipement
 | Route | Écran | Accès |
 |---|---|---|
 | `/scrutineering` | Vue d'ensemble des équipes du contexte (§ 1.3) : événement ou compétition | 1, 2, 10 (middleware `scrutineering`) |
-| `/scrutineering/team/:teamId` | Contrôle équipement d'une équipe | 1, 2, 10 |
+| `/scrutineering/team/:teamId` | Contrôle équipement d'une équipe | 1, 2, 5, 10 |
 | `/presence/team/:teamId` | Feuille de présence équipe (existante) | existant + 10 |
 
-Entrée **unique** : la page **Équipes** (`/teams`, [PAGE_EQUIPES.md](PAGE_EQUIPES.md)), pour les profils 1, 2 et 10
+Entrée **unique** : la page **Équipes** (`/teams`, [PAGE_EQUIPES.md](PAGE_EQUIPES.md)), pour les profils 1, 2, 5 et 10
 (profil effectif, mandat compris) : bouton **Scrutineering** de la barre d'outils (vue d'ensemble) et icône
 **Scrutineering** sur chaque équipe (contrôle de l'équipe), que la compétition fasse partie d'un événement ou non. Ni entrée de menu, ni carte d'accueil. Le profil 10 a
 dans le menu la seule page **Équipes**, en lecture seule, et garde la page d'accueil (contexte de travail, saison).
@@ -47,7 +47,7 @@ L'entrée de menu **Équipes** reste active sur `/scrutineering*` et `/presence/
 Passer **facilement** d'une équipe à l'autre **au sein du même contexte** (§ 1.3 : événement, sinon compétition), et
 **encore plus facilement** d'une équipe à l'autre du **même club** (ou de la même sélection nationale, dont le code
 club est la nation, ex. `GER`). Composant `AdminScrutineeringTeamNav`, affiché sur les deux écrans d'équipe pour les
-profils 1, 2 et 10 :
+profils 1, 2, 5 et 10 :
 
 - **Bascule** Feuille de présence ⇄ Scrutineering, qui conserve l'équipe.
 - **Sélecteur** de toutes les équipes du contexte (compétitions autorisées), groupées par compétition et triées par
@@ -114,7 +114,7 @@ les feuilles de présence de toutes les équipes, ce que les profils 8 et 9 ne f
 
 | Zone | Avant | Après |
 |---|---|---|
-| api2 `User::getRoles()` | `ROLE_USER` seul | **`ROLE_SCRUTINEER`** ; `ROLE_ADMIN` en hérite (profils 1–2) |
+| api2 `User::getRoles()` | `ROLE_USER` seul | **`ROLE_SCRUTINEER`** ; `ROLE_ADMIN` (profils 1–2) et `ROLE_DELEGATE` (profil 5) en héritent |
 | api2 consultation de la feuille de présence | `ROLE_VIEWER` | **`ROLE_PRESENCE_VIEWER`**, hérité par `ROLE_VIEWER` et `ROLE_SCRUTINEER` : `GET /admin/teams/{id}/players`, `GET /admin/players/search`, `GET /admin/competition-teams/{id}/compositions`, `GET /admin/operations/autocomplete/players` |
 | api2 liste des équipes d'une compétition | `ROLE_VIEWER` | `ROLE_PRESENCE_VIEWER` : `GET /admin/competition-teams` (compétitions du périmètre) |
 | api2 autres lectures `ROLE_VIEWER` | 403 | 403 (inchangé) |
@@ -238,9 +238,11 @@ app4 `tests/unit/scrutineering.spec.ts`. Fixtures : événement 80, compétition
 - **ADM-SCR-01** — Le profil 10 n'a dans le menu que « Équipes », en lecture seule, sur ses compétitions ; les autres
   routes `/admin` hors feuille de présence équipe lui renvoient 403 (`/admin/clubs`, `/admin/competitions`, présence
   match). Le scrutineering n'a ni entrée de menu ni carte d'accueil : bouton et icône par équipe de la page Équipes,
-  affichés aux seuls profils 1, 2 et 10.
-- **ADM-SCR-02** — Les profils 1, 2 et 10 accèdent au scrutineering ; un profil 3 à 9 reçoit 403 sur `/staff/*` et est
-  redirigé depuis `/scrutineering`.
+  affichés aux seuls profils 1, 2, 5 et 10.
+- **ADM-SCR-02** — Les profils 1, 2, 5 (représentant CNA, juge arbitre ; depuis le 2026-12-11, `ROLE_DELEGATE` hérite de
+  `ROLE_SCRUTINEER`) et 10 (dont le resp. contrôle matériel désigné, mandat généré) accèdent au scrutineering, dans le
+  périmètre de leur compte ou mandat ; un profil 3, 4, 6 à 9 reçoit 403 sur `/staff/*` et est redirigé depuis
+  `/scrutineering`.
 - **ADM-SCR-03** — `/staff/*` refuse le jeton app2 (`X-Auth-Token`) : 401.
 - **ADM-SCR-04** — Événement, saison ou compétition de contexte hors périmètre : 403 ; équipe hors compétitions
   autorisées, ou hors des événements autorisés d'un compte limité à des événements : 404 sur `/staff`, 403 sur la

@@ -4,7 +4,7 @@
  * The rights are checked by api2 (§ 6.4); these helpers only decide which links app4 shows (PDF-FRONT-04) and
  * build the URLs. Keep ADMIN_PDF_MAX_PROFILE in step with sources/api2/src/Pdf/PdfCatalog.php.
  */
-import { isScrutineerProfile } from './scrutineering'
+import { canManageScrutineering, isScrutineerProfile } from './scrutineering'
 
 export type AdminPdfDocument =
   | 'teams-groups' | 'presence' | 'scrutineering-control' | 'referees-pool' | 'instances'
@@ -53,6 +53,11 @@ export function canGetAdminPdf(profile: number, document: AdminPdfDocument, opti
   }
   if (isScrutineerProfile(profile)) {
     return SCRUTINEER_DOCUMENTS.includes(document) && !option
+  }
+
+  // ROLE_SCRUTINEER is outside the linear hierarchy: profiles 1–2 and 5 (and 10, above)
+  if (document === 'scrutineering-control') {
+    return canManageScrutineering(profile)
   }
 
   return profile <= ADMIN_PDF_MAX_PROFILE[document]

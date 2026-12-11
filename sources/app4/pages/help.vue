@@ -85,7 +85,7 @@ const features = [
       </ul>
     </section>
 
-    <!-- app1 vs app2 -->
+    <!-- Repères pour les utilisateurs de l'ancienne administration (fermée) -->
     <section class="mb-8 p-5 bg-white dark:bg-header-900 rounded-lg shadow">
       <h2 class="text-lg font-semibold text-header-900 dark:text-header-50 mb-2">
         {{ t('help.diff_title') }}

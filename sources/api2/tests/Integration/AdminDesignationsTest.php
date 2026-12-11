@@ -91,11 +91,9 @@ final class AdminDesignationsTest extends ApiTestCase
         self::assertSame('duplicate', $error['error']);
     }
 
-    public function testASingleHolderRoleAlreadyHeldIs422(): void
+    public function testDes13ASecondDelegateOnTheSameScopeIsAccepted(): void
     {
-        $error = $this->create('TADMIN', ['role' => 'DELEGUE_CNA', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9812], 422);
-
-        self::assertSame('scope_full', $error['error']);
+        $this->create('TADMIN', ['role' => 'DELEGUE_CNA', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9812], 201);
     }
 
     public function testDes06ProfilesFourAndAboveCannotDesignateAndProfileThreeCan(): void
@@ -120,6 +118,18 @@ final class AdminDesignationsTest extends ApiTestCase
         $this->create('9811', ['role' => 'REP_EQUIPES', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'matric' => 9812], 201);
         $this->create('9811', ['role' => 'JURY_APPEL', 'scopeType' => 'JOURNEE', 'scopeId' => '9802', 'matric' => 9813], 201);
         $this->create('9811', ['role' => 'JURY_APPEL', 'scopeType' => 'JOURNEE', 'scopeId' => '9803', 'matric' => 9813], 403);
+    }
+
+    public function testDes15TheRolesTheUserMayDesignateOnAScopeAreListed(): void
+    {
+        $designable = fn (string $user, string $scope) => $this->requestAs($user, 'GET', "/admin/designations/designable?season=2998&{$scope}")['roles'];
+
+        // le délégué de l'événement 9801 : jury et représentant des compétiteurs, sur ses journées seulement
+        self::assertSame(['REP_EQUIPES', 'JURY_APPEL'], $designable('9811', 'scopeType=JOURNEE&scopeId=9801'));
+        self::assertSame([], $designable('9811', 'scopeType=JOURNEE&scopeId=9803'));
+        // un profil 1 désigne tous les rôles de journée
+        self::assertContains('JUGE_ARBITRE', $designable('TADMIN', 'scopeType=JOURNEE&scopeId=9801'));
+        self::assertNotContains('RC', $designable('TADMIN', 'scopeType=JOURNEE&scopeId=9801'));
     }
 
     public function testDesignationsAreListedWithTheHolderAndFiltered(): void
