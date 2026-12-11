@@ -324,7 +324,7 @@ services:
         volumes:
             - ../sources/app2:/srv/app2:ro
             - ../sources/app4:/srv/app4:ro
-            - ../sources/app3/.output:/srv/app3/.output:ro
+            - ../sources/app3:/srv/app3:ro
             - ./config/nginx-static-prod.conf:/etc/nginx/conf.d/default.conf:ro
             - ${HOST_NGINX_LOG_PATH}:/var/log/nginx/
             - /etc/timezone:/etc/timezone:ro
