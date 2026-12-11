@@ -5,7 +5,7 @@ namespace App\Tests\Integration;
 use Doctrine\DBAL\Connection;
 
 /**
- * Comptes et mandats générés par les Désignations (FEATURE_DESIGNATIONS.md MAN-01 à MAN-13, ticket designations/06).
+ * Comptes et mandats générés par les Désignations (FEATURE_DESIGNATIONS.md MAN-01 à MAN-14, ticket designations/06).
  * Fixtures « désignations » : NDES 2998 (journées 9801, 9802 dans l'événement 9801), REGDES (journée 9803),
  * équipe 9801 (NDES, C001) ; licenciés 9812 et 9813 sans compte, 9814 (compte de profil 7), 9815 (compte de profil 2).
  */
@@ -65,6 +65,33 @@ final class DesignationMandatesTest extends ApiTestCase
         self::assertSame(
             ['libelle' => 'Responsable organisation (R1) 2998', 'niveau' => 6, 'filtre_competition' => '|NDES|REGDES|', 'filtre_journee' => '9801,9802,9803'],
             $this->mandate('9814', 'R1'),
+        );
+    }
+
+    public function testMan04ATeamManagerOfTwoTeamsHasOneMandate(): void
+    {
+        $this->designate(['role' => 'RESP_EQUIPE', 'scopeType' => 'EQUIPE', 'scopeId' => '9801', 'matric' => 9814]);
+        $this->designate(['role' => 'RESP_EQUIPE', 'scopeType' => 'EQUIPE', 'scopeId' => '9802', 'matric' => 9814]);
+
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_user_mandat WHERE user_code = '9814'"));
+    }
+
+    public function testMan14ADelegateAndRefereeManagerOfTheSameSeasonHasOneProfileFiveMandate(): void
+    {
+        $delegate = $this->designate(['role' => 'DELEGUE_CNA', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9814]);
+        $this->designate(['role' => 'JUGE_ARBITRE', 'scopeType' => 'JOURNEE', 'scopeId' => '9803', 'matric' => 9814]);
+
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_user_mandat WHERE user_code = '9814'"));
+        self::assertSame(
+            ['libelle' => 'Représentant CNA, Juge arbitre 2998', 'niveau' => 5, 'filtre_competition' => '|NDES|REGDES|', 'filtre_journee' => '9801,9803'],
+            $this->mandate('9814', 'DELEGUE_CNA'),
+        );
+
+        // la Désignation de représentant CNA retirée, le mandat ne couvre plus que celle de juge arbitre
+        $this->requestAs('TADMIN', 'DELETE', "/admin/designations/{$delegate['id']}", expectedStatus: 204);
+        self::assertSame(
+            ['libelle' => 'Juge arbitre 2998', 'niveau' => 5, 'filtre_competition' => '|REGDES|', 'filtre_journee' => '9803'],
+            $this->mandate('9814', 'DELEGUE_CNA'),
         );
     }
 

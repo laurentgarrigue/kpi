@@ -100,11 +100,12 @@
 | | Attribuer le profil 10 (utilisateur ou mandat) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Désignations** ([FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C (suivi : matrice de couverture) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | C (récapitulatif, relevé des faits) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des compétiteurs et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | M (désigner, retirer) | ✅ | ✅ | ✅ sauf RC et bureau CNA (DES-06) | ❌ | ✅ délégué CNA du périmètre seulement : représentant des compétiteurs et jury d'appel (pas le juge arbitre, profil 5 aussi) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Désigner un RC : génère un mandat de **profil 3** (Responsable de compétition, D8) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Compétitions affichées (matrice, filtres Sections et Compétitions) : celles du contexte de travail actif seulement (SUI-09) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Corriger le club figé, copier les RC d'une saison | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Lire les Désignations d'un périmètre (bloc Désignations) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Mandat généré : RC → 3 ; représentant CNA et juge arbitre → 5 (un seul mandat par saison et par profil, MAN-14) ; R1 → 6 ; responsable d'équipe → 7 ; resp. contrôle matériel, resp. tables de marque, arbitres non-joueurs, jury → aucun | — | — | — | — | — | — | — | — | — | — |
 | **Groupes** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Événements** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Journal** | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |

@@ -22,6 +22,10 @@ const role = (code: string, extra: Partial<RoleDefinition> = {}): RoleDefinition
 const roles = { R1: role('R1'), DELEGUE_CNA: role('DELEGUE_CNA', { mandateProfile: 5 }), ARBITRE_NJ: role('ARBITRE_NJ', { authorities: ['CNA', 'ORGANISATEUR'], maxPerScope: 5 }) }
 const player = { matric: 4321, nom: 'DURAND', prenom: 'Anne', naissance: null, numeroClub: 'C001', club: 'Club', icf: null, arbitre: null }
 
+/** Réponses de l'API : catalogue des rôles, rôles désignables par l'utilisateur (DES-15), contenu du périmètre. */
+const answer = (content: unknown, designable: string[] = Object.keys(roles), catalogue: unknown = roles) => async (url: string) =>
+  (url.endsWith('/roles') ? catalogue : url.endsWith('/designable') ? { roles: designable } : content)
+
 beforeEach(() => {
   vi.resetAllMocks()
   authStore.profile = 2
@@ -145,14 +149,14 @@ describe('ScopePanel', () => {
   }
 
   it('lists the own designations of a competition', async () => {
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { items }))
+    api.get.mockImplementation(answer({ items }))
     const wrapper = await mountPanel({})
     expect(api.get).toHaveBeenCalledWith('/admin/designations', { season: '2026', scopeType: 'COMPETITION', scopeId: 'N1H' })
     expect(wrapper.text()).toContain('MARTIN Luc (C002)')
   })
 
   it('reads the effective designations of a gameday', async () => {
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { roles: { R1: { requirement: 'required', status: 'red', holders: [] } } }))
+    api.get.mockImplementation(answer({ roles: { R1: { requirement: 'required', status: 'red', holders: [] } } }))
     const wrapper = await mountPanel({ scopeType: 'JOURNEE', scopeId: 9801 })
     expect(api.get).toHaveBeenCalledWith('/admin/designations/effective', { gameday: '9801' })
     expect(wrapper.text()).toContain('Rôle R1')
@@ -162,14 +166,14 @@ describe('ScopePanel', () => {
     // libellés distincts dans les deux langues : le test vaut quelle que soit la langue de l'environnement
     const delegate = role('DELEGUE_CNA', { label: 'Représentant CNA', labels: { national: { fr: 'Représentant CNA', en: 'National official' }, other: { fr: 'Officiel principal', en: 'Other official' } } })
     const cells = { DELEGUE_CNA: { requirement: 'optional', status: 'empty', holders: [] } }
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? { DELEGUE_CNA: delegate } : { gameday: { national: false }, roles: cells }))
+    api.get.mockImplementation(answer({ gameday: { national: false }, roles: cells }, ['DELEGUE_CNA'], { DELEGUE_CNA: delegate }))
     const wrapper = await mountPanel({ scopeType: 'JOURNEE', scopeId: 9803 })
     expect(wrapper.text()).toMatch(/Officiel principal|Other official/)
     expect(wrapper.text()).not.toMatch(/Représentant CNA|National official/)
   })
 
   it('opens the designation window from a cell, and reloads once saved', async () => {
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { items: [] }))
+    api.get.mockImplementation(answer({ items: [] }))
     const wrapper = await mountPanel({})
     await wrapper.find('button[aria-label]').trigger('click')
     const modal = wrapper.findComponent({ name: 'DesignationsAddModal' })
@@ -180,15 +184,17 @@ describe('ScopePanel', () => {
     expect(modal.props('target')).toBeNull()
   })
 
-  it('does not offer to add for a profile that cannot write', async () => {
-    authStore.profile = 6
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { items: [] }))
+  it('DES-15: offers to add and remove only for the roles the user may designate on the scope', async () => {
+    authStore.profile = 5
+    api.get.mockImplementation(answer({ items }, []))
     const wrapper = await mountPanel({})
+    expect(api.get).toHaveBeenCalledWith('/admin/designations/designable', { season: '2026', scopeType: 'COMPETITION', scopeId: 'N1H' })
+    expect(wrapper.text()).toContain('MARTIN Luc (C002)')
     expect(wrapper.find('button[aria-label]').exists()).toBe(false)
   })
 
   it('removes a holder after confirmation', async () => {
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { items }))
+    api.get.mockImplementation(answer({ items }))
     api.del.mockResolvedValue({})
     const wrapper = await mountPanel({})
     await wrapper.find(`button[aria-label="${t('designations.remove.label', { name: 'MARTIN Luc (C002)' })}"]`).trigger('click')
@@ -203,7 +209,7 @@ describe('ScopePanel', () => {
 
 describe('ScopeModal', () => {
   it('shows the panel of its target and relays close and changes', async () => {
-    api.get.mockImplementation(async (url: string) => (url.endsWith('/roles') ? roles : { items: [] }))
+    api.get.mockImplementation(answer({ items: [] }))
     const wrapper = track(await mountSuspended(ScopeModal, { props: { target: { season: '2026', scopeType: 'COMPETITION', scopeId: 'N1H', label: 'N1H' } } }))
     await flushPromises()
     const panel = wrapper.findComponent({ name: 'DesignationsScopePanel' })

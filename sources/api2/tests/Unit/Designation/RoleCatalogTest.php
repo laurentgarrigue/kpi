@@ -72,13 +72,21 @@ final class RoleCatalogTest extends TestCase
     public function testD8MandateProfiles(): void
     {
         $expected = [
-            'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 6, 'BUREAU_CNA' => 2,
+            'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 5, 'BUREAU_CNA' => 2,
             'ARBITRE_NJ' => null, 'REP_EQUIPES' => null, 'JURY_APPEL' => null, 'MEMBRE_CNA' => null,
             'CHEF_CONTROLE' => null, 'RESP_TABLES' => null,
         ];
         foreach ($expected as $code => $profile) {
             self::assertSame($profile, RoleCatalog::get($code)->mandateProfile, $code);
         }
+    }
+
+    public function testMan14RolesOfTheSameProfileShareOneMandateNamedAfterTheFirstOfThem(): void
+    {
+        self::assertSame(['DELEGUE_CNA', 'JUGE_ARBITRE'], RoleCatalog::sharingMandate('JUGE_ARBITRE'));
+        self::assertSame(['DELEGUE_CNA', 'JUGE_ARBITRE'], RoleCatalog::sharingMandate('DELEGUE_CNA'));
+        self::assertSame(['R1'], RoleCatalog::sharingMandate('R1'));
+        self::assertSame([], RoleCatalog::sharingMandate('ARBITRE_NJ'));
     }
 
     public function testD8TheTeamManagerMandateIsLimitedToTheClubOfTheTeam(): void

@@ -10,9 +10,10 @@ use App\Service\NotificationService;
  * - Compte : créé à la première Désignation d'un rôle à mandat, seulement si un email est fourni ; `Code` = licence,
  *   profil de base 8 limité aux compétitions de la Désignation ; un lien d'activation est envoyé (mécanisme du mot de passe oublié). Un compte existant n'est
  *   jamais modifié.
- * - Mandat : un par (compte, saison, rôle), recalculé depuis toutes les Désignations de ce rôle, supprimé quand il
- *   n'en reste plus. Un mandat saisi à la main (designation_role NULL) de même profil et limité à la même saison est
- *   repris au lieu d'être doublé (MAN-13) ; les autres mandats saisis à la main ne sont jamais touchés (MAN-08).
+ * - Mandat : un par (compte, saison, profil), rangé sous le premier rôle du catalogue de ce profil, recalculé depuis
+ *   toutes les Désignations des rôles de ce profil (MAN-14), supprimé quand il n'en reste plus. Un mandat saisi à la
+ *   main (designation_role NULL) de même profil et limité à la même saison est repris au lieu d'être doublé (MAN-13) ;
+ *   les autres mandats saisis à la main ne sont jamais touchés (MAN-08).
  */
 final class GeneratedMandates
 {
@@ -61,7 +62,10 @@ final class GeneratedMandates
         return self::ACCOUNT_CREATED;
     }
 
-    /** Recalcule le mandat (compte, saison, rôle) depuis les Désignations de ce rôle (D6, MAN-03 à MAN-10). */
+    /**
+     * Recalcule le mandat (compte, saison, profil) depuis les Désignations de tous les rôles de ce profil (D6, MAN-03 à
+     * MAN-10, MAN-14) : représentant CNA et juge arbitre d'une même saison n'ont qu'un mandat de profil 5.
+     */
     public function refresh(int $matric, string $season, string $role): void
     {
         $definition = RoleCatalog::get($role);
@@ -69,19 +73,33 @@ final class GeneratedMandates
         if ($account === null || $definition->mandateProfile === null) {
             return;
         }
-        $perimeter = $definition->generatesMandateFor($account['niveau'])
-            ? $this->perimeter($season, $this->repository->designationsOf($matric, $season, $role))
-            : null;
+        $roles = RoleCatalog::sharingMandate($role);
+        $designations = [];
+        $labels = [];
+        foreach ($roles as $code) {
+            $shared = RoleCatalog::get($code);
+            $ofRole = $shared->generatesMandateFor($account['niveau']) ? $this->repository->designationsOf($matric, $season, $code) : [];
+            if ($ofRole !== []) {
+                array_push($designations, ...$ofRole);
+                $labels[] = $shared->label;
+            }
+        }
+        [$mandateRole, $otherRoles] = [$roles[0], array_slice($roles, 1)];
+        // anciens mandats rangés sous un autre rôle du même profil (avant MAN-14) : remplacés par celui du profil
+        foreach ($otherRoles as $code) {
+            $this->repository->deleteGeneratedMandate($matric, $season, $code);
+        }
+        $perimeter = $designations === [] ? null : $this->perimeter($season, $designations);
         if ($perimeter === null || $perimeter->isEmpty()) {
-            $this->repository->deleteGeneratedMandate($matric, $season, $role);
+            $this->repository->deleteGeneratedMandate($matric, $season, $mandateRole);
 
             return;
         }
         $this->repository->saveGeneratedMandate(
             $matric,
             $season,
-            $role,
-            sprintf('%s %s', $definition->label, $season),
+            $mandateRole,
+            sprintf('%s %s', implode(', ', $labels), $season),
             $definition->mandateProfile,
             $perimeter->columns(),
         );
