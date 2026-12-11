@@ -85,7 +85,7 @@ const season = computed(() => workContext.season)
 /** Seules les compétitions du contexte de travail actif s'affichent, filtres compris (SUI-09). */
 const contextCodes = computed(() => workContext.competitionCodes)
 const hasContext = computed(() => contextCodes.value.length > 0)
-const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, orange: 0 }))
+const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, noEmail: 0 }))
 /** Verrou d'une ligne : compétition terminée, ou rôle que le profil connecté ne peut pas désigner (consultation seule). */
 const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.profile)
 /** Libellé du rôle dans la langue de l'interface ; sans niveau (menus, récapitulatif), ceux des deux niveaux (DES-12). */
@@ -245,11 +245,16 @@ const cellTitle = (cell: CoverageCell) => cell.holders
 watch([season, onlyGaps, competitionCodes, () => contextCodes.value.join(',')], () => loadMatrix())
 watch(tab, () => reload())
 onUnmounted(() => document.removeEventListener('click', onClickOutside))
+// Tutoriel guidé de la page (profils <= 3, 1re visite). Voir DOC/specs/TUTORIEL_ADMIN2.md
+const { maybeAutoStart: maybeAutoStartDesignationsTour } = useGuidedTour('designations')
 onMounted(async () => {
   document.addEventListener('click', onClickOutside)
   await workContext.initContext?.()
   await loadRoles()
   await loadMatrix()
+  // Après le chargement : le tableau des journées n'existe dans le DOM qu'une fois la matrice rendue.
+  await nextTick()
+  maybeAutoStartDesignationsTour()
 })
 </script>
 
@@ -258,7 +263,7 @@ onMounted(async () => {
     <AdminPageHeader :title="t('designations.title')" :show-filters="false" />
 
     <div class="flex flex-wrap items-center gap-3 mb-4">
-      <div class="inline-flex rounded-md shadow-sm" role="tablist">
+      <div class="inline-flex rounded-md shadow-sm" role="tablist" data-tour="designations-tabs">
         <button
           v-for="name in tabs"
           :key="name"
@@ -276,6 +281,7 @@ onMounted(async () => {
       <button
         v-if="canSeeStatements"
         type="button"
+        data-tour="designations-copy-rc"
         class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
         @click="copyOpen = true"
       >
@@ -289,7 +295,7 @@ onMounted(async () => {
       <div class="flex flex-wrap items-center gap-4 mb-4">
         <AdminCompetitionSectionPicker v-if="workContext.initialized" v-model="competitionCodes" :season="season" :storage-key="SECTION_STORAGE_KEY" :allowed-codes="contextCodes" />
         <!-- Affichage : filtre des lignes + tableaux et colonnes affichés -->
-        <div ref="displayRef" class="relative">
+        <div ref="displayRef" class="relative" data-tour="designations-display">
           <button
             type="button"
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border"
@@ -321,14 +327,19 @@ onMounted(async () => {
           </div>
         </div>
         <span class="text-sm"><span class="px-2 py-0.5 rounded bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100">{{ t('designations.count.red', { n: counts.red }) }}</span></span>
-        <span class="text-sm"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-100">{{ t('designations.count.orange', { n: counts.orange }) }}</span></span>
+        <span class="text-sm inline-flex items-center gap-1"><UIcon name="heroicons:exclamation-triangle" class="w-5 h-5 text-amber-600 dark:text-amber-400" />{{ t('designations.count.no_email', { n: counts.noEmail }) }}</span>
       </div>
 
       <p v-if="workContext.initialized && !hasContext" class="text-sm text-header-500">{{ t('designations.no_context') }}</p>
       <p v-else-if="loading" class="text-sm text-header-500">{{ t('common.loading') }}</p>
       <p v-else-if="matrix && matrix.competitions.length === 0" class="text-sm text-header-500">{{ t('designations.nothing') }}</p>
 
-      <section v-for="competition in matrix?.competitions ?? []" :key="competition.code" class="mb-8">
+      <section
+        v-for="(competition, competitionIndex) in matrix?.competitions ?? []"
+        :key="competition.code"
+        class="mb-8"
+        :class="competitionIndex > 0 ? 'pt-6 border-t-2 border-header-300 dark:border-header-600' : ''"
+      >
         <h2 class="font-semibold mb-2 flex flex-wrap items-center gap-2">
           {{ competition.code }} — {{ competition.label }}
           <span v-if="competition.statut" class="px-2 py-0.5 text-xs font-medium rounded uppercase" :class="COMPETITION_STATUS_CLASSES[competition.statut]" :title="isCompetitionEnded(competition) ? t('competition.ended_description') : ''">
@@ -380,7 +391,8 @@ onMounted(async () => {
           </div>
 
           <!-- Journées × rôles ; phases d'un tournoi regroupées par dates et lieu (SUI-03 : héritage visible) -->
-          <div v-if="(shownGamedayRoles.length || showsOrganiser) && competition.gamedays.length" class="overflow-x-auto">
+          <!-- data-tour sur la 1re compétition seulement : le sélecteur du tutoriel doit rester unique dans la page. -->
+          <div v-if="(shownGamedayRoles.length || showsOrganiser) && competition.gamedays.length" class="overflow-x-auto" :data-tour="competitionIndex === 0 ? 'designations-gameday-table' : undefined">
             <table class="min-w-full text-sm border border-header-200 dark:border-header-700">
               <caption class="text-left text-xs uppercase tracking-wide text-header-500 py-1">{{ t('designations.table.gamedays') }}</caption>
               <thead>

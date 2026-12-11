@@ -2,7 +2,7 @@
 // Les états, exigences et titulaires viennent de api2 (GET /admin/designations/coverage) : rien n'est recalculé ici.
 
 export type ScopeType = 'NIVEAU' | 'COMPETITION' | 'EQUIPE' | 'EVENEMENT' | 'JOURNEE'
-export type CoverageStatus = 'red' | 'orange' | 'green' | 'empty' | 'not_applicable'
+export type CoverageStatus = 'red' | 'green' | 'empty' | 'not_applicable'
 
 export interface CoverageHolder {
   designationId: number
@@ -83,7 +83,6 @@ export type RowKind = 'competition' | 'gameday' | 'team' | 'event'
 
 const STATUS_CLASSES: Record<CoverageStatus, string> = {
   red: 'bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100',
-  orange: 'bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-100',
   green: 'bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-100',
   empty: 'bg-white text-header-700 dark:bg-header-900 dark:text-header-200',
   not_applicable: 'bg-header-100 text-header-400 dark:bg-header-800 dark:text-header-500',
@@ -146,14 +145,15 @@ export const clubLabel = (club: string): string => FOREIGN_CLUB.exec(club)?.[1] 
 
 export const holderLabel = (holder: CoverageHolder): string => (holder.club ? `${holder.name} (${clubLabel(holder.club)})` : holder.name)
 
-/** Nombre de cases rouges et orange de la matrice, pour l'en-tête. */
-export const countStatuses = (matrix: CoverageMatrix): Record<'red' | 'orange', number> => {
-  const counts = { red: 0, orange: 0 }
+export const WARNING_NO_EMAIL = 'no_email'
+
+/** Nombre de cases rouges, et de cases dont un titulaire n'a pas d'email (ni compte ni mandat), pour l'en-tête. */
+export const countStatuses = (matrix: CoverageMatrix): Record<'red' | 'noEmail', number> => {
+  const counts = { red: 0, noEmail: 0 }
   const tally = (cells: Record<string, CoverageCell>) => {
     for (const cell of Object.values(cells)) {
-      if (cell.status === 'red' || cell.status === 'orange') {
-        counts[cell.status]++
-      }
+      if (cell.status === 'red') counts.red++
+      if (cell.holders.some(holder => holder.warnings.includes(WARNING_NO_EMAIL))) counts.noEmail++
     }
   }
   for (const competition of matrix.competitions) {
@@ -184,7 +184,7 @@ export interface GamedayRow {
 }
 
 /** Du pire au meilleur : l'état d'un groupe de phases est le pire de ses phases. */
-const STATUS_ORDER: CoverageStatus[] = ['red', 'orange', 'empty', 'green', 'not_applicable']
+const STATUS_ORDER: CoverageStatus[] = ['red', 'empty', 'green', 'not_applicable']
 
 const mergeCells = (cells: CoverageCell[]): CoverageCell => {
   const holders = new Map<string, CoverageHolder>()
@@ -281,4 +281,15 @@ export interface ScopeModalTarget { season: string, scopeType: ScopeType, scopeI
 export const contextCompetitionCodes = (selected: string[], context: string[]): string[] => {
   const inContext = selected.filter(code => context.includes(code))
   return inContext.length > 0 ? inContext : [...context]
+}
+
+/** Longueur maximale d'un email, celle de api2 (AdminDesignationsController::MAX_EMAIL_LENGTH). */
+const MAX_EMAIL_LENGTH = 100
+/** Partie locale, @, domaine d'au moins deux libellés non vides : ce que filter_var(FILTER_VALIDATE_EMAIL) accepte en pratique. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
+
+/** Email acceptable par api2 pour créer le compte d'un licencié désigné (D5). */
+export const isValidEmail = (email: string): boolean => {
+  const trimmed = email.trim()
+  return trimmed.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(trimmed)
 }

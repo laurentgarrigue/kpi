@@ -1,6 +1,7 @@
 // app3 — public website (DOC/specs/public/). Server-side rendered, deployed on beta.* until the switch-over.
 import { version } from './package.json'
 import { DEFAULT_LOCALE, LOCALES } from './shared/locales'
+import { LINK_PREFETCH_ON } from './shared/link-prefetch'
 import { PAGE_CACHE_STORAGE } from './shared/page-cache'
 
 // Cache durations set by each page spec, stale-while-revalidate.
@@ -67,6 +68,11 @@ export default defineNuxtConfig({
   // The pages cached by the route rules below live in memory, bounded (SITE_PLATFORM.md § 4.1, PLT-08).
   nitro: {
     storage: { cache: PAGE_CACHE_STORAGE },
+  },
+
+  // Links prefetch their page on hover / focus, not as soon as they are visible (SITE_PLATFORM.md § 8, PLT-09).
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: LINK_PREFETCH_ON } },
   },
 
   // Cache per page, as set by each page spec.

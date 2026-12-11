@@ -31,10 +31,11 @@ final class CoverageStatusTest extends TestCase
         self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true, false)]));
     }
 
-    public function testSui04AHolderWithoutEmailIsOrange(): void
+    public function testSui04AHolderWithoutEmailIsGreenButWarned(): void
     {
-        self::assertSame(CoverageStatus::Orange, CoverageStatus::of(Requirement::Required, [new CoverageHolder(false, false)]));
-        self::assertSame(CoverageStatus::Orange, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true, false), new CoverageHolder(false, false)]));
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(false, false)]));
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true, false), new CoverageHolder(false, false)]));
+        self::assertSame(['no_email'], (new CoverageHolder(false, false))->warnings());
     }
 
     public function testSui04AHolderFromTheClubOfAnEngagedTeamStaysGreenButIsWarned(): void
@@ -43,7 +44,7 @@ final class CoverageStatusTest extends TestCase
         self::assertSame(['same_club'], (new CoverageHolder(true, true))->warnings());
     }
 
-    public function testTheReasonsOfAnOrangeHolderAreNamed(): void
+    public function testTheWarningsOfAHolderAreNamed(): void
     {
         self::assertSame(['no_email', 'same_club'], (new CoverageHolder(false, true))->warnings());
         self::assertSame([], (new CoverageHolder(true, false))->warnings());

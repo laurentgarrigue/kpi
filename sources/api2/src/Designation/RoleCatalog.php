@@ -53,6 +53,22 @@ final class RoleCatalog
         return self::all()[$code] ?? throw new \InvalidArgumentException(sprintf('Rôle de Désignation inconnu : %s', $code));
     }
 
+    /**
+     * Rôles qui partagent le mandat de ce rôle (même profil de mandat), dans l'ordre du catalogue : un compte a un seul
+     * mandat généré par saison et par profil, nommé d'après le premier de ces rôles (MAN-14). Vide sans mandat.
+     *
+     * @return list<string>
+     */
+    public static function sharingMandate(string $code): array
+    {
+        $profile = self::get($code)->mandateProfile;
+        if ($profile === null) {
+            return [];
+        }
+
+        return array_keys(array_filter(self::all(), static fn (RoleDefinition $role): bool => $role->mandateProfile === $profile));
+    }
+
     /** @return array<string, RoleDefinition> */
     private static function build(): array
     {
@@ -61,6 +77,8 @@ final class RoleCatalog
         $none = Requirement::NotApplicable;
 
         // Libellés (DES-12) : le français suit le niveau (nationale / autres sections), l'anglais est commun.
+        // Titulaires par périmètre (DES-13) : sans limite, sauf les arbitres non-joueurs (5 colonnes legacy) ; une
+        // colonne legacy à une valeur ne recopie que le premier titulaire.
         $roles = [
             // Niveau : RC « national sans compétition » repris de kp_rc (ex '- CNA -', ticket designations/05)
             new RoleDefinition('RC', 'Responsable de compétition (RC)', [ScopeType::Competition, ScopeType::Niveau], 3, $required, $required,
@@ -70,20 +88,22 @@ final class RoleCatalog
                 mandateLimitedToTeamClub: true, labelEn: 'Team Manager'),
             // ex « Délégué CNA » : applicable à tous les niveaux, international compris
             new RoleDefinition('DELEGUE_CNA', 'Représentant CNA', self::GAMEDAY_SCOPES, 5, $required, $optional,
-                legacyColumns: ['Delegue'], maxPerScope: 1, labelEn: 'Chief Official', otherLabel: 'Officiel principal'),
+                legacyColumns: ['Delegue'], labelEn: 'Chief Official', otherLabel: 'Officiel principal'),
             new RoleDefinition('R1', 'Responsable organisation (R1)', self::GAMEDAY_SCOPES, 6, $required, $optional,
-                legacyColumns: ['Responsable_R1'], maxPerScope: 1, labelEn: 'Technical Organiser'),
-            new RoleDefinition('JUGE_ARBITRE', 'Juge arbitre', self::GAMEDAY_SCOPES, 6, $required, $optional,
-                legacyColumns: ['ChefArbitre'], maxPerScope: 1, labelEn: 'Referee Manager', otherLabel: 'Chef arbitre'),
-            new RoleDefinition('CHEF_CONTROLE', 'Resp. contrôle matériel', self::GAMEDAY_SCOPES, null, $optional, $optional,
-                maxPerScope: 1, labelEn: 'Chief Scrutineer'),
+                legacyColumns: ['Responsable_R1'], labelEn: 'Technical Organiser'),
+            // Même profil que le représentant CNA, désigné en même temps (D8) : un seul mandat pour les deux (MAN-14)
+            new RoleDefinition('JUGE_ARBITRE', 'Juge arbitre', self::GAMEDAY_SCOPES, 5, $required, $optional,
+                legacyColumns: ['ChefArbitre'], labelEn: 'Referee Manager', otherLabel: 'Chef arbitre'),
+            // Mandat « Contrôle équipement » (profil 10) : contrôle matériel des équipes de ses compétitions (D8)
+            new RoleDefinition('CHEF_CONTROLE', 'Resp. contrôle matériel', self::GAMEDAY_SCOPES, 10, $optional, $optional,
+                labelEn: 'Chief Scrutineer'),
             new RoleDefinition('RESP_TABLES', 'Resp. tables de marque', self::GAMEDAY_SCOPES, null, $optional, $optional,
-                maxPerScope: 1, labelEn: 'Chief Table Official'),
+                labelEn: 'Chief Table Official'),
             new RoleDefinition('ARBITRE_NJ', 'Arbitre non-joueur', self::GAMEDAY_SCOPES, null, $optional, $optional,
                 authorities: [Authority::Cna, Authority::Organisateur],
                 legacyColumns: ['Arb_nj1', 'Arb_nj2', 'Arb_nj3', 'Arb_nj4', 'Arb_nj5'], maxPerScope: 5, labelEn: 'Non-playing Referee'),
             new RoleDefinition('REP_EQUIPES', 'Représentant des compétiteurs', self::GAMEDAY_SCOPES, null, $optional, $optional,
-                legacyColumns: ['Rep_athletes'], maxPerScope: 1, designableByDelegate: true, labelEn: "Athletes' Representative"),
+                legacyColumns: ['Rep_athletes'], designableByDelegate: true, labelEn: "Athletes' Representative"),
             new RoleDefinition('JURY_APPEL', "Membre du jury d'appel", self::GAMEDAY_SCOPES, null, $optional, $optional,
                 designableByDelegate: true, labelEn: 'Jury of Appeal member', otherLabel: 'Membre du jury'),
             new RoleDefinition('BUREAU_CNA', 'Membre du bureau CNA', [ScopeType::Niveau], 2, $none, $none,

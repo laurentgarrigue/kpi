@@ -72,13 +72,21 @@ final class RoleCatalogTest extends TestCase
     public function testD8MandateProfiles(): void
     {
         $expected = [
-            'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 6, 'BUREAU_CNA' => 2,
+            'RC' => 3, 'RESP_EQUIPE' => 7, 'DELEGUE_CNA' => 5, 'R1' => 6, 'JUGE_ARBITRE' => 5, 'BUREAU_CNA' => 2,
             'ARBITRE_NJ' => null, 'REP_EQUIPES' => null, 'JURY_APPEL' => null, 'MEMBRE_CNA' => null,
-            'CHEF_CONTROLE' => null, 'RESP_TABLES' => null,
+            'CHEF_CONTROLE' => 10, 'RESP_TABLES' => null,
         ];
         foreach ($expected as $code => $profile) {
             self::assertSame($profile, RoleCatalog::get($code)->mandateProfile, $code);
         }
+    }
+
+    public function testMan14RolesOfTheSameProfileShareOneMandateNamedAfterTheFirstOfThem(): void
+    {
+        self::assertSame(['DELEGUE_CNA', 'JUGE_ARBITRE'], RoleCatalog::sharingMandate('JUGE_ARBITRE'));
+        self::assertSame(['DELEGUE_CNA', 'JUGE_ARBITRE'], RoleCatalog::sharingMandate('DELEGUE_CNA'));
+        self::assertSame(['R1'], RoleCatalog::sharingMandate('R1'));
+        self::assertSame([], RoleCatalog::sharingMandate('ARBITRE_NJ'));
     }
 
     public function testD8TheTeamManagerMandateIsLimitedToTheClubOfTheTeam(): void
@@ -156,14 +164,12 @@ final class RoleCatalogTest extends TestCase
         self::assertSame([], RoleCatalog::get('RESP_TABLES')->legacyColumns);
     }
 
-    public function testSingleHolderRoles(): void
+    public function testDes13OnlyNonPlayingRefereesAreLimitedPerScope(): void
     {
-        foreach (['DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'CHEF_CONTROLE', 'RESP_TABLES', 'REP_EQUIPES'] as $code) {
-            self::assertSame(1, RoleCatalog::get($code)->maxPerScope, $code);
-        }
         self::assertSame(5, RoleCatalog::get('ARBITRE_NJ')->maxPerScope);
-        self::assertNull(RoleCatalog::get('JURY_APPEL')->maxPerScope);
-        self::assertNull(RoleCatalog::get('RC')->maxPerScope);
+        foreach (['JURY_APPEL', 'RC', 'CHEF_CONTROLE', 'RESP_TABLES', 'DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'REP_EQUIPES'] as $code) {
+            self::assertNull(RoleCatalog::get($code)->maxPerScope, $code);
+        }
     }
 
     public function testAnUnknownRoleIsRejected(): void

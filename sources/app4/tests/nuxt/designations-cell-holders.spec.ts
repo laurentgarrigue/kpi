@@ -33,9 +33,11 @@ describe('CellHolders', () => {
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
-  it('flags a holder with warnings', async () => {
-    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('orange', [holder('JOURNEE', ['no_email'])]), kind: 'gameday', canAdd: false } })
-    expect(wrapper.html()).toContain(t('designations.warning.no_email'))
+  it('flags a holder with warnings, with a visible icon and a tooltip, the cell staying green', async () => {
+    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('green', [holder('JOURNEE', ['no_email'])]), kind: 'gameday', canAdd: false } })
+    const warning = wrapper.find(`[title="${t('designations.warning.no_email')}"]`)
+    expect(warning.exists()).toBe(true)
+    expect(warning.classes()).toContain('w-5')
   })
 
   it('offers to add a holder, with a distinct label for a missing required role', async () => {

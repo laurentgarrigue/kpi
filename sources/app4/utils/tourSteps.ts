@@ -136,7 +136,38 @@ export const RANKINGS_TOUR: Tour = {
   ],
 }
 
+// Tour de la page Désignations. Auto-déclenché à la première arrivée sur
+// /designations, réservé aux profils <= 3 (ceux qui ouvrent la page).
+// Ancres conditionnelles : le tableau des journées n'existe qu'avec un contexte
+// de travail contenant des journées (ancre sur la 1re compétition seulement), et
+// le bouton « Copier les RC » qu'en profil 1 ou 2. Sans ancre, driver.js centre
+// la bulle : les textes restent justes dans ce cas.
+const designationsStep = (anchor: string, key: string): TourStep => ({
+  route: '/designations',
+  anchor,
+  titleKey: `tour.designations_${key}_title`,
+  bodyKey: `tour.designations_${key}_body`,
+})
+
+export const DESIGNATIONS_TOUR: Tour = {
+  id: 'designations',
+  version: 1,
+  labelKey: 'tour.designations_label',
+  icon: 'heroicons:user-plus',
+  autoStartRoute: '/designations',
+  maxProfile: 3,
+  steps: [
+    designationsStep('', 'intro'),
+    designationsStep('designations-tabs', 'tabs'),
+    designationsStep('designations-display', 'display'),
+    designationsStep('designations-gameday-table', 'gameday_table'),
+    designationsStep('designations-copy-rc', 'copy_rc'),
+    designationsStep('', 'outro'),
+  ],
+}
+
 export const TOURS: Record<string, Tour> = {
   [WELCOME_TOUR.id]: WELCOME_TOUR,
   [RANKINGS_TOUR.id]: RANKINGS_TOUR,
+  [DESIGNATIONS_TOUR.id]: DESIGNATIONS_TOUR,
 }
