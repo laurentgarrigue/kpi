@@ -29,7 +29,7 @@ final class MedalsCollectionStat extends AbstractMedalStat
         $won = [];
         foreach ($q->data->medals() as $m) {
             if ($m['team_id'] !== null && $m['scope'] !== 'referee' && in_array($m['code'], $q->collectible, true)) {
-                $won[$m['team_id']][$m['code']] = true;
+                $won[$m['team_id']][$m['code']] = ($won[$m['team_id']][$m['code']] ?? 0) + 1;
             }
         }
         $rows = [];
@@ -41,7 +41,8 @@ final class MedalsCollectionStat extends AbstractMedalStat
                 'team' => $team,
                 'collected' => count(array_intersect(array_keys($won[$teamId] ?? []), $available)),
                 'available' => count($available),
-                'medals' => array_values(array_intersect($q->collectible, array_keys($won[$teamId] ?? []))),
+                // same shape as the other medal statistics: { code: times }, in catalogue order
+                'medals' => array_intersect_key(array_replace(array_fill_keys($q->collectible, 0), $won[$teamId] ?? []), $won[$teamId] ?? []),
             ];
         }
 

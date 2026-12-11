@@ -3720,7 +3720,8 @@
     "types": {
       "medal": "Médaille",
       "label": "Étiquette",
-      "stat": "Statistique"
+      "stat": "Statistique",
+      "group": "Médaille de groupe"
     },
     "referee": "arbitre",
     "levels": {
@@ -3846,7 +3847,27 @@
     "basis_games": "sur {games} matchs",
     "compute_running": "Calcul de la saison {season} en cours. Vous pouvez quitter cette page : il continue et sera signalé ici.",
     "compute_failed": "Le calcul de la saison {season} a échoué : {message}",
-    "compute_already": "Un calcul est déjà en cours : attendez qu’il se termine."
+    "compute_already": "Un calcul est déjà en cours : attendez qu’il se termine.",
+    "sort": {
+      "type": "Type",
+      "data_level": "Données",
+      "stars": "Étoiles",
+      "status": "Statut"
+    },
+    "stars_title": "Rareté de la saison : {rate} % des attributions possibles",
+    "stars_label": "{n} étoile | {n} étoiles",
+    "stars_source": "Étoiles mesurées sur",
+    "stars_source_self": "la saison {season}",
+    "stars_source_previous": "les saisons jusqu’à {season}",
+    "group_medals": "Médailles de groupe",
+    "compute_groups": "Calculer les médailles de groupe",
+    "groups_done": "Saison {season} : {groups} groupes terminés, {n} médaille de groupe. | Saison {season} : {groups} groupes terminés, {n} médailles de groupe.",
+    "confirm_groups_title": "Calculer les médailles de groupe de {season} ?",
+    "confirm_groups_text": "Les médailles de groupe de la saison {season} sont recalculées sur les groupes terminés, avec les seuils de la saison. Celles déjà attribuées sont remplacées.",
+    "confirm_groups_button": "Calculer les médailles de groupe",
+    "sport_spirit_withheld": "Retirée en Esprit sportif",
+    "sport_spirit_badge": "Esprit sportif",
+    "sport_spirit_help": "Codes des compétitions, séparés par des virgules."
   },
   "designations": {
     "organiser_saved": "Club organisateur enregistré.",

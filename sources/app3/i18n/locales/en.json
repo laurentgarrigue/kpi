@@ -646,12 +646,14 @@
         "T": "team",
         "P": "player",
         "R": "referee",
-        "game": "game"
+        "game": "game",
+        "group": "group"
       },
       "where": "Shown: {places}",
       "app2": "score sheet (live results)",
       "app3": "team records and Stats tab",
-      "empty": "No medal published yet."
+      "empty": "No medal published yet.",
+      "sportSpiritTitle": "« Sportsmanship » competitions"
     },
     "team": {
       "title": "Game medals",
@@ -671,6 +673,8 @@
       "arbitrage": "Officiating",
       "match": "Game",
       "analyse": "Analysis"
-    }
+    },
+    "stars": "{n} star out of 5, earned in {rate} % of the possible cases | {n} stars out of 5, earned in {rate} % of the possible cases",
+    "sportSpirit": "Sportsmanship"
   }
 }

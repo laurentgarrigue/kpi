@@ -16,7 +16,7 @@ const props = defineProps<{ stat: Stat, item: MedalItem | undefined, byCode: Map
 const { locale } = useI18n()
 const localePath = useLocalePath()
 const rows = computed(() => props.stat.rows as Row[])
-const summary = computed(() => (props.stat.summary ?? {}) as Record<string, number | null | string[]>)
+const summary = computed(() => (props.stat.summary ?? {}) as Record<string, number | null | string[] | boolean>)
 const teamCodes = computed(() => ((summary.value.codes as string[] | undefined) ?? []).filter(code => props.byCode.has(code)))
 const name = (person: Partial<Person> | undefined) => personName([person?.last_name, person?.first_name].filter(Boolean).join(' ')) ?? 'â€”'
 const medalsOf = (row: Row) => Object.entries(row.medals ?? {}).filter(([code]) => props.byCode.has(code))
@@ -30,6 +30,7 @@ const percent = (value: unknown) => (value === null || value === undefined ? 'â€
       <h2 class="text-3xl leading-none text-kpi-blue-700">{{ item ? medalLabel(item, locale) : $t(`stats.${stat.kind}.title`) }}</h2>
       <p v-if="item" class="text-sm text-muted">{{ medalExplanation(item, locale) }}</p>
     </header>
+    <MedalSportSpiritBadge v-if="summary.sport_spirit" />
     <p class="text-sm text-muted" data-testid="medal-stat-basis">
       {{ stat.needs_reliable_timeline
         ? $t('medals.basisTimeline', { reliable: stat.reliable_games_count, games: stat.games_count })

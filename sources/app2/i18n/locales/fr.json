@@ -355,6 +355,8 @@
     "Incomplete": "Médailles chronologiques indisponibles (feuille incomplète) : seules les médailles liées au score sont attribuées.",
     "NoTeamMedal": "Pas de médaille d’équipe",
     "Referees": "Médailles d’arbitre (pour les deux) :",
-    "Times": "{label}, {n} fois"
+    "Times": "{label}, {n} fois",
+    "Stars": "{n} étoile sur 5, obtenue dans {rate} % des cas possibles | {n} étoiles sur 5, obtenue dans {rate} % des cas possibles",
+    "SportSpirit": "Esprit sportif"
   }
 }

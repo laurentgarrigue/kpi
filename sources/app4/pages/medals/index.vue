@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { awardsBasis, type AuditGame, awardsPerGame, changedThresholds, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, statRowText, statSubject, thresholdChanges, thresholdsUsed, type AdminMedalItem, type Thresholds } from '~/utils/medals'
+import { awardsBasis, type AuditGame, awardsPerGame, changedThresholds, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, sortCatalog, starsText, statRowText, statSubject, thresholdChanges, thresholdsUsed, type AdminMedalItem, type CatalogSortKey, type SportSpirit, type Thresholds } from '~/utils/medals'
+import { parseCodes } from '~/utils/clubRanking'
 import type { ScoringEventCode } from '~/types/scoring'
 
 /**
@@ -12,7 +13,7 @@ definePageMeta({
   middleware: ['auth'],
 })
 
-interface SeasonRow { season: string, thresholds: Record<string, unknown>, differs: boolean, rules_version: number, outdated: boolean, computed_at: string, games_count: number, reliable_games_count: number, issues: Record<string, number> }
+interface SeasonRow { season: string, thresholds: Record<string, unknown>, differs: boolean, rules_version: number, outdated: boolean, computed_at: string, games_count: number, reliable_games_count: number, issues: Record<string, number>, stars_source: string | null, group_medals: number }
 interface Job { season: string, status: 'running' | 'done' | 'error', computed?: number, message?: string }
 interface Limit { min: number, max: number }
 interface StatResult { kind: string, columns: { key: string, type: string }[], rows: Record<string, unknown>[], summary: Record<string, unknown>, games_count: number, reliable_games_count: number }
@@ -34,6 +35,10 @@ const tab = ref<Tab>('catalogue')
 const loading = ref(false)
 const items = ref<AdminMedalItem[]>([])
 const typeFilter = ref<'' | AdminMedalItem['type']>('')
+const TYPES: AdminMedalItem['type'][] = ['medal', 'group', 'label', 'stat']
+// Sort of the catalogue (MED-98): most awarded first by default, a click on a header sorts it, a second click reverses
+const sort = reactive<{ key: CatalogSortKey, direction: 'asc' | 'desc' }>({ key: 'awards', direction: 'desc' })
+const sportSpirit = ref<SportSpirit | null>(null)
 const unpublishedOnly = ref(false)
 const seasons = ref<SeasonRow[]>([])
 const rulesVersion = ref(0)
@@ -47,7 +52,7 @@ const uncomputed = ref<string[]>([])
 const canEdit = computed(() => authStore.profile === 1)
 const draft = reactive<Record<string, number | string | string[]>>({})
 const saving = ref(false)
-const pending = ref<{ action: 'compute' | 'delete', season: string, games: number | null } | null>(null)
+const pending = ref<{ action: 'compute' | 'delete' | 'groups', season: string, games: number | null } | null>(null)
 const working = ref(false)
 // A full computation takes minutes: api2 runs it in the background and the page follows its state
 const job = ref<Job | null>(null)
@@ -64,10 +69,19 @@ const check = reactive({ open: false, title: '', loading: false, total: 0, games
 const name = (item: AdminMedalItem) => (locale.value === 'en' ? item.name_en : item.name_fr)
 const byCode = computed(() => new Map(items.value.map(item => [item.code, item])))
 const explanation = (item: AdminMedalItem) => (locale.value === 'en' ? item.explanation_en : item.explanation_fr)
-const shownItems = computed(() => items.value.filter(item =>
+const shownItems = computed(() => sortCatalog(items.value.filter(item =>
   (!typeFilter.value || item.type === typeFilter.value)
   && (!unpublishedOnly.value || (!item.published_app2 && !item.published_app3))
-  && matchesQuery(queries.catalogue, item.name_fr, item.name_en, item.code, explanation(item))))
+  && matchesQuery(queries.catalogue, item.name_fr, item.name_en, item.code, explanation(item))), sort.key, sort.direction))
+const sortBy = (key: CatalogSortKey) => {
+  Object.assign(sort, { key, direction: sort.key === key && sort.direction === 'desc' ? 'asc' : 'desc' })
+}
+const ariaSort = (key: CatalogSortKey) => (sort.key === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none')
+const sportSpiritText = computed(() => (locale.value === 'en' ? sportSpirit.value?.explanation_en : sportSpirit.value?.explanation_fr) ?? '')
+const sportSpiritCodes = computed({
+  get: () => ((draft.sportSpiritCompetitions as string[] | undefined) ?? []).join(', '),
+  set: (text: string) => { draft.sportSpiritCompetitions = [...new Set(parseCodes(text))] },
+})
 const thresholdsOfItem = (item: AdminMedalItem) => thresholdsUsed(`${item.explanation_fr_template} ${item.explanation_en_template}`, currentThresholds.value)
 
 const shownSeasons = computed(() => seasons.value.flatMap((row) => {
@@ -92,12 +106,15 @@ const showDefaults = ref(false)
 const share = (row: SeasonRow) => (row.games_count ? Math.round((100 * row.reliable_games_count) / row.games_count) : 0)
 const computedAt = (row: SeasonRow) => new Date(row.computed_at.replace(' ', 'T')).toLocaleString(locale.value, { dateStyle: 'long', timeStyle: 'short' })
 const medalsOf = (row: Record<string, unknown>) => Object.entries((row.medals ?? {}) as Record<string, number>).flatMap(([code, count]) => (byCode.value.has(code) ? [{ item: byCode.value.get(code)!, count }] : []))
+// The « Esprit sportif » flag is shown as a badge, not in the summary line (MED-91)
+const summaryValues = computed(() => Object.fromEntries(Object.entries(stat.value?.summary ?? {}).filter(([key]) => key !== 'sport_spirit')))
 const tabKinds = computed(() => kinds.value.filter(entry => isRefereeKind(entry.code) === (tab.value === 'referees')))
 const variables = (template: string) => [...new Set(template.match(/\{\w+\}/g) ?? [])]
 
 async function loadCatalogue() {
-  const data = await api.get<{ items: AdminMedalItem[] }>('/admin/medals/catalog', { season: workContext.season })
+  const data = await api.get<{ items: AdminMedalItem[], sport_spirit: SportSpirit }>('/admin/medals/catalog', { season: workContext.season })
   items.value = data?.items ?? []
+  sportSpirit.value = data?.sport_spirit ?? null
 }
 
 async function loadSeasons() {
@@ -173,6 +190,9 @@ async function confirmAction() {
       await loadSeasons()
       followJob()
       return
+    } else if (action === 'groups') {
+      const result = await api.post<{ groups: number, medals: number }>(`/admin/medals/seasons/${season}/groups`)
+      toast.add({ title: t('common.success'), description: t('medals.groups_done', { season, groups: result.groups, n: result.medals }, result.medals), color: 'success', duration: 4000 })
     } else {
       const result = await api.del<{ removed: number }>(`/admin/medals/seasons/${season}`)
       toast.add({ title: t('common.success'), description: t('medals.deleted_done', { season, n: result.removed }, result.removed), color: 'success', duration: 4000 })
@@ -318,7 +338,7 @@ onMounted(async () => {
         <label class="flex items-center gap-2">{{ t('medals.type') }}
           <select v-model="typeFilter" class="rounded border border-header-300 px-2 py-1.5 dark:bg-header-800">
             <option value="">{{ t('medals.all') }}</option>
-            <option v-for="type in ['medal', 'label', 'stat']" :key="type" :value="type">{{ t(`medals.types.${type}`) }}</option>
+            <option v-for="type in TYPES" :key="type" :value="type">{{ t(`medals.types.${type}`) }}</option>
           </select>
         </label>
         <label class="flex items-center gap-2"><input v-model="unpublishedOnly" type="checkbox" class="size-4"> {{ t('medals.unpublished_only') }}</label>
@@ -330,13 +350,21 @@ onMounted(async () => {
           <thead>
             <tr class="text-left text-sm font-semibold text-header-600 dark:text-header-300">
               <th class="pb-2">{{ t('medals.name') }}</th>
-              <th class="pb-2">{{ t('medals.type') }}</th>
-              <th class="pb-2">{{ t('medals.data') }}</th>
+              <th v-for="key in (['type', 'data_level'] as const)" :key="key" class="pb-2" :aria-sort="ariaSort(key)">
+                <MedalSortButton :label="t(`medals.sort.${key}`)" :active="sort.key === key" :direction="sort.direction" @click="sortBy(key)" />
+              </th>
               <th class="pb-2">{{ t('medals.current_thresholds') }}</th>
-              <th class="pb-2 text-right">{{ t('medals.awards', { season: workContext.season }) }}</th>
+              <th class="pb-2 text-right" :aria-sort="ariaSort('awards')">
+                <MedalSortButton :label="t('medals.awards', { season: workContext.season })" :active="sort.key === 'awards'" :direction="sort.direction" @click="sortBy('awards')" />
+              </th>
+              <th class="pb-2" :aria-sort="ariaSort('stars')">
+                <MedalSortButton :label="t('medals.sort.stars')" :active="sort.key === 'stars'" :direction="sort.direction" @click="sortBy('stars')" />
+              </th>
               <th class="pb-2">app2</th>
               <th class="pb-2">app3</th>
-              <th class="pb-2">{{ t('medals.status') }}</th>
+              <th class="pb-2" :aria-sort="ariaSort('status')">
+                <MedalSortButton :label="t('medals.sort.status')" :active="sort.key === 'status'" :direction="sort.direction" @click="sortBy('status')" />
+              </th>
               <th />
             </tr>
           </thead>
@@ -349,6 +377,7 @@ onMounted(async () => {
                   <span>
                     <b>{{ item.name_fr }}</b><span v-if="item.name_fr !== item.name_en" class="italic text-header-600"> · {{ item.name_en }}</span>
                     <code class="block text-sm text-header-600">{{ item.code }}</code>
+                    <span v-if="item.sport_spirit_withheld" class="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" :title="sportSpiritText">{{ t('medals.sport_spirit_withheld') }}</span>
                   </span>
                   <span role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-30 mb-1 hidden w-max max-w-sm rounded-md bg-header-900 px-3 py-2 text-sm leading-snug text-white shadow-lg ring-1 ring-white/10 group-hover:block group-focus-visible:block">
                     {{ explanation(item) }}
@@ -379,6 +408,10 @@ onMounted(async () => {
                 <span v-if="awardsOf(item)" class="block text-sm whitespace-nowrap text-header-600">
                   {{ t('medals.per_game', { rate: awardsOf(item)!.rate }) }} · {{ t(awardsOf(item)!.reliable ? 'medals.basis_reliable' : 'medals.basis_games', { games: awardsOf(item)!.games }) }}
                 </span>
+              </td>
+              <td class="whitespace-nowrap">
+                <span v-if="item.stars" class="text-amber-500" :title="t('medals.stars_title', { rate: item.rate?.toLocaleString(locale, { maximumFractionDigits: 2 }) })" :aria-label="t('medals.stars_label', { n: item.stars }, item.stars)">{{ starsText(item.stars) }}</span>
+                <span v-else class="text-header-600">—</span>
               </td>
               <td v-for="surface in (['published_app2', 'published_app3'] as const)" :key="surface">
                 <input
@@ -423,7 +456,17 @@ onMounted(async () => {
         </p>
         <form class="grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" @submit.prevent="saveThresholds">
           <div v-for="(value, key) in currentThresholds" :key="key" class="border-l-2 pl-3" :class="isOverridden(String(key)) ? 'border-primary-500' : 'border-header-200 dark:border-header-700'">
-            <template v-if="key === 'permanentCards'">
+            <label v-if="key === 'sportSpiritCompetitions'" class="block">
+              <span class="block text-sm text-header-600">{{ humanizeKey(String(key)) }}</span>
+              <input
+                v-model.lazy="sportSpiritCodes"
+                type="text"
+                class="mt-1 w-full rounded border border-header-300 bg-white px-2 py-1 text-lg font-semibold disabled:border-transparent disabled:bg-transparent dark:bg-header-800"
+                :disabled="!canEdit"
+              >
+              <span class="block text-sm text-header-600">{{ t('medals.sport_spirit_help') }}</span>
+            </label>
+            <template v-else-if="key === 'permanentCards'">
               <span class="block text-sm text-header-600">{{ humanizeKey(String(key)) }}</span>
               <span class="mt-1 flex gap-4 text-lg">
                 <label v-for="card in cardCodes" :key="card" class="flex items-center gap-1.5">
@@ -482,6 +525,14 @@ onMounted(async () => {
                 <span class="block text-sm text-header-600">{{ t('medals.computed_at') }}</span>
                 <b>{{ computedAt(row) }}</b>
               </p>
+              <p>
+                <span class="block text-sm text-header-600">{{ t('medals.stars_source') }}</span>
+                <b>{{ row.stars_source ? t(row.stars_source === row.season ? 'medals.stars_source_self' : 'medals.stars_source_previous', { season: row.stars_source }) : '—' }}</b>
+              </p>
+              <p>
+                <span class="block text-sm text-header-600">{{ t('medals.group_medals') }}</span>
+                <b class="tabular-nums">{{ number(row.group_medals) }}</b>
+              </p>
               <div class="min-w-64 flex-1">
                 <p class="flex flex-wrap items-baseline justify-between gap-x-4">
                   <span><b class="text-2xl tabular-nums">{{ number(row.reliable_games_count) }}</b> <span class="text-header-600">{{ t('medals.reliable_of', { games: number(row.games_count) }) }}</span></span>
@@ -524,6 +575,7 @@ onMounted(async () => {
             </details>
             <div v-if="canEdit" class="flex flex-wrap gap-3">
               <UButton variant="outline" :disabled="computing" @click="pending = { action: 'compute', season: row.season, games: row.games_count }">{{ t('medals.recompute') }}</UButton>
+              <UButton variant="outline" :disabled="computing" @click="pending = { action: 'groups', season: row.season, games: null }">{{ t('medals.compute_groups') }}</UButton>
               <UButton variant="outline" color="error" @click="pending = { action: 'delete', season: row.season, games: row.games_count }">{{ t('medals.delete_calculations') }}</UButton>
             </div>
           </div>
@@ -570,8 +622,11 @@ onMounted(async () => {
           </p>
         </div>
         <p v-if="stat.summary.undesignated_games" class="mb-4 text-sm text-header-600">{{ t('medals.undesignated', { n: stat.summary.undesignated_games }) }}</p>
-        <p v-if="Object.keys(stat.summary).length" class="mb-4 text-base">
-          <b>{{ t('medals.summary') }} :</b> {{ formatStatValue(stat.summary, 'integer') }}
+        <p v-if="stat.summary.sport_spirit" class="mb-4 inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200" :title="sportSpiritText">
+          {{ t('medals.sport_spirit_badge') }}
+        </p>
+        <p v-if="Object.keys(summaryValues).length" class="mb-4 text-base">
+          <b>{{ t('medals.summary') }} :</b> {{ formatStatValue(summaryValues, 'integer') }}
         </p>
         <p v-if="shownRows.length === 0" class="py-6 text-base text-header-600">{{ t('medals.search_empty') }}</p>
         <div v-else class="overflow-x-auto">
@@ -605,7 +660,7 @@ onMounted(async () => {
     <AdminModal :open="pending !== null" :title="pending ? t(`medals.confirm_${pending.action}_title`, { season: pending.season }) : ''" max-width="lg" @close="!working && (pending = null)">
       <div v-if="pending" class="space-y-5 text-base">
         <p class="leading-relaxed">
-          {{ pending.games === null ? t(`medals.confirm_${pending.action}_unknown`, { season: pending.season }) : t(`medals.confirm_${pending.action}_text`, { season: pending.season, games: number(pending.games) }) }}
+          {{ pending.action === 'groups' ? t('medals.confirm_groups_text', { season: pending.season }) : pending.games === null ? t(`medals.confirm_${pending.action}_unknown`, { season: pending.season }) : t(`medals.confirm_${pending.action}_text`, { season: pending.season, games: number(pending.games) }) }}
         </p>
         <p v-if="pending.action === 'compute'" class="rounded-md bg-header-50 px-4 py-3 text-sm dark:bg-header-800">{{ t('medals.confirm_compute_thresholds') }}</p>
         <div class="flex justify-end gap-3">

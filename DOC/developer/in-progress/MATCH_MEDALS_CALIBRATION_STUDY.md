@@ -440,7 +440,7 @@ vague 3.
 
 Plus aucune question ouverte.
 
-Suite : amender la spec ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 3, § 4, § 5, § 7, § 9.3,
-§ 11) avec A, B, C, D, *Jeu collectif* et la liste « esprit sportif », critères d'acceptation compris, avant toute
-ligne de code. Ordre de livraison conseillé : A et la liste avant la révélation (15/03), B et *Jeu collectif* avant la
+Suite : spec amendée le 11/12/2026 ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 13,
+critères MED-82 à MED-99) et implémentée sur la branche `claude/match-medals-2027` (rules v4, § 12 de la spec).
+Reste : recalculer 2027 avec les règles v4 une fois déployé, puis publier par vagues (§ 13.8). Ordre de livraison conseillé : A et la liste avant la révélation (15/03), B et *Jeu collectif* avant la
 J2, C avant la fin des premiers groupes, D en fin de saison.

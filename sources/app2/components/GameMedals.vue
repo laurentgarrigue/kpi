@@ -4,6 +4,7 @@
       <h2 id="medals-title" class="font-bold">{{ t('Medals.Title') }}</h2>
       <a :href="explanationsUrl" target="_blank" rel="noopener" class="text-on-bar-muted underline">{{ t('Medals.How') }}</a>
     </div>
+    <MedalSportSpiritBadge v-if="game.sport_spirit" :explanation="sportSpiritExplanation" class="px-3 pt-3" />
     <div v-if="labels.length" class="flex flex-wrap gap-1.5 px-3 pt-3">
       <MedalPill v-for="item in labels" :key="item.code" :item="item" />
     </div>
@@ -37,6 +38,8 @@ import type { MedalItem } from '~/utils/medals'
  */
 interface GameSheetMedals {
   reliable: boolean | null
+  /** Game of a « Esprit sportif » competition (§ 13.4) */
+  sport_spirit?: boolean
   labels: string[]
   team: { code: string, side: 'A' | 'B', count: number }[]
   player: { code: string, side: 'A' | 'B', first_name: string | null, last_name: string | null, number: number | null }[]
@@ -44,7 +47,7 @@ interface GameSheetMedals {
 }
 
 const SIDES = ['A', 'B'] as const
-const props = defineProps<{ game: GameSheetMedals, catalog: Map<string, MedalItem>, teamALabel: string, teamBLabel: string }>()
+const props = withDefaults(defineProps<{ game: GameSheetMedals, catalog: Map<string, MedalItem>, teamALabel: string, teamBLabel: string, sportSpiritExplanation?: string }>(), { sportSpiritExplanation: '' })
 const { t, locale } = useI18n()
 const { publicSiteUrl } = useRuntimeConfig().public
 const explanationsUrl = computed(() => `${publicSiteUrl}${locale.value === 'en' ? '/en' : ''}/medals`)

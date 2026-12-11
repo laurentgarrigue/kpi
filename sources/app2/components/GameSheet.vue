@@ -79,6 +79,7 @@
       v-if="matchData.medals && medalCatalog.size"
       :game="matchData.medals"
       :catalog="medalCatalog"
+      :sport-spirit-explanation="sportSpiritExplanation"
       :team-a-label="matchData.team_a.label"
       :team-b-label="matchData.team_b.label"
     />
@@ -269,7 +270,9 @@ const props = defineProps({
   error: { type: String, default: null },
   gameId: { type: [Number, String], required: true },
   // Medals, labels and statistics published on app2, by code (FEATURE_MATCH_MEDALS.md § 6.4)
-  medalCatalog: { type: Map, default: () => new Map() }
+  medalCatalog: { type: Map, default: () => new Map() },
+  // Badge « Esprit sportif » of the game (§ 13.4)
+  sportSpiritExplanation: { type: String, default: '' }
 })
 
 const refereeMedals = computed(() => (props.matchData?.medals?.referee ?? []).flatMap(medal => props.medalCatalog.get(medal.code) ?? []))

@@ -881,6 +881,23 @@ Livrée sur la branche `claude/optimistic-cray-9nl0r6` ; déploiement : [rollout
 - app4 : médailles d'un match dans la page Matchs (l'endpoint `/admin/medals/games/{id}` existe).
 - Symbole du but (§ 7.2) : ballon dans le Scoring d'app4 et dans les PDF (fait dans app2).
 
+**Saison 2027 (§ 13, rules v4, 11/12/2026)** — branche `claude/match-medals-2027`, migration
+`Version20261212100000` (type `group`, `kp_medal_season.stars` / `stars_source`, table `kp_group_medal`, 12 éléments
+du catalogue non publiés) :
+
+| Brique | Où | Tests |
+|---|---|---|
+| Paliers, *Jeu collectif*, « Esprit sportif » | `Rule/Tiers.php`, `Rule/ScoringRun`, `BounceBack`, `FastStart`, `PenaltyKill`, `HatTrick`, `NaturalHatTrick`, `TeamPlay`, `MatchTimeline::isAwardable`, `MedalThresholds` (échelles ordonnées, liste) | `tests/Unit/MatchMedals/Season2027RulesTest.php` (MED-82 à 88) |
+| Étoiles | `MedalRarity`, `RaritySample`, mesurées par `MatchMedalService::computeSeason` | `RarityTest.php`, `MatchMedalsSeason2027Test.php` (MED-95) |
+| Médailles de groupe | `GroupMedalService`, `app:match-medals:groups`, `POST /admin/medals/seasons/{season}/groups` | `MatchMedalsSeason2027Test.php` (MED-92 à 94) |
+| Collection | `Stats/MedalsCollectionStat` | MED-99 |
+| app4 | `pages/medals/index.vue` (colonne Étoiles, tri, badge, liste, bouton groupes), `components/MedalSortButton.vue` | `tests/unit/medals.spec.ts` (MED-88, 97, 98) |
+| app3 | `components/medal/MedalStars.vue`, `MedalSportSpiritBadge.vue`, `pages/medals.vue`, `TeamMatchMedals.vue`, `MedalStatView.vue` | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-89, 91, 97) |
+| app2 | `MedalPill.vue` (étoiles), `MedalSportSpiritBadge.vue`, `GameMedals.vue`, `pages/team/[[team]].vue` | lint |
+
+Écart : sur app2, les étoiles sont celles de la saison la plus récente calculée (le catalogue d'app2 n'a pas de
+saison) ; sur app3, celles de la saison affichée.
+
 
 ## 13. Saison 2027 : rareté, paliers, esprit sportif, groupes, collection (amendement du 11/12/2026)
 
@@ -1000,6 +1017,9 @@ comprises), stockées à part (`kp_group_medal`), type de catalogue **`group`**,
 | Kind | Nom FR · EN | Explication (calcul) |
 |---|---|---|
 | `medals_collection` | **Collection · Collection** | Par équipe : nombre de médailles **différentes** obtenues (médailles de match de l'équipe et de ses joueurs, publiées sur la surface) sur le nombre de médailles qui existent dans ses compétitions (« 9 / 19 » : sans celles retenues quand toutes ses compétitions du périmètre sont « Esprit sportif »). |
+
+Colonnes `collected` et `available` ; chaque ligne porte aussi `medals` (`{ code: nombre de fois }`, ordre du
+catalogue), comme les autres statistiques de médailles, pour afficher les blasons de la collection.
 
 Calculée à la lecture, comme les autres statistiques ; **publiée en fin de saison** depuis l'admin (une collection en
 cours de saison n'a pas de sens). Équipes seulement (corrélation 0,87 à 0,89 entre collection et buts pour les

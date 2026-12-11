@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { byFamily, medalExplanation, medalName } from '~/utils/medals'
+import { byFamily, medalExplanation, medalName, sportSpiritExplanation } from '~/utils/medals'
 
 // Explanation page of the medals, labels and statistics (FEATURE_MATCH_MEDALS.md § 8, MED-48): everything published
 // on app2 OR app3, by family, with the thresholds of the chosen season (MED-41). Maquette `medailles`.
@@ -15,7 +15,8 @@ const sections = computed(() => [
   ...families.value.map(group => ({ id: group.family, title: t(`medals.family.${group.family}`), items: group.items })),
   ...(statistics.value.length ? [{ id: 'statistics', title: t('medals.page.statistics'), items: statistics.value }] : []),
 ])
-const scopes = (item: { type: string, scopes: string[] }) => (item.type === 'label' ? ['game'] : item.scopes)
+const scopes = (item: { type: string, scopes: string[] }) => (item.type === 'label' ? ['game'] : item.type === 'group' ? ['group'] : item.scopes)
+const sportSpirit = computed(() => catalog.value?.sport_spirit?.competitions.length ? catalog.value.sport_spirit : null)
 const places = (surfaces: string[] | undefined) => (surfaces ?? []).map(surface => t(`medals.page.${surface}`)).join(' · ')
 
 useSeoMeta({ title: () => t('medals.page.title'), description: () => t('medals.page.description') })
@@ -51,6 +52,14 @@ useSeoMeta({ title: () => t('medals.page.title'), description: () => t('medals.p
           <p><b class="block">{{ $t('medals.page.refereesTitle') }}</b>{{ $t('medals.page.referees') }}</p>
           <p v-if="shownSeason"><b class="block">{{ $t('medals.page.thresholdsTitle', { season: shownSeason }) }}</b>{{ $t('medals.page.thresholds') }}</p>
         </div>
+        <!-- « Esprit sportif » competitions of the season (§ 13.4, MED-89) -->
+        <section v-if="sportSpirit" class="mb-8 rounded-lg border border-kpi-green-200 p-4 text-sm" data-testid="medal-sport-spirit">
+          <h2 class="mb-1 font-sans text-lg font-bold">{{ $t('medals.page.sportSpiritTitle') }}</h2>
+          <p class="max-w-[65ch]">{{ sportSpiritExplanation(sportSpirit, locale) }}</p>
+          <p class="mt-2 flex flex-wrap gap-1.5">
+            <span v-for="code in sportSpirit.competitions" :key="code" class="rounded-full bg-kpi-green-100 px-2.5 py-0.5 font-semibold text-kpi-green-800">{{ code }}</span>
+          </p>
+        </section>
         <p v-if="sections.length === 0" data-testid="medal-empty">{{ $t('medals.page.empty') }}</p>
         <section v-for="section in sections" :id="section.id" :key="section.id" class="mb-8 scroll-mt-4" data-testid="medal-family">
           <h2 class="mb-2 text-3xl leading-none text-kpi-blue-700">{{ section.title }}</h2>
@@ -61,7 +70,10 @@ useSeoMeta({ title: () => t('medals.page.title'), description: () => t('medals.p
             :data-medal="item.code"
             data-testid="medal-explained"
           >
-            <MedalShield :item="item" :size="88" class="row-span-3" />
+            <span class="row-span-3 flex flex-col items-center gap-1">
+              <MedalShield :item="item" :size="88" />
+              <MedalStars :item="item" />
+            </span>
             <h3 class="font-sans text-lg font-bold">
               {{ medalName(item, locale).main }}<span v-if="medalName(item, locale).english" class="font-normal text-muted italic"> · {{ medalName(item, locale).english }}</span>
             </h3>

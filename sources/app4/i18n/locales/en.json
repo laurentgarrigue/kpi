@@ -3708,7 +3708,8 @@
     "types": {
       "medal": "Medal",
       "label": "Label",
-      "stat": "Statistic"
+      "stat": "Statistic",
+      "group": "Group medal"
     },
     "referee": "referee",
     "levels": {
@@ -3834,7 +3835,27 @@
     "basis_games": "of {games} games",
     "compute_running": "Computing season {season}. You can leave this page: it carries on and is reported here.",
     "compute_failed": "The computation of season {season} failed: {message}",
-    "compute_already": "A computation is already running: wait for it to end."
+    "compute_already": "A computation is already running: wait for it to end.",
+    "sort": {
+      "type": "Type",
+      "data_level": "Data",
+      "stars": "Stars",
+      "status": "Status"
+    },
+    "stars_title": "Rarity of the season: {rate} % of the possible awards",
+    "stars_label": "{n} star | {n} stars",
+    "stars_source": "Stars measured on",
+    "stars_source_self": "season {season}",
+    "stars_source_previous": "the seasons up to {season}",
+    "group_medals": "Group medals",
+    "compute_groups": "Compute the group medals",
+    "groups_done": "Season {season}: {groups} finished groups, {n} group medal. | Season {season}: {groups} finished groups, {n} group medals.",
+    "confirm_groups_title": "Compute the group medals of {season}?",
+    "confirm_groups_text": "The group medals of season {season} are recomputed on the finished groups, with the thresholds of the season. Those already awarded are replaced.",
+    "confirm_groups_button": "Compute the group medals",
+    "sport_spirit_withheld": "Withheld in Sportsmanship",
+    "sport_spirit_badge": "Sportsmanship",
+    "sport_spirit_help": "Competition codes, separated by commas."
   },
   "designations": {
     "organiser_saved": "Organising club saved.",

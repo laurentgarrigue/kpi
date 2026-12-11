@@ -646,12 +646,14 @@
         "T": "équipe",
         "P": "joueur",
         "R": "arbitre",
-        "game": "match"
+        "game": "match",
+        "group": "groupe"
       },
       "where": "Visible : {places}",
       "app2": "feuille de match (résultats en direct)",
       "app3": "bilans des équipes et onglet Stats",
-      "empty": "Aucune médaille publiée pour le moment."
+      "empty": "Aucune médaille publiée pour le moment.",
+      "sportSpiritTitle": "Compétitions « Esprit sportif »"
     },
     "team": {
       "title": "Médailles de match",
@@ -671,6 +673,8 @@
       "arbitrage": "Arbitrage",
       "match": "Match",
       "analyse": "Analyse"
-    }
+    },
+    "stars": "{n} étoile sur 5, obtenue dans {rate} % des cas possibles | {n} étoiles sur 5, obtenue dans {rate} % des cas possibles",
+    "sportSpirit": "Esprit sportif"
   }
 }

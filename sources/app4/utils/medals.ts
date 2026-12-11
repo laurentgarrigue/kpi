@@ -7,7 +7,7 @@ export type MedalFamily = 'elan' | 'reaction' | 'endurance' | 'superiorite' | 'f
 
 export interface AdminMedalItem {
   code: string
-  type: 'medal' | 'label' | 'stat'
+  type: 'medal' | 'label' | 'stat' | 'group'
   scopes: string[]
   family: MedalFamily
   data_level: 'S' | 'T'
@@ -25,6 +25,41 @@ export interface AdminMedalItem {
   awards: number | null
   updated_at: string | null
   updated_by: string | null
+  /** Rarity of the season (§ 13.6): 1 to 5 stars, share of the possible awards in %; null without a measure */
+  stars: number | null
+  rate: number | null
+  /** Not awarded in a « Esprit sportif » competition (§ 13.4) */
+  sport_spirit_withheld: boolean
+}
+
+/** « Esprit sportif » competitions of a season and the explanation of their badge (§ 13.4). */
+export interface SportSpirit { competitions: string[], withheld: string[], explanation_fr: string, explanation_en: string }
+
+export type CatalogSortKey = 'type' | 'data_level' | 'awards' | 'status' | 'stars'
+const MAX_STARS = 5
+const TYPE_ORDER = ['medal', 'group', 'label', 'stat']
+
+/** Sort of the catalogue (MED-98), on a copy: one column, either way; ties keep the catalogue order. */
+export function sortCatalog(items: AdminMedalItem[], key: CatalogSortKey, direction: 'asc' | 'desc'): AdminMedalItem[] {
+  const value = (item: AdminMedalItem): number | string => {
+    switch (key) {
+      case 'type': return TYPE_ORDER.indexOf(item.type)
+      case 'awards': return item.awards ?? -1
+      case 'stars': return item.stars ?? 0
+      default: return item[key]
+    }
+  }
+  const sign = direction === 'asc' ? 1 : -1
+  // elements with nothing to count (statistics, no stars) stay at the end whatever the direction
+  const empty = (item: AdminMedalItem) => (key === 'awards' && item.awards === null) || (key === 'stars' && item.stars === null)
+  return [...items].sort((a, b) => Number(empty(a)) - Number(empty(b))
+    || (value(a) < value(b) ? -sign : value(a) > value(b) ? sign : 0)
+    || a.sort_order - b.sort_order)
+}
+
+/** « ★★★ » (MED-97); nothing without a measure. */
+export function starsText(stars: number | null | undefined): string {
+  return stars ? '★'.repeat(Math.min(stars, MAX_STARS)) : ''
 }
 
 /** Family colour of the shield; literal classes, so that Tailwind generates them. */
@@ -145,9 +180,9 @@ export function thresholdChanges(draft: Record<string, number | string | string[
   const changes: Thresholds = {}
   for (const [key, value] of Object.entries(draft)) {
     if (Array.isArray(value)) {
-      const cards = CARD_ORDER.filter(card => value.includes(card))
-      if (JSON.stringify(cards) !== JSON.stringify(current[key])) {
-        changes[key] = cards
+      const list = key === 'permanentCards' ? CARD_ORDER.filter(card => value.includes(card)) : value
+      if (JSON.stringify(list) !== JSON.stringify(current[key])) {
+        changes[key] = list
       }
     } else if (value !== '' && Number(value) !== current[key]) {
       changes[key] = Number(value)

@@ -46,13 +46,17 @@ const score = (game: TeamMedalGame) => (game.side === 'A' ? `${game.score_a}-${g
     </p>
     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <li v-for="medal in medals" :key="medal.code" class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg border border-line p-3.5" :data-medal="medal.code" data-testid="team-medal">
-        <MedalShield :item="byCode.get(medal.code)!" :size="56" />
+        <span class="flex flex-col items-center gap-1">
+          <MedalShield :item="byCode.get(medal.code)!" :size="56" />
+          <MedalStars :item="byCode.get(medal.code)!" />
+        </span>
         <span class="leading-tight">
           <b>{{ medalName(byCode.get(medal.code)!, locale).main }}</b><span v-if="medalName(byCode.get(medal.code)!, locale).english" class="text-muted italic"> · {{ medalName(byCode.get(medal.code)!, locale).english }}</span>
         </span>
         <span class="font-display text-5xl leading-none tabular-nums" :class="FAMILY_CLASSES[byCode.get(medal.code)!.family].text" data-testid="team-medal-count">{{ medal.count }}</span>
         <span class="col-span-3 text-sm text-muted">{{ medalExplanation(byCode.get(medal.code)!, locale) }}</span>
-        <details class="col-span-3 text-sm">
+        <!-- A group medal (§ 13.5) has no game of its own -->
+        <details v-if="medal.games.length" class="col-span-3 text-sm">
           <summary class="cursor-pointer text-kpi-blue-700">{{ $t('medals.team.games', { n: medal.games.length }, medal.games.length) }}</summary>
           <ul class="mt-1.5">
             <li v-for="game in medal.games" :key="game.id" class="border-t border-line">

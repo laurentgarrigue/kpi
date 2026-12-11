@@ -140,6 +140,8 @@ final class MatchMedalsSeason2027Test extends ApiTestCase
         $codes = $this->db->fetchFirstColumn("SELECT DISTINCT md.code FROM kp_match_medal md INNER JOIN kp_medal_catalog c ON (c.code = md.code) WHERE md.team_id = 9361 AND md.scope <> 'referee' AND c.status = 'active' AND c.type = 'medal'");
 
         self::assertSame(count($codes), $oscar['collected']);
+        self::assertEqualsCanonicalizing($codes, array_keys($oscar['medals']), 'each collected medal, with the times it was won');
+        self::assertGreaterThanOrEqual(1, min($oscar['medals']));
         self::assertSame((int) $this->db->fetchOne("SELECT COUNT(*) FROM kp_medal_catalog WHERE type = 'medal' AND status = 'active' AND scopes REGEXP '[TP]'"), $oscar['available']);
 
         $this->sportSpirit(['MED']);

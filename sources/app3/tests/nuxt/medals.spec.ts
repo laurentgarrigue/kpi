@@ -7,6 +7,9 @@ import type { MedalItem } from '~/utils/medals'
 import { fakeApi2 } from '../fixtures/api2'
 import { mountRoute } from './results-setup'
 
+/** A fixture body, the parts the season-2027 cases change (the 2998 fixtures do not hold them). */
+interface Body { items: MedalItem[], medals: { code: string, count: number, games: unknown[] }[], summary: Record<string, unknown> }
+
 const { api2 } = vi.hoisted(() => ({ api2: vi.fn() }))
 mockNuxtImport('useApi2', () => () => api2)
 beforeEach(() => {
@@ -65,7 +68,7 @@ describe('stats tab (§ 9.2)', () => {
     const wrapper = await mountRoute('/competitions/2998/MED/stats?stat=medals_players')
     const pill = wrapper.find('[data-testid="medal-pill"][data-medal="hat_trick"]')
     expect(pill.text()).toContain('Triplé')
-    expect(pill.attributes('aria-label')).toBe('Triplé · Hat-trick. Marque au moins 3 buts dans le match.')
+    expect(pill.attributes('aria-label')).toBe('Triplé · Hat-trick. Marque 3 buts dans le match (au-delà : Quadruplé, Quintuplé).')
     expect(pill.attributes('tabindex')).toBe('0')
   })
 
@@ -76,7 +79,7 @@ describe('stats tab (§ 9.2)', () => {
 
   it('MED-42: in English, the English name alone', async () => {
     const wrapper = await mountRoute('/en/competitions/2998/MED/stats?stat=medals_players')
-    expect(wrapper.find('[data-testid="medal-pill"][data-medal="hat_trick"]').attributes('aria-label')).toBe('Hat-trick. Scores at least 3 goals in the game.')
+    expect(wrapper.find('[data-testid="medal-pill"][data-medal="hat_trick"]').attributes('aria-label')).toBe('Hat-trick. Scores 3 goals in the game (more: Four-goal Haul, Five-goal Haul).')
   })
 })
 
@@ -134,5 +137,59 @@ describe('shield (§ 7.3)', () => {
     const items = wrapper.findAll('[data-testid="medal-explained"]')
     expect(items.length).toBeGreaterThan(0)
     for (const element of items) expect(element.find('[data-testid="medal-shield"]').exists()).toBe(true)
+  })
+})
+
+describe('season 2027 (§ 13)', () => {
+  const catalogPaths = ['/medals/catalog', '/medals/catalog?season=2998']
+  /** Serves the fixtures, each body changed by `change` first. */
+  const respondWith = (change: (path: string, body: Body) => void) => api2.mockImplementation(async (path: string) => {
+    const body = structuredClone(await fakeApi2<Body>(path))
+    change(path, body)
+    return body
+  })
+
+  it('MED-97: the stars of a medal under its shield, on the explanations page and the team page', async () => {
+    respondWith((path, body) => {
+      if (catalogPaths.includes(path)) Object.assign(body.items.find(item => item.code === 'hat_trick')!, { stars: 3, rate: 4.2 })
+    })
+    const page = await mountRoute('/medals')
+    const stars = page.find('[data-testid="medal-explained"][data-medal="hat_trick"] [data-testid="medal-stars"]')
+    expect(stars.text()).toBe('★★★')
+    expect(stars.attributes('aria-label')).toBe('3 étoiles sur 5, obtenue dans 4,2 % des cas possibles')
+    expect(page.find('[data-testid="medal-explained"][data-medal="powerplay"] [data-testid="medal-stars"]').exists()).toBe(false)
+    const team = await mountRoute('/teams/161')
+    expect(team.find('[data-testid="team-medal"][data-medal="hat_trick"] [data-testid="medal-stars"]').text()).toBe('★★★')
+  })
+
+  it('MED-89: the explanations page lists the « Esprit sportif » competitions and why', async () => {
+    const section = (await mountRoute('/medals')).find('[data-testid="medal-sport-spirit"]')
+    expect(section.text()).toContain('N15')
+    expect(section.text()).toContain('N2D')
+    expect(section.text()).toContain('On y récompense le jeu, pas l’écart.')
+  })
+
+  it('MED-91: a statistic of an « Esprit sportif » perimeter carries the badge, with its explanation', async () => {
+    const normal = await mountRoute('/competitions/2998/MED/stats?stat=medals_teams')
+    expect(normal.find('[data-testid="sport-spirit-badge"]').exists()).toBe(false)
+    clearNuxtData()
+    respondWith((path, body) => {
+      if (path === '/competition/2998/MED/stats/medals_teams?limit=20') body.summary.sport_spirit = true
+    })
+    const badge = (await mountRoute('/competitions/2998/MED/stats?stat=medals_teams')).find('[data-testid="sport-spirit-badge"]')
+    expect(badge.text()).toContain('Esprit sportif')
+    expect(badge.find('button').attributes('aria-expanded')).toBe('false')
+    await badge.find('button').trigger('click')
+    expect(badge.text()).toContain('On y récompense le jeu, pas l’écart.')
+  })
+
+  it('§ 13.5: a group medal of the team shows with its count and no games', async () => {
+    respondWith((path, body) => {
+      if (path === '/team/161/medals?season=2998') body.medals.push({ code: 'group_fair_play', count: 1, games: [] })
+      if (catalogPaths.includes(path)) body.items.push({ ...body.items.find(item => item.code === 'fair_play')!, code: 'group_fair_play', type: 'group', scopes: ['T'], data_level: 'S', name_fr: 'Fair-play du groupe', name_en: 'Group Fair Play' })
+    })
+    const medal = (await mountRoute('/teams/161')).find('[data-testid="team-medal"][data-medal="group_fair_play"]')
+    expect(medal.find('[data-testid="team-medal-count"]').text()).toBe('1')
+    expect(medal.find('details').exists()).toBe(false)
   })
 })

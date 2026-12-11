@@ -1,6 +1,6 @@
 // Admin page of the match medals (FEATURE_MATCH_MEDALS.md § 9.3): pure display rules of the statistics.
 import { describe, expect, it } from 'vitest'
-import { auditAwardText, awardsBasis, awardsPerGame, changedThresholds, thresholdChanges, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, statRowText, statSubject, gameSheetUrl, thresholdsUsed } from '../../utils/medals'
+import { auditAwardText, awardsBasis, awardsPerGame, changedThresholds, thresholdChanges, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, sortCatalog, starsText, statRowText, statSubject, gameSheetUrl, thresholdsUsed, type AdminMedalItem } from '../../utils/medals'
 
 describe('statistics of the admin page', () => {
   it('names the subject of a row: team, referee, pair, player or game', () => {
@@ -112,5 +112,42 @@ describe('games behind the figures (MED-80)', () => {
   it('opens the sheet of a game in app2', () => {
     expect(gameSheetUrl('https://app.kpi.localhost', 9461)).toBe('https://app.kpi.localhost/game/9461')
     expect(gameSheetUrl('https://app.kpi.localhost/', 9461)).toBe('https://app.kpi.localhost/game/9461')
+  })
+})
+
+describe('season 2027 of the catalogue (§ 13)', () => {
+  const item = (code: string, extra: Partial<AdminMedalItem>): AdminMedalItem => ({
+    code, type: 'medal', scopes: ['T'], family: 'elan', data_level: 'T', name_fr: code, name_en: code, explanation_fr: '', explanation_en: '',
+    explanation_fr_template: '', explanation_en_template: '', icon_svg: '', status: 'active', published_app2: false, published_app3: false,
+    sort_order: 0, awards: 0, updated_at: null, updated_by: null, stars: null, rate: null, sport_spirit_withheld: false, ...extra,
+  })
+  const items = [
+    item('a', { type: 'stat', awards: null, stars: null, sort_order: 1, status: 'active', data_level: 'S' }),
+    item('b', { type: 'medal', awards: 12, stars: 2, sort_order: 2, status: 'retired', data_level: 'T' }),
+    item('c', { type: 'label', awards: 40, stars: 1, sort_order: 3, status: 'active', data_level: 'T' }),
+    item('d', { type: 'medal', awards: 3, stars: 5, sort_order: 4, status: 'active', data_level: 'S' }),
+  ]
+  const codes = (list: AdminMedalItem[]) => list.map(entry => entry.code)
+
+  it('MED-98: sorts by awards, most first by default, and both ways on type, data, status and stars', () => {
+    expect(codes(sortCatalog(items, 'awards', 'desc'))).toEqual(['c', 'b', 'd', 'a'])
+    expect(codes(sortCatalog(items, 'awards', 'asc'))).toEqual(['d', 'b', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'stars', 'desc'))).toEqual(['d', 'b', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'stars', 'asc'))).toEqual(['c', 'b', 'd', 'a'])
+    expect(codes(sortCatalog(items, 'type', 'asc'))).toEqual(['b', 'd', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'status', 'asc'))).toEqual(['a', 'c', 'd', 'b'])
+    expect(codes(sortCatalog(items, 'data_level', 'desc'))).toEqual(['b', 'c', 'a', 'd'])
+    expect(codes(items), 'the list itself is not changed').toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('MED-97: writes the stars, five at most, nothing without a measure', () => {
+    expect(starsText(3)).toBe('★★★')
+    expect(starsText(null)).toBe('')
+  })
+
+  it('MED-88: sends the « Esprit sportif » list when it changes, unfiltered by the card order', () => {
+    const current = { permanentCards: ['D'], sportSpiritCompetitions: ['N15'] }
+    expect(thresholdChanges({ permanentCards: ['D'], sportSpiritCompetitions: ['N15', 'N2D'] }, current)).toEqual({ sportSpiritCompetitions: ['N15', 'N2D'] })
+    expect(thresholdChanges({ permanentCards: ['D'], sportSpiritCompetitions: ['N15'] }, current)).toEqual({})
   })
 })
