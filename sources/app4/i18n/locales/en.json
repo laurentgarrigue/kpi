@@ -3211,7 +3211,20 @@
     "rankings_consolidate_title": "2. Consolidate the phase",
     "rankings_consolidate_body": "This applies to Cup/Tournament (CP) competitions. Once ties have been checked, tick \"Consolidate phase\" on each completed pool phase. Consolidation freezes the ranking: values can no longer be edited inline, and this frozen ranking becomes the reference.",
     "rankings_outro_title": "3. Then assign teams in Games",
-    "rankings_outro_body": "Only once phases are consolidated can the automatic team assignment be run from the Games page. Without consolidation, qualified teams cannot be carried over. You can replay this tutorial at any time from the help page."
+    "rankings_outro_body": "Only once phases are consolidated can the automatic team assignment be run from the Games page. Without consolidation, qualified teams cannot be carried over. You can replay this tutorial at any time from the help page.",
+    "designations_label": "Officials designations",
+    "designations_intro_title": "Designations: how it works",
+    "designations_intro_body": "This page is used to designate the managers (competition organisers, team managers) and the officials of each gameday, then to track what is missing. Each cell is coloured: red = required role not filled, orange = filled by a person without an email (no account, no mandate), green = filled. Only the competitions of your work context are shown.",
+    "designations_tabs_title": "Three tabs",
+    "designations_tabs_body": "\"Coverage\" is the tracking table. For profiles 1 and 2, \"Summary\" counts the designations per person and per club over a period (CSV or Excel export), and \"Facts statement\" prepares fees and penalties.",
+    "designations_display_title": "Display",
+    "designations_display_body": "The \"Display\" menu shows only the gaps and lets you choose the columns (roles, organising club). The picker on its left narrows the display to some competitions of the context. Your choices are remembered.",
+    "designations_gameday_table_title": "Designate from a cell",
+    "designations_gameday_table_body": "In each table, the \"Designate\" button of a cell adds a person to the role. A designation made on the competition or the event applies to all its gamedays: it is shown in italics with its origin; a designation on a gameday replaces it for that gameday. Some roles accept several holders (chief scrutineer, chief table official, non-playing referees, jury of appeal): the button then stays available below the people already designated. The bin removes a designation made on the cell itself.",
+    "designations_copy_rc_title": "Copy the managers",
+    "designations_copy_rc_body": "Profiles 1 and 2: this button carries the competition organisers of a previous season over to the same competitions, so they need not be entered again every season. Those already designated are kept.",
+    "designations_outro_title": "Your turn",
+    "designations_outro_body": "Designations generate the mandates of the people concerned and feed the referee pool of the games. You can replay this tutorial at any time from \"Help and tutorials\"."
   },
   "help": {
     "title": "Help and tutorials",

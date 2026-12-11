@@ -158,12 +158,13 @@ final class RoleCatalogTest extends TestCase
 
     public function testSingleHolderRoles(): void
     {
-        foreach (['DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'CHEF_CONTROLE', 'RESP_TABLES', 'REP_EQUIPES'] as $code) {
+        foreach (['DELEGUE_CNA', 'R1', 'JUGE_ARBITRE', 'REP_EQUIPES'] as $code) {
             self::assertSame(1, RoleCatalog::get($code)->maxPerScope, $code);
         }
         self::assertSame(5, RoleCatalog::get('ARBITRE_NJ')->maxPerScope);
-        self::assertNull(RoleCatalog::get('JURY_APPEL')->maxPerScope);
-        self::assertNull(RoleCatalog::get('RC')->maxPerScope);
+        foreach (['JURY_APPEL', 'RC', 'CHEF_CONTROLE', 'RESP_TABLES'] as $code) {
+            self::assertNull(RoleCatalog::get($code)->maxPerScope, $code);
+        }
     }
 
     public function testAnUnknownRoleIsRejected(): void

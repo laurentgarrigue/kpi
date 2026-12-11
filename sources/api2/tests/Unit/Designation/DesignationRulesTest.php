@@ -34,6 +34,14 @@ final class DesignationRulesTest extends TestCase
         self::assertNull(DesignationRules::validate('JURY_APPEL', ScopeType::Journee, Authority::Cna, 12));
     }
 
+    public function testDes13SeveralChiefScrutineersAndChiefTableOfficialsMayBeDesignated(): void
+    {
+        foreach (['CHEF_CONTROLE', 'RESP_TABLES'] as $role) {
+            self::assertNull(DesignationRules::validate($role, ScopeType::Journee, Authority::Cna, 1), $role);
+            self::assertNull(DesignationRules::validate($role, ScopeType::Evenement, Authority::Cna, 3), $role);
+        }
+    }
+
     public function testDes06OnlyProfilesOneToThreeDesignate(): void
     {
         foreach ([1, 2, 3] as $profile) {

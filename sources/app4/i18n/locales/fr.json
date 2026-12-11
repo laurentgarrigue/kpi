@@ -3223,7 +3223,20 @@
     "rankings_consolidate_title": "2. Consolider la phase",
     "rankings_consolidate_body": "Cela concerne les compétitions de type Coupe/Tournoi (CP). Une fois les égalités vérifiées, cochez « Consolider la phase » sur chaque phase de poule terminée. La consolidation fige le classement : les valeurs ne sont plus modifiables en ligne, et c'est ce classement figé qui servira de référence.",
     "rankings_outro_title": "3. Puis l'affectation dans Matchs",
-    "rankings_outro_body": "Ce n'est qu'une fois les phases consolidées que l'affectation automatique des équipes peut être lancée depuis la page Matchs. Sans consolidation, les équipes qualifiées ne peuvent pas être reportées. Vous pouvez revoir ce tutoriel à tout moment depuis l'aide."
+    "rankings_outro_body": "Ce n'est qu'une fois les phases consolidées que l'affectation automatique des équipes peut être lancée depuis la page Matchs. Sans consolidation, les équipes qualifiées ne peuvent pas être reportées. Vous pouvez revoir ce tutoriel à tout moment depuis l'aide.",
+    "designations_label": "Désignations des officiels",
+    "designations_intro_title": "Désignations : le principe",
+    "designations_intro_body": "Cette page sert à désigner les responsables (RC, responsables d'équipe) et les officiels de chaque journée, puis à suivre ce qui manque. Chaque case est colorée : rouge = rôle requis non pourvu, orange = pourvu par une personne sans email (ni compte ni mandat), vert = pourvu. Seules les compétitions de votre contexte de travail sont affichées.",
+    "designations_tabs_title": "Trois onglets",
+    "designations_tabs_body": "« Couverture » est le tableau de suivi. Pour les profils 1 et 2, « Récapitulatif » compte les désignations par personne et par club sur une période (export CSV ou Excel), et « Relevé des faits » prépare les rétributions et pénalités.",
+    "designations_display_title": "Affichage",
+    "designations_display_body": "Le menu « Affichage » permet de n'afficher que les manques et de choisir les colonnes (rôles, club organisateur). Le sélecteur à sa gauche restreint l'affichage à certaines compétitions du contexte. Vos choix sont mémorisés.",
+    "designations_gameday_table_title": "Désigner dans une case",
+    "designations_gameday_table_body": "Dans chaque tableau, le bouton « Désigner » d'une case ajoute une personne au rôle. Une désignation faite sur la compétition ou l'événement vaut pour toutes ses journées : elle apparaît en italique, avec son origine ; une désignation sur une journée la remplace pour cette journée. Certains rôles acceptent plusieurs titulaires (resp. contrôle matériel, resp. tables de marque, arbitres non-joueurs, jury d'appel) : le bouton reste alors disponible sous les personnes déjà désignées. La corbeille retire une désignation propre à la case.",
+    "designations_copy_rc_title": "Copier les RC",
+    "designations_copy_rc_body": "Profils 1 et 2 : ce bouton reprend les RC d'une saison précédente sur les mêmes compétitions, pour ne pas les ressaisir à chaque saison. Ceux déjà désignés sont conservés.",
+    "designations_outro_title": "À vous de jouer",
+    "designations_outro_body": "Les désignations génèrent les mandats des personnes concernées et alimentent le pool des arbitres des matchs. Vous pouvez revoir ce tutoriel à tout moment depuis « Aide et tutoriels »."
   },
   "help": {
     "title": "Aide et tutoriels",

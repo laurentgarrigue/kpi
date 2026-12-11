@@ -112,10 +112,10 @@ Rapport officiel du représentant CNA sur un événement, ou sur une journée ho
 Officiel désigné qui dirige le corps arbitral d'un événement ou d'une journée ; « Chef arbitre » hors compétition nationale.
 
 **Resp. contrôle matériel** (*Chief Scrutineer*) :
-Officiel désigné qui dirige le contrôle de l'équipement d'un événement ou d'une journée.
+Officiel désigné qui dirige le contrôle de l'équipement d'un événement ou d'une journée ; il peut y en avoir plusieurs.
 
 **Resp. tables de marque** (*Chief Table Official*) :
-Officiel désigné qui dirige les tables de marque d'un événement ou d'une journée.
+Officiel désigné qui dirige les tables de marque d'un événement ou d'une journée ; il peut y en avoir plusieurs.
 _Avoid_ : chef des arbitres, chef arbitre (anciennes appellations)
 
 **Arbitre non-joueur** :

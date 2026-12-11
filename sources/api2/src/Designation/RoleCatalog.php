@@ -75,10 +75,11 @@ final class RoleCatalog
                 legacyColumns: ['Responsable_R1'], maxPerScope: 1, labelEn: 'Technical Organiser'),
             new RoleDefinition('JUGE_ARBITRE', 'Juge arbitre', self::GAMEDAY_SCOPES, 6, $required, $optional,
                 legacyColumns: ['ChefArbitre'], maxPerScope: 1, labelEn: 'Referee Manager', otherLabel: 'Chef arbitre'),
+            // Plusieurs titulaires possibles par périmètre (DES-13)
             new RoleDefinition('CHEF_CONTROLE', 'Resp. contrôle matériel', self::GAMEDAY_SCOPES, null, $optional, $optional,
-                maxPerScope: 1, labelEn: 'Chief Scrutineer'),
+                labelEn: 'Chief Scrutineer'),
             new RoleDefinition('RESP_TABLES', 'Resp. tables de marque', self::GAMEDAY_SCOPES, null, $optional, $optional,
-                maxPerScope: 1, labelEn: 'Chief Table Official'),
+                labelEn: 'Chief Table Official'),
             new RoleDefinition('ARBITRE_NJ', 'Arbitre non-joueur', self::GAMEDAY_SCOPES, null, $optional, $optional,
                 authorities: [Authority::Cna, Authority::Organisateur],
                 legacyColumns: ['Arb_nj1', 'Arb_nj2', 'Arb_nj3', 'Arb_nj4', 'Arb_nj5'], maxPerScope: 5, labelEn: 'Non-playing Referee'),
