@@ -329,6 +329,10 @@ remplacements et revient au fichier. Chaque changement est journalisé (`kp_jour
 
 Modifier un seuil ne change rien tant qu'on ne recalcule pas une saison (§ 6.3).
 
+**Calibrage** : la rareté mesurée de chaque médaille sur les compétitions nationales 2024–2026, la sensibilité de
+chaque seuil et le paramétrage proposé pour 2027 sont dans
+[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md) (étude, 11/12/2026).
+
 ### 5.5 Définitions dérivées
 
 - **Leader** : équipe qui mène. Un **changement de leader** est un but qui donne l'avantage à l'équipe qui ne l'avait

@@ -171,7 +171,8 @@ en médailles par match éligible ; pour une journée d'environ 100 matchs, mult
 | **4 — Grand public, en anglais** | Début septembre, avant les Europe | Premier but · Opener · But de la victoire · Game Winner · Triplé · Hat-trick · Série · Scoring Run · De bout en bout · Wire to Wire · Large victoire · Big Win · Match fluide · Smooth Game (arbitres) · Fair-play (app3) + statistiques **Supériorité %** et **Premier but gagnant** (app3) | 0,80 · 0,73 · 0,55 · 0,37 · 0,35 · 0,30 · 0,64 · 1,6 | Les médailles fréquentes, faciles à comprendre pour un public international qui découvre KPI aux Europe |
 | Non publiées | — | But de la délivrance · Tiebreaker (se confond avec *But de la victoire*), Calme plat · Dead Calm (aucun cas en 2026), Chassé-croisé, Festival, Partie d'échecs, statistiques d'arbitrage autres que les deux ci-dessus | 0,11 · 0 · … | Restent dans l'admin ; à réévaluer pour la saison 2028 |
 
-Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
+Mesure des compétitions nationales 2024–2026 et seuils proposés pour 2027 (*Série*, *Réplique*, *Suspense*,
+*Remontée*, *Fair-play*) : [MATCH_MEDALS_CALIBRATION_STUDY.md](MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
 plus tardive. L'ordre exact des vagues 2 à 4 peut suivre l'actualité (ex. publier *But en or* arbitre le week-end
 d'un match décidé en prolongation). Écart avec la spec : le « premier lot public » de la spec (§ 4) est remplacé par
 ce calendrier de publication (C31).
