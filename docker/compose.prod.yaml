@@ -324,6 +324,7 @@ services:
         volumes:
             - ../sources/app2:/srv/app2:ro
             - ../sources/app4:/srv/app4:ro
+            - ../sources/app3/.output:/srv/app3/.output:ro
             - ./config/nginx-static-prod.conf:/etc/nginx/conf.d/default.conf:ro
             - ${HOST_NGINX_LOG_PATH}:/var/log/nginx/
             - /etc/timezone:/etc/timezone:ro
@@ -370,6 +371,16 @@ services:
             - "traefik.http.middlewares.admin2-to-www.redirectregex.replacement=https://www.${KPI_DOMAIN_NAME}/$${1}"
             - "traefik.http.middlewares.admin2-to-www.redirectregex.permanent=true"
             - "traefik.http.routers.nginx_app4_bare.service=nginx_static"
+            # Fichiers de build d'app3 (/_nuxt/*, hachés donc immuables) servis par nginx, hors du processus Node
+            # (APP3_LOAD_BOTS_STUDY.md § 4.1). Le préfixe évite la collision avec le /_nuxt de l'admin (app4).
+            - "traefik.http.routers.nginx_app3_static.rule=Host(`www.${KPI_DOMAIN_NAME}`) && PathPrefix(`/_nuxt/`)"
+            - "traefik.http.routers.nginx_app3_static.priority=80"
+            - "traefik.http.routers.nginx_app3_static.entrypoints=websecure"
+            - "traefik.http.routers.nginx_app3_static.tls=true"
+            - "traefik.http.routers.nginx_app3_static.tls.certresolver=myresolver"
+            - "traefik.http.routers.nginx_app3_static.middlewares=app3-static-prefix"
+            - "traefik.http.middlewares.app3-static-prefix.addprefix.prefix=/app3-static"
+            - "traefik.http.routers.nginx_app3_static.service=nginx_static"
 
 
     # Site public (app3, Nuxt SSR), servi sur www.${KPI_DOMAIN_NAME} depuis la bascule (phase 5, SITE_REDIRECTS.md).
@@ -426,6 +437,16 @@ services:
             - "traefik.http.routers.app3.tls=true"
             - "traefik.http.routers.app3.tls.certresolver=myresolver"
             - "traefik.http.routers.app3.service=app3"
+            # Robot automatisé écarté avant Node (APP3_LOAD_BOTS_STUDY.md § 2.4, § 7.2) : un navigateur macOS figé sur Chrome 145
+            # (68 % des requêtes, 88 % du temps de service, ~25 payloads préchargés par page, IP tournantes). Réponse immédiate
+            # de Traefik (noop@internal : 418), sans toucher Node. Signature EXACTE (les robots Meta, au même Chrome 145, ont
+            # un suffixe et ne sont pas touchés). Priorité 11 : sous la liste Apache (60), au-dessus du routeur app3 (10).
+            - "traefik.http.routers.app3_robot.rule=Host(`www.${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`) && HeaderRegexp(`User-Agent`, `^Mozilla/5.0 .Macintosh; Intel Mac OS X 10_15_7. AppleWebKit/537.36 .KHTML, like Gecko. Chrome/145.0.0.0 Safari/537.36$$`)"
+            - "traefik.http.routers.app3_robot.priority=11"
+            - "traefik.http.routers.app3_robot.entrypoints=websecure"
+            - "traefik.http.routers.app3_robot.tls=true"
+            - "traefik.http.routers.app3_robot.tls.certresolver=myresolver"
+            - "traefik.http.routers.app3_robot.service=noop@internal"
             # Fichiers publics d'app3 rangés sous /img et /fonts, qui restent à Apache : au-dessus de sa liste.
             - "traefik.http.routers.app3_assets.rule=Host(`www.${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
             - "traefik.http.routers.app3_assets.priority=70"

@@ -125,6 +125,9 @@ beta ne doit pas provoquer le rollback du reste). Elle le sera en phase 5 (`/hea
 - **PLT-08** — Le cache de pages est borné : quand on y écrit plus de pages que son plafond en octets, les moins
   récemment utilisées sont évincées, la taille totale reste sous le plafond, et les clés restantes restent listables
   (purge CMS-07).
+- **PLT-09** — Les liens ne préchargent la page visée qu'au survol ou au focus (`interaction`), pas dès qu'ils
+  deviennent visibles : une page chargée par un navigateur automatisé ne déclenche plus des dizaines de requêtes de
+  payload. Les fichiers `/_nuxt/*` sont servis par nginx, hors du processus Node (`app3-static`, `nginx-static-prod.conf`).
 
 ## 9. Hors périmètre / questions ouvertes
 
