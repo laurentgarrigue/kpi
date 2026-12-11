@@ -86,7 +86,7 @@ Barre blanche affichant les parametres actuels :
 | CartonsEquipe | Cartons (equipes) | Non | Cartons par equipe |
 | CartonsCompetition | Cartons (competitions) | Non | Synthese par competition |
 | Fairplay | Fairplay (joueurs) | Non | Score fairplay individuel : somme des points des cartons selon le barème de la saison (catalogue `FairPlayRules`, actuellement V = 1, J = 2, R = 4, N = 4), moins = mieux |
-| FairplayEquipe | Fairplay (equipes) | Non | Score fairplay par equipe, meme bareme : **toutes les equipes** des competitions selectionnees, une ligne par equipe et par competition, 0 pour une equipe sans carton (les mieux classees) |
+| FairplayEquipe | Fairplay (equipes) | Non | Score fairplay par equipe, meme bareme : **toutes les equipes** des competitions selectionnees, **une ligne par equipe** (son numero) quelles que soient les competitions selectionnees, points cumules, competitions de l'equipe listees dans la colonne Competition ; 0 pour une equipe sans carton (les mieux classees) |
 | Arbitrage | Arbitrage (arbitres) | Non | Matchs arbitres par personne |
 | ArbitrageEquipe | Arbitrage (equipes) | Non | Matchs arbitres par equipe |
 | CJouees | Competitions jouees (clubs) | Non | Matchs joues par competiteur, groupes par club |

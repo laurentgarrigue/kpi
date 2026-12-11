@@ -91,6 +91,17 @@ final class AdminStatsTest extends ApiTestCase
         ], array_map(static fn (array $row): array => [$row['competition'], $row['equipe'], $row['fairplay']], $rows));
     }
 
+    public function testTeamFairPlayGivesOneRowPerTeamAcrossTheSelectedCompetitions(): void
+    {
+        $rows = $this->data('TADMIN', 'FairplayEquipe', competitions: 'RCH,PRV')['data'];
+
+        // Alpha (n° 101) et Bravo (n° 102) sont engagées en RCH et en PRV 2999 : une ligne chacune, points cumulés.
+        self::assertSame([
+            ['PRV, RCH', 'Equipe Bravo', 0], ['RCH', 'Equipe Charlie', 0], ['RCH', 'Equipe Delta', 0],
+            ['PRV, RCH', 'Equipe Alpha', 1],
+        ], array_map(static fn (array $row): array => [$row['competition'], $row['equipe'], $row['fairplay']], $rows));
+    }
+
     public function testRestrictedAnalysesAreDeniedAboveProfile6(): void
     {
         foreach (self::RESTRICTED_TYPES as $type) {
