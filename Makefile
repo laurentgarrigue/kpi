@@ -1130,7 +1130,7 @@ media_restore: ## Restaure À CÔTÉ du stockage (usage: make media_restore snap
 # PROD_SYNC_SSH=<hôte ssh> dans docker/.env. Détail en tête de scripts/sync-from-prod.sh.
 sync_from_prod: ## Base + médias depuis la prod (préprod ou dev). Options : yes=1 dump=<fichier> db=0 media=0 migrations=0
 	@SYNC_YES="$(yes)" SYNC_DUMP="$(dump)" SYNC_DB="$(or $(db),1)" SYNC_MEDIA="$(or $(media),1)" \
-		SYNC_MIGRATIONS="$(or $(migrations),1)" scripts/sync-from-prod.sh
+		SYNC_MIGRATIONS="$(or $(migrations),1)" bash scripts/sync-from-prod.sh
 
 wordpress_backup: ## Crée une sauvegarde du dossier WordPress
 	@echo "Création d'une sauvegarde de WordPress..."
