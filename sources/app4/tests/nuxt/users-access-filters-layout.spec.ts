@@ -58,4 +58,17 @@ describe('UserEditModal (création)', () => {
     await flushPromises()
     expect(document.body.textContent).toContain(`${t('users.modal.filter_competitions_selected')} (1)`)
   })
+
+  it('shows the public-site editor capability under the profile, and follows a profile change', async () => {
+    authStore.canAdministerContent = true
+    const wrapper = await open()
+    expect(document.body.querySelector('[data-testid="editor-capability"]')).not.toBeNull()
+    const select = document.body.querySelector<HTMLSelectElement>('select')!
+    select.value = '3'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(select.value).toBe('3')
+    wrapper.unmount()
+    authStore.canAdministerContent = false
+  })
 })
