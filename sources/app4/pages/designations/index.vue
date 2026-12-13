@@ -145,8 +145,8 @@ const loadSummary = async () => {
 const reload = () => (tab.value === 'matrix' ? loadMatrix() : tab.value === 'summary' ? loadSummary() : undefined)
 
 /** Une ligne de phases regroupées (tournoi) désigne sur chacune de ses phases. */
-const openAdd = (kind: RowKind, ids: (string | number)[], role: string, label: string, national?: boolean) => {
-  target.value = { kind, ids, role, label, national }
+const openAdd = (kind: RowKind, ids: (string | number)[], role: string, label: string, national: boolean | undefined, nextOrder: number) => {
+  target.value = { kind, ids, role, label, national, nextOrder }
 }
 
 // Copie des RC d'une autre saison (reprise de l'ancienne page RC, retirée : ticket designations/08)
@@ -366,7 +366,7 @@ onMounted(async () => {
                       kind="competition"
                       :can-add="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC)"
                       :readonly="isReadonly(competition, 'RC')"
-                      @add="openAdd('competition', [competition.code], 'RC', competition.label, competition.national)"
+                      @add="openAdd('competition', [competition.code], 'RC', competition.label, competition.national, $event)"
                       @remove="removing = $event"
                     />
                   </td>
@@ -380,7 +380,7 @@ onMounted(async () => {
                         kind="team"
                         :can-add="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE)"
                         :readonly="isReadonly(competition, 'RESP_EQUIPE')"
-                        @add="openAdd('team', [team.id], 'RESP_EQUIPE', team.label, competition.national)"
+                        @add="openAdd('team', [team.id], 'RESP_EQUIPE', team.label, competition.national, $event)"
                         @remove="removing = $event"
                       />
                     </td>
@@ -431,7 +431,7 @@ onMounted(async () => {
                       kind="gameday"
                       :can-add="!isReadonly(competition, role) && canAddHolder(row.cells[role], 'gameday', roles[role])"
                       :readonly="isReadonly(competition, role)"
-                      @add="openAdd('gameday', row.ids, role, `${competition.code} · ${row.labels.length > 1 ? t('designations.phases', { n: row.labels.length }) : row.labels[0]}`, competition.national)"
+                      @add="openAdd('gameday', row.ids, role, `${competition.code} · ${row.labels.length > 1 ? t('designations.phases', { n: row.labels.length }) : row.labels[0]}`, competition.national, $event)"
                       @remove="removing = $event"
                     />
                   </td>

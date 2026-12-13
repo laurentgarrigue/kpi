@@ -121,9 +121,6 @@ const selectedCompetitions = ref<string[]>([])
 const allCompetitions = ref(false)
 const selectedEvents = ref<number[]>([])
 
-// Competition search filter
-const competitionSearch = ref('')
-
 // Mandates
 const mandates = ref<Mandate[]>([])
 // Saved base profile of the edited user, shown next to its mandates to avoid duplicating an existing scope
@@ -141,7 +138,6 @@ watch(() => props.open, async (isOpen) => {
   selectedClubs.value = []
   mandates.value = []
   baseProfile.value = null
-  competitionSearch.value = ''
 
   if (adminNiveau.value <= 2) {
     await loadEvents()
@@ -186,7 +182,6 @@ function resetForm() {
   form.fonction = ''
   form.niveau = 7
   form.forcedPassword = ''
-  competitionSearch.value = ''
   form.filtreSaison = ''
   form.filtreCompetition = ''
   form.idEvenement = ''
@@ -448,14 +443,9 @@ function toggleAllSeasons() {
   }
 }
 
-// Competition toggle
-function toggleCompetition(code: string) {
-  const idx = selectedCompetitions.value.indexOf(code)
-  if (idx >= 0) {
-    selectedCompetitions.value.splice(idx, 1)
-  } else {
-    selectedCompetitions.value.push(code)
-  }
+// Competition selection (checklist)
+function onCompetitionsChange(codes: string[]) {
+  selectedCompetitions.value = codes
   allCompetitions.value = false
 }
 
@@ -524,26 +514,6 @@ const profileOptions = computed(() => {
     }
   }
   return options
-})
-
-// Grouped competitions for display (optionally filtered by search)
-const groupedCompetitions = computed(() => {
-  const query = competitionSearch.value.trim().toLowerCase()
-  const filtered = query
-    ? competitions.value.filter(c =>
-        c.code.toLowerCase().includes(query) || c.libelle.toLowerCase().includes(query)
-      )
-    : competitions.value
-
-  const groups: Record<string, { label: string; items: Competition[] }> = {}
-  for (const c of filtered) {
-    const key = String(c.section)
-    if (!groups[key]) {
-      groups[key] = { label: c.sectionLabel, items: [] }
-    }
-    groups[key].items.push(c)
-  }
-  return groups
 })
 
 // Profile >= 3 cannot use "all seasons" or "all competitions"
@@ -888,25 +858,27 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Profile (+ forced password for super admin) -->
+        <!-- Profile + editor capability (left), forced password for super admin (right) -->
         <div :class="authStore.isSuperAdmin ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : ''">
-          <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
-              {{ t('users.modal.profile') }} <span class="text-danger-600 dark:text-danger-300">*</span>
-            </label>
-            <select
-              v-model="form.niveau"
-              class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg text-sm bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-            >
-              <option v-for="opt in profileOptions" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
-              </option>
-            </select>
-          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
+                {{ t('users.modal.profile') }} <span class="text-danger-600 dark:text-danger-300">*</span>
+              </label>
+              <select
+                v-model="form.niveau"
+                class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg text-sm bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              >
+                <option v-for="opt in profileOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </div>
 
-          <!-- Editor capability of the public site (profiles 1–2 only, ADM-CMS-05) -->
-          <div v-if="authStore.canAdministerContent" class="sm:col-span-2">
-            <UCheckbox v-model="editor" :label="t('users.modal.editor')" :description="t('users.modal.editor_help')" data-testid="editor-capability" />
+            <!-- Editor capability of the public site (profiles 1–2 only, ADM-CMS-05) -->
+            <div v-if="authStore.canAdministerContent">
+              <UCheckbox v-model="editor" :label="t('users.modal.editor')" :description="t('users.modal.editor_help')" data-testid="editor-capability" />
+            </div>
           </div>
 
           <!-- Forced password (profile 1 only) -->
@@ -937,8 +909,9 @@ onBeforeUnmount(() => {
         <div class="border-t pt-4">
           <h3 class="text-sm font-semibold text-header-900 dark:text-header-50 mb-3">{{ t('users.modal.filters_title') }}</h3>
 
-          <!-- Seasons + Competitions side by side -->
+          <!-- Gauche : saisons, clubs, journées ; droite : compétitions (liste agrandie) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div class="space-y-4">
             <!-- Seasons -->
             <div>
               <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_seasons') }}</label>
@@ -971,65 +944,6 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <!-- Competitions -->
-            <div>
-              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_competitions') }}</label>
-              <div class="border border-header-300 dark:border-header-700 rounded-lg p-2 bg-white dark:bg-header-900">
-                <label
-                  class="flex items-center gap-2 text-sm mb-2 text-header-900 dark:text-header-50"
-                  :class="profileRestrictsAll ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'"
-                >
-                  <input
-                    type="checkbox"
-                    :checked="allCompetitions"
-                    :disabled="profileRestrictsAll"
-                    @change="toggleAllCompetitions"
-                  >
-                  <span class="font-medium">{{ t('users.modal.filter_competitions_all') }}</span>
-                </label>
-                <div class="relative mb-2">
-                  <input
-                    v-model="competitionSearch"
-                    type="text"
-                    class="w-full px-2 py-1 text-sm border border-header-200 dark:border-header-700 rounded bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-1 focus:ring-primary-400 focus:border-primary-400"
-                    :class="competitionSearch ? 'pr-6' : ''"
-                    :placeholder="t('users.modal.filter_competitions_search')"
-                  >
-                  <button
-                    v-if="competitionSearch"
-                    class="absolute right-1.5 top-1/2 -translate-y-1/2 text-header-600 dark:text-header-300 hover:text-header-900 dark:hover:text-header-50"
-                    @click="competitionSearch = ''"
-                  >
-                    <UIcon name="i-heroicons-x-mark" class="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div class="max-h-28 overflow-y-auto">
-                  <template v-for="(group, key) in groupedCompetitions" :key="key">
-                    <div class="text-sm font-semibold text-header-600 dark:text-header-300 mt-1 mb-1">— {{ group.label }} —</div>
-                    <label
-                      v-for="c in group.items"
-                      :key="c.code"
-                      class="flex items-center gap-2 text-sm mb-0.5 cursor-pointer text-header-900 dark:text-header-50"
-                    >
-                      <input
-                        type="checkbox"
-                        :checked="selectedCompetitions.includes(c.code)"
-                        :disabled="allCompetitions"
-                        @change="toggleCompetition(c.code)"
-                      >
-                      {{ c.code }} - {{ c.libelle }}
-                    </label>
-                  </template>
-                  <div v-if="Object.keys(groupedCompetitions).length === 0" class="text-sm text-header-600 dark:text-header-300 py-1">
-                    {{ t('users.modal.filter_competitions_no_results') }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Clubs (left) + Journées (right) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <!-- Clubs autocomplete -->
             <div>
               <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_clubs') }}</label>
@@ -1074,6 +988,34 @@ onBeforeUnmount(() => {
                 class="w-full px-3 py-2 border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 :placeholder="t('users.modal.filter_gamedays_placeholder')"
               >
+            </div>
+            </div>
+
+            <!-- Competitions -->
+            <div>
+              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('users.modal.filter_competitions') }}</label>
+              <div class="border border-header-300 dark:border-header-700 rounded-lg p-2 bg-white dark:bg-header-900">
+                <label
+                  class="flex items-center gap-2 text-sm mb-2 text-header-900 dark:text-header-50"
+                  :class="profileRestrictsAll ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="allCompetitions"
+                    :disabled="profileRestrictsAll"
+                    @change="toggleAllCompetitions"
+                  >
+                  <span class="font-medium">{{ t('users.modal.filter_competitions_all') }}</span>
+                </label>
+                <AdminCompetitionChecklist
+                  :model-value="selectedCompetitions"
+                  :competitions="competitions"
+                  :disabled="allCompetitions"
+                  show-selected-filter
+                  list-class="max-h-96"
+                  @update:model-value="onCompetitionsChange"
+                />
+              </div>
             </div>
           </div>
 
