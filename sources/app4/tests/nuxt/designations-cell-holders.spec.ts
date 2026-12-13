@@ -49,4 +49,12 @@ describe('CellHolders', () => {
     const optional = await mountSuspended(CellHolders, { props: { cell: cell('empty'), kind: 'gameday', canAdd: true } })
     expect(optional.find('button').attributes('aria-label')).toBe(t('designations.add.button'))
   })
+
+  it('shows the order before each holder and proposes the next one when adding', async () => {
+    const ranked = (order: number, name: string): CoverageHolder => ({ ...holder('JOURNEE'), designationId: order, name, order })
+    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('green', [ranked(1, 'A Anne'), ranked(2, 'B Bob')]), kind: 'gameday', canAdd: true } })
+    expect(wrapper.text()).toMatch(/1\.\s*A Anne[\s\S]*2\.\s*B Bob/)
+    await wrapper.findAll('button').at(-1)!.trigger('click')
+    expect(wrapper.emitted('add')?.[0]).toEqual([3])
+  })
 })

@@ -10,6 +10,8 @@ export interface CoverageHolder {
   name: string
   club: string | null
   origin: ScopeType
+  /** Rang de la Désignation dans sa case (les titulaires arrivent déjà triés par rang). */
+  order?: number
   warnings: string[]
   /** Toutes les Désignations regroupées sous ce titulaire (phases d'un tournoi) ; à défaut, designationId. */
   designationIds?: number[]
@@ -145,6 +147,10 @@ export const clubLabel = (club: string): string => FOREIGN_CLUB.exec(club)?.[1] 
 
 export const holderLabel = (holder: CoverageHolder): string => (holder.club ? `${holder.name} (${clubLabel(holder.club)})` : holder.name)
 
+/** Rang proposé pour la prochaine Désignation d'une case : dernier rang des titulaires propres + 1 (1 si aucun). */
+export const nextHolderOrder = (cell: CoverageCell, kind: RowKind): number =>
+  Math.max(0, ...cell.holders.filter(holder => !isInherited(holder, kind)).map(holder => holder.order ?? 0)) + 1
+
 export const WARNING_NO_EMAIL = 'no_email'
 
 /** Nombre de cases rouges, et de cases dont un titulaire n'a pas d'email (ni compte ni mandat), pour l'en-tête. */
@@ -243,6 +249,8 @@ export interface DesignationTarget {
   ids?: (string | number)[]
   scopeType?: ScopeType
   scopeIds?: string[]
+  /** Rang proposé à la nouvelle Désignation : celui du dernier titulaire propre + 1. */
+  nextOrder?: number
 }
 
 /**
@@ -252,7 +260,7 @@ export interface DesignationTarget {
 export const scopeCells = (
   scopeType: ScopeType,
   roles: RoleDefinition[],
-  items: { id: number, role: string, matric: number, lastName: string | null, firstName: string | null, club: string | null }[],
+  items: { id: number, role: string, order?: number, matric: number, lastName: string | null, firstName: string | null, club: string | null }[],
 ): Record<string, CoverageCell> => Object.fromEntries(roles
   .filter(role => role.scopes.includes(scopeType))
   .map((role) => {
@@ -262,6 +270,7 @@ export const scopeCells = (
       name: `${item.lastName ?? ''} ${item.firstName ?? ''}`.trim(),
       club: item.club,
       origin: scopeType,
+      order: item.order,
       warnings: [],
     }))
     return [role.code, { requirement: 'optional', status: holders.length ? 'green' : 'empty', holders }]

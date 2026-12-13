@@ -239,6 +239,7 @@ final class CoverageService
                 'name' => $people[$designation->matric]['name'] ?? '',
                 'club' => $designation->club,
                 'origin' => $designation->scopeType->value,
+                'order' => $designation->order,
                 'warnings' => $holder->warnings(),
             ];
         }
