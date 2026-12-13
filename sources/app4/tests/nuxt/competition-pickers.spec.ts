@@ -17,6 +17,15 @@ const competitions: ChecklistCompetition[] = [
 ]
 
 describe('CompetitionChecklist', () => {
+  it('offers the « selected competitions » filter only on demand, and keeps the checked ones', async () => {
+    const plain = await mountSuspended(CompetitionChecklist, { props: { modelValue: ['R1'], competitions } })
+    expect(plain.find('[data-testid="competitions-selected-only"]').exists()).toBe(false)
+    const wrapper = await mountSuspended(CompetitionChecklist, { props: { modelValue: ['R1'], competitions, showSelectedFilter: true } })
+    expect(wrapper.text()).toContain(`${t('users.modal.filter_competitions_selected')} (1)`)
+    await wrapper.find('[data-testid="competitions-selected-only"]').setValue(true)
+    expect((wrapper.vm as unknown as { shown: string[] }).shown).toEqual(['R1'])
+  })
+
   it('groups the competitions by section', async () => {
     const wrapper = await mountSuspended(CompetitionChecklist, { props: { modelValue: [], competitions } })
     expect(wrapper.text()).toContain('— Nationales —')
