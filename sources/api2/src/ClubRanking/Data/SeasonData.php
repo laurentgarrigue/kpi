@@ -84,6 +84,12 @@ final class SeasonData
         return $this->clubs[$code]->eligible ?? false;
     }
 
+    /** A regional (CR) or departmental (CD) selection (§ 5.3). */
+    public function isSelection(string $code): bool
+    {
+        return $this->clubs[$code]->selection ?? false;
+    }
+
     public function licensee(int $matric): ?Licensee
     {
         return $this->licensees[$matric] ?? null;
