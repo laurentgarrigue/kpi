@@ -278,11 +278,16 @@ services:
         # plus besoin d'un terminal dédié pour `make app2_dev`.
         # Logs : `make app2_logs`. Le mode terminal reste dispo via `make app2_dev`.
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP2_DEV_MEM_LIMIT:-1536m}
         volumes:
             - ../sources/app2:/app
         environment:
             - HOST=0.0.0.0
             - PORT=3000
+            - NODE_OPTIONS=--max-old-space-size=${APP2_DEV_NODE_HEAP_MB:-1024}
             - TZ=Europe/Paris
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr
@@ -311,11 +316,16 @@ services:
         working_dir: /src/app3
         user: "${USER_ID}:${GROUP_ID}"
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP3_DEV_MEM_LIMIT:-1536m}
         volumes:
             - ../sources:/src
         environment:
             - HOST=0.0.0.0
             - PORT=3003
+            - NODE_OPTIONS=--max-old-space-size=${APP3_DEV_NODE_HEAP_MB:-1024}
             - TZ=Europe/Paris
             - NUXT_PUBLIC_I18N_BASE_URL=https://beta.${KPI_DOMAIN_NAME}
             - NUXT_PUBLIC_BETA=true
@@ -420,11 +430,16 @@ services:
         user: "${USER_ID}:${GROUP_ID}"
         # Démarre le serveur Nuxt avec le conteneur (cf. node_app2). Logs : `make app4_logs`.
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP4_DEV_MEM_LIMIT:-2560m}
         volumes:
             - ../sources/app4:/app
         environment:
             - HOST=0.0.0.0
             - PORT=3004
+            - NODE_OPTIONS=--max-old-space-size=${APP4_DEV_NODE_HEAP_MB:-1536}
             - TZ=Europe/Paris
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr
