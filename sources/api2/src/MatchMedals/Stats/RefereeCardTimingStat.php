@@ -39,7 +39,7 @@ final class RefereeCardTimingStat extends AbstractRefereeStat
 
         return [
             'rows' => $this->refereeRows($q, static fn (array $officiated): array => ['slices' => $slices(array_column($officiated, 'game'))], true),
-            'summary' => ['slices' => $slices(self::refereedGames($q, true)), 'slice_seconds' => $q->thresholds->goalTimingSliceSeconds],
+            'summary' => ['slices' => $slices(self::refereedGames($q, true)), 'slice_seconds' => $q->thresholds->goalTimingSliceSeconds, 'period_seconds' => $q->thresholds->regularPeriodSeconds],
         ];
     }
 }

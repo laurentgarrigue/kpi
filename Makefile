@@ -66,7 +66,7 @@ api2_composer_install api2_composer_update api2_composer_require api2_cache_clea
 api2_restart api2_logs api2_logs_errors mercure_generate_secret pdf_tokens_sync gotenberg_logs nginx_static_reload \
 api2_test api2_test_unit api2_test_integration api2_test_fixtures api2_phpstan api2_coverage app2_test app2_coverage app3_coverage app4_coverage ci_scripts_test test db_migrate \
 dev dev_status dev_logs dev_down dev_certs app2_logs app4_logs \
-api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_card_suspensions_sync \
+api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_match_medals_groups api2_card_suspensions_sync \
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
@@ -323,8 +323,8 @@ dev_status: ## Affiche l'état et les URLs de l'environnement de développement
 		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(NODE_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
 	@printf '  %-22s %-34s ' "app4 admin (Nuxt)" "https://$(NODE4_DOMAIN_NAME)/admin2/"; \
 		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(NODE4_DOMAIN_NAME)/admin2/" 2>/dev/null || echo "KO"
-	@printf '  %-22s %-34s ' "app3 site public (Nuxt)" "https://beta.$(KPI_DOMAIN_NAME)/"; \
-		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://beta.$(KPI_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
+	@printf '  %-22s %-34s ' "app3 site public (Nuxt)" "https://$(KPI_DOMAIN_NAME)/"; \
+		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(KPI_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
 	@echo
 	@echo "  Logs : make api2_logs | make app2_logs | make app4_logs | make dev_logs"
 	@echo "  (200/401 = OK. Les serveurs Nuxt mettent ~15 s à démarrer.)"
@@ -505,7 +505,7 @@ app2_npm_add_dev: ## Ajoute un package npm de dev à app2 (usage: make app2_npm_
 
 
 ## APP3 - NUXT SSR (site public, beta) — cf. sources/app3/README.md
-app3_dev: ## Suit les logs du serveur Nuxt de dev (app3, https://beta.$(KPI_DOMAIN_NAME)) - démarré par docker_dev_up
+app3_dev: ## Suit les logs du serveur Nuxt de dev (app3, https://$(KPI_DOMAIN_NAME)) - démarré par docker_dev_up
 	@$(MAKE) --no-print-directory app3_logs
 
 app3_dev_restart: ## Redémarre le serveur Nuxt de dev (app3) ; en préprod/prod, c'est app3_restart
@@ -921,6 +921,10 @@ api2_migrations_migrate: ## Exécute les migrations Doctrine pour API2
 api2_match_medals_compute: ## Calcule les médailles de match d'une saison avec les seuils actuels (make api2_match_medals_compute season=2026)
 	@[ -n "$(season)" ] || { echo "⛔ Usage : make api2_match_medals_compute season=<AAAA> (une saison à la fois)"; exit 1; }
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:compute --season=$(season)
+
+api2_match_medals_groups: ## Calcule les médailles de groupe d'une saison, groupes terminés seulement (make api2_match_medals_groups season=2027)
+	@[ -n "$(season)" ] || { echo "⛔ Usage : make api2_match_medals_groups season=<AAAA>"; exit 1; }
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:groups --season=$(season)
 
 api2_match_medals_sync: ## Met à jour les médailles des matchs validés nouveaux ou modifiés (ce que fait le cron)
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:sync

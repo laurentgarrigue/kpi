@@ -22,7 +22,7 @@ make api2_logs           # api2 (FrankenPHP) : erreurs PHP + Symfony
 make api2_logs_errors    # api2 : erreurs uniquement
 make app2_logs           # serveur Nuxt app2
 make app4_logs           # serveur Nuxt app4
-make app3_logs           # site public app3 (https://beta.kpi.localhost)
+make app3_logs           # site public app3 (https://kpi.localhost ; admin legacy /admin/, WordPress /wordpress/)
 make dev_logs            # tous les containers
 ```
 

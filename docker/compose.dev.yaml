@@ -50,10 +50,13 @@ services:
         restart: unless-stopped
         labels:
             - "traefik.enable=true"
-            # Les exclusions !PathPrefix sont VOLONTAIRES : sans elles, ce routeur (Host seul)
-            # récupère /api2 et /admin2 dès que leur conteneur disparaît, et Apache répond un
-            # 404 trompeur au lieu d'une erreur franche. cf. §8quater de FRANKENPHP_MIGRATION_ANALYSIS.md
-            - "traefik.http.routers.kpi.rule=Host(`${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)"
+            # Comme en préprod et en prod (SITE_REDIRECTS.md § 3) : Apache ne reçoit qu'une LISTE EXPLICITE de chemins
+            # (PDF publics, frame_*.php, ressources, scripts de données, admin legacy /admin/, WordPress /wordpress/) ;
+            # tout le reste de ${KPI_DOMAIN_NAME} va au site public (app3, routeur node_app3, priorité 10).
+            # /api2 et /admin2 ne sont pas dans la liste : leurs routeurs (priorité 100) restent seuls à les servir.
+            # GARDER CETTE LISTE IDENTIQUE à celle de compose.preprod.yaml et compose.prod.yaml.
+            - "traefik.http.routers.kpi.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/Pdf`) || PathPrefix(`/kpqr.php`) || PathPrefix(`/frame_`) || PathPrefix(`/FeuilleMatchVierge.pdf`) || PathPrefix(`/favicon.ico`) || PathPrefix(`/api/`) || PathPrefix(`/img/`) || PathPrefix(`/media/`) || PathPrefix(`/css/`) || PathPrefix(`/fonts/`) || PathPrefix(`/js/`) || PathPrefix(`/images/`) || PathPrefix(`/third_party/`) || PathPrefix(`/vendor/`) || PathPrefix(`/node_modules/`) || PathPrefix(`/doc/`) || PathPrefix(`/DOC/`) || PathPrefix(`/json-`) || PathPrefix(`/searchClubs.php`) || PathPrefix(`/searchEquipes.php`) || PathPrefix(`/ajax_search_equipe.php`) || PathPrefix(`/api_players.php`) || PathPrefix(`/api_stats.php`) || PathPrefix(`/upload_ics.php`) || PathPrefix(`/admin/`) || PathPrefix(`/Login.php`) || PathPrefix(`/AdminChoice.php`) || PathPrefix(`/wordpress/`) || PathPrefix(`/wp-login.php`) || PathPrefix(`/wp-admin`) || PathPrefix(`/wp-json`) || PathPrefix(`/xmlrpc.php`) || PathPrefix(`/wp-cron.php`))"
+            - "traefik.http.routers.kpi.priority=60"
             - "traefik.http.routers.kpi.entrypoints=websecure"
             - "traefik.http.routers.kpi.tls=true"
             # Configure Traefik to trust X-Forwarded-* headers and preserve real client IP
@@ -78,7 +81,7 @@ services:
             # d'env, pas de littéral dans services.yaml (cf. le commentaire là-bas).
             - LEGACY_DOCUMENT_ROOT=/var/www/html
             # Adresse du site public (app3) pour les liens des fichiers ICS (API_PUBLIC_TRANSVERSE.md § 3.2).
-            - PUBLIC_SITE_URL=https://beta.${KPI_DOMAIN_NAME}
+            - PUBLIC_SITE_URL=https://${KPI_DOMAIN_NAME}
             - APP2_URL=https://app.${KPI_DOMAIN_NAME}
             # Rendu PDF (DOC/specs/PDF_GOTENBERG.md) : Gotenberg de la stack, liens signés partagés avec le legacy.
             - GOTENBERG_URL=http://${APPLICATION_NAME}_gotenberg:3000
@@ -278,11 +281,16 @@ services:
         # plus besoin d'un terminal dédié pour `make app2_dev`.
         # Logs : `make app2_logs`. Le mode terminal reste dispo via `make app2_dev`.
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP2_DEV_MEM_LIMIT:-1536m}
         volumes:
             - ../sources/app2:/app
         environment:
             - HOST=0.0.0.0
             - PORT=3000
+            - NODE_OPTIONS=--max-old-space-size=${APP2_DEV_NODE_HEAP_MB:-1024}
             - TZ=Europe/Paris
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr
@@ -311,13 +319,18 @@ services:
         working_dir: /src/app3
         user: "${USER_ID}:${GROUP_ID}"
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP3_DEV_MEM_LIMIT:-1536m}
         volumes:
             - ../sources:/src
         environment:
             - HOST=0.0.0.0
             - PORT=3003
+            - NODE_OPTIONS=--max-old-space-size=${APP3_DEV_NODE_HEAP_MB:-1024}
             - TZ=Europe/Paris
-            - NUXT_PUBLIC_I18N_BASE_URL=https://beta.${KPI_DOMAIN_NAME}
+            - NUXT_PUBLIC_I18N_BASE_URL=https://${KPI_DOMAIN_NAME}
             - NUXT_PUBLIC_BETA=true
             - NUXT_API2_INTERNAL_URL=http://${APPLICATION_NAME}_api2
             - NUXT_PUBLIC_API2_BASE_URL=https://${KPI_DOMAIN_NAME}/api2
@@ -332,9 +345,27 @@ services:
         restart: unless-stopped
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.app3.rule=Host(`beta.${KPI_DOMAIN_NAME}`)"
+            # Comme en préprod (SITE_REDIRECTS.md § 3, § 7) : le site public est le routeur par défaut de ${KPI_DOMAIN_NAME},
+            # sous la liste explicite d'Apache (priorité 60). Le serveur de dev sert aussi /_nuxt/ (et le HMR en websocket).
+            - "traefik.http.routers.app3.rule=Host(`${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)"
+            - "traefik.http.routers.app3.priority=10"
             - "traefik.http.routers.app3.entrypoints=websecure"
             - "traefik.http.routers.app3.tls=true"
+            - "traefik.http.routers.app3.service=app3"
+            # Fichiers publics d'app3 rangés sous /img et /fonts, qui restent à Apache : au-dessus de sa liste.
+            - "traefik.http.routers.app3_assets.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
+            - "traefik.http.routers.app3_assets.priority=70"
+            - "traefik.http.routers.app3_assets.entrypoints=websecure"
+            - "traefik.http.routers.app3_assets.tls=true"
+            - "traefik.http.routers.app3_assets.service=app3"
+            # Ancien hôte bêta → site, chemin et requête conservés. Redirection TEMPORAIRE en dev (pas de 301 mis en cache).
+            - "traefik.http.routers.app3_beta.rule=Host(`beta.${KPI_DOMAIN_NAME}`)"
+            - "traefik.http.routers.app3_beta.entrypoints=websecure"
+            - "traefik.http.routers.app3_beta.tls=true"
+            - "traefik.http.routers.app3_beta.middlewares=dev-beta-to-site"
+            - "traefik.http.routers.app3_beta.service=app3"
+            - "traefik.http.middlewares.dev-beta-to-site.redirectregex.regex=^https://[^/]+/(.*)"
+            - "traefik.http.middlewares.dev-beta-to-site.redirectregex.replacement=https://${KPI_DOMAIN_NAME}/$${1}"
             - "traefik.http.services.app3.loadbalancer.server.port=3003"
 
     # Rendu HTML → PDF des documents (DOC/specs/PDF_GOTENBERG.md § 4) : une instance PAR environnement,
@@ -420,11 +451,16 @@ services:
         user: "${USER_ID}:${GROUP_ID}"
         # Démarre le serveur Nuxt avec le conteneur (cf. node_app2). Logs : `make app4_logs`.
         command: sh -c "npm run dev"
+        # Plafonds du serveur de dev Nuxt : les pics (démarrage, 1re compilation des pages, HMR) ne saturent plus le poste.
+        # Réglables dans docker/.env ; dépasser mem_limit tue le conteneur (OOM), qui redémarre.
+        cpus: ${NUXT_DEV_CPUS:-2}
+        mem_limit: ${APP4_DEV_MEM_LIMIT:-2560m}
         volumes:
             - ../sources/app4:/app
         environment:
             - HOST=0.0.0.0
             - PORT=3004
+            - NODE_OPTIONS=--max-old-space-size=${APP4_DEV_NODE_HEAP_MB:-1536}
             - TZ=Europe/Paris
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr

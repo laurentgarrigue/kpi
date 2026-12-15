@@ -44,11 +44,13 @@ final class MatchTimeline
     /** @var array{A: int, B: int} */
     private array $maxDeficit = ['A' => 0, 'B' => 0];
 
-    private function __construct(public readonly GameRecord $game, public readonly MedalThresholds $thresholds)
+    /** @param list<string> $withheld codes this game does not award (retired, or withheld by its competition, § 13.4) */
+    private function __construct(public readonly GameRecord $game, public readonly MedalThresholds $thresholds, private readonly array $withheld)
     {
         $this->events = array_values(array_filter($game->events, static fn (GameEvent $e): bool => $e->period !== self::SHOOTOUT));
         $this->isEligible = $game->isValidated && $game->isPublished && $game->hasTwoTeams
-            && self::isScore($game->scoreA) && self::isScore($game->scoreB);
+            && self::isScore($game->scoreA) && self::isScore($game->scoreB)
+            && !in_array($game->competition, $thresholds->excludedCompetitions, true);
         if ($this->isEligible) {
             $this->score = ['A' => (int) $game->scoreA, 'B' => (int) $game->scoreB];
         }
@@ -64,9 +66,16 @@ final class MatchTimeline
         }
     }
 
-    public static function analyse(GameRecord $game, MedalThresholds $thresholds): self
+    /** @param list<string> $withheld codes this game does not award */
+    public static function analyse(GameRecord $game, MedalThresholds $thresholds, array $withheld = []): self
     {
-        return new self($game, $thresholds);
+        return new self($game, $thresholds, $withheld);
+    }
+
+    /** False for a code retired or withheld in the game's competition: a tiered rule then falls back on a lower tier (§ 13.2). */
+    public function isAwardable(string $code): bool
+    {
+        return !in_array($code, $this->withheld, true);
     }
 
     public function isEligible(): bool
@@ -242,6 +251,9 @@ final class MatchTimeline
 
     private function findTimelineIssue(): ?TimelineIssue
     {
+        if (in_array($this->game->competition, $this->thresholds->untimedCompetitions, true)) {
+            return TimelineIssue::UntimedCompetition;
+        }
         foreach (self::SIDES as $side) {
             $goals = array_filter($this->goalEvents(), static fn (GameEvent $e): bool => $e->side === $side);
             if (count($goals) !== $this->score[$side]) {
@@ -260,7 +272,31 @@ final class MatchTimeline
         }
         $instants = array_map(static fn (GameEvent $e): string => $e->period.'@'.$e->remaining, $this->goalEvents());
 
-        return count($instants) !== count(array_unique($instants)) ? TimelineIssue::SameInstant : null;
+        if (count($instants) !== count(array_unique($instants))) {
+            return TimelineIssue::SameInstant;
+        }
+
+        return $this->hasCompressedPeriod() ? TimelineIssue::Compressed : null;
+    }
+
+    /** A period of many instants seconds apart: a clock typed after the game to keep the order (§ 13.12). */
+    private function hasCompressedPeriod(): bool
+    {
+        $byPeriod = [];
+        foreach ($this->events as $event) {
+            $byPeriod[(string) $event->period][] = (int) $event->remaining;
+        }
+        foreach ($byPeriod as $times) {
+            // distinct instants: several cards at the same second (a brawl) are one moment of the game
+            $remaining = array_unique($times);
+            $count = count($remaining);
+            if ($count >= $this->thresholds->compressedMinEvents
+                && (max($remaining) - min($remaining)) / ($count - 1) < $this->thresholds->compressedMaxGapSeconds) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function defaultPeriodLength(string $period): int

@@ -271,6 +271,7 @@
                 <h4 id="team-medals-title" class="font-bold">{{ t('Team.Medals') }}</h4>
                 <a :href="explanationsUrl" target="_blank" rel="noopener" class="text-on-bar-muted underline">{{ t('Medals.How') }}</a>
               </div>
+              <MedalSportSpiritBadge v-if="teamMedals?.sport_spirit" :explanation="sportSpiritExplanation(medalSportSpirit, locale)" class="px-3 pt-3 text-center" />
               <div class="flex flex-wrap justify-center gap-x-2 gap-y-4 px-3 py-4">
                 <MedalPill v-for="medal in teamMedalItems" :key="medal.item.code" :item="medal.item" :count="medal.count" stacked />
               </div>
@@ -359,7 +360,7 @@ const showFilters = ref(false)
 const stats = ref(null)
 const groupStatsData = ref(null)
 // Medals of the team and of its players over the perimeter of the page (FEATURE_MATCH_MEDALS.md § 9.1)
-const { catalog: medalCatalog, load: loadMedalCatalog } = useMedalCatalog()
+const { catalog: medalCatalog, sportSpirit: medalSportSpirit, load: loadMedalCatalog } = useMedalCatalog()
 const teamMedals = ref(null)
 const competitionMedals = ref({})
 

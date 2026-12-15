@@ -42,19 +42,47 @@ abstract class AbstractMedalStat implements MedalStat
     }
 
     /**
-     * Sorts by a value (descending), then by a label, adds the shared rank (1, 2, 2, 4), cuts at the limit.
+     * Sorts by a value, then by the tie-breaking values, best first (highest, or lowest when $ascending), then by a
+     * label; a row without the value comes last. Adds the shared rank (1, 2, 2, 4: tied on every value), cuts at the limit.
      *
      * @param list<array<string, mixed>> $rows
+     * @param list<string>               $tieBreakKeys
      *
      * @return list<array<string, mixed>>
      */
-    protected static function ranked(array $rows, string $valueKey, callable $label, int $limit): array
+    protected static function ranked(array $rows, string $valueKey, callable $label, int $limit, array $tieBreakKeys = [], bool $ascending = false): array
     {
-        usort($rows, static fn (array $a, array $b): int => [$b[$valueKey] ?? -1, $label($a)] <=> [$a[$valueKey] ?? -1, $label($b)]);
+        $sign = $ascending ? -1 : 1;
+        $values = static fn (array $r): array => array_map(static fn (string $key): mixed => isset($r[$key]) ? $sign * $r[$key] : -PHP_INT_MAX, [$valueKey, ...$tieBreakKeys]);
+        usort($rows, static fn (array $a, array $b): int => [...$values($b), $label($a)] <=> [...$values($a), $label($b)]);
         $rows = array_slice($rows, 0, $limit);
-        $ranks = CompetitionRules::sharedRanks(array_map(static fn (array $r): mixed => $r[$valueKey], $rows));
+        $ranks = CompetitionRules::sharedRanks(array_map($values, $rows));
 
         return array_map(static fn (array $r, int $rank): array => ['rank' => $rank, ...$r], $rows, $ranks);
+    }
+
+    /** Columns of a medal tally (§ 13.21): the points first. */
+    protected const TALLY_COLUMNS = [['key' => 'points', 'type' => 'integer'], ['key' => 'total', 'type' => 'integer'], ['key' => 'distinct', 'type' => 'integer']];
+
+    /**
+     * Ranks medal tallies (§ 13.21): points (stars of each medal, 1 without), then medals, then different medals.
+     *
+     * @param list<array<string, mixed>&array{medals: array<string, int>}> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected static function rankedTallies(MedalStatQuery $q, array $rows, callable $label): array
+    {
+        $tallies = array_map(static function (array $row) use ($q): array {
+            $points = 0;
+            foreach ($row['medals'] as $code => $count) {
+                $points += $count * $q->points((string) $code);
+            }
+
+            return [...$row, 'points' => $points, 'total' => array_sum($row['medals']), 'distinct' => count($row['medals'])];
+        }, $rows);
+
+        return self::ranked($tallies, 'points', $label, $q->limit, ['total', 'distinct']);
     }
 
     /** Per team of the perimeter, the games it played (eligible, optionally reliable). @return array<int, array{team: array, games: list<array{game: array, side: string}>}> */

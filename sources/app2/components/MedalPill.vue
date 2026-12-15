@@ -15,7 +15,7 @@
       aria-hidden="true"
       class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-max max-w-64 -translate-x-1/2 rounded-md bg-bar px-2.5 py-2 text-left text-xs leading-snug text-white shadow-lg group-hover:block group-focus-visible:block"
     >
-      <b v-if="compact" class="block">{{ label }}</b>{{ explanation }}<span v-if="detail" class="block text-on-bar-muted">{{ detail }}</span>
+      <b v-if="compact" class="block">{{ label }}</b>{{ explanation }}<span v-if="stars" class="block text-on-bar-muted">{{ stars }}</span><span v-if="detail" class="block text-on-bar-muted">{{ detail }}</span>
     </span>
   </span>
 </template>
@@ -30,5 +30,6 @@ const shieldSize = computed(() => (props.stacked ? 64 : props.compact ? 40 : 36)
 const name = computed(() => medalName(props.item, locale.value))
 const label = computed(() => medalLabel(props.item, locale.value))
 const explanation = computed(() => medalExplanation(props.item, locale.value))
-const accessibleName = computed(() => [props.count > 1 ? t('Medals.Times', { label: label.value, n: props.count }) : label.value, explanation.value, props.detail].filter(Boolean).join('. '))
+const stars = computed(() => (props.item.stars ? t('Medals.Stars', { n: props.item.stars, rate: (props.item.rate ?? 0).toLocaleString(locale.value, { maximumFractionDigits: 2 }) }, props.item.stars) : ''))
+const accessibleName = computed(() => [props.count > 1 ? t('Medals.Times', { label: label.value, n: props.count }) : label.value, explanation.value, stars.value, props.detail].filter(Boolean).join('. '))
 </script>

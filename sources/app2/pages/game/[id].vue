@@ -32,6 +32,7 @@
         :error="error"
         :game-id="gameId"
         :medal-catalog="medalCatalog"
+        :sport-spirit-explanation="sportSpiritExplanation(sportSpirit, locale)"
         @refresh="handleRefresh"
       />
     </div>
@@ -46,7 +47,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useApi } from '~/composables/useApi'
 import GameSheet from '~/components/GameSheet.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { getApi } = useApi()
@@ -82,7 +83,7 @@ const goBack = () => {
 }
 
 // Medals published on app2 (FEATURE_MATCH_MEDALS.md § 9.1): optional, never blocks the score sheet.
-const { catalog: medalCatalog, load: loadMedalCatalog } = useMedalCatalog()
+const { catalog: medalCatalog, sportSpirit, load: loadMedalCatalog } = useMedalCatalog()
 
 const loadMatchSheet = async () => {
   loading.value = true

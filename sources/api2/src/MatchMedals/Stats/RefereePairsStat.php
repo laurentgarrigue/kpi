@@ -39,6 +39,10 @@ final class RefereePairsStat extends AbstractRefereeStat
             'per_game' => $q->hasEnoughGames($p['games']) ? self::average($p['cards'], $p['games']) : null,
         ], array_values($pairs));
 
-        return ['rows' => self::ranked($rows, 'games', static fn (array $r): string => self::name($r['referees'][0]).self::name($r['referees'][1]), $q->limit)];
+        return [
+            'rows' => self::ranked($rows, 'games', static fn (array $r): string => self::name($r['referees'][0]).self::name($r['referees'][1]), $q->limit),
+            // cards per game of a pair only from this many games together (§ 3.5, § 13.18)
+            'summary' => ['min_games' => $q->thresholds->refereeMinGames],
+        ];
     }
 }

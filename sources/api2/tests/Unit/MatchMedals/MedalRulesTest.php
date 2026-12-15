@@ -12,6 +12,8 @@ final class MedalRulesTest extends TestCase
 
     /** The time-window scenarios below are written for 60-second windows, whatever the tuning of match_medals.yaml. */
     private const SIXTY_SECOND_WINDOWS = ['bounceBackSeconds' => 60, 'lateWindowSeconds' => 60];
+    /** Thresholds of the 2026 rules, which the scenarios of MED-20 and MED-28 were written for. */
+    private const THRESHOLDS_2026 = ['scoringRunGoals' => 3, 'thrillerLeadChanges' => 3, 'seesawEqualizers' => 4];
 
     public function testMed16OpenerGoesToTheTeamAndPlayerOfTheFirstGoalOnTheTimeAxis(): void
     {
@@ -48,9 +50,9 @@ final class MedalRulesTest extends TestCase
 
     public function testMed20OneScoringRunPerRun(): void
     {
-        self::assertSame(['scoring_run'], array_values(array_intersect(self::teamCodes(self::compute(GameBuilder::game()->goals('AAAA')->build()), 'A'), ['scoring_run'])));
+        self::assertSame(['scoring_run'], array_values(array_intersect(self::teamCodes(self::compute(GameBuilder::game()->goals('AAAA')->build(), self::THRESHOLDS_2026), 'A'), ['scoring_run'])));
 
-        $twoRuns = self::compute(GameBuilder::game()->goals('AAABAAA')->build());
+        $twoRuns = self::compute(GameBuilder::game()->goals('AAABAAA')->build(), self::THRESHOLDS_2026);
         self::assertSame(2, count(array_keys(self::teamCodes($twoRuns, 'A'), 'scoring_run')));
     }
 
@@ -94,7 +96,8 @@ final class MedalRulesTest extends TestCase
     public function testMed71QuadrupleAndNaturalQuadruple(): void
     {
         $four = self::compute(GameBuilder::game()->goals('AAAA', 7)->build());
-        self::assertSame(['game_winner', 'hat_trick', 'natural_hat_trick', 'natural_quadruple', 'opener', 'quadruple'], self::playerCodes($four, 7));
+        // tiers since rules v4 (MED-85): the four-goal haul replaces the hat-trick, the natural one the natural hat-trick
+        self::assertSame(['game_winner', 'natural_quadruple', 'opener', 'quadruple'], self::playerCodes($four, 7));
 
         $three = self::compute(GameBuilder::game()->goals('AAA', 7)->build());
         self::assertNotContains('quadruple', self::playerCodes($three, 7));
@@ -173,13 +176,15 @@ final class MedalRulesTest extends TestCase
 
     public function testMed28ThreeChangesOfLeaderMakeAThriller(): void
     {
-        self::assertContains('thriller', self::compute(GameBuilder::game()->goals('BAABBAA')->build())->labels());
-        self::assertNotContains('thriller', self::compute(GameBuilder::game()->goals('ABBAABA')->build())->labels(), 'only two changes');
+        self::assertContains('thriller', self::compute(GameBuilder::game()->goals('BAABBAA')->build(), self::THRESHOLDS_2026)->labels());
+        self::assertNotContains('thriller', self::compute(GameBuilder::game()->goals('ABBAABA')->build(), self::THRESHOLDS_2026)->labels(), 'only two changes');
+        self::assertContains('thriller', self::compute(GameBuilder::game()->goals('ABBAABA')->build())->labels(), 'two changes are enough from 2027');
     }
 
     public function testSeesawAndChessMatchLabels(): void
     {
-        self::assertContains('seesaw', self::compute(GameBuilder::game()->goals('ABABABAB')->build())->labels());
+        self::assertContains('seesaw', self::compute(GameBuilder::game()->goals('ABABABAB')->build(), self::THRESHOLDS_2026)->labels());
+        self::assertNotContains('seesaw', self::compute(GameBuilder::game()->goals('ABABABAB')->build())->labels(), 'five equalisers from 2027');
         self::assertSame(['chess_match'], self::compute(GameBuilder::game()->goals('AB')->build())->labels());
     }
 

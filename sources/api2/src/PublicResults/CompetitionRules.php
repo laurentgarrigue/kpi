@@ -73,9 +73,10 @@ final class CompetitionRules
     }
 
     /**
-     * Rangs partagés en cas d'égalité (1, 1, 3) pour des valeurs déjà triées par ordre décroissant.
+     * Rangs partagés en cas d'égalité (1, 1, 3) pour des valeurs déjà triées par ordre décroissant ; une valeur peut
+     * être une liste (valeur et départages), égale seulement si tout est égal.
      *
-     * @param list<int> $sortedValues
+     * @param list<int|list<mixed>> $sortedValues
      *
      * @return list<int>
      */

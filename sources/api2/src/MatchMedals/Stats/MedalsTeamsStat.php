@@ -2,7 +2,7 @@
 
 namespace App\MatchMedals\Stats;
 
-/** Médailles des équipes · Team Medals: medals of each team by code; a player-only medal counts for its team. */
+/** Médailles des équipes · Team Medals: medals of each team by code, ranked by points (§ 13.21); a player-only medal counts for its team. */
 final class MedalsTeamsStat extends AbstractMedalStat
 {
     public function code(): string
@@ -12,7 +12,7 @@ final class MedalsTeamsStat extends AbstractMedalStat
 
     public function columns(): array
     {
-        return [['key' => 'total', 'type' => 'integer']];
+        return self::TALLY_COLUMNS;
     }
 
     public function compute(MedalStatQuery $q): array
@@ -27,12 +27,11 @@ final class MedalsTeamsStat extends AbstractMedalStat
             if ($m['scope'] === 'player' && in_array($m['code'], $codes['team'], true)) {
                 continue;
             }
-            $teams[$m['team_id']] ??= ['team' => $q->data->team($m['team_id']), 'medals' => [], 'total' => 0];
+            $teams[$m['team_id']] ??= ['team' => $q->data->team($m['team_id']), 'medals' => []];
             $teams[$m['team_id']]['medals'][$m['code']] = ($teams[$m['team_id']]['medals'][$m['code']] ?? 0) + 1;
-            ++$teams[$m['team_id']]['total'];
         }
 
-        return ['rows' => self::ranked(array_values($teams), 'total', static fn (array $r): string => (string) $r['team']['label'], $q->limit), 'summary' => ['codes' => $codes['all']]];
+        return ['rows' => self::rankedTallies($q, array_values($teams), static fn (array $r): string => (string) $r['team']['label']), 'summary' => ['codes' => $codes['all']]];
     }
 
     /** @return array{all: list<string>, team: list<string>} visible medal codes counted for teams */

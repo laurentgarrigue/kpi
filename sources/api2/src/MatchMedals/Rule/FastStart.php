@@ -8,12 +8,14 @@ use App\MatchMedals\Model\Award;
 use App\MatchMedals\Model\DataLevel;
 use App\MatchMedals\Model\TimedGoal;
 
-/** Entrée express · Fast Start: scores in the first seconds of a half. */
+/** Entrée express · Fast Start: scores in the first seconds of a half; tiers § 13.2. */
 final class FastStart implements MedalRule
 {
+    public const TIERS = ['fast_start', 'fast_start_2'];
+
     public function code(): string
     {
-        return 'fast_start';
+        return self::TIERS[0];
     }
 
     public function dataLevel(): DataLevel
@@ -23,11 +25,16 @@ final class FastStart implements MedalRule
 
     public function award(MatchTimeline $game): array
     {
-        $fast = array_filter(
-            $game->goals(),
-            static fn (TimedGoal $g): bool => $game->isRegulationPeriod($g->event->period) && $g->secondsInPeriod() < $game->thresholds->fastStartSeconds,
-        );
+        $windows = array_combine(self::TIERS, [$game->thresholds->fastStartSeconds, $game->thresholds->fastStartSeconds2]);
+        $awards = [];
+        foreach ($game->goals() as $goal) {
+            if (!$game->isRegulationPeriod($goal->event->period)) {
+                continue;
+            }
+            $tier = Tiers::highest($game, array_map(static fn (int $window): bool => $goal->secondsInPeriod() < $window, $windows));
+            $awards[] = $tier === null ? null : Award::scorer($tier, $goal);
+        }
 
-        return MatchMedalCalculator::present(array_map(fn (TimedGoal $g): ?Award => Award::scorer($this->code(), $g), array_values($fast)));
+        return MatchMedalCalculator::present($awards);
     }
 }

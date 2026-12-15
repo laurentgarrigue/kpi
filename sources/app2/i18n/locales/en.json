@@ -355,6 +355,8 @@
     "Incomplete": "Timeline medals unavailable (incomplete sheet): only the medals about the score are awarded.",
     "NoTeamMedal": "No team medal",
     "Referees": "Referee medals (for both):",
-    "Times": "{label}, {n} times"
+    "Times": "{label}, {n} times",
+    "Stars": "{n} star out of 5, earned in {rate} % of the possible cases | {n} stars out of 5, earned in {rate} % of the possible cases",
+    "SportSpirit": "Sportsmanship"
   }
 }

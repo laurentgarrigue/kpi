@@ -8,6 +8,7 @@ use App\MatchMedals\MedalThresholds;
 use App\MatchMedals\Model\Award;
 use App\MatchMedals\Model\AwardScope;
 use App\MatchMedals\Model\GameRecord;
+use App\MatchMedals\Rule\MedalRule;
 use Symfony\Component\Yaml\Yaml;
 
 /** Computes a game with every rule of src/MatchMedals/Rule and the thresholds of config/packages/match_medals.yaml. */
@@ -15,9 +16,12 @@ trait MedalAssertions
 {
     private static function thresholds(array $override = []): MedalThresholds
     {
-        $config = Yaml::parseFile(dirname(__DIR__, 3).'/config/packages/match_medals.yaml');
+        return MedalThresholds::fromArray([...self::parameter('match_medals.thresholds'), ...$override]);
+    }
 
-        return MedalThresholds::fromArray([...$config['parameters']['match_medals.thresholds'], ...$override]);
+    private static function parameter(string $name): mixed
+    {
+        return Yaml::parseFile(dirname(__DIR__, 3).'/config/packages/match_medals.yaml')['parameters'][$name];
     }
 
     private static function compute(GameRecord $game, array $thresholds = []): MatchMedals
@@ -25,13 +29,14 @@ trait MedalAssertions
         $rules = [];
         foreach (glob(dirname(__DIR__, 3).'/src/MatchMedals/Rule/*.php') as $file) {
             $class = 'App\\MatchMedals\\Rule\\'.basename($file, '.php');
-            if (!(new \ReflectionClass($class))->isInstantiable()) {
+            $reflection = new \ReflectionClass($class);
+            if (!$reflection->isInstantiable() || !$reflection->implementsInterface(MedalRule::class)) {
                 continue;
             }
             $rules[] = new $class();
         }
 
-        return (new MatchMedalCalculator($rules))->compute($game, self::thresholds($thresholds));
+        return (new MatchMedalCalculator($rules, self::parameter('match_medals.sport_spirit_withheld')))->compute($game, self::thresholds($thresholds));
     }
 
     /** @return list<string> codes given to a team side, sorted */

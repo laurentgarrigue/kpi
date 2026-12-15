@@ -285,7 +285,8 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   ([PUBLIC_SITE_REDESIGN_STRATEGY.md](DOC/developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)).
   **Spec first**: [DOC/specs/public/](DOC/specs/public/README.md). App README: [sources/app3/README.md](sources/app3/README.md).
 - **Served on `www` from the switch-over (phase 5, Monday 2026-12-07)**: prod `www.kayak-polo.info`, preprod
-  `preprod.kayak-polo.info`; dev stays on `beta.kpi.localhost`. Apache only receives an **explicit list of paths**
+  `preprod.kayak-polo.info`, dev `kpi.localhost` (same routing as preprod: legacy admin on `/admin/`, WordPress on
+  `/wordpress/`; `beta.kpi.localhost` redirects). Apache only receives an **explicit list of paths**
   (PDF, `frame_*.php`, `/img`, `/api`, legacy admin, WordPress until phase 6); old `kp*.php` URLs are 301-redirected
   by app3's `server/middleware/legacy-paths.ts`, legacy tools answer 410, `beta.*` is gone. Routing table and
   rollback: [SITE_REDIRECTS.md](DOC/specs/public/SITE_REDIRECTS.md) § 3. Menu entries fall back to the legacy
@@ -396,7 +397,7 @@ Main services (dev):
 | `event-cache-worker` | `${APPLICATION_NAME}_event_cache_worker` | CLI daemon regenerating live cache JSON |
 | `gotenberg` | `${APPLICATION_NAME}_gotenberg` | HTML → PDF rendering for api2 (Chromium, no network), internal only - see [PDF_GOTENBERG.md](DOC/specs/PDF_GOTENBERG.md) |
 | `db` / `dbwp` | | MariaDB 11.5 (main + WordPress) |
-| `node_app2` … `node_app4` | | Nuxt dev servers (`node_app3` = public website on `beta.kpi.localhost`) |
+| `node_app2` … `node_app4` | | Nuxt dev servers (`node_app3` = public website, default router of `kpi.localhost`) |
 | `app3` (preprod/prod) | `${APPLICATION_NAME}_app3` | Node SSR server of the public website, `www.${KPI_DOMAIN_NAME}` since phase 5 (preprod: `${KPI_DOMAIN_NAME}`) |
 | `nginx_static` | `${APPLICATION_NAME}_nginx_static` | Static serving of the generated Nuxt output of app2 (`app.*`) and app4 (`/admin2`), no restart needed after a build |
 
@@ -427,7 +428,7 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
   see [PAGE_SCRUTINEERING.md](DOC/specs/PAGE_SCRUTINEERING.md))
 - **Profile 10 "Contrôle équipement"** is a specialised profile outside the linear hierarchy (`ROLE_SCRUTINEER`):
   scrutineering + team presence sheets of every team, nothing else; assigned by profiles 1–2 only
-- App3 is the new public website, served on `beta.*` until the switch-over (spec-first, TDD)
+- App3 is the public website, default router of the main host in every environment (spec-first, TDD)
 - **Live scoring refactoring** (in progress): canonical match state in `scoring_live_*` + outbox →
   Mercure, a single app4 Scoring console replacing FeuilleMarque V2/V3, and one parameterized
   overlay page replacing the ~20 legacy ones.

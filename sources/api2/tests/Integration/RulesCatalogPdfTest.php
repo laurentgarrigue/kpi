@@ -38,7 +38,7 @@ final class RulesCatalogPdfTest extends ApiTestCase
         [$thresholds, $elements] = $description->sections;
         $values = array_column($thresholds['rows'], 'value', 'name');
         foreach ($catalog->thresholdsOf('2998')->toArray() as $name => $value) {
-            self::assertSame(is_array($value) ? implode(', ', $value) : (string) $value, $values[$name]);
+            self::assertSame(is_array($value) ? (implode(', ', $value) ?: '—') : (string) $value, $values[$name], $name.': an empty list reads « — »');
         }
         $codes = array_column($elements['rows'], 'code');
         self::assertNotContains('opener', $codes, 'a retired element is not described');

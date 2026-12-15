@@ -270,7 +270,14 @@
     "allPitches": "All pitches",
     "pitches": "Pitches",
     "podiumLater": "The ranking will be published at the end of the competition.",
-    "fullRankingCount": "Full ranking ({n} teams)"
+    "fullRankingCount": "Full ranking ({n} teams)",
+    "statSections": {
+      "players": "Players",
+      "teams": "Teams",
+      "games": "Games",
+      "referees": "Referees",
+      "other": "Other"
+    }
   },
   "stats": {
     "scorers": {
@@ -625,7 +632,21 @@
       "principal": "First",
       "secondary": "Second",
       "knockouts": "Knockouts",
-      "overtimes": "Overtimes"
+      "overtimes": "Overtimes",
+      "collection": "Collection",
+      "goals": "Goals",
+      "seconds": "Time",
+      "exclusions": "Exclusions",
+      "killed": "Without conceding",
+      "percent": "%",
+      "deficit": "Deficit overturned",
+      "cards": "Cards",
+      "per_game": "Cards per game",
+      "slices": "Spread",
+      "recorded": "Precise reason",
+      "points": "Points",
+      "medals": "Medals",
+      "distinct": "Different"
     },
     "page": {
       "title": "Medals and statistics",
@@ -646,19 +667,22 @@
         "T": "team",
         "P": "player",
         "R": "referee",
-        "game": "game"
+        "game": "game",
+        "group": "group"
       },
       "where": "Shown: {places}",
       "app2": "score sheet (live results)",
       "app3": "team records and Stats tab",
-      "empty": "No medal published yet."
+      "empty": "No medal published yet.",
+      "sportSpiritTitle": "« Sportsmanship » competitions"
     },
     "team": {
       "title": "Game medals",
       "intro": "Awards won game after game by the team and its players, over the validated games of the season.",
       "games": "{n} game | {n} game | {n} games",
       "against": "{phase} · against {opponent}",
-      "seasons": "Seasons of the medals"
+      "seasons": "Seasons of the medals",
+      "none": "No game medal in {season}."
     },
     "family": {
       "elan": "Momentum",
@@ -671,6 +695,42 @@
       "arbitrage": "Officiating",
       "match": "Game",
       "analyse": "Analysis"
-    }
+    },
+    "stars": "{n} star out of 5, earned in {rate} % of the possible cases | {n} stars out of 5, earned in {rate} % of the possible cases",
+    "sportSpirit": "Sportsmanship",
+    "subject": {
+      "team": "Team",
+      "game": "Game",
+      "slice": "Slice of play",
+      "referee": "Referee",
+      "pair": "Referee pair"
+    },
+    "firstGoalSummary": "Average time before the first goal: {average}; median: {median}.",
+    "period": {
+      "M1": "1st half",
+      "M2": "2nd half",
+      "P": "Overtime"
+    },
+    "periodN": "Overtime {n}",
+    "reason": {
+      "r_pad": "Paddle",
+      "r_kt": "Tackle",
+      "r_ht": "Hand Tackle / Holding",
+      "r_p": "Possession",
+      "r_o": "Obstruction",
+      "r_un": "Unsporting / protest",
+      "r_rep": "Substitution",
+      "r_ct": "Dissent",
+      "unknown": "Other / Unspecified",
+      "none": "No reason"
+    },
+    "reasonsRecorded": "Precise reason for {percent} % of the {cards} cards.",
+    "cardsAverage": "{average} cards per game on average in these games.",
+    "cardsContext": "The number of cards depends first on the teams and the games officiated: it is not a mark of the referee. The list follows the number of games officiated.",
+    "pairsNote": "“—”: fewer than {n} games officiated together, too few for an average of cards.",
+    "showCommon": "Also show the common medals (★)",
+    "legend": "Show the names of the medals",
+    "pointsHelp": "A medal is worth its number of stars (1 point without stars)",
+    "pointsShort": "pts"
   }
 }

@@ -53,6 +53,7 @@ final class MedalSettings
     {
         $valid = MedalThresholds::validate($changes);
         $before = $this->thresholds();
+        MedalThresholds::assertOrdered([...$before, ...$valid]);
         $file = $this->fileThresholds();
         $overrides = [...$this->overrides(), ...$valid];
         foreach ($overrides as $name => $value) {

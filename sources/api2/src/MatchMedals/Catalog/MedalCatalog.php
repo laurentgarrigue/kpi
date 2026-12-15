@@ -2,9 +2,12 @@
 
 namespace App\MatchMedals\Catalog;
 
+use App\MatchMedals\MedalSeasonSettings;
 use App\MatchMedals\MedalSettings;
 use App\MatchMedals\MedalThresholds;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -24,6 +27,7 @@ final class MedalCatalog implements ResetInterface
     private const EDITABLE = ['name_fr', 'name_en', 'explanation_fr', 'explanation_en', 'status', 'published_app2', 'published_app3', 'sort_order'];
     private const STATUSES = ['active', 'retired'];
     private const JOURNAL_ACTION = 'Catalogue médailles';
+    private const SURFACE_FLAGS = ['published_app2', 'published_app3'];
 
     /** @var list<array<string, mixed>>|null */
     private ?array $rows = null;
@@ -31,6 +35,7 @@ final class MedalCatalog implements ResetInterface
     public function __construct(
         private readonly Connection $connection,
         private readonly MedalSettings $settings,
+        private readonly MedalSeasonSettings $seasonSettings,
         #[Autowire('%kernel.project_dir%/public')] private readonly string $publicDir,
     ) {
     }
@@ -110,8 +115,110 @@ final class MedalCatalog implements ResetInterface
         }, $text);
     }
 
-    /** @return array<string, mixed> what the public endpoints expose of an element */
-    public function present(array $row, MedalThresholds $thresholds): array
+    /**
+     * Rarity stars of a season (§ 13.6, § 13.9): those chosen by the admin, else those measured at its full computation;
+     * the rate is always the measured one (null when only chosen).
+     *
+     * @return array<string, array{stars: int, rate: float|null}>
+     */
+    public function starsOf(?string $season): array
+    {
+        $stars = $this->measuredStarsOf($season);
+        foreach ($this->seasonSettings->chosenStars($season) as $code => $chosen) {
+            $stars[$code] = ['stars' => $chosen, 'rate' => $stars[$code]['rate'] ?? null];
+        }
+
+        return $stars;
+    }
+
+    /**
+     * Stars measured at the full computation of a season; empty for a season never computed, or computed before stars
+     * existed.
+     *
+     * @return array<string, array{stars: int, rate: float}>
+     */
+    public function measuredStarsOf(?string $season): array
+    {
+        $json = $season === null ? false : $this->connection->fetchOne('SELECT stars FROM kp_medal_season WHERE season = ?', [$season]);
+        $stars = $json === false || $json === null ? null : json_decode((string) $json, true);
+
+        return is_array($stars) ? $stars : [];
+    }
+
+    /** @return list<string> medals withheld in a « Esprit sportif » competition, as the awards of the season follow them (§ 13.9) */
+    public function sportSpiritWithheld(?string $season): array
+    {
+        return $this->seasonSettings->withheldInForce($season);
+    }
+
+    /**
+     * Choices of the admin for an element in a season (§ 13.9): stars (not for a statistic), withheld in « Esprit
+     * sportif » (medals only).
+     *
+     * @param array<string, mixed> $changes
+     *
+     * @return bool false when the element is unknown
+     *
+     * @throws \InvalidArgumentException on a value the element cannot take
+     */
+    public function updateSeason(string $season, string $code, array $changes, string $user): bool
+    {
+        $row = $this->find($code);
+        if ($row === null) {
+            return false;
+        }
+        if (array_key_exists('stars', $changes) && $row['type'] === 'stat') {
+            throw new \InvalidArgumentException('A statistic has no stars');
+        }
+        if (array_key_exists('sport_spirit_withheld', $changes) && $row['type'] !== 'medal') {
+            throw new \InvalidArgumentException('Only a medal can be withheld');
+        }
+        $this->seasonSettings->saveElement($season, $code, $changes, $user);
+
+        return true;
+    }
+
+    /**
+     * The « Esprit sportif » competitions of a season and their badge explanation, generated from the names of the
+     * medals they withhold (§ 13.4, MED-89).
+     *
+     * @param list<string> $withheldCodes medals withheld in the season (sportSpiritWithheld())
+     *
+     * @return array{competitions: list<string>, withheld: list<string>, explanation_fr: string, explanation_en: string}
+     */
+    public function sportSpirit(MedalThresholds $thresholds, array $withheldCodes): array
+    {
+        $withheld = array_values(array_filter($this->all(), static fn (array $r): bool => $r['status'] === 'active' && in_array($r['code'], $withheldCodes, true)));
+
+        return [
+            'competitions' => $thresholds->sportSpiritCompetitions,
+            'withheld' => array_column($withheld, 'code'),
+            'explanation_fr' => sprintf('Compétition Esprit sportif : pas de médaille %s. On y récompense le jeu, pas l’écart.', self::enumerate(array_column($withheld, 'name_fr'), ' ni ')),
+            'explanation_en' => sprintf('Sportsmanship competition: no %s medal. Here we reward the play, not the margin.', self::enumerate(array_column($withheld, 'name_en'), ' or ')),
+        ];
+    }
+
+    /** True when every competition of a perimeter is in the « Esprit sportif » list (§ 13.4, MED-90). @param list<string> $competitions */
+    public static function isSportSpirit(array $competitions, MedalThresholds $thresholds): bool
+    {
+        return $competitions !== [] && array_diff($competitions, $thresholds->sportSpiritCompetitions) === [];
+    }
+
+    /** « A, B ni C » @param list<string> $names */
+    private static function enumerate(array $names, string $last): string
+    {
+        $tail = array_pop($names);
+
+        return $names === [] ? (string) $tail : implode(', ', $names).$last.$tail;
+    }
+
+    /**
+     * @param array<string, array{stars: int, rate: float|null}> $stars    of the season (starsOf())
+     * @param list<string>                                       $withheld of the season (sportSpiritWithheld())
+     *
+     * @return array<string, mixed> what the public endpoints expose of an element
+     */
+    public function present(array $row, MedalThresholds $thresholds, array $stars = [], array $withheld = []): array
     {
         return [
             'code' => $row['code'],
@@ -125,6 +232,9 @@ final class MedalCatalog implements ResetInterface
             'explanation_en' => self::render($row['explanation_en'], $thresholds),
             'icon' => sprintf(self::ICON_PATH, $this->iconName($row)),
             'icon_svg' => $this->iconMarkup($this->iconName($row)),
+            'stars' => $stars[$row['code']]['stars'] ?? null,
+            'rate' => $stars[$row['code']]['rate'] ?? null,
+            'sport_spirit_withheld' => in_array($row['code'], $withheld, true),
         ];
     }
 
@@ -189,6 +299,40 @@ final class MedalCatalog implements ResetInterface
         $this->rows = null;
 
         return $this->find($code);
+    }
+
+    /**
+     * Publishes or withdraws several elements on one surface at once (§ 13.15, MED-116); retired elements are left as
+     * they are. One journal line.
+     *
+     * @param list<string> $codes
+     *
+     * @return int number of elements changed
+     */
+    public function publishAll(array $codes, string $surface, bool $published, string $user): int
+    {
+        if ($codes === [] || !in_array($surface, self::SURFACE_FLAGS, true) || array_diff($codes, array_column($this->all(), 'code')) !== []) {
+            throw new \InvalidArgumentException('Invalid publication: known codes and published_app2 or published_app3 expected');
+        }
+        $changed = array_values(array_filter($codes, fn (string $code): bool => ($row = $this->find($code)) !== null
+            && $row['status'] === 'active' && (bool) $row[$surface] !== $published));
+        if ($changed === []) {
+            return 0;
+        }
+        $this->connection->executeStatement(
+            "UPDATE kp_medal_catalog SET $surface = ?, updated_at = NOW(), updated_by = ? WHERE code IN (?)",
+            [(int) $published, mb_substr($user, 0, 20), $changed],
+            [ParameterType::INTEGER, ParameterType::STRING, ArrayParameterType::STRING],
+        );
+        $this->connection->insert('kp_journal', [
+            'Dates' => date('Y-m-d H:i:s'),
+            'Users' => $user,
+            'Actions' => self::JOURNAL_ACTION,
+            'Journal' => mb_substr(sprintf('%s → %s : %s', $surface, $published ? 'oui' : 'non', implode(', ', $changed)), 0, 60000),
+        ]);
+        $this->rows = null;
+
+        return count($changed);
     }
 
     /** @param array<string, mixed> $values */

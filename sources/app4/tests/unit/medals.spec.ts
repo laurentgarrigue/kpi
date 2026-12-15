@@ -1,6 +1,8 @@
 // Admin page of the match medals (FEATURE_MATCH_MEDALS.md § 9.3): pure display rules of the statistics.
+import fr from '../../i18n/locales/fr.json'
+import en from '../../i18n/locales/en.json'
 import { describe, expect, it } from 'vitest'
-import { auditAwardText, awardsBasis, awardsPerGame, changedThresholds, thresholdChanges, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, statRowText, statSubject, gameSheetUrl, thresholdsUsed } from '../../utils/medals'
+import { audiences, hasAudience, publicationState, toggledCode, auditAwardText, awardsBasis, groupSelection, summaryFigures, awardsPerGame, changedThresholds, thresholdChanges, formatStatValue, formatThreshold, humanizeKey, isRefereeKind, matchesQuery, sortCatalog, starsText, statRowText, statSubject, gameSheetUrl, thresholdsUsed, type AdminMedalItem } from '../../utils/medals'
 
 describe('statistics of the admin page', () => {
   it('names the subject of a row: team, referee, pair, player or game', () => {
@@ -112,5 +114,126 @@ describe('games behind the figures (MED-80)', () => {
   it('opens the sheet of a game in app2', () => {
     expect(gameSheetUrl('https://app.kpi.localhost', 9461)).toBe('https://app.kpi.localhost/game/9461')
     expect(gameSheetUrl('https://app.kpi.localhost/', 9461)).toBe('https://app.kpi.localhost/game/9461')
+  })
+})
+
+describe('season 2027 of the catalogue (§ 13)', () => {
+  const item = (code: string, extra: Partial<AdminMedalItem>): AdminMedalItem => ({
+    code, type: 'medal', scopes: ['T'], family: 'elan', data_level: 'T', name_fr: code, name_en: code, explanation_fr: '', explanation_en: '',
+    explanation_fr_template: '', explanation_en_template: '', icon_svg: '', status: 'active', published_app2: false, published_app3: false,
+    sort_order: 0, awards: 0, updated_at: null, updated_by: null, stars: null, rate: null, stars_measured: null, stars_manual: false, sport_spirit_withheld: false, ...extra,
+  })
+  const items = [
+    item('a', { type: 'stat', awards: null, stars: null, sort_order: 1, status: 'active', data_level: 'S' }),
+    item('b', { type: 'medal', awards: 12, stars: 2, sort_order: 2, status: 'retired', data_level: 'T' }),
+    item('c', { type: 'label', awards: 40, stars: 1, sort_order: 3, status: 'active', data_level: 'T' }),
+    item('d', { type: 'medal', awards: 3, stars: 5, sort_order: 4, status: 'active', data_level: 'S' }),
+  ]
+  const codes = (list: AdminMedalItem[]) => list.map(entry => entry.code)
+
+  it('MED-98: sorts by awards, most first by default, and both ways on type, data, status and stars', () => {
+    expect(codes(sortCatalog(items, 'awards', 'desc'))).toEqual(['c', 'b', 'd', 'a'])
+    expect(codes(sortCatalog(items, 'awards', 'asc'))).toEqual(['d', 'b', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'stars', 'desc'))).toEqual(['d', 'b', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'stars', 'asc'))).toEqual(['c', 'b', 'd', 'a'])
+    expect(codes(sortCatalog(items, 'type', 'asc'))).toEqual(['b', 'd', 'c', 'a'])
+    expect(codes(sortCatalog(items, 'status', 'asc'))).toEqual(['a', 'c', 'd', 'b'])
+    expect(codes(sortCatalog(items, 'data_level', 'desc'))).toEqual(['b', 'c', 'a', 'd'])
+    expect(codes(items), 'the list itself is not changed').toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('MED-108: tells who receives each element and filters on it', () => {
+    const tp = item('tp', { scopes: ['T', 'P'] })
+    const referee = item('r', { scopes: ['R'] })
+    const group = item('g', { type: 'group', scopes: ['T'] })
+    expect(audiences(tp)).toEqual(['team', 'player'])
+    expect(audiences(referee)).toEqual(['referee'])
+    expect(audiences(group)).toEqual(['team'])
+    expect(audiences(items[2]!), 'a label describes the game').toEqual(['game'])
+    expect(audiences(items[0]!), 'a statistic is awarded to no one').toEqual([])
+    expect(hasAudience(tp, 'player')).toBe(true)
+    expect(hasAudience(referee, 'player')).toBe(false)
+    expect(hasAudience(referee, ''), 'no filter keeps everything').toBe(true)
+  })
+
+  it('MED-108: sorts on « Attribuée à », statistics last both ways', () => {
+    const list = [
+      items[0]!,
+      item('r', { scopes: ['R'], sort_order: 5 }),
+      item('p', { scopes: ['P'], sort_order: 6 }),
+      items[2]!,
+      item('t', { scopes: ['T'], sort_order: 7 }),
+    ]
+    expect(codes(sortCatalog(list, 'audience', 'asc'))).toEqual(['t', 'p', 'r', 'c', 'a'])
+    expect(codes(sortCatalog(list, 'audience', 'desc'))).toEqual(['c', 'r', 'p', 't', 'a'])
+  })
+
+  it('MED-112: declares a competition without a real clock, or takes it back, keeping the others', () => {
+    expect(toggledCode(['T-3RIV'], 'REG05')).toEqual(['T-3RIV', 'REG05'])
+    expect(toggledCode(['T-3RIV', 'REG05'], 'REG05')).toEqual(['T-3RIV'])
+    const list = ['REG03']
+    toggledCode(list, 'REG05')
+    expect(list, 'the list itself is not changed').toEqual(['REG03'])
+  })
+
+  it('MED-116: the header box of a surface covers the shown elements that are not retired', () => {
+    const shown = [
+      item('a', { published_app3: true }),
+      item('b', { published_app3: false }),
+      item('r', { published_app3: false, status: 'retired' }),
+    ]
+    expect(publicationState(shown, 'published_app3')).toEqual({ codes: ['a', 'b'], all: false, some: true })
+    expect(publicationState(shown.slice(0, 1), 'published_app3')).toEqual({ codes: ['a'], all: true, some: true })
+    expect(publicationState([shown[1]!], 'published_app2')).toEqual({ codes: ['b'], all: false, some: false })
+    expect(publicationState([shown[2]!], 'published_app3'), 'nothing to publish').toEqual({ codes: [], all: false, some: false })
+  })
+
+  it('MED-97: writes the stars, five at most, nothing without a measure', () => {
+    expect(starsText(3)).toBe('★★★')
+    expect(starsText(null)).toBe('')
+  })
+
+  it('MED-88: sends the « Esprit sportif » list when it changes, unfiltered by the card order', () => {
+    const current = { permanentCards: ['D'], sportSpiritCompetitions: ['N15'] }
+    expect(thresholdChanges({ permanentCards: ['D'], sportSpiritCompetitions: ['N15', 'N2D'] }, current)).toEqual({ sportSpiritCompetitions: ['N15', 'N2D'] })
+    expect(thresholdChanges({ permanentCards: ['D'], sportSpiritCompetitions: ['N15'] }, current)).toEqual({})
+  })
+})
+
+describe('settings of a season (§ 13.9)', () => {
+  const group = (code: string, finished: boolean, selected: boolean) => ({ code, label: code, level: 'NAT', finished, selected })
+
+  it('MED-103: a selection of exactly the finished groups is the default (null), any other one is saved as it is', () => {
+    expect(groupSelection([group('N1H', true, true), group('N2H', true, true), group('N3H', false, false)])).toBeNull()
+    expect(groupSelection([group('N1H', true, true), group('N2H', true, false), group('N3H', false, false)])).toEqual(['N1H'])
+    expect(groupSelection([group('N1H', true, true), group('N3H', false, true)])).toEqual(['N1H', 'N3H'])
+    expect(groupSelection([group('N1H', true, false)])).toEqual([])
+  })
+
+  it('the summary line of a statistic shows figures only, not the codes behind its rows nor the « Esprit sportif » flag', () => {
+    expect(summaryFigures({ codes: ['opener', 'wire_to_wire'], sport_spirit: false, undesignated_games: 3 })).toEqual({ undesignated_games: 3 })
+    expect(summaryFigures({ codes: ['opener'], sport_spirit: true })).toEqual({})
+  })
+})
+
+describe('names of the thresholds (§ 13.19)', () => {
+  // The keys of sources/api2/config/packages/match_medals.yaml: a threshold added there needs its names here
+  const THRESHOLDS = ['bounceBackSeconds', 'bounceBackSeconds2', 'bounceBackSeconds3', 'comebackDeficit', 'scoringRunGoals', 'scoringRunGoals2', 'scoringRunGoals3',
+    'lateWindowSeconds', 'fastStartSeconds', 'fastStartSeconds2', 'hatTrickGoals', 'quadrupleGoals', 'quintupleGoals', 'bigWinMargin', 'penaltyKillExclusions',
+    'penaltyKillExclusions2', 'marathonOvertimes', 'exclusionSeconds', 'permanentCards', 'regularPeriodSeconds', 'extraPeriodSeconds', 'thrillerLeadChanges',
+    'seesawEqualizers', 'goalFestTopPercent', 'goalFestMinGames', 'chessMatchMaxGoals', 'goalTimingSliceSeconds', 'refereeMinGames', 'teamPlayScorers',
+    'groupMinGames', 'groupWallCleanSheets', 'sportSpiritCompetitions', 'compressedMinEvents', 'compressedMaxGapSeconds', 'untimedCompetitions',
+    'excludedCompetitions']
+
+  it('MED-124: every threshold has a French and an English name', () => {
+    for (const messages of [fr, en]) {
+      expect(Object.keys(messages.medals.threshold_names).sort()).toEqual([...THRESHOLDS].sort())
+    }
+    expect(fr.medals.threshold_names.bounceBackSeconds).toBe('Réplique : délai (s)')
+  })
+
+  it('MED-125: the excluded competitions are named in French and English', () => {
+    expect(fr.medals.threshold_names.excludedCompetitions).toBe('Compétitions exclues de toute médaille')
+    expect(en.medals.threshold_names.excludedCompetitions).toBe('Competitions excluded from all medals')
   })
 })

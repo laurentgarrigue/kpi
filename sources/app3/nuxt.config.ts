@@ -1,4 +1,4 @@
-// app3 — public website (DOC/specs/public/). Server-side rendered, deployed on beta.* until the switch-over.
+// app3 — public website (DOC/specs/public/). Server-side rendered, default router of the main host (www in prod).
 import { version } from './package.json'
 import { DEFAULT_LOCALE, LOCALES } from './shared/locales'
 import { LINK_PREFETCH_ON } from './shared/link-prefetch'
@@ -114,7 +114,7 @@ export default defineNuxtConfig({
     defaultLocale: DEFAULT_LOCALE,
     // Canonical site URL, used for canonical/hreflang links and robots.txt.
     // Runtime override: NUXT_PUBLIC_I18N_BASE_URL (SITE_PLATFORM.md § 3).
-    baseUrl: 'https://beta.kpi.localhost',
+    baseUrl: 'https://kpi.localhost',
     locales: [...LOCALES],
     detectBrowserLanguage: false,
   },

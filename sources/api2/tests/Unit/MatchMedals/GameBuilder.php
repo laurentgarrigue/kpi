@@ -20,6 +20,7 @@ final class GameBuilder
     private array $referees = [];
     private ?string $scoreA = null;
     private ?string $scoreB = null;
+    private string $competition = 'N1H';
 
     public static function game(): self
     {
@@ -36,6 +37,13 @@ final class GameBuilder
     public function endedIn(string $period): self
     {
         $this->finalPeriod = $period;
+
+        return $this;
+    }
+
+    public function competition(string $code): self
+    {
+        $this->competition = $code;
 
         return $this;
     }
@@ -100,6 +108,7 @@ final class GameBuilder
             true,
             $this->events,
             $this->referees,
+            $this->competition,
         );
     }
 
