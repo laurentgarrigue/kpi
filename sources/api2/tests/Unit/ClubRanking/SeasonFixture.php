@@ -56,13 +56,14 @@ final class SeasonFixture
             ->club('3512', 'Acigné')
             ->club('1412', 'Thury-Harcourt')
             ->club('4421', 'Nantes')
-            ->club('CR04', 'Sélection Normandie', false)
+            ->club('CR04', 'Sélection Normandie', false, selection: true)
+            ->club('50CD', 'Sélection Manche', false, selection: true)
             ->club('ESP03', 'Madrid', false);
     }
 
-    public function club(string $code, string $label, bool $eligible = true): self
+    public function club(string $code, string $label, bool $eligible = true, bool $selection = false): self
     {
-        $this->clubs[] = new Club($code, $label, $eligible, '50 - Manche', 'Normandie');
+        $this->clubs[] = new Club($code, $label, $eligible, '50 - Manche', 'Normandie', $selection);
 
         return $this;
     }

@@ -1,6 +1,7 @@
 # Classement national des clubs
 
-**Statut** : ✅ Validée (16/11/2026) — 🛠 Implémentée, à déployer (§ 14) — **Surfaces** : app4 (calcul, revue, publication), PDF
+**Statut** : ✅ Validée (16/11/2026) — 🛠 Implémentée, à déployer (§ 14) — 2027 : barème pré-rempli d'après le projet
+d'annexe (14/12/2026, § 1.2, § 4.5) — **Surfaces** : app4 (calcul, revue, publication), PDF
 (api2 + Gotenberg) ; page publique app3 plus tard (§ 11) — **Données** : api2, données KPI + saisies manuelles
 **Remplace** : le classeur `ClassementNationalClubs<AAAA>.xlsx` (onglet de calcul, onglets d'extraction
 `7_1_1`, `7_1_2`, `7_1_3`, `7_1_4_EdF`, `Délégués_-_Chefs_arbitres`, `Arbitres`) et les requêtes
@@ -8,8 +9,9 @@
 
 **Références**
 
-- Règlement sportif kayak-polo, article **RP KAP 66 — Classement national des clubs**.
-- Annexes au règlement sportif, **article 7** : barème de la saison (annexes 2026, p. 16-17, reproduit au § 4).
+- Règlement sportif kayak-polo, article **RP KAP 66 — Classement national des clubs** (2026), **RP KAP 57** (2027).
+- Annexes au règlement sportif, **article 7** : barème de la saison (annexes 2026, p. 16-17, reproduit au § 4 ;
+  annexes 2027, « Annexe 7 — Classement national des clubs », en cours de validation, § 4.5 et § 10.4).
 - Règles d'interprétation **non officielles** du rédacteur du classement :
   « Rétributions et classement national des clubs », kayak-polo.info, page 2849 (mise à jour du 19/01/2023).
   Elles ne s'appliquent qu'**à défaut de règle explicite** dans les annexes de la saison.
@@ -59,6 +61,24 @@ KPI doit permettre de :
 | Première saison (16/11/2026) | **2026**, calculée dans KPI **en parallèle du classeur** pour comparaison (CNC-32). |
 | Historique (16/11/2026) | Saisons 2017 → 2025 **non importées** : elles restent dans le classeur. |
 | Accès (16/11/2026) | **Profil 1 uniquement** : barème, calcul, saisies, validation, publication. |
+
+### 1.2 Décisions 2027 (14/12/2026)
+
+Projet d'annexe 7 2027, complété par les réponses du rédacteur. Elles s'appliquent à la saison 2027 ; le barème
+2026 et ses décisions (§ 1.1) restent inchangés pour la saison 2026.
+
+| Sujet | Décision 2027 | Écart avec 2026 |
+|---|---|---|
+| 7.1.2 | **Joueurs** (au moins un match validé, entraîneurs exclus) d'une **équipe départementale ou régionale** (sélection CD / CR) ; une fois par sélection et par club. Pas d'entente interrégionale. Les équipes U21 sont toujours des sélections CR. | 2026 : toute équipe, club de l'équipe compris (I-1, I-3) |
+| 7.1.1, 7.1.3 | Une fois par équipe et par **division** (groupe KPI), toutes phases confondues (poules, demi, finale). Forfait général : retrait manuel (ajustement) sur décision CNA. Pas de bi-club ni d'entente dans les divisions de 7.1.3. | Catégories N2D et U13 ajoutées ; N4 et NEM retirées |
+| Divisions | **N2 devient mixte** (code KPI `N2`), distincte de **N2D** ; la **Coupe de France Hommes devient mixte** (« CFM ») ; **U13** est un nouveau championnat (code KPI `N13` ou `CF13`, à confirmer) ; « CFU15 » = code KPI `CF15`. | — |
+| 7.1.4 | Une fois par club ; sélections en compétition officielle de la saison. | Inchangé |
+| 7.2 | Organisation par un CD / CR : non attribuée à un club, aucun point. | Inchangé (I-14) |
+| 7.3.5, 7.3.6 | **Officiant en compétition nationale** : arbitre principal ou secondaire d'au moins un match validé d'une compétition `N…` / `CF…`. Sans match : **aucun point** (pas de report en 7.3.7). | 2026 : aucune condition d'activité (I-18) |
+| 7.3.7 | Arbitre stagiaire ou régional, OTM, JO : **aucune condition d'activité** (suivi d'activité trop imprécis). | Inchangé |
+| 7.3.3 | Un arbitre international ne compte pas aussi comme national A. | Inchangé (I-17) |
+| 7.4 | **Club de l'équipe**, ou chacun des deux clubs d'une équipe bi-club, qui reçoit **la totalité** des points ; pas d'entente à 3 clubs. Une sélection CD / CR ne rapporte rien. Saison régulière et play-off ont chacun leurs points ; pas d'ex æquo sur ces classements. | 2026 : clubs des joueurs, sélections comprises (I-7) |
+| Club d'un licencié | Club de la licence **de la saison de calcul**. | Précisé (I-19) |
 
 ## 2. Vocabulaire
 
@@ -110,7 +130,7 @@ disparaît, NEM…).
 | Type | Produit | Paramètres principaux |
 |---|---|---|
 | `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `une_fois_par_equipe_et_categorie`, `ententes` (oui/non), `match_joue_requis` |
-| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `inclure_club_de_l_equipe` |
+| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `inclure_club_de_l_equipe`, `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027) |
 | `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiaire` (`club_de_l_equipe` / `clubs_des_licencies`) |
 | `EVENT_ORGANISER` | 1 unité par **événement** organisé par le club | `nature` (international, finale multi, finale mono / finale CdF, journée multiple, journée simple), `niveaux` |
 | `JOURNEE_OFFICIAL` | 1 unité par **licencié** ayant tenu le rôle sur au moins une journée nationale | `roles` (`Delegue`, `ChefArbitre`) |
@@ -176,6 +196,47 @@ entente ou une sélection CR/CD.
 | 7.4.9 | 6ème de championnat de France / 5ème Coupe de France | 10 | `RANKING` | 6e / 5e | |
 | 7.4.10 | 7ème de championnat de France | 8 | `RANKING` | 7e | |
 | 7.4.11 | 8ème de championnat de France | 6 | `RANKING` | 8e | |
+
+### 4.5 Barème 2027 (projet d'annexe 7 2027, décisions du § 1.2)
+
+Pré-rempli par la migration `Version20261214100000` (sans effet si la saison 2027 existe déjà). Libellés : texte du
+projet d'annexe, 7.1.2 dans sa rédaction modifiée.
+
+| Code | Libellé (projet d'annexe) | Pts | Type | Paramètres clés |
+|---|---|---|---|---|
+| 7.1.1 | Équipe du club ou bi-club en N1D, N2D, U13, U15, U18, CFD, CFU15 | 20 | `TEAM_OF_CLUB` | ententes, au moins un match joué |
+| 7.1.2 | Un ou plusieurs licenciés joueurs dans une équipe départementale ou régionale engagée en N1D, N2D, U13, U15, U18, CFD, CFU15, U21D, U21H | 15 | `LICENSEE_IN_TEAM` | `teams: selections`, `presence: played` |
+| 7.1.3 | Équipe du club en N1H, N2, N3, CFM | 10 | `TEAM_OF_CLUB` | sans entente |
+| 7.1.4 | Un ou plusieurs licenciés en Équipe de France (Athlète, Entraîneur, Staff…) | 5 | `MANUAL_LIST` | une fois par club |
+| 7.2.1 → 7.2.6 | Inchangées (7.2.1 cite aussi l'ECC) | 55, 45, 35, 20, 15, 10 | comme 2026 | |
+| 7.3.1 | Personne chargée de représenter la CNA ou Juge arbitre sur une ou plusieurs journées de compétition nationale | 50 | `JOURNEE_OFFICIAL` | |
+| 7.3.2 | Responsable de compétition | 40 | `COMPETITION_MANAGER` | |
+| 7.3.3 | Arbitre international officiant en compétition nationale | 35 | `REFEREE_QUALIFICATION` | `Int`, `min_national_games: 1` |
+| 7.3.4 | Autre membre de la CNA (Hors RC, personne chargée de représenter la CNA, juge arbitre) | 20 | `MANUAL_LIST` | exclut 7.3.1, 7.3.2 |
+| 7.3.5 | Arbitre national catégorie A officiant en compétition nationale | 15 | `REFEREE_QUALIFICATION` | `Nat`/`A`, `min_national_games: 1` |
+| 7.3.6 | Arbitre national catégorie B ou C officiant en compétition nationale | 10 | `REFEREE_QUALIFICATION` | `Nat`/`B`, `Nat`/`C`, `min_national_games: 1` |
+| 7.3.7 | Arbitre national stagiaire ou régional, Officiel de table de marque, Jeune Officiel | 3 | `REFEREE_QUALIFICATION` | sans condition d'activité |
+| 7.4.1 → 7.4.11 | Mêmes points qu'en 2026 ; championnat : U13, U15, U18, Play Off D, Play Off H ; coupe : CFU15, CFD, CFM ; saison régulière : N1H, N1D, N2, N2D, N3 | 40 … 6 | `RANKING` | `beneficiary: team_club` |
+
+Catégories 2027 (codes relevés sur les compétitions 2026, **à vérifier** dans l'onglet Barème une fois les
+compétitions 2027 créées) :
+
+| Catégorie | Codes d'engagement | Classement final | Saison régulière |
+|---|---|---|---|
+| N1H / N1D | `N1H`, `NPOH` / `N1D`, `NPOF` | — | `N1H` / `N1D` |
+| Play Off H / D | `NPOH` / `NPOF` | `NPOH` / `NPOF` | — |
+| N2 (mixte) | `N2` (exact : `N2*` engloberait N2D, N21D, N21H), `N2M*` | — | `N2` |
+| N2D | `N2D*` | — | `N2D` |
+| N3 | `N3*` | — | `N3` |
+| U13 | `N13*`, `CF13*` | `N13` ⚠️ code à confirmer | — |
+| U15 / U18 | `N15*` / `N18*` | `N15` / `N18` | — |
+| U21 D / U21 H | `N21D*` / `N21H*` | — | — |
+| CFU15 / CFD | `CF15*` / `CFD*` | `CF15` / `CFD` | — |
+| CF Mixte | `CFM*`, `CFH*` | `CFH` ⚠️ `CFM` si la compétition est renommée | — |
+
+> ⚠️ **Barème 2026** : plusieurs codes pré-remplis par la migration de 2026 ne correspondent pas aux compétitions
+> 2026 réelles et sont à corriger dans l'onglet Barème avant le calcul 2026 : N2 (`N2H*` → `N2`), U21 (`U21F*,U21D*`
+> / `U21H*` → `N21D*` / `N21H*`), saison régulière N1D (`N1F` → `N1D`), classement final CFD (`CFF` → `CFD`).
 
 ## 5. Règles de calcul communes
 
@@ -410,6 +471,74 @@ C'est la partie à arbitrer avant d'implémenter, et à faire remonter pour la r
 15. **Vocabulaire** : « Juge arbitre » (2026) a remplacé « Chef des arbitres » ; aligner le règlement, les annexes
     et KPI.
 
+### 10.4 Proposition de rédaction de l'annexe 7 (2027)
+
+Tableaux proposés pour remplacer ceux du projet d'annexe 2027 : rubriques numérotées, colonne **Unité de compte**
+et colonne **Précisions**, d'après les décisions du § 1.2.
+
+**Dispositions communes** (à placer en tête de l'annexe 7)
+
+- Le club d'un licencié est le club de sa licence pour la saison du classement.
+- Une compétition nationale est un championnat ou une coupe de France de l'animation nationale (hors UNSS, Open…).
+- « Joueur » d'une équipe : licencié ayant disputé au moins un match de l'équipe (feuille de match validée) ; les
+  entraîneurs ne sont pas des joueurs.
+- Les rubriques se cumulent, sauf exclusion écrite dans la rubrique.
+- Une division compte une fois par équipe sur la saison, toutes phases confondues (poules, demi-finales, finales).
+- Classement par ordre décroissant des points ; à égalité de points, même rang. Les 40 premiers clubs sont publiés
+  après validation par le bureau de la CNA.
+
+**1. Participation aux compétitions officielles**
+
+| N° | Désignation | Points | Unité de compte | Précisions |
+|---|---|---|---|---|
+| 7.1.1 | Équipe du club ou bi-club en N1D, N2D, U13, U15, U18, CFD, CFU15 | 20 | Par équipe et par division | Chaque club d'une équipe bi-club reçoit les points. En cas de forfait général, la CNA peut retirer les points. |
+| 7.1.2 | Un ou plusieurs licenciés joueurs dans une équipe départementale ou régionale engagée en N1D, N2D, U13, U15, U18, CFD, CFU15, U21D, U21H | 15 | Par équipe et par club | Chaque club ayant au moins un joueur dans l'équipe reçoit les points une fois pour cette équipe. |
+| 7.1.3 | Équipe du club en N1H, N2, N3, CFM | 10 | Par équipe et par division | |
+| 7.1.4 | Un ou plusieurs licenciés en Équipe de France (Athlète, Entraîneur, Staff…) | 5 | Une fois par club | Sélection en compétition officielle de la saison (stages et entraînements exclus). |
+
+**2. Implication dans l'organisation d'évènements**
+
+Un évènement est l'ensemble des journées organisées par un même club au même lieu, sur des dates consécutives ; il
+ne rapporte que la rubrique la plus élevée qui lui correspond.
+
+| N° | Désignation | Points | Unité de compte | Précisions |
+|---|---|---|---|---|
+| 7.2.1 | Club organisateur d'une compétition internationale officielle (ECA Cup, ECC, Championnats d'Europe ou du Monde) | 55 | Par compétition | |
+| 7.2.2 | Club organisateur d'une finale de championnats (plusieurs divisions / catégories) | 45 | Par évènement | Finale : phase finale d'un championnat ou d'une coupe de France de l'article 7.4 (U13, U15, U18, Play Off D, Play Off H, CFU15, CFD, CFM). |
+| 7.2.3 | Club organisateur d'une finale de Championnat (une division / catégorie) ou d'une finale de Coupe de France | 35 | Par évènement | |
+| 7.2.4 | Club organisateur d'une journée multiple de compétitions nationales (plusieurs divisions / catégories) | 20 | Par évènement | |
+| 7.2.5 | Club organisateur d'une ou plusieurs formations d'arbitre national | 15 | Une fois par club | |
+| 7.2.6 | Club organisateur d'une journée simple de compétition nationale (une seule division / catégorie) | 10 | Par évènement | |
+
+**3. Implication dans la vie fédérale** — points par licencié du club
+
+| N° | Désignation | Points | Unité de compte | Précisions |
+|---|---|---|---|---|
+| 7.3.1 | Personne chargée de représenter la CNA ou Juge arbitre sur une ou plusieurs journées de compétition nationale | 50 | Une fois par licencié | Quel que soit le nombre de journées. |
+| 7.3.2 | Responsable de compétition | 40 | Une fois par licencié | Quel que soit le nombre de compétitions. |
+| 7.3.3 | Arbitre international officiant en compétition nationale | 35 | Une fois par licencié | Officiant : arbitre principal ou secondaire d'au moins un match d'une compétition nationale de la saison. Ne compte pas aussi en 7.3.5. |
+| 7.3.4 | Autre membre de la CNA (hors RC, personne chargée de représenter la CNA, juge arbitre) | 20 | Une fois par licencié | Un membre déjà compté en 7.3.1 ou 7.3.2 ne compte pas ici. |
+| 7.3.5 | Arbitre national catégorie A officiant en compétition nationale | 15 | Une fois par licencié | Officiant : comme 7.3.3. Sans match arbitré, aucun point. |
+| 7.3.6 | Arbitre national catégorie B ou C officiant en compétition nationale | 10 | Une fois par licencié | Officiant : comme 7.3.3. Sans match arbitré, aucun point. |
+| 7.3.7 | Arbitre national stagiaire ou régional, Officiel de table de marque, Jeune Officiel | 3 | Une fois par licencié | Licencié de la saison titulaire de la qualification ; pas de condition d'activité. |
+
+**4. Résultats aux compétitions nationales** — points par équipe de club, ou à chacun des deux clubs d'une équipe
+bi-club
+
+| N° | Désignation | Points | Unité de compte | Précisions |
+|---|---|---|---|---|
+| 7.4.1 | Champion de France (U13, U15, U18, Play Off D, Play Off H) | 40 | Par équipe | Chaque club d'une équipe bi-club reçoit la totalité des points. |
+| 7.4.2 | Vainqueur de la saison régulière (N1H, N1D, N2, N2D, N3) | 35 | Par équipe | Cumulable avec le classement des play-off. |
+| 7.4.3 | 2ème de championnat de France (U13, U15, U18, Play Off D, Play Off H) / Vainqueur de la Coupe de France (CFU15, CFD, CFM) | 30 | Par équipe | |
+| 7.4.4 | 2ème de la saison régulière (N1H, N1D, N2, N2D, N3) | 25 | Par équipe | |
+| 7.4.5 | 3ème de championnat de France / 2ème de Coupe de France | 25 | Par équipe | Mêmes compétitions qu'en 7.4.3. |
+| 7.4.6 | 3ème de la saison régulière (N1H, N1D, N2, N2D, N3) | 20 | Par équipe | |
+| 7.4.7 | 4ème de championnat de France / 3ème de Coupe de France | 15 | Par équipe | Mêmes compétitions qu'en 7.4.3. |
+| 7.4.8 | 5ème de championnat de France / 4ème de Coupe de France | 12 | Par équipe | Mêmes compétitions qu'en 7.4.3. |
+| 7.4.9 | 6ème de championnat de France / 5ème de Coupe de France | 10 | Par équipe | Mêmes compétitions qu'en 7.4.3. |
+| 7.4.10 | 7ème de championnat de France | 8 | Par équipe | Championnats de 7.4.1. |
+| 7.4.11 | 8ème de championnat de France | 6 | Par équipe | Championnats de 7.4.1. |
+
 ## 11. Hors périmètre (pour l'instant)
 
 - **Page publique app3** (classement publié, détail par club, historique) : après validation du calcul sur une
@@ -505,6 +634,20 @@ Toutes tranchées le 16/11/2026.
 - **CNC-25b** — Étant donné une équipe de club N1H championne des play-off dont 3 joueurs viennent de 2 autres clubs,
   alors le club de l'équipe et les 2 autres clubs reçoivent chacun 7.4.1 une seule fois.
 
+**2027** (§ 1.2)
+
+- **CNC-33** — Étant donné une rubrique 7.1.2 avec `teams = selections`, une équipe de club N1D et une équipe de club
+  étranger, une sélection CD U15 et une sélection CR U18 dont les joueurs viennent de plusieurs clubs, alors seules
+  les sélections rapportent : une ligne par (sélection, club des joueurs ayant joué), rien pour le club d'un
+  entraîneur seul ou d'un joueur n'ayant pas joué.
+- **CNC-34** — Étant donné un arbitre `Nat`/`A` licencié pour 2027 sans aucun match validé arbitré en compétition
+  nationale, alors ni ligne 7.3.5 ni ligne 7.3.7 ; avec un match (principal ou secondaire), une ligne 7.3.5
+  (`min_national_games = 1`, couvert par CNC-18 sur le moteur).
+- **CNC-35** — Étant donné une sélection CR championne U18 en 2027, alors aucune ligne 7.4 ; une équipe bi-club
+  championne des play-off donne 40 pts à chacun de ses deux clubs (`beneficiary = team_club`, couvert par le moteur).
+- **CNC-36** — Étant donné la migration 2027 sur une base sans saison 2027, alors le barème 2027 (§ 4.5) est créé en
+  brouillon ; rejouée, ou sur une base où la saison 2027 a été créée dans l'admin, elle ne modifie rien.
+
 **Saisies, cycle de vie, publication**
 
 - **CNC-26** — Étant donné un ajustement de −10 pts sans motif, alors il est refusé ; avec motif, il apparaît dans le
@@ -552,3 +695,16 @@ Choix d'implémentation à connaître :
 
 Mise en production : `make db_migrate file=SQL/migrations/2026-11-16_club_ranking.sql`, `make api2_restart`, build
 d'app4 ; puis, profil 1 : vérifier les catégories 2026, calculer, traiter les alertes, saisir 7.1.4, 7.2.5, 7.3.4.
+
+### 14.1 Saison 2027 (14/12/2026)
+
+| Brique | Emplacement |
+|---|---|
+| Paramètre `teams: selections` de `LICENSEE_IN_TEAM` (7.1.2) ; drapeau `selection` des structures (sélection CD / CR, distincte d'un club étranger) | `Calculator/LicenseeInTeamCalculator.php`, `Data/Club.php`, `Data/SeasonData::isSelection()`, `SeasonDataLoader` |
+| Barème 2027 pré-rempli (§ 4.5) | `sources/api2/migrations/Version20261214100000.php` |
+| Test | `tests/Unit/ClubRanking/ParticipationCalculatorsTest::testCnc33…` |
+
+Mise en place : `make api2_migrations_migrate`, `make api2_restart` ; puis, profil 1, onglet Barème 2027 : remplacer
+le libellé de 7.1.2 si la rédaction validée diffère, vérifier les codes U13 et CF mixte une fois les compétitions
+2027 créées. Une saison 2027 déjà créée par copie de 2026 n'est pas modifiée par la migration : appliquer alors le § 4.5 à la
+main dans l'onglet Barème.
