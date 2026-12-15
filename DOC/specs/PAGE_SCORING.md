@@ -1450,9 +1450,28 @@ ligne, ajout du nouveau) et **met à jour les marqueurs visuels** du joueur (but
 - **Motif de carton** à définir à la saisie, **pré-sélectionné à « Autre/Non précisé »**
   (`unknown`) pour permettre une validation immédiate sans étape supplémentaire (décision §0.9 ;
   `ScoringConfig.defaultCardReason`). Motifs existants (réutilisés de FMV3, clés i18n) : `r_pad`
-  (Pagaie), `r_kt` (Éperonnage), `r_ht` (Poussée / Accrochage), `r_p` (Possession), `r_o`
-  (Obstruction), `r_un` (antijeu/non sportif), `r_rep` (Remplacement), `unknown`
-  (autre/non précisé — **défaut**).
+  (Pagaie), `r_kt` (Éperonnage / Poussée), `r_ht` (Accrochage), `r_p` (Possession), `r_o`
+  (Obstruction), `r_un` (antijeu/non sportif), `r_ct` (Contestation), `r_rep` (Remplacement),
+  `unknown` (autre/non précisé — **défaut**). Libellés alignés sur les gestes d'arbitre (2026-12) :
+  la poussée partage le geste de l'éperonnage, l'accrochage a le sien ; les codes ne changent pas.
+- **Pictogrammes des motifs = gestes d'arbitre** (`utils/scoringCardReasons.ts`, 24×24 au trait),
+  sauf Remplacement et Autre / Non précisé qui gardent leur pictogramme. Un bras désigne la
+  direction du jeu, sauf pour Antijeu et Contestation :
+
+  | Code | Geste dessiné |
+  |---|---|
+  | `r_pad` | une main vient percuter le bras tendu |
+  | `r_kt` | poing serré contre la hanche |
+  | `r_ht` | poing levé + flèche verticale ↕ (mouvement) |
+  | `r_p` | main levée à hauteur de tête, doigts écartés + petit chronomètre |
+  | `r_o` | poing levé |
+  | `r_un` | index levé + flèche horizontale ↔ (agité) |
+  | `r_ct` | geste de `r_un` + bulle de dialogue (quelqu'un d'autre que l'arbitre parle) |
+
+  | ID | Étant donné | Quand | Alors |
+  |---|---|---|---|
+  | **SCO-MOT-01** | la liste des motifs | je la lis | 2ᵉ case « Éperonnage / Poussée », 3ᵉ « Accrochage » |
+  | **SCO-MOT-02** | les pictogrammes des motifs | je les compare | chaque motif a un geste distinct, sauf `r_ct` qui reprend celui de `r_un` en y ajoutant une bulle ; `r_rep` et `unknown` ne sont pas des gestes |
 - **Règle de progression des cartons (alerte — précisée §0.9)** : ordre
   **vert → jaune → rouge**. Un joueur **ne peut pas** recevoir un 2ᵉ ou 3ᵉ carton **identique ou
   inférieur** au précédent (après un jaune : seulement rouge ; après un rouge : plus aucun carton

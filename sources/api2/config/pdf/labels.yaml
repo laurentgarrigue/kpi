@@ -158,7 +158,7 @@ scoresheet.report_if_needed: { fr: 'Rapport au dos si besoin*. A défaut, rayer 
 scoresheet.signatures_required: { fr: "*signature du capitaine et de l'arbitre requise", en: '*Team-leader and referee signature needed' }
 scoresheet.reason_r_pad: { fr: 'Pagaie', en: 'Paddle' }
 scoresheet.reason_r_kt: { fr: 'Eperonnage', en: 'Kayak tackle' }
-scoresheet.reason_r_ht: { fr: 'Poussée', en: 'Hand tackle' }
+scoresheet.reason_r_ht: { fr: 'Accrochage', en: 'Hand tackle' }
 scoresheet.reason_r_p: { fr: 'Possession', en: 'Possession' }
 scoresheet.reason_r_o: { fr: 'Obstruction', en: 'Obstruction' }
 scoresheet.reason_r_un: { fr: 'Antisportif', en: 'Unsporting' }
