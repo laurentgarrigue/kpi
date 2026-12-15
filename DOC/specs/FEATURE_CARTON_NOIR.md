@@ -33,7 +33,7 @@ Toutes les surfaces **non legacy** de KPI affichent les cartons avec les appella
 | Abréviations | **FR : V, J, R, N** · **EN : G, Y, R, B** (Green, Yellow, Red, Black). |
 | Legacy | **Hors périmètre** : pages publiques `kp*.php`, admin `admin/*.php`, PDF `admin/Feuille*.php`, overlays `sources/live/`. Ils gardent l'ancien affichage (ADR-0002). |
 | Incrustations | Les incrustations du **nouveau système de scoring** (app4 `pages/live/overlay.vue`, `pages/games/[id]/scoreboard.vue`, `shotclock.vue`) **sont dans le périmètre**. |
-| Fair-play | Barème **inchangé** (V = 1, J = 2, R = D = 4), sorti dans le catalogue `FairPlayRules` (§ 6.2). Un barème 2027 est envisagé, non décidé. |
+| Fair-play | Barème sorti dans le catalogue `FairPlayRules` (§ 6.2) : historique (V = 1, J = 2, R = D = 4) jusqu'en 2026, **carton noir à 8 points à partir de 2027**. |
 
 ## 3. Visuels
 
@@ -133,9 +133,12 @@ versionné par saison et décrit dans le PDF du catalogue des règles (`catalog=
 
 | Décision (01/12/2026) | |
 |---|---|
-| Barème en vigueur | Version 1 (barème historique), **toutes les saisons**, 2027 compris : V = 1, J = 2, R = 4, N = 4. |
-| Barème 2027 | Envisagé mais **non confirmé**. S'il est décidé, il s'ajoute comme **version 2 commençant en 2027** dans `FairPlayRules::versions()` (les saisons antérieures gardent la version 1), avec son test. |
-| Résultats | Inchangés : l'expression SQL générée donne les mêmes points que l'ancienne requête. |
+| Barème jusqu'en 2026 | Version 1 (barème historique), saisons ≤ 2026 : V = 1, J = 2, R = 4, N = 4. |
+| Résultats ≤ 2026 | Inchangés : l'expression SQL générée donne les mêmes points que l'ancienne requête. |
+
+| Décision (15/12/2026) | |
+|---|---|
+| Barème 2027 | **Version 2, à partir de la saison 2027** (`FairPlayRules::versions()`) : V = 1, J = 2, R = 4, **N = 8**. Les saisons antérieures gardent la version 1. |
 
 La médaille de match `fair_play` (aucun carton dans le match) n'est pas concernée.
 
