@@ -87,7 +87,7 @@ final class SeasonDataLoader
             $code = (string) $row['Code'];
             $selection = isset($regions[$code]) || isset($departments[$code]) || preg_match('/^CR\d|CD$/', $code) === 1;
             $foreign = $row['cd_code'] === null || (string) $row['Code_comite_reg'] === self::FOREIGN_REGION;
-            $clubs[] = new Club($code, (string) $row['Libelle'], !$selection && !$foreign, (string) ($row['cd_label'] ?? ''), (string) ($row['cr_label'] ?? ''));
+            $clubs[] = new Club($code, (string) $row['Libelle'], !$selection && !$foreign, (string) ($row['cd_label'] ?? ''), (string) ($row['cr_label'] ?? ''), $selection);
         }
 
         return $clubs;

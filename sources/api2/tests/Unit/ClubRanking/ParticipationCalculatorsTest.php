@@ -159,6 +159,22 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertSame(['5006' => 15], self::pointsByClub($result));
     }
 
+    public function testCnc33OnlyDepartmentalOrRegionalSelectionsBringLicenseePointsWhenTheRuleSaysSo(): void
+    {
+        $fixture = self::fixture()
+            ->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '1412')->licensee(4, '4421')->licensee(5, '4421')
+            ->team(30, '5006', 'N1F', [1 => true, 2 => true])
+            ->team(31, 'ESP03', 'N1F', [5 => true])
+            ->team(40, '50CD', 'N15', [1 => true, 3 => true, 5 => false], coaches: [4])
+            ->team(41, 'CR04', 'N18', [2 => true, 3 => true]);
+        $rule = self::licenseeRule(['N1D', 'U15', 'U18'], ['teams' => LicenseeInTeamCalculator::TEAMS_SELECTIONS]);
+
+        $result = (new LicenseeInTeamCalculator())->compute($rule, $fixture->context([$rule]));
+
+        self::assertSame(['1412' => 30, '3512' => 15, '5006' => 15], self::pointsByClub($result));
+        self::assertSame(['40:U15', '40:U15', '41:U18', '41:U18'], array_map(static fn (Line $line): string => $line->sourceId, $result->lines));
+    }
+
     public function testATeamWithoutValidatedGameIsNotCountedByDefault(): void
     {
         $fixture = self::fixture()->team(30, '5006', 'N1F', games: 0);
