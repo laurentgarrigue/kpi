@@ -267,8 +267,9 @@ function handleSave() {
         </div>
       </div>
 
-      <!-- Seasons + Competitions -->
+      <!-- Gauche : saisons, clubs, journées ; droite : compétitions (liste agrandie) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="space-y-3">
         <div>
           <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
             {{ t('users.modal.filter_seasons') }} <span class="text-danger-600">*</span>
@@ -288,32 +289,6 @@ function handleSave() {
             </label>
           </div>
         </div>
-        <div>
-          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
-            {{ t('users.modal.filter_competitions') }}
-            <span v-if="form.niveau >= 3" class="text-danger-600">*</span>
-          </label>
-          <div class="border border-header-300 dark:border-header-700 rounded p-1.5 bg-white dark:bg-header-900">
-            <label
-              v-if="form.niveau < 3"
-              class="flex items-center gap-1.5 text-sm mb-1.5 cursor-pointer text-header-900 dark:text-header-50"
-            >
-              <input type="checkbox" :checked="allCompetitions" @change="toggleAllCompetitions">
-              <span class="font-medium">{{ t('users.modal.filter_competitions_all') }}</span>
-            </label>
-            <AdminCompetitionChecklist
-              :model-value="form.filtreCompetition"
-              :competitions="competitions"
-              :disabled="allCompetitions"
-              :loading="competitionsLoading"
-              @update:model-value="onCompetitionsChange"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Clubs + Journées -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
             {{ t('users.modal.filter_clubs') }}
@@ -360,6 +335,31 @@ function handleSave() {
             class="w-full px-2 py-1.5 border border-header-300 dark:border-header-700 rounded text-sm bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             :placeholder="t('users.modal.filter_gamedays_placeholder')"
           >
+        </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">
+            {{ t('users.modal.filter_competitions') }}
+            <span v-if="form.niveau >= 3" class="text-danger-600">*</span>
+          </label>
+          <div class="border border-header-300 dark:border-header-700 rounded p-1.5 bg-white dark:bg-header-900">
+            <label
+              v-if="form.niveau < 3"
+              class="flex items-center gap-1.5 text-sm mb-1.5 cursor-pointer text-header-900 dark:text-header-50"
+            >
+              <input type="checkbox" :checked="allCompetitions" @change="toggleAllCompetitions">
+              <span class="font-medium">{{ t('users.modal.filter_competitions_all') }}</span>
+            </label>
+            <AdminCompetitionChecklist
+              :model-value="form.filtreCompetition"
+              :competitions="competitions"
+              :disabled="allCompetitions"
+              :loading="competitionsLoading"
+              show-selected-filter
+              list-class="max-h-72"
+              @update:model-value="onCompetitionsChange"
+            />
+          </div>
         </div>
       </div>
 

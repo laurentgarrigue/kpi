@@ -44,8 +44,8 @@ const load = async () => {
   }
 }
 
-const openAdd = (role: string) => {
-  target.value = { role, label: props.label, scopeType: props.scopeType, scopeIds: [String(props.scopeId)], national: national.value }
+const openAdd = (role: string, nextOrder: number) => {
+  target.value = { role, label: props.label, scopeType: props.scopeType, scopeIds: [String(props.scopeId)], national: national.value, nextOrder }
 }
 
 const saved = async () => {
@@ -85,7 +85,7 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
               :kind="kind"
               :can-add="designable.includes(String(role)) && canAddHolder(cell, kind, roles[role])"
               :readonly="!designable.includes(String(role))"
-              @add="openAdd(String(role))"
+              @add="openAdd(String(role), $event)"
               @remove="removing = $event"
             />
           </td>

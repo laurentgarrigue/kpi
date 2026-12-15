@@ -12,15 +12,19 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   loading?: boolean
   listClass?: string
-}>(), { disabled: false, loading: false, listClass: 'max-h-28' })
+  /** Propose le filtre « Compétitions sélectionnées » (n'affiche que les cases cochées). */
+  showSelectedFilter?: boolean
+}>(), { disabled: false, loading: false, listClass: 'max-h-28', showSelectedFilter: false })
 const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>()
 const { t } = useI18n()
 
 const search = ref('')
+const selectedOnly = ref(false)
 const grouped = computed(() => {
   const q = search.value.trim().toLowerCase()
   const groups = new Map<number, { label: string, items: ChecklistCompetition[] }>()
   for (const c of props.competitions) {
+    if (selectedOnly.value && !props.modelValue.includes(c.code)) continue
     if (q && !c.code.toLowerCase().includes(q) && !c.libelle.toLowerCase().includes(q)) continue
     groups.set(c.section, { label: c.sectionLabel, items: [...(groups.get(c.section)?.items ?? []), c] })
   }
@@ -38,6 +42,10 @@ defineExpose({ shown, clearSearch: () => (search.value = '') })
 
 <template>
   <div>
+    <label v-if="showSelectedFilter" class="flex items-center gap-1.5 text-sm mb-1.5 cursor-pointer text-header-900 dark:text-header-50">
+      <input v-model="selectedOnly" type="checkbox" data-testid="competitions-selected-only">
+      <span class="font-medium">{{ t('users.modal.filter_competitions_selected') }} ({{ modelValue.length }})</span>
+    </label>
     <div class="relative mb-1.5">
       <input
         v-model="search"
