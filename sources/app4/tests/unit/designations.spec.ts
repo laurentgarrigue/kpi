@@ -1,6 +1,6 @@
 // Suivi des Désignations (FEATURE_DESIGNATIONS.md § 4, SUI-01 à SUI-06) : règles d'affichage pures.
 import { describe, expect, it } from 'vitest'
-import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
+import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, nextHolderOrder, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
 
 const holder = (origin: CoverageHolder['origin'], club: string | null = 'C001'): CoverageHolder => ({ designationId: 1, matric: 1001, name: 'DUPONT Jean', club, origin, warnings: [] })
 const cell = (status: CoverageCell['status'], holders: CoverageHolder[] = []): CoverageCell => ({ requirement: 'required', status, holders })
@@ -193,5 +193,18 @@ describe('compétitions du contexte actif (SUI-09)', () => {
 
   it('SUI-09 : contexte vide, aucune compétition', () => {
     expect(contextCompetitionCodes(['N1H'], [])).toEqual([])
+  })
+})
+
+describe('rang de la prochaine Désignation', () => {
+  const ranked = (origin: CoverageHolder['origin'], order: number): CoverageHolder => ({ ...holder(origin), order })
+
+  it('propose 1 pour une case sans titulaire propre', () => {
+    expect(nextHolderOrder(cell('empty'), 'competition')).toBe(1)
+    expect(nextHolderOrder(cell('green', [ranked('NIVEAU', 4)]), 'competition')).toBe(1)
+  })
+
+  it('propose le rang du dernier titulaire propre + 1, sans tenir compte des hérités', () => {
+    expect(nextHolderOrder(cell('green', [ranked('COMPETITION', 1), ranked('COMPETITION', 3), ranked('NIVEAU', 9)]), 'competition')).toBe(4)
   })
 })

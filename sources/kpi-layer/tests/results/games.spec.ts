@@ -95,6 +95,30 @@ describe('gameDates / gamedayOptions', () => {
   })
 })
 
+describe('unknown date « 0000-00-00 » (MySQL placeholder of games without a date)', () => {
+  const games = [
+    game({ g_id: 1, d_id: 7, g_date: '0000-00-00' }),
+    game({ g_id: 2, d_id: 7, g_date: '2026-06-13' }),
+    game({ g_id: 3, d_id: 8, g_date: '0000-00-00' }),
+  ]
+
+  it('is not a day of the filter', () => {
+    expect(gameDates(games)).toEqual(['2026-06-13'])
+  })
+
+  it('never becomes the start or the end of a gameday', () => {
+    expect(gamedayOptions(games)).toEqual([
+      { id: 7, label: 'J1', place: 'Saint-Omer', start: '2026-06-13', end: '2026-06-13' },
+      { id: 8, label: 'J1', place: 'Saint-Omer', start: null, end: null },
+    ])
+  })
+
+  it('groups such games under the empty date, like games without a date, and never as upcoming', () => {
+    expect(groupGamesByDate(games).map(group => group.date).sort()).toEqual(['', '2026-06-13'])
+    expect(isUpcoming(games[0]!, new Date('2026-01-01T00:00:00Z'))).toBe(false)
+  })
+})
+
 describe('defaultPitchDay', () => {
   const days = ['2026-06-13', '2026-06-15', '2026-06-20']
 

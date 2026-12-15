@@ -30,9 +30,9 @@ const scopes = (target: DesignationTarget) => (target.kind
   ? (target.ids ?? []).map(id => scopeOfRow(target.kind!, id))
   : (target.scopeIds ?? []).map(scopeId => ({ scopeType: target.scopeType!, scopeId })))
 
-watch(() => props.target, () => {
+watch(() => props.target, (target) => {
   person.value = null
-  Object.assign(draft, { email: '', authority: 'CNA', order: 1, quality: '' })
+  Object.assign(draft, { email: '', authority: 'CNA', order: target?.nextOrder ?? 1, quality: '' })
 })
 
 watch(person, async (selected) => {
