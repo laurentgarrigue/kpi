@@ -270,8 +270,8 @@
     },
     "Reason": {
       "r_pad": "Pagaie",
-      "r_kt": "Éperonnage",
-      "r_ht": "Poussée / Accrochage",
+      "r_kt": "Éperonnage / Poussée",
+      "r_ht": "Accrochage",
       "r_p": "Possession",
       "r_o": "Obstruction",
       "r_un": "Antisportif / contestation",

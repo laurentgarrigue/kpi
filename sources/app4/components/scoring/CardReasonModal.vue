@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CARD_REASONS } from '~/utils/scoringCardReasons'
+import { CARD_REASONS, ICON_STROKE_WIDTH } from '~/utils/scoringCardReasons'
 
 /**
  * Card reason (motif) picker: a small modal of pictograms replacing the dropdown, so the
@@ -103,7 +103,7 @@ watch(() => props.open, async (open) => {
             @click="pick(reason.code)"
           >
             <!-- eslint-disable-next-line vue/no-v-html -- static pictogram of utils/scoringCardReasons -->
-            <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="reason.icon" />
+            <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" :stroke-width="ICON_STROKE_WIDTH" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="reason.icon" />
             <span>{{ t('scoring.reason.' + reason.code) }}</span>
           </button>
         </div>
