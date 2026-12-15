@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  byFamily, isTimelineStat, medalExplanation, medalLabel, medalName, playerKey, svgWithUniqueIds, type MedalItem,
+  byFamily, isTimelineStat, medalExplanation, medalLabel, medalName, playerKey, sportSpiritExplanation, starsText, svgWithUniqueIds, type MedalItem,
 } from '../../utils/medals'
 
 const medal = (overrides: Partial<MedalItem> = {}): MedalItem => ({
@@ -47,5 +47,20 @@ describe('catalogue helpers', () => {
   it('meets stats and medals on accent- and case-insensitive names', () => {
     expect(playerKey('Éloïse', ' Dupont ')).toBe(playerKey('eloise', 'DUPONT'))
     expect(playerKey(null, undefined)).toBe('|')
+  })
+})
+
+describe('season 2027 (FEATURE_MATCH_MEDALS.md § 13)', () => {
+  it('MED-97: the stars of an element, five at most, nothing without a measure', () => {
+    expect(starsText(3)).toBe('★★★')
+    expect(starsText(9)).toBe('★★★★★')
+    expect(starsText(null)).toBe('')
+  })
+
+  it('MED-89: the « Esprit sportif » explanation follows the language', () => {
+    const sportSpirit = { competitions: ['N15'], withheld: ['big_win'], explanation_fr: 'Pas de Large victoire.', explanation_en: 'No Big Win.' }
+    expect(sportSpiritExplanation(sportSpirit, 'fr')).toBe('Pas de Large victoire.')
+    expect(sportSpiritExplanation(sportSpirit, 'en')).toBe('No Big Win.')
+    expect(sportSpiritExplanation(undefined, 'fr')).toBe('')
   })
 })
