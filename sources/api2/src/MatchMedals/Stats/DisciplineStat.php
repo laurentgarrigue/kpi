@@ -41,7 +41,7 @@ final class DisciplineStat extends AbstractMedalStat
         }
 
         return [
-            'rows' => self::ranked($rows, 'cards', static fn (array $r): string => (string) $r['team']['label'], $q->limit),
+            'rows' => self::ranked($rows, 'per_game', static fn (array $r): string => (string) $r['team']['label'], $q->limit, ['cards'], ascending: true),
             'summary' => ['per_game' => self::average($total, count($q->data->games()))],
         ];
     }

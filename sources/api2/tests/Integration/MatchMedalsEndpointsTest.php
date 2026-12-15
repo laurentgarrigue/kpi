@@ -188,9 +188,11 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         self::assertSame($before - 1, count($catalog->all()), 'a change made by another worker or a migration shows up');
     }
 
-    public function testMed40AdminEndpointsAreForProfilesOneAndTwo(): void
+    public function testMed40AdminEndpointsAreForProfileOneOnly(): void
     {
         $this->requestAs('TDIV', 'GET', '/admin/medals/catalog', expectedStatus: 403);
+        $this->requestAs('TADMIN', 'GET', '/admin/medals/catalog', expectedStatus: 403);
+        $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons', expectedStatus: 403);
         self::assertCount(66, $this->requestAs('TSUPER', 'GET', '/admin/medals/catalog?season=2998')['items']);
     }
 
@@ -204,6 +206,83 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         self::assertSame(11, array_sum(array_column($rows, 'goals')), 'timed goals of 9461 (7), 9462 (3) and 9465 (1)');
     }
 
+    public function testMed114GoalTimingSlicesStayInsideTheirPeriod(): void
+    {
+        static::getContainer()->get(\App\MatchMedals\MedalSettings::class)->saveThresholds(['goalTimingSliceSeconds' => 240], 'test');
+        static::getContainer()->get(\App\MatchMedals\MatchMedalService::class)->computeSeason('2998');
+        $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog/goal_timing', ['published_app3' => true]);
+
+        $rows = $this->getJson('/competition/2998/MED/stats/goal_timing')['rows'];
+
+        self::assertSame(
+            [['M1', 0, 240], ['M1', 240, 480], ['M1', 480, 600], ['M2', 600, 840], ['M2', 840, 1080], ['M2', 1080, 1200], ['P1', 1200, 1440], ['P1', 1440, 1500]],
+            array_map(static fn (array $r): array => [$r['period'], $r['from'], $r['to']], $rows),
+            'MED-118: a knockout competition details its overtime',
+        );
+        self::assertSame(1, $rows[6]['goals'], 'the golden goal of 9462, 2:30 into P1');
+        self::assertSame(11, array_sum(array_column($rows, 'goals')));
+
+        $this->db->executeStatement("UPDATE kp_competition SET Code_typeclt = 'CHPT' WHERE Code = 'MED' AND Code_saison = '2998'");
+        $league = $this->getJson('/competition/2998/MED/stats/goal_timing')['rows'];
+        self::assertSame('M2', end($league)['period'], 'MED-118: no overtime outside a knockout competition');
+    }
+
+    public function testMed117RatesAreSortedByTheirPercentAndDisciplineByTheBestFirst(): void
+    {
+        foreach (['opener_wins', 'discipline', 'referee_smooth_rate'] as $kind) {
+            $this->requestAs('TSUPER', 'PATCH', "/admin/medals/catalog/$kind", ['published_app3' => true]);
+        }
+        $percents = array_column($this->getJson('/competition/2998/MED/stats/opener_wins')['rows'], 'percent');
+        $sortedPercents = $percents;
+        rsort($sortedPercents);
+        self::assertSame($sortedPercents, $percents, 'the best rate first');
+        $perGame = array_column($this->getJson('/competition/2998/MED/stats/discipline')['rows'], 'per_game');
+        $sorted = $perGame;
+        sort($sorted);
+        self::assertSame($sorted, $perGame, 'the fewest cards per game first');
+        $smooth = $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/referee_smooth_rate?season=2998&competitions=MED')['rows'];
+        $rated = array_values(array_filter(array_column($smooth, 'percent'), static fn (mixed $p): bool => $p !== null));
+        $sortedRates = $rated;
+        rsort($sortedRates);
+        self::assertSame($sortedRates, $rated);
+        self::assertSame($rated, array_slice(array_column($smooth, 'percent'), 0, count($rated)), 'referees without a rate come last');
+    }
+
+    public function testMed120CardReasonsCountOnlyPreciseReasonsAndAreBrokenDown(): void
+    {
+        $this->db->executeStatement('DELETE FROM kp_match_card WHERE match_id = 9461');
+        foreach (['r_pad', 'r_pad', 'unknown', null] as $i => $motif) {
+            $this->db->insert('kp_match_card', ['match_id' => 9461, 'event_detail_id' => "test-$i", 'team_side' => 'B', 'code' => 'V', 'motif' => $motif, 'game_seconds' => 100 + $i]);
+        }
+
+        $stat = $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/referee_card_reasons?season=2998&competitions=MED');
+
+        self::assertSame(
+            [['code' => 'r_pad', 'cards' => 2, 'percent' => 50], ['code' => 'none', 'cards' => 1, 'percent' => 25], ['code' => 'unknown', 'cards' => 1, 'percent' => 25]],
+            $stat['summary']['reasons'],
+        );
+        self::assertSame([50, 4], [$stat['summary']['recorded'], $stat['summary']['cards']]);
+    }
+
+    public function testMed116TheShownElementsArePublishedOrWithdrawnTogether(): void
+    {
+        $this->db->executeStatement("UPDATE kp_medal_catalog SET status = 'retired', published_app3 = 0 WHERE code = 'marathon'");
+        $this->db->executeStatement("UPDATE kp_medal_catalog SET published_app3 = 0 WHERE code IN ('opener', 'thriller')");
+        $before = (int) $this->db->fetchOne('SELECT COUNT(*) FROM kp_journal');
+
+        $result = $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog', ['codes' => ['opener', 'thriller', 'marathon'], 'published_app3' => true]);
+
+        self::assertSame(2, $result['changed']);
+        self::assertSame(['marathon' => '0', 'opener' => '1', 'thriller' => '1'], array_map('strval', $this->db->fetchAllKeyValue("SELECT code, published_app3 FROM kp_medal_catalog WHERE code IN ('opener', 'thriller', 'marathon') ORDER BY code")));
+        self::assertSame($before + 1, (int) $this->db->fetchOne('SELECT COUNT(*) FROM kp_journal'));
+        self::assertSame(0, $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog', ['codes' => ['opener'], 'published_app3' => true])['changed']);
+
+        foreach ([['codes' => ['nope'], 'published_app3' => true], ['codes' => [], 'published_app2' => true], ['codes' => ['opener'], 'status' => 'retired'], ['codes' => ['opener'], 'published_app2' => 'yes'], ['codes' => ['opener']]] as $invalid) {
+            $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog', $invalid, 400);
+        }
+        $this->requestAs('TADMIN', 'PATCH', '/admin/medals/catalog', ['codes' => ['opener'], 'published_app3' => true], 403);
+    }
+
     public function testMed43CatalogChangesAreJournalled(): void
     {
         $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog/opener', ['name_fr' => 'Ouverture du score']);
@@ -213,6 +292,14 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         self::assertStringContainsString('Premier but', $journal['Journal']);
         self::assertStringContainsString('Ouverture du score', $journal['Journal']);
         $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog/opener', ['status' => 'hidden'], 400);
+    }
+
+    public function testTheCodeOfATierWithItsDigitCanBePublishedAndChecked(): void
+    {
+        $row = $this->requestAs('TSUPER', 'PATCH', '/admin/medals/catalog/fast_start_2', ['published_app2' => true]);
+        self::assertTrue($row['published_app2']);
+
+        self::assertSame('scoring_run_2', $this->requestAs('TSUPER', 'GET', '/admin/medals/catalog/scoring_run_2/games?season=2998')['code']);
     }
 
     public function testAdminStatisticsCoverEveryActiveKindWithTheMinimumGamesRule(): void
@@ -227,6 +314,24 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         $cards = $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/referee_cards?season=2998&competitions=MED');
         self::assertNull($cards['rows'][0]['per_game'] ?? null, 'MED-54: under 5 games, no indicator');
         $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/referee_cards?season=2998', expectedStatus: 400);
+    }
+
+    public function testMed126TeamsAndPlayersAreRankedByThePointsOfTheirStars(): void
+    {
+        // Oscar keeps a single medal, his Hat-trick made legendary; Papa keeps 4 medals without stars (1 point each)
+        $this->db->executeStatement("DELETE FROM kp_match_medal WHERE team_id = 9361 AND code <> 'hat_trick'");
+        $this->requestAs('TSUPER', 'PATCH', '/admin/medals/seasons/2998/elements/hat_trick', ['stars' => 5]);
+
+        $teams = $this->getJson('/competition/2998/MED/stats/medals_teams');
+
+        self::assertSame(['points', 'total', 'distinct'], array_column($teams['columns'], 'key'));
+        self::assertSame(
+            [['Medal Oscar', 5, 1, 1, 1], ['Medal Papa', 4, 4, 2, 2]],
+            array_map(static fn (array $r): array => [$r['team']['label'], $r['points'], $r['total'], $r['distinct'], $r['rank']], $teams['rows']),
+        );
+        $players = $this->getJson('/competition/2998/MED/stats/medals_players');
+        self::assertSame(['points', 'total', 'distinct'], array_column($players['columns'], 'key'));
+        self::assertSame([5, 1, 1], [$players['rows'][0]['points'], $players['rows'][0]['total'], $players['rows'][0]['distinct']]);
     }
 
     public function testAPlayerOnTheGameSheetButNoLongerOnTheTeamRosterKeepsANameAndANumber(): void

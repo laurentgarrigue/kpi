@@ -25,17 +25,56 @@ export interface AdminMedalItem {
   awards: number | null
   updated_at: string | null
   updated_by: string | null
-  /** Rarity of the season (§ 13.6): 1 to 5 stars, share of the possible awards in %; null without a measure */
+  /** Rarity of the season (§ 13.6, § 13.9): stars in force (chosen, else measured), share of the possible awards in % */
   stars: number | null
   rate: number | null
-  /** Not awarded in a « Esprit sportif » competition (§ 13.4) */
+  /** Stars measured at the full computation of the season, and whether profile 1 replaced them (§ 13.9) */
+  stars_measured: number | null
+  stars_manual: boolean
+  /** Setting of the season: not awarded in a « Esprit sportif » competition (§ 13.4, § 13.9) */
   sport_spirit_withheld: boolean
+}
+
+/** A group of a season and whether it is given group medals (§ 13.9). */
+export interface MedalGroup { code: string, label: string, level: string | null, finished: boolean, selected: boolean }
+
+/** Selection to save (§ 13.9, MED-103): null when it is the default (exactly the finished groups), else the codes checked. */
+export function groupSelection(groups: MedalGroup[]): string[] | null {
+  return groups.every(group => group.selected === group.finished) ? null : groups.filter(group => group.selected).map(group => group.code)
+}
+
+/** Keys of a statistic summary that are not figures: the « Esprit sportif » flag (its badge), the codes behind the rows. */
+const NOT_FIGURES = ['sport_spirit', 'codes']
+
+/** Figures of the summary line of a statistic. */
+export function summaryFigures(summary: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(summary).filter(([key]) => !NOT_FIGURES.includes(key)))
 }
 
 /** « Esprit sportif » competitions of a season and the explanation of their badge (§ 13.4). */
 export interface SportSpirit { competitions: string[], withheld: string[], explanation_fr: string, explanation_en: string }
 
-export type CatalogSortKey = 'type' | 'data_level' | 'awards' | 'status' | 'stars'
+export type CatalogSortKey = 'type' | 'audience' | 'data_level' | 'awards' | 'status' | 'stars'
+
+/** Who receives an element of the catalogue (MED-108), in the order of the « Attribuée à » sort. */
+export const AUDIENCES = ['team', 'player', 'referee', 'game'] as const
+export type Audience = typeof AUDIENCES[number]
+const SCOPE_AUDIENCE: Record<string, Audience> = { T: 'team', P: 'player', R: 'referee' }
+
+/** Team / player / referee from the scopes of a medal; a group medal goes to a team, a label describes the game, a statistic goes to no one. */
+export function audiences(item: AdminMedalItem): Audience[] {
+  switch (item.type) {
+    case 'stat': return []
+    case 'label': return ['game']
+    case 'group': return ['team']
+    default: return AUDIENCES.filter(audience => item.scopes.some(scope => SCOPE_AUDIENCE[scope] === audience))
+  }
+}
+
+/** Filter « Attribuée à »; '' keeps everything. */
+export function hasAudience(item: AdminMedalItem, audience: Audience | ''): boolean {
+  return audience === '' || audiences(item).includes(audience)
+}
 const MAX_STARS = 5
 const TYPE_ORDER = ['medal', 'group', 'label', 'stat']
 
@@ -44,6 +83,7 @@ export function sortCatalog(items: AdminMedalItem[], key: CatalogSortKey, direct
   const value = (item: AdminMedalItem): number | string => {
     switch (key) {
       case 'type': return TYPE_ORDER.indexOf(item.type)
+      case 'audience': return AUDIENCES.indexOf(audiences(item)[0] ?? 'game')
       case 'awards': return item.awards ?? -1
       case 'stars': return item.stars ?? 0
       default: return item[key]
@@ -52,6 +92,7 @@ export function sortCatalog(items: AdminMedalItem[], key: CatalogSortKey, direct
   const sign = direction === 'asc' ? 1 : -1
   // elements with nothing to count (statistics, no stars) stay at the end whatever the direction
   const empty = (item: AdminMedalItem) => (key === 'awards' && item.awards === null) || (key === 'stars' && item.stars === null)
+    || (key === 'audience' && audiences(item).length === 0)
   return [...items].sort((a, b) => Number(empty(a)) - Number(empty(b))
     || (value(a) < value(b) ? -sign : value(a) > value(b) ? sign : 0)
     || a.sort_order - b.sort_order)
@@ -167,6 +208,35 @@ export function changedThresholds(frozen: Thresholds, current: Thresholds): { ke
 export function humanizeKey(key: string): string {
   const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
   return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export type PublicationSurface = 'published_app2' | 'published_app3'
+
+/**
+ * State of the « tout cocher » box of a surface (§ 13.15, MED-116): the shown elements it acts on (retired ones are
+ * left as they are), checked when they are all published, indeterminate when some are.
+ */
+export function publicationState(items: AdminMedalItem[], surface: PublicationSurface): { codes: string[], all: boolean, some: boolean } {
+  const active = items.filter(item => item.status !== 'retired')
+  const published = active.filter(item => item[surface]).length
+  return { codes: active.map(item => item.code), all: active.length > 0 && published === active.length, some: published > 0 }
+}
+
+/** A list of competition codes with one code added, or removed if it was there (§ 13.12, MED-112); on a copy. */
+export function toggledCode(codes: string[], code: string): string[] {
+  return codes.includes(code) ? codes.filter(item => item !== code) : [...codes, code]
+}
+
+/** Reliability of the entry of one competition in a season (§ 13.12, MED-111). */
+export interface CompetitionReliability {
+  code: string
+  label: string
+  games: number
+  reliable: number
+  unreliable_percent: number
+  issues: Record<string, number>
+  listed: boolean
+  applied: boolean
 }
 
 export function formatThreshold(value: unknown): string {

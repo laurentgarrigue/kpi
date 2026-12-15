@@ -270,7 +270,14 @@
     "allPitches": "Tous les terrains",
     "pitches": "Terrains",
     "podiumLater": "Le classement sera publié à la fin de la compétition.",
-    "fullRankingCount": "Classement complet ({n} équipes)"
+    "fullRankingCount": "Classement complet ({n} équipes)",
+    "statSections": {
+      "players": "Joueurs",
+      "teams": "Équipes",
+      "games": "Matchs",
+      "referees": "Arbitres",
+      "other": "Autres"
+    }
   },
   "stats": {
     "scorers": {
@@ -625,7 +632,21 @@
       "principal": "Principal",
       "secondary": "Secondaire",
       "knockouts": "Couperets",
-      "overtimes": "Prolongations"
+      "overtimes": "Prolongations",
+      "collection": "Collection",
+      "goals": "Buts",
+      "seconds": "Délai",
+      "exclusions": "Exclusions subies",
+      "killed": "Sans encaisser",
+      "percent": "%",
+      "deficit": "Écart remonté",
+      "cards": "Cartons",
+      "per_game": "Cartons par match",
+      "slices": "Répartition",
+      "recorded": "Motif précisé",
+      "points": "Points",
+      "medals": "Médailles",
+      "distinct": "Différentes"
     },
     "page": {
       "title": "Médailles et statistiques",
@@ -660,7 +681,8 @@
       "intro": "Distinctions gagnées match après match par l’équipe et ses joueurs, sur les matchs validés de la saison.",
       "games": "{n} match | {n} match | {n} matchs",
       "against": "{phase} · contre {opponent}",
-      "seasons": "Saisons des médailles"
+      "seasons": "Saisons des médailles",
+      "none": "Aucune médaille de match en {season}."
     },
     "family": {
       "elan": "Élan",
@@ -675,6 +697,40 @@
       "analyse": "Analyse"
     },
     "stars": "{n} étoile sur 5, obtenue dans {rate} % des cas possibles | {n} étoiles sur 5, obtenue dans {rate} % des cas possibles",
-    "sportSpirit": "Esprit sportif"
+    "sportSpirit": "Esprit sportif",
+    "subject": {
+      "team": "Équipe",
+      "game": "Match",
+      "slice": "Tranche de jeu",
+      "referee": "Arbitre",
+      "pair": "Binôme"
+    },
+    "firstGoalSummary": "Délai moyen avant le premier but : {average} ; médian : {median}.",
+    "period": {
+      "M1": "1re mi-temps",
+      "M2": "2e mi-temps",
+      "P": "Prolongation"
+    },
+    "periodN": "Prolongation {n}",
+    "reason": {
+      "r_pad": "Pagaie",
+      "r_kt": "Éperonnage",
+      "r_ht": "Poussée / Accrochage",
+      "r_p": "Possession",
+      "r_o": "Obstruction",
+      "r_un": "Antijeu / Non sportif",
+      "r_rep": "Remplacement",
+      "r_ct": "Contestation",
+      "unknown": "Autre / Non précisé",
+      "none": "Sans motif"
+    },
+    "reasonsRecorded": "Motif précisé pour {percent} % des {cards} cartons.",
+    "cardsAverage": "{average} cartons par match en moyenne sur ces matchs.",
+    "cardsContext": "Le nombre de cartons dépend d'abord des équipes et des matchs arbitrés : ce n'est pas une note de l'arbitre. La liste suit le nombre de matchs arbitrés.",
+    "pairsNote": "« — » : moins de {n} matchs arbitrés ensemble, trop peu pour une moyenne de cartons.",
+    "showCommon": "Afficher aussi les médailles courantes (★)",
+    "legend": "Voir les noms des médailles",
+    "pointsHelp": "Une médaille vaut son nombre d’étoiles (1 point sans étoiles)",
+    "pointsShort": "pts"
   }
 }

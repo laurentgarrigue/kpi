@@ -62,7 +62,9 @@ final class MedalStats
             $this->catalog->visible($surface, 'medal'),
             static fn (array $row): bool => preg_match('/[TP]/', (string) $row['scopes']) === 1,
         ), 'code');
-        $result = $stat->compute(new MedalStatQuery($data, $visible, $thresholds, $limit, $collectible, $this->catalog->sportSpiritWithheld()));
+        $result = $stat->compute(new MedalStatQuery($data, $visible, $thresholds, $limit, $collectible, $this->catalog->sportSpiritWithheld($scope->season),
+            array_map(static fn (array $s): int => (int) $s['stars'], $this->catalog->starsOf($scope->season)),
+        ));
 
         return [
             'kind' => $kind,

@@ -17,7 +17,8 @@ final class MatchMedalCalculator
 
     /**
      * @param iterable<MedalRule> $rules
-     * @param list<string>        $sportSpiritWithheld medals never awarded in a « Esprit sportif » competition (§ 13.4)
+     * @param list<string>        $sportSpiritWithheld medals never awarded in a « Esprit sportif » competition when the
+     *                                                 caller gives no list of its season (§ 13.4, § 13.9)
      */
     public function __construct(
         #[AutowireIterator(MedalRule::TAG)] iterable $rules,
@@ -26,10 +27,14 @@ final class MatchMedalCalculator
         $this->rules = [...$rules];
     }
 
-    /** @param list<string> $retired codes no longer computed (§ 3.1) */
-    public function compute(GameRecord $game, MedalThresholds $thresholds, array $retired = []): MatchMedals
+    /**
+     * @param list<string>      $retired             codes no longer computed (§ 3.1)
+     * @param list<string>|null $sportSpiritWithheld medals withheld in a « Esprit sportif » competition for the season of
+     *                                               the game (§ 13.9); null: the list of the file
+     */
+    public function compute(GameRecord $game, MedalThresholds $thresholds, array $retired = [], ?array $sportSpiritWithheld = null): MatchMedals
     {
-        $withheld = [...$retired, ...$this->withheldIn($game->competition, $thresholds)];
+        $withheld = [...$retired, ...$this->withheldIn($game->competition, $thresholds, $sportSpiritWithheld)];
         $timeline = MatchTimeline::analyse($game, $thresholds, $withheld);
         $awards = [];
         if ($timeline->isEligible()) {
@@ -44,10 +49,14 @@ final class MatchMedalCalculator
         return new MatchMedals($timeline, array_values(array_filter($awards, static fn (Award $a): bool => $timeline->isAwardable($a->code))));
     }
 
-    /** @return list<string> codes a competition does not award with these thresholds (§ 13.4) */
-    public function withheldIn(string $competition, MedalThresholds $thresholds): array
+    /**
+     * @param list<string>|null $sportSpiritWithheld list of the season (§ 13.9); null: the list of the file
+     *
+     * @return list<string> codes a competition does not award with these thresholds (§ 13.4)
+     */
+    public function withheldIn(string $competition, MedalThresholds $thresholds, ?array $sportSpiritWithheld = null): array
     {
-        return in_array($competition, $thresholds->sportSpiritCompetitions, true) ? $this->sportSpiritWithheld : [];
+        return in_array($competition, $thresholds->sportSpiritCompetitions, true) ? ($sportSpiritWithheld ?? $this->sportSpiritWithheld) : [];
     }
 
     /** @return list<string> */

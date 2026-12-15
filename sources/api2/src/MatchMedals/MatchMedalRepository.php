@@ -236,13 +236,17 @@ final class MatchMedalRepository
         return $json === false ? null : json_decode((string) $json, true, 512, JSON_THROW_ON_ERROR);
     }
 
-    /** @param array<string, mixed> $thresholds */
-    public function saveSeason(string $season, array $thresholds, int $rulesVersion): void
+    /**
+     * @param array<string, mixed> $thresholds
+     * @param list<string>         $sportSpiritWithheld the list of the season copied with its thresholds (§ 13.9)
+     */
+    public function saveSeason(string $season, array $thresholds, int $rulesVersion, array $sportSpiritWithheld): void
     {
         $this->connection->executeStatement(
-            'INSERT INTO kp_medal_season (season, thresholds, rules_version, computed_at) VALUES (?, ?, ?, NOW())
-            ON DUPLICATE KEY UPDATE thresholds = VALUES(thresholds), rules_version = VALUES(rules_version), computed_at = VALUES(computed_at)',
-            [$season, json_encode($thresholds, JSON_THROW_ON_ERROR), $rulesVersion],
+            'INSERT INTO kp_medal_season (season, thresholds, rules_version, computed_at, sport_spirit_withheld) VALUES (?, ?, ?, NOW(), ?)
+            ON DUPLICATE KEY UPDATE thresholds = VALUES(thresholds), rules_version = VALUES(rules_version), computed_at = VALUES(computed_at),
+                sport_spirit_withheld = VALUES(sport_spirit_withheld)',
+            [$season, json_encode($thresholds, JSON_THROW_ON_ERROR), $rulesVersion, json_encode($sportSpiritWithheld, JSON_THROW_ON_ERROR)],
         );
     }
 

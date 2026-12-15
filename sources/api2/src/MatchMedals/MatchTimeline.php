@@ -49,7 +49,8 @@ final class MatchTimeline
     {
         $this->events = array_values(array_filter($game->events, static fn (GameEvent $e): bool => $e->period !== self::SHOOTOUT));
         $this->isEligible = $game->isValidated && $game->isPublished && $game->hasTwoTeams
-            && self::isScore($game->scoreA) && self::isScore($game->scoreB);
+            && self::isScore($game->scoreA) && self::isScore($game->scoreB)
+            && !in_array($game->competition, $thresholds->excludedCompetitions, true);
         if ($this->isEligible) {
             $this->score = ['A' => (int) $game->scoreA, 'B' => (int) $game->scoreB];
         }
@@ -250,6 +251,9 @@ final class MatchTimeline
 
     private function findTimelineIssue(): ?TimelineIssue
     {
+        if (in_array($this->game->competition, $this->thresholds->untimedCompetitions, true)) {
+            return TimelineIssue::UntimedCompetition;
+        }
         foreach (self::SIDES as $side) {
             $goals = array_filter($this->goalEvents(), static fn (GameEvent $e): bool => $e->side === $side);
             if (count($goals) !== $this->score[$side]) {
@@ -268,7 +272,31 @@ final class MatchTimeline
         }
         $instants = array_map(static fn (GameEvent $e): string => $e->period.'@'.$e->remaining, $this->goalEvents());
 
-        return count($instants) !== count(array_unique($instants)) ? TimelineIssue::SameInstant : null;
+        if (count($instants) !== count(array_unique($instants))) {
+            return TimelineIssue::SameInstant;
+        }
+
+        return $this->hasCompressedPeriod() ? TimelineIssue::Compressed : null;
+    }
+
+    /** A period of many instants seconds apart: a clock typed after the game to keep the order (§ 13.12). */
+    private function hasCompressedPeriod(): bool
+    {
+        $byPeriod = [];
+        foreach ($this->events as $event) {
+            $byPeriod[(string) $event->period][] = (int) $event->remaining;
+        }
+        foreach ($byPeriod as $times) {
+            // distinct instants: several cards at the same second (a brawl) are one moment of the game
+            $remaining = array_unique($times);
+            $count = count($remaining);
+            if ($count >= $this->thresholds->compressedMinEvents
+                && (max($remaining) - min($remaining)) / ($count - 1) < $this->thresholds->compressedMaxGapSeconds) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function defaultPeriodLength(string $period): int

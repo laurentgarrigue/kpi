@@ -142,7 +142,7 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
   it('LAY-06: /en is served in English with hreflang alternates and a canonical URL', async () => {
     const html = await $fetch<string>('/en')
     expect(html).toMatch(/<html[^>]*lang="en-GB"/)
-    expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="https:\/\/beta\.kpi\.localhost\/en"/)
+    expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="https:\/\/kpi\.localhost\/en"/)
     expect(html).toMatch(/hreflang="fr/)
     expect(html).toMatch(/hreflang="x-default"/)
   })
@@ -318,8 +318,8 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
     const response = await fetch('/sitemap.xml')
     expect(response.headers.get('content-type')).toContain('application/xml')
     const xml = await response.text()
-    expect(xml).toContain('<loc>https://beta.kpi.localhost/news/finale-resultats</loc>')
-    expect(xml).toContain('<loc>https://beta.kpi.localhost/le-kayak-polo/arbitrage</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/news/finale-resultats</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/le-kayak-polo/arbitrage</loc>')
     expect(xml).not.toContain('brouillon')
   })
 

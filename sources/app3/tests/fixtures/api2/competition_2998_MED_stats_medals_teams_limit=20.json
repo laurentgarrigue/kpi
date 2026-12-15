@@ -4,7 +4,15 @@
     "kind": "medals_teams",
     "columns": [
       {
+        "key": "points",
+        "type": "integer"
+      },
+      {
         "key": "total",
+        "type": "integer"
+      },
+      {
+        "key": "distinct",
         "type": "integer"
       }
     ],
@@ -25,7 +33,9 @@
           "clean_sheet": 2,
           "hat_trick": 1
         },
-        "total": 11
+        "points": 11,
+        "total": 11,
+        "distinct": 6
       },
       {
         "rank": 2,
@@ -39,7 +49,9 @@
           "opener": 1,
           "fair_play": 3
         },
-        "total": 4
+        "points": 4,
+        "total": 4,
+        "distinct": 2
       }
     ],
     "summary": {

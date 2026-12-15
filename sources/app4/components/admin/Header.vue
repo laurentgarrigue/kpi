@@ -224,8 +224,8 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
       label: t('menu.operations')
     })
   }
-  // Médailles de match (FEATURE_MATCH_MEDALS.md § 9.3): profiles 1–2 only
-  if (profile <= 2) {
+  // Médailles de match (FEATURE_MATCH_MEDALS.md § 9.3, § 13.13): profile 1 only
+  if (profile <= 1) {
     operations.push({
       to: '/medals',
       icon: 'heroicons:trophy',

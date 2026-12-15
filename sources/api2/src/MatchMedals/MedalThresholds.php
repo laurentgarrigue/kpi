@@ -12,6 +12,8 @@ final readonly class MedalThresholds
     /**
      * @param list<string> $permanentCards
      * @param list<string> $sportSpiritCompetitions
+     * @param list<string> $untimedCompetitions
+     * @param list<string> $excludedCompetitions
      */
     public function __construct(
         public int $bounceBackSeconds,
@@ -46,6 +48,10 @@ final readonly class MedalThresholds
         public int $groupMinGames,
         public int $groupWallCleanSheets,
         public array $sportSpiritCompetitions,
+        public int $compressedMinEvents,
+        public int $compressedMaxGapSeconds,
+        public array $untimedCompetitions,
+        public array $excludedCompetitions,
     ) {
     }
 
@@ -73,11 +79,12 @@ final readonly class MedalThresholds
         'chessMatchMaxGoals' => [1, 20], 'goalTimingSliceSeconds' => [30, 1200], 'refereeMinGames' => [1, 100],
         'scoringRunGoals2' => [3, 30], 'scoringRunGoals3' => [4, 40], 'bounceBackSeconds2' => [1, 600], 'bounceBackSeconds3' => [1, 600],
         'fastStartSeconds2' => [1, 600], 'penaltyKillExclusions2' => [2, 10], 'quintupleGoals' => [4, 30], 'teamPlayScorers' => [2, 12],
-        'groupMinGames' => [1, 50], 'groupWallCleanSheets' => [1, 50],
+        'groupMinGames' => [1, 50], 'groupWallCleanSheets' => [1, 50], 'compressedMinEvents' => [3, 30], 'compressedMaxGapSeconds' => [1, 120],
     ];
     public const CARD_CODES = ['V', 'J', 'R', 'D'];
     /** Thresholds holding a list of codes rather than an integer. */
-    private const LISTS = ['permanentCards', 'sportSpiritCompetitions'];
+    private const LISTS = ['permanentCards', 'sportSpiritCompetitions', 'untimedCompetitions', 'excludedCompetitions'];
+    private const COMPETITION_LISTS = ['sportSpiritCompetitions', 'untimedCompetitions', 'excludedCompetitions'];
     private const COMPETITION_CODE = '/^[A-Za-z0-9_-]{1,12}$/';
     /**
      * Tiers of one medal must stay ordered (§ 13.1): each list goes from the first tier to the highest, `<` when a
@@ -110,10 +117,10 @@ final readonly class MedalThresholds
     {
         $valid = [];
         foreach ($changes as $name => $value) {
-            if ($name === 'sportSpiritCompetitions') {
+            if (in_array($name, self::COMPETITION_LISTS, true)) {
                 $codes = is_array($value) ? array_values(array_unique(array_map(static fn (mixed $c): string => trim((string) $c), $value))) : null;
                 if ($codes === null || array_filter($codes, static fn (string $c): bool => preg_match(self::COMPETITION_CODE, $c) !== 1) !== []) {
-                    throw new \InvalidArgumentException('Invalid sportSpiritCompetitions: competition codes expected');
+                    throw new \InvalidArgumentException("Invalid $name: competition codes expected");
                 }
                 $valid[$name] = $codes;
                 continue;

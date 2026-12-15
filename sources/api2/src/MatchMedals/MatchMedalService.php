@@ -16,6 +16,7 @@ final class MatchMedalService
         private readonly MatchMedalCalculator $calculator,
         private readonly MedalSettings $settings,
         private readonly MedalRarity $rarity,
+        private readonly MedalSeasonSettings $seasonSettings,
         #[Autowire('%match_medals.rules_version%')] private readonly int $rulesVersion,
         #[Autowire(service: 'services_resetter')] private readonly ResetInterface $servicesResetter,
     ) {
@@ -30,7 +31,8 @@ final class MatchMedalService
 
             return;
         }
-        $result = $this->calculator->compute($loaded['game'], $this->seasonThresholds($loaded['season']), $this->repository->retiredCodes());
+        $thresholds = $this->seasonThresholds($loaded['season']);
+        $result = $this->calculator->compute($loaded['game'], $thresholds, $this->repository->retiredCodes(), $this->seasonSettings->withheldInForce($loaded['season']));
         $this->repository->save($result, $loaded['season'], $loaded['teams'], $loaded['hash']);
         $this->repository->refreshSeasonCounts($loaded['season']);
     }
@@ -44,8 +46,8 @@ final class MatchMedalService
     }
 
     /**
-     * Full computation of one season with the CURRENT thresholds and rules version, and its rarity stars measured on the
-     * previous seasons (§ 13.6); other seasons untouched.
+     * Full computation of one season with the CURRENT thresholds, its « Esprit sportif » setting (§ 13.9) and the rules
+     * version, and its rarity stars measured on the previous seasons (§ 13.6); other seasons untouched.
      *
      * @return array{computed: int, removed: int}
      */
@@ -53,8 +55,9 @@ final class MatchMedalService
     {
         $this->settings->unmarkDeleted($season, $user);
         $thresholds = $this->settings->thresholds();
-        $this->repository->saveSeason($season, $thresholds, $this->rulesVersion);
-        $rarity = $this->rarity->measure($season, MedalThresholds::fromArray($thresholds), $this->repository->retiredCodes());
+        $withheld = $this->seasonSettings->withheld($season);
+        $this->repository->saveSeason($season, $thresholds, $this->rulesVersion, $withheld);
+        $rarity = $this->rarity->measure($season, MedalThresholds::fromArray($thresholds), $this->repository->retiredCodes(), $withheld);
         $this->repository->saveStars($season, $rarity['stars'], $rarity['source']);
         $games = $this->repository->validatedGameIds($season);
         $this->refreshBatch($games);
@@ -118,13 +121,13 @@ final class MatchMedalService
         }
     }
 
-    /** A season never computed first gets a copy of the current thresholds (§ 6.3, MED-32). */
+    /** A season never computed first gets a copy of the current thresholds and of its « Esprit sportif » setting (§ 6.3, MED-32). */
     private function seasonThresholds(string $season): MedalThresholds
     {
         $copy = $this->repository->seasonThresholds($season);
         if ($copy === null) {
             $copy = $this->settings->thresholds();
-            $this->repository->saveSeason($season, $copy, $this->rulesVersion);
+            $this->repository->saveSeason($season, $copy, $this->rulesVersion, $this->seasonSettings->withheld($season));
         }
 
         return MedalThresholds::fromArray([...$this->settings->thresholds(), ...$copy]);

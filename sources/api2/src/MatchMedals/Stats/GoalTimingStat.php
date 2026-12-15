@@ -2,9 +2,15 @@
 
 namespace App\MatchMedals\Stats;
 
-/** Minutes des buts · Goal Timing: goals by slice of playing time; overtime goals in a last row. */
+/**
+ * Minutes des buts · Goal Timing: goals by slice of playing time, each half sliced on its own (§ 13.15); each
+ * overtime too, in a knockout competition only (§ 13.16).
+ */
 final class GoalTimingStat extends AbstractMedalStat
 {
+    private const HALVES = ['M1', 'M2'];
+    private const OVERTIME = 'P';
+
     public function code(): string
     {
         return 'goal_timing';
@@ -18,20 +24,25 @@ final class GoalTimingStat extends AbstractMedalStat
     public function compute(MedalStatQuery $q): array
     {
         $slice = $q->thresholds->goalTimingSliceSeconds;
-        $regulation = 2 * $q->thresholds->regularPeriodSeconds;
-        $slices = array_fill(0, (int) ceil($regulation / $slice), 0);
-        $overtime = 0;
-        foreach ($q->data->games(true) as $game) {
-            foreach ($game['goal_seconds'] as ['seconds' => $seconds]) {
-                if ($seconds >= $regulation) {
-                    ++$overtime;
-                } else {
-                    ++$slices[intdiv($seconds, $slice)];
-                }
+        $half = $q->thresholds->regularPeriodSeconds;
+        $extra = $q->thresholds->extraPeriodSeconds;
+        $regulation = count(self::HALVES) * $half;
+        $periods = array_map(static fn (int $h): array => [self::HALVES[$h], $h * $half, $half], array_keys(self::HALVES));
+        $seconds = array_merge(...array_map(static fn (array $g): array => array_column($g['goal_seconds'], 'seconds'), array_values($q->data->games(true))));
+        // Overtime only in a knockout competition (§ 13.16): every overtime played, at least the first
+        if ($q->data->hasKnockoutCompetition()) {
+            $overtimes = max(1, ...array_map(static fn (int $s): int => $s >= $regulation ? intdiv($s - $regulation, $extra) + 1 : 0, $seconds));
+            for ($p = 1; $p <= $overtimes; ++$p) {
+                $periods[] = [self::OVERTIME.$p, $regulation + ($p - 1) * $extra, $extra];
             }
         }
-        $rows = array_map(static fn (int $goals, int $i): array => ['from' => $i * $slice, 'to' => ($i + 1) * $slice, 'goals' => $goals], $slices, array_keys($slices));
-        $rows[] = ['from' => $regulation, 'to' => null, 'goals' => $overtime];
+        $rows = [];
+        foreach ($periods as [$period, $start, $length]) {
+            for ($from = $start; $from < $start + $length; $from += $slice) {
+                $to = min($from + $slice, $start + $length);
+                $rows[] = ['period' => $period, 'from' => $from, 'to' => $to, 'goals' => count(array_filter($seconds, static fn (int $s): bool => $s >= $from && $s < $to))];
+            }
+        }
 
         return ['rows' => $rows];
     }

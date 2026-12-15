@@ -6,10 +6,7 @@
     :aria-label="accessibleName"
     :data-medal="item.code"
   >
-    <span class="inline-flex flex-col items-center gap-0.5">
-      <MedalShield :item="item" :size="shieldSize" :count="count" />
-      <span v-if="item.stars" class="text-[0.65rem] leading-none tracking-[-0.05em] text-amber-600" aria-hidden="true" data-testid="medal-stars">{{ starsText(item.stars) }}</span>
-    </span>
+    <MedalShield :item="item" :size="shieldSize" :count="count" />
     <span v-if="!compact" aria-hidden="true">
       <b class="font-semibold">{{ name.main }}</b><span v-if="name.english" class="text-gray-500 italic"> · {{ name.english }}</span>
     </span>
@@ -24,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { medalExplanation, medalLabel, medalName, starsText, type MedalItem } from '~/utils/medals'
+import { medalExplanation, medalLabel, medalName, type MedalItem } from '~/utils/medals'
 
 // Medal pill (FEATURE_MATCH_MEDALS.md § 7): pictogram in its family shield (counter on it), double name, tooltip. `stacked`: name under the shield.
 const props = withDefaults(defineProps<{ item: MedalItem, count?: number, detail?: string, compact?: boolean, stacked?: boolean }>(), { count: 1, detail: '', compact: false, stacked: false })

@@ -110,3 +110,136 @@ export function isTimelineStat(stat: { games_count?: number }): boolean {
 export function svgWithUniqueIds(svg: string, suffix: string): string {
   return svg.replace(/(id="|url\(#)(m-[a-z_]+)/g, `$1$2-${suffix}`)
 }
+
+interface StatTeam { label: string }
+interface StatGame { number: number | null, team_a: StatTeam, team_b: StatTeam, score_a: number | null, score_b: number | null }
+interface StatPerson { first_name?: string | null, last_name?: string | null }
+/** A row of a timeline statistic: its subject (team, game, slice of play, referee) and its columns. */
+export type StatRow = Record<string, unknown> & StatPerson & { team?: StatTeam, game?: StatGame, referee?: StatPerson, referees?: StatPerson[], from?: number, to?: number | null }
+export type StatSubjectKind = 'slice' | 'referee' | 'pair' | 'game' | 'team'
+
+const SECONDS_PER_MINUTE = 60
+const EMPTY_CELL = '—'
+
+/** What the rows of a statistic are about, for the header of their first column (§ 13.10). */
+export function statSubjectKind(rows: StatRow[]): StatSubjectKind {
+  const row = rows[0] ?? {}
+  if ('from' in row) return 'slice'
+  if (row.referee) return 'referee'
+  if (row.referees) return 'pair'
+  return row.game ? 'game' : 'team'
+}
+
+const gameText = (game: StatGame) => `n° ${game.number ?? '?'} · ${game.team_a.label} ${game.score_a ?? ''}-${game.score_b ?? ''} ${game.team_b.label}`
+const personText = (person: StatPerson) => [person.last_name, person.first_name].filter(Boolean).join(' ') || EMPTY_CELL
+
+/** The subject of a row (§ 13.10, MED-106): the team concerned first, the game under it; « 0–2′ » for a slice of play. */
+export function statSubject(row: StatRow): { main: string, detail: string | null } {
+  if (row.from !== undefined) {
+    const from = row.from / SECONDS_PER_MINUTE
+    return { main: row.to === null || row.to === undefined ? `${from}′ +` : `${from}–${row.to / SECONDS_PER_MINUTE}′`, detail: null }
+  }
+  if (row.referee) return { main: personText(row.referee), detail: null }
+  if (row.referees) return { main: row.referees.map(personText).join(' & '), detail: null }
+  if (row.game) return row.team ? { main: row.team.label, detail: gameText(row.game) } : { main: gameText(row.game), detail: null }
+  return { main: row.team?.label ?? personText(row), detail: null }
+}
+
+/** Sections of the « Stats » tab, in display order (§ 13.18, MED-122). */
+export const STAT_SECTIONS = ['players', 'teams', 'games', 'referees', 'other'] as const
+export type StatSection = typeof STAT_SECTIONS[number]
+const SECTION_OF: Record<string, StatSection> = {
+  scorers: 'players', medals_players: 'players',
+  medals_teams: 'teams', medals_collection: 'teams', opener_wins: 'teams', powerplay_rate: 'teams', penalty_kill_rate: 'teams', comebacks: 'teams', discipline: 'teams',
+  goal_timing: 'games', first_goal_time: 'games', overtimes: 'games', highlights: 'games',
+  medals_referees: 'referees',
+}
+const REFEREE_PREFIX = 'referee_'
+
+/** The statistics grouped by section, in the order of the sections then of the list; no empty section. */
+export function statSections(kinds: string[]): { section: StatSection, kinds: string[] }[] {
+  const sectionOf = (kind: string): StatSection => SECTION_OF[kind] ?? (kind.startsWith(REFEREE_PREFIX) ? 'referees' : 'other')
+  return STAT_SECTIONS
+    .map(section => ({ section, kinds: kinds.filter(kind => sectionOf(kind) === section) }))
+    .filter(group => group.kinds.length > 0)
+}
+
+export interface GoalTimingBar { label: string, goals: number, percent: number }
+/** A period of the goal timing chart (§ 13.15): M1, M2 or P (overtime). */
+export interface GoalTimingGroup { period: string, bars: GoalTimingBar[] }
+
+/** Bars of « Minutes des buts » grouped by period, in the order of the rows; height in % of the highest (MED-115). */
+export function goalTimingGroups(rows: StatRow[]): GoalTimingGroup[] {
+  const most = Math.max(0, ...rows.map(row => Number(row.goals ?? 0)))
+  const groups: GoalTimingGroup[] = []
+  for (const row of rows) {
+    const period = String(row.period ?? '')
+    if (groups.at(-1)?.period !== period) groups.push({ period, bars: [] })
+    const goals = Number(row.goals ?? 0)
+    groups.at(-1)!.bars.push({ label: statSubject(row).main, goals, percent: most === 0 ? 0 : Math.round(100 * goals / most) })
+  }
+  return groups
+}
+
+/** « 1re mi-temps », « Prolongation », « Prolongation 2 » (§ 13.16): `t` is the translator of the page. */
+export function periodLabel(period: string, t: (key: string, params?: Record<string, unknown>) => string): string {
+  const overtime = /^P(\d+)$/.exec(period)
+  return overtime ? t('medals.periodN', { n: Number(overtime[1]) }) : t(`medals.period.${period}`)
+}
+
+/**
+ * Rows of a chart from a histogram of slices of play (Moment des cartons, § 13.16): halves of `periodSeconds`, the
+ * last slice gathering overtime.
+ */
+export function histogramRows(slices: number[], sliceSeconds: number, periodSeconds: number): StatRow[] {
+  return slices.map((count, i) => {
+    const from = i * sliceSeconds
+    const isLast = i === slices.length - 1
+    return { period: isLast ? 'P' : from < periodSeconds ? 'M1' : 'M2', from, to: isLast ? null : from + sliceSeconds, goals: count }
+  })
+}
+
+/** « 1:53 » for a duration, « 80 % » for a share, « — » for nothing (§ 13.10). */
+export function formatStatCell(value: unknown, type: string): string {
+  if (value === null || value === undefined) return EMPTY_CELL
+  if (type === 'seconds') {
+    const seconds = Number(value)
+    return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`
+  }
+  return type === 'percent' ? `${value} %` : String(value)
+}
+
+/** Stars of the most common medals (§ 13.21): hidden by default in the medal tallies. */
+const COMMON_STARS = 1
+const isShown = (item: MedalItem | undefined, showCommon: boolean): item is MedalItem => item !== undefined && (showCommon || item.stars !== COMMON_STARS)
+/** More stars first, without stars last; the catalogue order otherwise (stable sort). */
+const byRarity = (a: MedalItem, b: MedalItem) => (b.stars ?? 0) - (a.stars ?? 0)
+
+export interface TallyColumn { code: string, item: MedalItem, separated: boolean }
+
+/**
+ * Columns of « Médailles des équipes » (§ 13.21, MED-127, MED-128): the medals some row has, the common ones (★) only
+ * when asked; by family in the order of `codes` (catalogue), the rarest first in a family, `separated` on the first
+ * column of each family but the first.
+ */
+export function tallyColumns(codes: string[], rows: { medals?: Record<string, number> }[], byCode: Map<string, MedalItem>, showCommon: boolean): TallyColumn[] {
+  const items = codes
+    .filter(code => rows.some(row => (row.medals?.[code] ?? 0) > 0))
+    .map(code => byCode.get(code))
+    .filter(item => isShown(item, showCommon))
+  return byFamily(items).flatMap(group => [...group.items].sort(byRarity)
+    .map((item, index) => ({ code: item.code, item, separated: index === 0 && item.family !== items[0]!.family })))
+}
+
+/** The medals of a person or team, the rarest first, the common ones (★) only when asked (MED-129). */
+export function rarestMedals(medals: Record<string, number>, byCode: Map<string, MedalItem>, showCommon: boolean): [string, number][] {
+  return Object.entries(medals)
+    .filter(([code]) => isShown(byCode.get(code), showCommon))
+    .sort(([a], [b]) => byRarity(byCode.get(a)!, byCode.get(b)!))
+}
+
+/** How many common medals (★) a person has that are left out (« + N ★ », MED-129). */
+export function hiddenCommonCount(medals: Record<string, number>, byCode: Map<string, MedalItem>, showCommon: boolean): number {
+  if (showCommon) return 0
+  return Object.entries(medals).reduce((sum, [code, count]) => sum + (byCode.get(code)?.stars === COMMON_STARS ? count : 0), 0)
+}

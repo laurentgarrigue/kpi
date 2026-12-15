@@ -42,11 +42,12 @@ final class MedalRarity
     }
 
     /**
-     * @param list<string> $retired codes no longer computed
+     * @param list<string> $retired             codes no longer computed
+     * @param list<string> $sportSpiritWithheld the « Esprit sportif » list of the season computed (§ 13.9)
      *
      * @return array{source: string|null, stars: array<string, array{stars: int, rate: float}>}
      */
-    public function measure(string $season, MedalThresholds $thresholds, array $retired = []): array
+    public function measure(string $season, MedalThresholds $thresholds, array $retired, array $sportSpiritWithheld): array
     {
         $seasons = array_map(static fn (int $offset): string => (string) ((int) $season - $offset), range(self::SEASONS_MEASURED, 1));
         $sample = new RaritySample();
@@ -55,9 +56,9 @@ final class MedalRarity
         foreach ($this->repository->nationalGameIds($seasons) as $gameId => $gameSeason) {
             $loaded = $this->repository->loadGame($gameId);
             if ($loaded !== null) {
-                $result = $this->calculator->compute($loaded['game'], $thresholds, $retired);
+                $result = $this->calculator->compute($loaded['game'], $thresholds, $retired, $sportSpiritWithheld);
                 if ($result->timeline->isEligible()) {
-                    $sample->add($result, $this->calculator->withheldIn($loaded['game']->competition, $thresholds));
+                    $sample->add($result, $this->calculator->withheldIn($loaded['game']->competition, $thresholds, $sportSpiritWithheld));
                     $measured[$gameSeason] = true;
                 }
             }

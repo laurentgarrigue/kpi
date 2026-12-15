@@ -268,7 +268,8 @@ Des temps tous en minutes rondes (01:00, 02:00…) ne sont **pas** écartés : 1
 Un match éligible dont la timeline n'est pas fiable n'attribue **que les médailles S**. L'API l'indique
 (`timeline_reliable: false`) pour que l'affichage l'explique, sans jamais l'imputer à une équipe. Le calcul garde
 **la première raison** rencontrée, dans l'ordre des règles (`timeline_issue`) : `score_mismatch` (4), `untimed`
-(5, 6), `period_start` (7), `same_instant` (8). L'admin s'en sert pour contrôler les matchs écartés (§ 9.3).
+(5, 6), `period_start` (7), `same_instant` (8) ; depuis le 15/12/2026, `untimed_competition` (0, avant toutes) et
+`compressed` (9), § 13.12. L'admin s'en sert pour contrôler les matchs écartés (§ 9.3).
 
 ### 5.2 Axe de temps
 
@@ -319,7 +320,7 @@ parenthèses, les valeurs d'origine de 2026) :
 | `penaltyKillExclusions` / `penaltyKillExclusions2` | 2 / 3 | `penalty_kill`, `penalty_kill_2` |
 | `teamPlayScorers` | 5 | `team_play` (§ 13.3) |
 | `groupMinGames` / `groupWallCleanSheets` | 4 / 3 | médailles de groupe (§ 13.5) |
-| `sportSpiritCompetitions` | `[N15, N18, N21, CF15, UNSS, N2D]` | compétitions « Esprit sportif » (§ 13.4) |
+| `sportSpiritCompetitions` | `[N15, N15A, N18, N18A, N21, CF15, UNSS, N2D]` | compétitions « Esprit sportif » (§ 13.4) |
 | `marathonOvertimes` | 2 | `marathon` |
 | `exclusionSeconds` | 120 | § 5.3 (`V`, `J`, `R`) |
 | `permanentCards` | `[D]` | § 5.3 |
@@ -541,7 +542,7 @@ renvoient par un lien « Comment sont attribuées les médailles ? ».
 - **Menu** : l'entrée « Médailles » n'apparaît que si au moins un élément est publié sur app2 ou app3
   (`GET /medals/catalog`, surface `public`, non vide) ; sinon elle est masquée (MED-MENU). Une erreur api2 la masque aussi.
 
-### 9.3 app4 (admin2, profils 1 et 2)
+### 9.3 app4 (admin2, profil 1 seul depuis le 15/12/2026, § 13.13)
 
 Une page **Médailles** (menu Statistiques), réservée aux profils 1 et 2 :
 
@@ -657,8 +658,8 @@ Les profils au-delà de 2 ne voient ni la page ni les éléments non publiés. L
 - **MED-38** — Étant donné une médaille publiée sur app3 seulement (`fair_play`), alors elle est absente de la
   feuille de match app2 et présente sur la fiche équipe app3.
 - **MED-39** — Étant donné un élément `retired`, alors il n'apparaît nulle part et n'est plus calculé.
-- **MED-40** — Étant donné un profil 3 ou plus, alors la page Médailles d'app4 et les endpoints `/admin/medals/*`
-  lui sont refusés (403).
+- **MED-40** — Étant donné un profil 2 ou plus (profil 3 ou plus avant le 15/12/2026, § 13.13), alors la page
+  Médailles d'app4 et les endpoints `/admin/medals/*` lui sont refusés (403) et le menu ne la propose pas.
 - **MED-41** — Étant donné une explication contenant `{bounceBackSeconds}`, alors elle s'affiche avec 30 pour une
   saison calculée à 30 et 45 pour une saison calculée à 45.
 - **MED-42** — Étant donné le site en français, alors une pastille affiche « Supériorité · Powerplay » ; en anglais,
@@ -812,7 +813,7 @@ Les profils au-delà de 2 ne voient ni la page ni les éléments non publiés. L
 - **MED-96** — Une médaille T se mesure sur les seuls matchs à timeline fiable ; une médaille retenue « Esprit
   sportif » sans les matchs des compétitions de la liste ; sans aucun match possible, `stars = null`.
 - **MED-97** — Les médailles d'une équipe (app2, app3) et d'un match (app2) s'affichent de la plus rare à la plus
-  commune, chaque blason avec ses étoiles sous lui et un `aria-label` qui les dit.
+  commune, chaque blason avec ses étoiles (au-dessus de lui depuis le § 13.10) et un `aria-label` qui les dit.
 - **MED-98** — Dans le catalogue de l'admin, la colonne Étoiles s'affiche et un clic sur l'en-tête Type, Données,
   Attributions, Statut ou Étoiles trie la liste, un second clic inverse l'ordre ; par défaut, attributions
   décroissantes.
@@ -894,6 +895,19 @@ du catalogue non publiés) :
 | app4 | `pages/medals/index.vue` (colonne Étoiles, tri, badge, liste, bouton groupes), `components/MedalSortButton.vue` | `tests/unit/medals.spec.ts` (MED-88, 97, 98) |
 | app3 | `components/medal/MedalStars.vue`, `MedalSportSpiritBadge.vue`, `pages/medals.vue`, `TeamMatchMedals.vue`, `MedalStatView.vue` | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-89, 91, 97) |
 | app2 | `MedalPill.vue` (étoiles), `MedalSportSpiritBadge.vue`, `GameMedals.vue`, `pages/team/[[team]].vue` | lint |
+| Réglages par saison (§ 13.9, 14/12/2026) | `MedalSeasonSettings`, `MedalCatalog::updateSeason`, `GroupMedalService::groups` / `saveSelection`, migration `Version20261214100000` ; app4 `pages/medals/index.vue`, `components/MedalGroupSelection.vue` | `MatchMedalsSeasonSettingsTest.php` (MED-100 à 103), `tests/unit/medals.spec.ts` (MED-103) |
+| Lisibilité publique (§ 13.10, 15/12/2026) | app3 `MedalShield.vue` / `MedalStars.vue` (étoiles au-dessus), `MedalPill.vue` (nom accessible), `MedalStatView.vue` (en-têtes, sujet, collection, délai), `utils/medals.ts` (`statSubject`, `statSubjectKind`, `formatStatCell`) ; app2 `MedalShield.vue`, `MedalPill.vue` | app3 `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-105 à 107) |
+| Catalogue allégé, « Attribuée à » (§ 13.11, 15/12/2026) | app4 `utils/medals.ts` (`audiences`, `hasAudience`, tri `audience`), `pages/medals/index.vue` (colonne, filtre, seuils sous le nom, icône Modifier) | app4 `tests/unit/medals.spec.ts` (MED-108) |
+| Saisies irréalistes (§ 13.12, 15/12/2026) | `TimelineIssue::Compressed` / `UntimedCompetition`, `MatchTimeline::hasCompressedPeriod`, seuils `compressedMinEvents`, `compressedMaxGapSeconds`, `untimedCompetitions`, `rules_version` 5, `MedalAudit::reliabilityByCompetition`, route `GET /admin/medals/seasons/{season}/reliability` ; app4 `components/MedalReliability.vue`, `utils/medals.ts` (`toggledCode`) | `EligibilityTest.php` (MED-109, 110), `MatchMedalsSeasonSettingsTest.php` (MED-110, 111), app4 `tests/nuxt/medal-reliability.spec.ts`, `tests/unit/medals.spec.ts` (MED-112) |
+| Administration au profil 1 (§ 13.13, 15/12/2026) | `AdminMedalsController` (`ROLE_SUPER_ADMIN` sur toute la classe) ; app4 `components/admin/Header.vue`, `pages/medals/index.vue` (plus de mode lecture seule) | `MatchMedalsEndpointsTest.php` (MED-40) |
+| Tri des médailles des joueurs (§ 13.14, 15/12/2026) | `AbstractMedalStat::ranked` (départage), `MedalsPlayersStat` (`distinct`) | `RankedStatTest.php` (MED-113) |
+| Minutes des buts en graphique, publication groupée (§ 13.15, 15/12/2026) | `GoalTimingStat` (tranches par mi-temps, `period`), `MedalCatalog::publishAll`, route `PATCH /admin/medals/catalog` ; app3 `MedalGoalTimingChart.vue`, `utils/medals.ts` (`goalTimingGroups`) ; app4 `pages/medals/index.vue` (case d'en-tête, confirmation), `utils/medals.ts` (`publicationState`) | `MatchMedalsEndpointsTest.php` (MED-114, 116), app3 `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-115), app4 `tests/unit/medals.spec.ts` (MED-116) |
+| Lisibilité des statistiques, 2e passe (§ 13.16, 15/12/2026) | `AbstractMedalStat::ranked` (`ascending`, valeur absente en dernier), `AbstractRefereeStat::refereeRows` (`sortKey`), `OpenerWinsStat`, `DisciplineStat`, `RefereeSmoothRateStat`, `GoalTimingStat` + `MedalStatsData::hasKnockoutCompetition`, `RefereeCardTimingStat` (`period_seconds`) ; app3 `MedalStatView.vue` (lien app2, étiquettes, mini barres), `MedalMiniBars.vue`, `MedalGoalTimingChart.vue`, `utils/medals.ts` (`periodLabel`, `histogramRows`, sujet `pair`) | `MatchMedalsEndpointsTest.php` (MED-117, 118), `RankedStatTest.php`, app3 `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-119) |
+| Motifs des cartons (§ 13.17) ; rubriques et cartons par match (§ 13.18), 15/12/2026 | `RefereeCardReasonsStat` (répartition, motif précisé), `RefereePairsStat` (`summary.min_games`) ; app3 `results/tab/Stats.vue` (rubriques), `MedalStatView.vue` (répartition, moyenne et contexte, note des binômes), `utils/medals.ts` (`statSections`) | `MatchMedalsEndpointsTest.php` (MED-120), app3 `tests/unit/medals.spec.ts` (MED-122), `tests/nuxt/medals.spec.ts` (MED-121 à 123) |
+| Noms des seuils (§ 13.19, 15/12/2026) | app4 `i18n` (`medals.threshold_names`), `pages/medals/index.vue` (`thresholdLabel`) | app4 `tests/unit/medals.spec.ts` (MED-124) |
+| Compétitions exclues (§ 13.20, 15/12/2026) | api2 `MedalThresholds` (`excludedCompetitions`), `MatchTimeline` (éligibilité), `match_medals.yaml` ; app4 `pages/medals/index.vue` (`COMPETITION_LISTS`), `i18n` | api2 `EligibilityTest` (MED-125) ; app4 `tests/unit/medals.spec.ts` (MED-125) |
+| Points et lisibilité des médailles des équipes et des joueurs (§ 13.21, 15/12/2026) | api2 `AbstractMedalStat::rankedTallies` (`points`, `total`, `distinct`), `MedalStatQuery::points` (étoiles de la saison), `MedalsTeamsStat`, `MedalsPlayersStat` ; app3 `MedalStatView.vue` (case ★, en-têtes blasons, familles, légende, noms au clic), `MedalPill.vue` (`size`), `utils/medals.ts` (`tallyColumns`, `rarestMedals`, `hiddenCommonCount`) | `MatchMedalsEndpointsTest.php` (MED-126), app3 `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-127 à 129) |
+| Saisons de la fiche équipe (§ 13.22, 15/12/2026) | app3 `team/TeamMatchMedals.vue` (saisons calculées, message sans médaille) | app3 `tests/nuxt/medals.spec.ts` (MED-130) |
 
 Écart : sur app2, les étoiles sont celles de la saison la plus récente calculée (le catalogue d'app2 n'a pas de
 saison) ; sur app3, celles de la saison affichée.
@@ -950,9 +964,10 @@ Attribuée **partout**, compétitions « Esprit sportif » comprises (★★, 10
 
 - **Liste par saison** de codes de compétition (`sportSpiritCompetitions`, § 5.4), réglée par le profil 1 dans
   l'onglet **Saisons**, à côté des seuils, copiée avec eux (une saison passée garde sa liste). 2027 et valeur du
-  fichier : N15, N18, N21, CF15, UNSS, N2D. Codes de 1 à 12 caractères (lettres, chiffres, `_`, `-`), sans doublon.
-- **Médailles retenues** dans ces compétitions (paramètre de code `match_medals.sport_spirit_withheld`, changer la
-  liste = changer une règle) : `big_win`, `scoring_run_2`, `scoring_run_3`, `quadruple`, `quintuple`,
+  fichier : N15, N15A, N18, N18A, N21, CF15, UNSS, N2D (N15A et N18A, championnats U15 et U18, ajoutés le
+  15/12/2026 : N15 et N18 ne sont que leurs finales). Codes de 1 à 12 caractères (lettres, chiffres, `_`, `-`), sans doublon.
+- **Médailles retenues** dans ces compétitions (valeur initiale : paramètre `match_medals.sport_spirit_withheld` ;
+  réglables par saison et par médaille depuis le 14/12/2026, § 13.9) : `big_win`, `scoring_run_2`, `scoring_run_3`, `quadruple`, `quintuple`,
   `natural_quadruple`. *Cage inviolée* reste attribuée (Q16). Une médaille retenue n'est **jamais** calculée pour un
   match d'une compétition de la liste, pour aucune des deux équipes.
 - **Badge « Esprit sportif »** sur ces compétitions dans toutes les rubriques médailles : feuille de match et page
@@ -1004,7 +1019,7 @@ comprises), stockées à part (`kp_group_medal`), type de catalogue **`group`**,
 - **Quand** : au **calcul complet** d'une saison (§ 6.3), stockées dans `kp_medal_season.stars` (`{ code: { stars,
   rate } }`) avec la période mesurée (`stars_source`, ex. « 2024–2026 »). Ni `sync` ni la validation d'un match ne les
   changent : une médaille ne perd pas une étoile en mars. Pour 2027, le calcul de la saison mesure 2024–2026.
-- **Affichage** : sous le blason (« ★★★ », `aria-label` « 3 étoiles sur 5, obtenue par 4 % des équipes »), dans la
+- **Affichage** : au-dessus du blason depuis le 15/12/2026, § 13.10 (« ★★★ », `aria-label` « 3 étoiles sur 5, obtenue par 4 % des équipes »), dans la
   page `/medals`, sur la feuille de match et la page équipe d'app2, la fiche équipe d'app3 et le catalogue de l'admin.
   Les listes de médailles d'une équipe, d'un joueur ou d'un match se trient **de la plus rare à la plus commune**
   (étoiles, puis nombre, puis ordre du catalogue). `GET /medals/catalog` et `GET /admin/medals/catalog` renvoient
@@ -1033,3 +1048,315 @@ révélation, vague 1 bis (★★★★★ « à débloquer », visibles dans `/
 ([plan de communication § 3.4](../../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md)). Les ★ (*Premier
 but*, *But de la victoire*, *Triplé* seul, *Fair-play* de match) et *But de la délivrance* restent calculées mais ne
 sont pas publiées en 2027.
+
+### 13.9 Réglages par saison : étoiles, « Esprit sportif », groupes (amendement du 14/12/2026)
+
+Trois réglages se font **par saison**, par le **profil 1** (le profil 2 les lit), journalisés (`kp_journal`, action
+« Seuils médailles ») ; le formulaire des seuils par défaut (onglet Saisons) ne change pas.
+
+- **Étoiles** (onglet **Catalogue**, saison du contexte de travail) : la valeur **mesurée** au calcul complet (§ 13.6)
+  est proposée avec sa part (`rate`, « obtenue par 4 % ») ; le profil 1 la **remplace** par 1 à 5 étoiles, ou revient à
+  la mesure. Le remplacement vaut **tout de suite** (affichage seulement, aucun recalcul) et survit au recalcul de la
+  saison. Pas de remplacement pour une statistique. Les réponses donnent `stars` (en vigueur : remplacement, sinon
+  mesure), `rate` et, dans l'admin, `stars_measured` et `stars_manual`.
+- **Retenue en « Esprit sportif »** (onglet **Catalogue**) : une case par **médaille** (type `medal`) ; la valeur
+  initiale est la liste du fichier (`match_medals.sport_spirit_withheld`, § 13.4), que la saison remplace médaille par
+  médaille. Comme les seuils, le réglage joue **au calcul** : le calcul complet copie la liste de la saison dans
+  `kp_medal_season.sport_spirit_withheld` et `sync` comme la validation d'un match utilisent cette copie. Tant que la
+  copie diffère du réglage, la carte de la saison l'indique (« Esprit sportif modifié : recalculer la saison »). Le
+  badge, `sport_spirit.withheld`, `sport_spirit_withheld` et la collection suivent la copie d'une saison calculée (ce
+  que disent les attributions), le réglage d'une saison qui ne l'est pas ; une saison calculée avant ce réglage suit
+  la liste du fichier. Les étoiles d'une saison se mesurent avec sa liste.
+- **Groupes concernés par les médailles de groupe** (onglet **Saisons**, carte de la saison calculée) : la liste des
+  groupes de la saison (code, libellé, niveau, terminé ou non), cases à cocher ; par défaut (aucune sélection
+  enregistrée) **tous les groupes terminés**. *Calculer les médailles de groupe* ne traite que les groupes **cochés et
+  terminés** (§ 13.5). La sélection est stockée dans `kp_medal_season.group_codes` (JSON, `null` = tous) ; *Supprimer
+  les calculs* l'efface avec la saison.
+
+API (profil 1 en écriture, profils 1 et 2 en lecture) :
+
+| Méthode | Chemin | Rôle |
+|---|---|---|
+| `PATCH` | `/admin/medals/seasons/{season}/elements/{code}` | `{ stars: 1..5 \| null, sport_spirit_withheld: bool \| null }` (`null` = revenir à la mesure / au fichier) |
+| `GET` | `/admin/medals/seasons/{season}/groups` | `{ selection: list \| null, groups: [{ code, label, level, finished, selected }] }` |
+| `PUT` | `/admin/medals/seasons/{season}/groups/selection` | `{ groups: list \| null }` (`null` = tous les groupes terminés) |
+
+Données : table `kp_medal_season_element` (`season`, `code`, `stars`, `sport_spirit_withheld`, une ligne par élément
+réglé), colonnes `kp_medal_season.sport_spirit_withheld` et `group_codes` (migration Doctrine).
+
+Critères :
+
+- **MED-100** — Étant donné `hat_trick` mesurée ★ (25,3 %) en 2998, quand le profil 1 règle 3 étoiles, alors
+  `GET /medals/catalog?season=2998` et le catalogue de l'admin renvoient `stars = 3`, `rate = 25.3`, l'admin
+  `stars_measured = 1` et `stars_manual = true` ; `stars: null` revient à 1 ; 0, 6 ou une statistique : 400 ; le
+  profil 2 : 403 ; le changement est journalisé.
+- **MED-101** — Étant donné une saison sans réglage, alors `sport_spirit_withheld` de chaque médaille vaut sa présence
+  dans la liste du fichier ; décocher `big_win` puis recalculer la saison attribue `big_win` à un match de compétition
+  « Esprit sportif » ; avant le recalcul, la saison renvoie `sport_spirit_differs = true` et le catalogue public dit
+  encore `big_win` retenue. Une étiquette ou une statistique : 400.
+- **MED-102** — `GET /admin/medals/seasons/{season}/groups` liste les groupes de la saison, terminés ou non, cochés par
+  défaut s'ils sont terminés ; une sélection enregistrée coche ses seuls groupes ; un code inconnu de la saison : 400 ;
+  une saison non calculée : 404.
+- **MED-103** — Étant donné un groupe terminé absent de la sélection, alors le calcul des médailles de groupe ne lui
+  attribue rien et ne le compte pas (`groups`) ; coché, ou avec `groups: null` (tous), il reçoit ses médailles.
+- **MED-104** — Dans le catalogue d'app4, le profil 1 choisit les étoiles d'une médaille (« Mesurée : ★★★ · 4 % » ou 1
+  à 5) et coche « Esprit sportif » sur une médaille ; le profil 2 les voit sans pouvoir les changer. Dans la carte
+  d'une saison, le profil 1 coche les groupes concernés avant de calculer les médailles de groupe.
+
+### 13.10 Lisibilité publique : étoiles au-dessus du blason, statistiques explicites (amendement du 15/12/2026)
+
+- **Étoiles au-dessus du blason**, comme les étoiles au-dessus de l'écusson d'un club, et **partout** où un blason
+  apparaît dans app2 et app3 (pastilles, page `/medals`, fiche équipe, en-têtes et lignes des statistiques) : le
+  blason les porte lui-même, à une taille proportionnelle à la sienne. Le nom accessible de la pastille les dit
+  (« 3 étoiles sur 5 … »). Remplace « sous le blason » du § 13.6.
+- **Statistiques d'app3** : toute statistique en tableau a une **ligne d'en-tête** : sujet de la ligne (Équipe,
+  Match, Tranche de jeu, Arbitre) puis le nom de chaque colonne. Chaque ligne dit **son sujet** : l'équipe, le match
+  (« n° 79 · Vertou I 3-4 Saint-Domineuc I », avec l'équipe concernée en tête quand il y en a une), la tranche de jeu
+  (« 0–2′ ») ou l'arbitre. Les durées s'écrivent en minutes et secondes (« 1:53 »), les parts en %.
+- **Collection** : par équipe, « 9 / 19 » (médailles différentes obtenues / existantes) et les blasons obtenus.
+- **Délai du premier but** : délai moyen et médian du périmètre en tête, puis les matchs.
+
+Critères :
+
+- **MED-105** — Étant donné `hat_trick` à 3 étoiles, alors son blason porte « ★★★ » au-dessus de lui sur la page
+  `/medals`, la fiche équipe et dans une pastille ; une médaille sans étoiles n'en porte pas.
+- **MED-106** — La statistique *Minutes des buts* a pour en-têtes « Tranche de jeu » et « Buts », et sa première ligne
+  « 0–2′ » ; *Délai du premier but* a pour en-têtes « Match » et « Délai », une ligne dit l'équipe et le match
+  (« n° 79 · Vertou I 3-4 Saint-Domineuc I ») et sa durée « 0:04 », et la tête donne la moyenne et la médiane.
+- **MED-107** — La *Collection* d'une équipe affiche « 1 / 19 » et ses blasons obtenus, sous un en-tête « Équipe »,
+  « Collection ».
+
+### 13.11 Catalogue de l'admin allégé, « Attribuée à » (amendement du 15/12/2026)
+
+- Colonne **Attribuée à** : Équipe, Joueur, Arbitre (portées T, P, R d'une médaille ; une médaille TP est des deux),
+  Match pour une étiquette, Équipe pour une médaille de groupe, rien pour une statistique ; le type s'affiche en
+  mention discrète pour ce qui n'est pas une médaille. **Filtre** « Attribuée à » à côté du filtre Type ; **tri** sur
+  la colonne (Équipe, Joueur, Arbitre, Match, puis les statistiques), qui remplace le tri par type.
+- Allègement sans perte de fonction : les seuils actuels passent sous le nom (petit texte) ; les attributions tiennent
+  sur une ligne (« 2 / match », le nombre de matchs de la mesure en info-bulle) ; la liste des étoiles affiche
+  « ★★ » (« auto » pour la mesure) et la part mesurée en dessous ; l'en-tête *Retirée en Esprit sportif* devient
+  « ES » (info-bulle) ; *Modifier* devient une icône ; blasons de 32 px, lignes resserrées.
+- **MED-108** — Étant donné le filtre « Joueur », alors seuls les éléments de portée P sont listés (`bounce_back`, TP,
+  compris) ; trier sur « Attribuée à » range les éléments d'équipe, puis de joueur, d'arbitre, les étiquettes, enfin
+  les statistiques, et un second clic inverse l'ordre (les statistiques restent à la fin).
+
+### 13.12 Saisies irréalistes : chrono comprimé, compétitions sans chrono, fiabilité par compétition (amendement du 15/12/2026)
+
+Constat (saison 2026) : des feuilles sont remplies **après** le match, avec un chrono fictif qui ne sert qu'à garder
+l'ordre des faits (ex. REG05, match 79295397 : tous les faits de chaque période dans les 80 premières secondes, à 4 à
+12 s d'écart). Ces timelines passent les règles 4 à 8 du § 5.1 et faussent les médailles T : sur 139 matchs de ce
+type, 50 des 202 *Réplique éclair*, 46 des 115 *Entrée fulgurante*, 27 des 78 *Entrée express*. La date
+d'enregistrement de la feuille ne les distingue pas (une feuille saisie juste après un match peut avoir des temps
+réels) ; l'écart entre les faits, si.
+
+Deux règles s'ajoutent à la fiabilité de la timeline (§ 5.1) :
+
+0. la compétition du match n'est pas déclarée **sans chrono réel** (`untimedCompetitions`, liste de codes réglée par le
+   profil 1 comme `sportSpiritCompetitions`, copiée dans la saison à son calcul) → sinon `untimed_competition`. Elle
+   passe **avant** les autres : c'est une décision de l'administrateur, elle prime sur le motif mesuré ;
+9. aucune période n'est **comprimée** : une période d'au moins `compressedMinEvents` instants distincts (temps
+   restants des buts et cartons hors `TB`, 4 par défaut ; plusieurs cartons à la même seconde, une échauffourée, font
+   un seul instant) dont l'écart moyen, (plus grand temps restant − plus petit) / (nombre − 1), est inférieur à
+   `compressedMaxGapSeconds` (20 s par défaut) → sinon `compressed`. Quatre moments de jeu en moins d'une minute, sur
+   toute une période, n'existent pas en kayak-polo.
+
+Comme les autres motifs, un match écarté garde ses médailles S et ses étiquettes S ; il compte dans les « Écartés » de
+la carte de la saison, motif par motif. `rules_version` passe à 5 : les saisons calculées avant sont signalées à
+recalculer.
+
+**Fiabilité de la saisie par compétition** (onglet Saisons, carte de chaque saison calculée) : un
+tableau replié, chargé à l'ouverture, liste les compétitions de la saison, **les moins fiables d'abord** : matchs
+éligibles, part de timelines fiables, matchs écartés par motif, et si la compétition est déclarée sans chrono (dans la
+copie de la saison, et dans la liste actuelle). Le profil 1 **déclare** une compétition sans chrono réel (ou la retire)
+d'un clic : la liste actuelle change, la carte rappelle de recalculer la saison.
+
+- **MED-109** — Étant donné 4 faits de `M1` entre 09:54 et 09:00 (écart moyen 18 s), alors `timeline_issue =
+  compressed`, sans `fast_start` ni `bounce_back`, et les médailles S restent ; 4 faits entre 09:54 et 08:30 (28 s)
+  ou 3 faits en 10 s, ou 5 cartons à la même seconde suivis d'un but 30 s plus tard, ne l’écartent pas ; avec `compressedMaxGapSeconds: 30`, les 4 faits à 28 s l’écartent.
+- **MED-110** — Étant donné `untimedCompetitions: [REG05]`, alors un match de REG05 à la timeline réaliste a
+  `timeline_issue = untimed_competition` (même s'il a aussi un autre défaut) ; un match de REG03 n'est pas touché.
+- **MED-111** — `GET /admin/medals/seasons/{season}/reliability` renvoie `competitions` : `code`, `label`, `games`
+  (éligibles), `reliable`, `unreliable_percent`, `issues` (motif → nombre), `listed` (liste actuelle), `applied`
+  (copie de la saison), triées par `unreliable_percent` décroissant puis `games` ; saison non calculée → 404 ; profil
+  1 seul (§ 13.13).
+- **MED-112** — Dans la carte d'une saison (app4), « Fiabilité de la saisie » liste ces compétitions ; le profil 1
+  clique *Déclarer sans chrono* sur REG05, alors `untimedCompetitions` contient REG05 et la carte signale que les
+  seuils ont changé depuis le calcul ; *Retirer* l'enlève.
+
+Mesure après recalcul de 2026 en dev (15/12/2026) : 17 matchs de REG05 écartés pour `compressed` (les 122 autres
+matchs au chrono comprimé l'étaient déjà par les règles 4 à 8) ; fiables 1 467 sur 1 799 au lieu de 1 484.
+
+### 13.13 Administration des médailles réservée au profil 1 (amendement du 15/12/2026)
+
+La page **Médailles** d'app4 (entrée de menu comprise) et tous les endpoints `/admin/medals/*` sont réservés au
+**profil 1** ; le profil 2, qui la lisait jusque-là (§ 9.3), reçoit 403. La page n'a donc plus de mode lecture seule :
+les mentions « le profil 2 lit / voit sans pouvoir changer » des § 9.3, § 10 et § 13.9 sont caduques. Les statistiques
+publiées restent visibles de tous sur app2 et app3. Critère : MED-40.
+
+### 13.14 Classement des médailles des joueurs (amendement du 15/12/2026)
+
+*(Remplacé par le classement aux points du § 13.21.)* *Médailles des joueurs* (`medals_players`, app2, app3 et admin) est triée par **nombre de médailles** décroissant,
+puis, à égalité, par **nombre de médailles différentes** décroissant (`distinct` dans chaque ligne), puis par nom.
+Deux joueurs ne partagent un rang que s'ils sont à égalité sur les deux nombres.
+
+- **MED-113** — Étant donné Cid (7 médailles, 1 différente), Bob (5, 4), Ana et Dan (5, 2), alors l'ordre est Cid,
+  Bob, Ana, Dan, aux rangs 1, 2, 3, 3.
+
+### 13.15 Minutes des buts en graphique, publication groupée (amendement du 15/12/2026)
+
+**Minutes des buts** (`goal_timing`) : les tranches sont découpées **dans chaque mi-temps** (aucune tranche à cheval
+sur la pause) et chaque ligne porte sa période : `M1`, `M2`, `P` pour la prolongation (dernière ligne, comme avant). Sur
+app3, un **graphique à barres** précède le tableau : une barre par tranche, hauteur proportionnelle aux buts, le nombre
+au-dessus et la tranche dessous, les barres groupées par période (« 1re mi-temps », « 2e mi-temps »,
+« Prolongation ») et séparées par un espace et un trait. Le tableau reste (lecteurs d'écran, valeurs exactes).
+
+**Publication groupée** (catalogue de l'admin) : l'en-tête des colonnes *app2* et *app3* porte une case « tout
+cocher » (cochée si tous les éléments affichés sont publiés, indéterminée si une partie l'est). Un clic demande
+confirmation (« Publier sur app2 les 12 éléments affichés ? » / « Retirer d'app2… ») puis publie ou retire **les
+éléments affichés** (filtres et recherche compris), hors éléments retirés. api2 :
+`PATCH /admin/medals/catalog` `{ codes: [...], published_app2|published_app3: bool }`, une seule ligne de journal.
+
+- **MED-114** — Avec des tranches de 4 minutes, `goal_timing` renvoie `M1` 0–4′, 4–8′, 8–10′, puis `M2` 10–14′,
+  14–18′, 18–20′, puis `P` 20′ + ; un but à 9:30 de jeu compte dans 8–10′ de `M1`.
+- **MED-115** — Sur app3, *Minutes des buts* affiche le graphique (`data-testid="goal-timing-chart"`) avec un groupe
+  par période présente et une barre par tranche, la plus haute à 100 %, puis le tableau.
+- **MED-116** — `PATCH /admin/medals/catalog` avec deux codes et `published_app3: true` les publie sur app3, ignore un
+  élément retiré, renvoie `changed`, et écrit une ligne de journal ; un code inconnu, une liste vide ou un champ autre
+  que `published_app2` / `published_app3` → 400 ; profil 1 seulement. Dans le catalogue, la case d'en-tête demande
+  confirmation avant d'envoyer les codes des éléments affichés.
+
+### 13.16 Lisibilité des statistiques, deuxième passe (amendement du 15/12/2026)
+
+- **Premier but gagnant** (`opener_wins`) : équipes triées par **pourcentage** décroissant, puis par premiers buts.
+- **Minutes des buts** (`goal_timing`) : les prolongations n'apparaissent que si le périmètre compte une compétition
+  **à élimination** (`Code_typeclt = 'CP'`) ; elles sont **détaillées** comme les mi-temps : chaque prolongation jouée
+  (`P1`, `P2`…, au moins `P1`) est découpée en tranches de `goalTimingSliceSeconds`, bornées à `extraPeriodSeconds`.
+  Le graphique d'app3 les nomme « Prolongation 1 », « Prolongation 2 »….
+- **Discipline** : les **bons élèves d'abord** : cartons par match croissants, puis cartons croissants.
+- **Matchs à revoir** (`highlights`) : chaque match ouvre sa **feuille de match sur app2** (nouvel onglet) et affiche
+  ses étiquettes (*Suspense*, *Chassé-croisé*, *Festival*).
+- **Matchs fluides** (`referee_smooth_rate`) : arbitres triés par **pourcentage** décroissant, puis par matchs ; ceux qui
+  n'ont pas assez de matchs pour un pourcentage viennent ensuite.
+- **Moment des cartons** (`referee_card_timing`) : un graphique à barres du périmètre (comme *Minutes des buts*), puis,
+  pour chaque arbitre, un **mini graphique** des tranches au lieu de la liste brute des nombres.
+- **Binômes** (`referee_pairs`) : chaque ligne nomme les **deux arbitres** (« NOM Prénom & NOM Prénom »), sous l'en-tête
+  « Binôme ».
+
+- **MED-117** — `opener_wins` met une équipe à 2 premiers buts sur 2 gagnés (100 %) avant une équipe à 3 sur 4 (75 %) ;
+  `discipline` met l'équipe à 0,5 carton par match avant celle à 2 ; `referee_smooth_rate` trie par `percent` puis
+  `games`, les arbitres sans `percent` en dernier.
+- **MED-118** — Sur une compétition CP avec des tranches de 4 minutes, `goal_timing` se termine par `P1` 20–24′ et
+  24–25′ (le but en or de 9462 y compte) ; sur une compétition sans CP, aucune ligne de prolongation.
+- **MED-119** — Sur app3, *Matchs à revoir* lie chaque match à `{app2}/game/{id}` et montre ses étiquettes ;
+  *Binômes* affiche les deux noms ; *Moment des cartons* affiche `goal-timing-chart` et une ligne de mini barres par
+  arbitre.
+
+### 13.17 Motifs des cartons : répartition et taux de motifs précisés (amendement du 15/12/2026)
+
+*Motifs des cartons* (`referee_card_reasons`) :
+
+- `recorded` est la part des cartons dont le motif est **précisé** : un motif vide ou `unknown` (« Autre / Non
+  précisé », valeur par défaut de la console) n'en est pas un. Colonne « Motif précisé ».
+- Le résumé (`summary.reasons`) donne la **répartition des cartons du périmètre par motif**, les motifs précisés du
+  plus fréquent au moins fréquent, puis `none` et `unknown` : `{ code, cards, percent }` (part de tous les cartons), les cartons sans motif sous le code `none`, puis
+  `summary.recorded` et `summary.cards`. Chaque ligne d'arbitre garde `reasons` (motif → nombre).
+- app3 affiche cette répartition au-dessus du tableau : une barre horizontale par motif, son nom (libellés de la
+  console : *Pagaie*, *Éperonnage*…), le nombre et la part ; puis « Motif précisé pour N % des cartons ».
+
+- **MED-120** — Étant donné 4 cartons (2 *Pagaie*, 1 `unknown`, 1 sans motif) dans le périmètre, alors
+  `summary.recorded` vaut 50 et le résumé liste `r_pad` (2, 50 %), puis `none` et `unknown` (1, 25 % chacun).
+- **MED-121** — Sur app3, l'en-tête de la colonne est « Motif précisé » et la répartition
+  (`data-testid="card-reasons"`) nomme « Pagaie » avec 2 et 50 %.
+
+### 13.18 Statistiques groupées par rubrique, cartons par match sans palmarès (amendement du 15/12/2026)
+
+- L'onglet *Stats* d'app3 range ses liens en **rubriques**, dans cet ordre, chacune titrée et sans rubrique vide :
+  **Joueurs** (`scorers`, `medals_players`), **Équipes** (`medals_teams`, `medals_collection`, `opener_wins`,
+  `powerplay_rate`, `penalty_kill_rate`, `comebacks`, `discipline`), **Matchs** (`goal_timing`, `first_goal_time`,
+  `overtimes`, `highlights`), **Arbitres** (`medals_referees` et tout `referee_*`). Une statistique publiée plus tard et
+  absente de cette liste va dans **Autres**. L'ordre des liens dans une rubrique est celui d'api2.
+- **Cartons par match** (`referee_cards`) reste trié par matchs arbitrés : ce n'est pas un palmarès des arbitres
+  « sévères » ou « laxistes ». La moyenne du périmètre s'affiche en tête (« 2,4 cartons par match en moyenne ») avec
+  une phrase de contexte : le nombre de cartons dépend d'abord des équipes et des matchs arbitrés, ce n'est pas une
+  note de l'arbitre.
+
+- La colonne `per_game` (*Discipline*, *Cartons par match*, *Binômes*) est titrée **« Cartons par match »** : c'est
+  ce qu'elle compte. *Binômes* l'affiche à partir de `refereeMinGames` matchs arbitrés **ensemble**
+  (`summary.min_games`) ; en dessous « — », expliqué sous le tableau.
+
+- **MED-122** — Étant donné les statistiques `scorers`, `discipline`, `goal_timing`, `referee_cards` et `future_kind`,
+  alors l'onglet affiche les rubriques Joueurs, Équipes, Matchs, Arbitres, Autres, une statistique chacune.
+- **MED-123** — *Cartons par match* affiche « 2,4 cartons par match en moyenne » et la phrase de contexte
+  (`data-testid="medal-summary"`), et garde l'ordre des lignes d'api2.
+
+### 13.19 Noms des seuils dans l'admin (amendement du 15/12/2026)
+
+Dans app4 (seuils par défaut, seuils de chaque saison, seuils sous le nom d'une médaille), chaque seuil porte un nom
+dans la langue de l'interface (`medals.threshold_names`, ex. « Réplique : délai (s) » / « Bounce Back: delay (s) ») ;
+son code (`bounceBackSeconds`) reste en info-bulle et dans la recherche. Un seuil sans traduction garde son code
+lisible (« Bounce back seconds »).
+
+- **MED-124** — Chacun des seuils de `match_medals.yaml` a un nom français et un nom anglais ; en français, le champ
+  `bounceBackSeconds` du formulaire s'intitule « Réplique : délai (s) ».
+
+### 13.20 Compétitions exclues de toute médaille (amendement du 15/12/2026)
+
+Un seuil de plus, `excludedCompetitions` (liste de codes, réglée par le profil 1 dans les seuils par défaut comme
+`sportSpiritCompetitions`, copiée dans la saison à son calcul) : les matchs de ces compétitions ne sont **pas
+éligibles** (§ 5.1) ; ils n'attribuent aucune médaille (S ou T), aucune étiquette, et ne comptent dans aucune
+statistique ni dans la mesure de rareté. Usage : compétitions de démonstration, amicales ou de test. Le changement
+s'applique au prochain calcul de la saison, comme tout seuil.
+
+- **MED-125** — Étant donné `excludedCompetitions: [AMI]`, alors un match validé de AMI gagné 3-0 avec un triplé
+  n'est pas éligible et n'a aucune médaille ; un match de N1H n'est pas touché. Dans app4, le champ s'intitule
+  « Compétitions exclues de toute médaille » et se saisit comme les autres listes de compétitions.
+
+### 13.21 Médailles des équipes et des joueurs : points, lisibilité (amendement du 15/12/2026)
+
+Avec toutes les médailles publiées, les deux vues étaient surchargées : 26 colonnes chez les équipes, trois lignes par
+joueur, et les médailles les plus courantes (★) occupaient le plus de place pour le moins d'information.
+
+**Points (api2).** Chaque ligne de *Médailles des équipes* (`medals_teams`) et de *Médailles des joueurs*
+(`medals_players`) porte `points` (somme des étoiles de ses médailles, celles de la saison du périmètre, § 13.6 ; une
+médaille sans étoiles vaut 1 point), `total` (nombre de médailles) et `distinct` (médailles différentes). Le
+classement se fait par **points**, puis nombre de médailles, puis médailles différentes, puis nom ; il remplace celui
+du § 13.14. Colonnes : `points`, `total`, `distinct`, dans cet ordre.
+
+**Affichage (app3).**
+- Les médailles **★** (les plus courantes, `stars = 1`) sont **masquées par défaut** dans les deux vues ; la case
+  « Afficher aussi les médailles courantes (★) » les montre. Les points et les totaux comptent toujours toutes les
+  médailles publiées.
+- Seules les médailles obtenues par au moins une ligne affichée ont une colonne (équipes) ; les médailles sont
+  ordonnées **de la plus rare à la plus courante** (étoiles décroissantes, sans étoiles en dernier, puis ordre du
+  catalogue).
+- **Équipes** : en-têtes réduits au **blason** avec ses étoiles (nom en info-bulle et en nom accessible), colonnes
+  **regroupées par famille** (ordre du catalogue) avec un filet coloré entre deux familles, les plus rares d'abord dans
+  chaque famille ; une légende repliable « Voir les noms des médailles » sous le tableau ; à droite *Points*,
+  *Médailles*, *Différentes*, les points en premier et en gras.
+- **Joueurs** (et arbitres) : une ligne par personne, nom et équipe à gauche, **blasons seuls** à droite puis les
+  points ; un clic sur la personne (bouton, `aria-expanded`, pointeur « main » et petite flèche vers le bas qui se
+  retourne une fois dépliée) déplie le **nom de chacune de ses médailles**. Une personne
+  dont toutes les médailles sont masquées affiche « + N ★ ».
+- Le regroupement des paliers en une colonne (Série, Réplique, Buteur, Résistance) n'est pas retenu en 2027.
+
+- **MED-126** — Étant donné une équipe A avec 1 médaille ★★★★★ et une équipe B avec 3 médailles ★, alors A
+  (5 points) est classée avant B (3 points), chaque ligne portant `points`, `total` et `distinct`. Une médaille sans
+  étoiles compte 1 point.
+- **MED-127** — Étant donné une médaille ★ et une ★★★ publiées, alors le tableau des équipes n'a pas de colonne pour la
+  ★ ; une fois la case cochée, il en a une. Les en-têtes sont des blasons sans nom écrit, et la légende donne leurs noms.
+- **MED-128** — Étant donné les colonnes Premier but (Élan) et Cage inviolée (Défense), alors un filet sépare les deux
+  familles. Les en-têtes Points, Médailles, Différentes suivent, dans cet ordre.
+- **MED-129** — Étant donné un joueur avec un Triplé, alors sa ligne montre le blason sans le nom ; un clic sur le
+  joueur affiche « Triplé · Hat-trick ». Un joueur dont toutes les médailles sont ★ affiche « + N ★ » tant que la case
+  n'est pas cochée.
+
+### 13.22 Saisons proposées sur la fiche équipe (correctif du 15/12/2026)
+
+La fiche équipe d'app3 ne propose que les saisons de l'équipe **calculées par api2** (`seasons` du catalogue), la
+plus récente d'abord. Une saison calculée sans médaille pour l'équipe garde la section et le choix des autres
+saisons, avec « Aucune médaille de match en AAAA. ». Quand une seule saison est proposée, son année est
+affichée sans choix (pastille à côté du titre) ; la section reste masquée si cette saison n'a pas de médaille.
+
+- **MED-130** — Étant donné une équipe des saisons 2998, 2997 et 2996, et 2998 seule calculée, alors aucun choix de
+  saison n'est proposé, mais l'année 2998 est affichée. Si 2997 est aussi calculée sans médaille pour l'équipe, alors sur 2997 les choix 2998 et 2997
+  restent, avec le message « Aucune médaille de match ».

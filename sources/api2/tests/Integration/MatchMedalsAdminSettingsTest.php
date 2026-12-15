@@ -32,7 +32,7 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
 
         self::assertSame(45, $changed['thresholds']['bounceBackSeconds']);
         self::assertSame(['bounceBackSeconds' => 45], $changed['overrides']);
-        $seasons = $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons');
+        $seasons = $this->requestAs('TSUPER', 'GET', '/admin/medals/seasons');
         self::assertSame(45, $seasons['thresholds']['bounceBackSeconds'], 'profile 2 reads the current thresholds');
         self::assertSame(15, $seasons['default_thresholds']['bounceBackSeconds'], 'the values of the file are kept');
         self::assertSame(15, $seasons['seasons'][0]['thresholds']['bounceBackSeconds'], 'a computed season keeps its own');
@@ -70,7 +70,7 @@ final class MatchMedalsAdminSettingsTest extends ApiTestCase
 
         static::getContainer()->get(MatchMedalService::class)->computeSeason('2998');
 
-        $seasons = $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons');
+        $seasons = $this->requestAs('TSUPER', 'GET', '/admin/medals/seasons');
         self::assertSame(['N15', 'N18'], $seasons['seasons'][0]['thresholds']['sportSpiritCompetitions']);
     }
 

@@ -9,6 +9,7 @@ use App\MatchMedals\MatchMedalReader;
 use App\MatchMedals\MedalAudit;
 use App\MatchMedals\MatchMedalService;
 use App\MatchMedals\MedalComputeJob;
+use App\MatchMedals\MedalSeasonSettings;
 use App\MatchMedals\MedalSettings;
 use App\MatchMedals\MedalThresholds;
 use App\MatchMedals\Model\TimelineIssue;
@@ -26,16 +27,18 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Admin of the match medals, profiles 1 and 2 only (FEATURE_MATCH_MEDALS.md § 9.3): catalogue (names, explanations,
+ * Admin of the match medals, profile 1 only (FEATURE_MATCH_MEDALS.md § 9.3, § 13.13): catalogue (names, explanations,
  * surfaces, status), frozen seasons, every active statistic of the work context, medals of a game.
  */
 #[Route('/admin/medals')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_SUPER_ADMIN')]
 #[OA\Tag(name: 'Admin - Médailles')]
 final class AdminMedalsController extends AbstractController
 {
     private const SEASON_PATTERN = '/^\d{4}$/';
     private const CODE_PATTERN = '/^[A-Za-z0-9_-]{1,12}$/';
+    /** Code of a catalogue element in a route: tiers end with their digit (fast_start_2, scoring_run_3). */
+    private const ELEMENT_CODE = '[a-z0-9_]{1,40}';
     private const DEFAULT_LIMIT = 100;
     private const MAX_LIMIT = 500;
 
@@ -50,6 +53,7 @@ final class AdminMedalsController extends AbstractController
         private readonly SeasonComputeLauncher $launcher,
         private readonly MedalAudit $audit,
         private readonly GroupMedalService $groups,
+        private readonly MedalSeasonSettings $seasonSettings,
     ) {
     }
 
@@ -64,12 +68,20 @@ final class AdminMedalsController extends AbstractController
         $counts = $season === null ? [] : $this->awardCounts($season);
         $thresholds = $this->catalog->thresholdsOf($season);
         $stars = $this->catalog->starsOf($season);
+        $measured = $this->catalog->measuredStarsOf($season);
+        $chosen = $this->seasonSettings->chosenStars($season);
+        $withheld = $this->catalog->sportSpiritWithheld($season);
+        // The setting of the season (§ 13.9), which the awards follow once the season is computed again
+        $setting = $season === null ? $this->seasonSettings->fileWithheld() : $this->seasonSettings->withheld($season);
 
         return $this->json([
             'season' => $season,
-            'sport_spirit' => $this->catalog->sportSpirit($thresholds),
+            'sport_spirit' => $this->catalog->sportSpirit($thresholds, $withheld),
             'items' => array_map(fn (array $row): array => [
-                ...$this->catalog->present($row, $thresholds, $stars),
+                ...$this->catalog->present($row, $thresholds, $stars, $withheld),
+                'sport_spirit_withheld' => in_array($row['code'], $setting, true),
+                'stars_measured' => $measured[$row['code']]['stars'] ?? null,
+                'stars_manual' => isset($chosen[$row['code']]),
                 'explanation_fr_template' => $row['explanation_fr'],
                 'explanation_en_template' => $row['explanation_en'],
                 'status' => $row['status'],
@@ -83,7 +95,28 @@ final class AdminMedalsController extends AbstractController
         ]);
     }
 
-    #[Route('/catalog/{code}', name: 'admin_medals_catalog_update', methods: ['PATCH'], requirements: ['code' => '[a-z_]{1,40}'])]
+    #[Route('/catalog', name: 'admin_medals_catalog_publish', methods: ['PATCH'])]
+    #[OA\Patch(path: '/admin/medals/catalog', summary: 'Publishes or withdraws several elements on app2 or app3 at once (§ 13.15, MED-116), journalled')]
+    public function publishAll(Request $request): JsonResponse
+    {
+        $body = json_decode($request->getContent(), true);
+        $codes = is_array($body) ? ($body['codes'] ?? null) : null;
+        $flags = is_array($body) ? array_diff_key($body, ['codes' => true]) : [];
+        $surface = array_key_first($flags);
+        if (!is_array($codes) || !array_is_list($codes) || count($flags) !== 1 || !is_bool($flags[$surface])
+            || array_filter($codes, static fn (mixed $c): bool => !is_string($c)) !== []) {
+            return $this->invalid();
+        }
+        try {
+            $changed = $this->catalog->publishAll($codes, (string) $surface, $flags[$surface], $this->getUser()?->getUserIdentifier() ?? 'system');
+        } catch (\InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $this->json(['changed' => $changed]);
+    }
+
+    #[Route('/catalog/{code}', name: 'admin_medals_catalog_update', methods: ['PATCH'], requirements: ['code' => self::ELEMENT_CODE])]
     #[OA\Patch(path: '/admin/medals/catalog/{code}', summary: 'Edit names, explanations, surfaces, status or order of an element (journalled)')]
     public function update(string $code, Request $request): JsonResponse
     {
@@ -100,7 +133,7 @@ final class AdminMedalsController extends AbstractController
         return $row === null ? $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND) : $this->json($row);
     }
 
-    #[Route('/catalog/{code}/games', name: 'admin_medals_catalog_games', methods: ['GET'], requirements: ['code' => '[a-z_]{1,40}'])]
+    #[Route('/catalog/{code}/games', name: 'admin_medals_catalog_games', methods: ['GET'], requirements: ['code' => self::ELEMENT_CODE])]
     #[OA\Get(path: '/admin/medals/catalog/{code}/games', summary: 'Games of a season that received a medal or a label, most recent first, with the awards (check, MED-79)')]
     public function catalogGames(string $code, Request $request): JsonResponse
     {
@@ -128,6 +161,21 @@ final class AdminMedalsController extends AbstractController
         }
 
         return $this->json(['season' => $season, 'issue' => $filter?->value, ...$this->audit->unreliableGames($season, $filter)]);
+    }
+
+    #[Route('/seasons/{season}/reliability', name: 'admin_medals_season_reliability', methods: ['GET'], requirements: ['season' => '\d{4}'])]
+    #[OA\Get(path: '/admin/medals/seasons/{season}/reliability', summary: 'Reliability of the entry per competition of a computed season, least reliable first (§ 13.12, MED-111)')]
+    public function reliability(string $season): JsonResponse
+    {
+        if (!$this->service->seasonIsComputed($season)) {
+            return $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND);
+        }
+        $listed = MedalThresholds::fromArray($this->settings->thresholds())->untimedCompetitions;
+
+        return $this->json([
+            'season' => $season,
+            'competitions' => $this->audit->reliabilityByCompetition($season, $listed, $this->catalog->thresholdsOf($season)->untimedCompetitions),
+        ]);
     }
 
     #[Route('/seasons', name: 'admin_medals_seasons', methods: ['GET'])]
@@ -158,12 +206,13 @@ final class AdminMedalsController extends AbstractController
                 'issues' => $issues[$s['season']] ?? [],
                 'stars_source' => $s['stars_source'],
                 'group_medals' => (int) $this->connection->fetchOne('SELECT COUNT(*) FROM kp_group_medal WHERE season = ?', [$s['season']]),
+                'sport_spirit_differs' => $this->seasonSettings->withheldDiffers($s['season']),
+                'group_selection' => $s['group_codes'] === null ? null : json_decode((string) $s['group_codes'], true),
             ], $this->connection->fetchAllAssociative('SELECT * FROM kp_medal_season ORDER BY season DESC')),
         ]);
     }
 
     #[Route('/thresholds', name: 'admin_medals_thresholds_update', methods: ['PUT'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[OA\Put(path: '/admin/medals/thresholds', summary: 'Saves thresholds (partial, validated, journalled); profile 1 only. Computed seasons keep theirs')]
     public function updateThresholds(Request $request): JsonResponse
     {
@@ -181,7 +230,6 @@ final class AdminMedalsController extends AbstractController
     }
 
     #[Route('/thresholds', name: 'admin_medals_thresholds_reset', methods: ['DELETE'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[OA\Delete(path: '/admin/medals/thresholds', summary: 'Goes back to the values of match_medals.yaml; profile 1 only')]
     public function resetThresholds(): JsonResponse
     {
@@ -191,7 +239,6 @@ final class AdminMedalsController extends AbstractController
     }
 
     #[Route('/seasons/{season}/compute', name: 'admin_medals_season_compute', methods: ['POST'], requirements: ['season' => '\d{4}'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[OA\Post(path: '/admin/medals/seasons/{season}/compute', summary: 'Starts the full computation of a season with the current thresholds, in the background (202); follow `job` of /seasons. Profile 1 only')]
     public function computeSeason(string $season): JsonResponse
     {
@@ -209,7 +256,6 @@ final class AdminMedalsController extends AbstractController
     }
 
     #[Route('/seasons/{season}/groups', name: 'admin_medals_season_groups', methods: ['POST'], requirements: ['season' => '\d{4}'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[OA\Post(path: '/admin/medals/seasons/{season}/groups', summary: 'Computes the group medals of a season, for its finished groups (replaces them; journalled). Profile 1 only (§ 13.5)')]
     public function computeGroups(string $season): JsonResponse
     {
@@ -220,8 +266,55 @@ final class AdminMedalsController extends AbstractController
         return $this->json($this->groups->computeSeason($season, $this->user()));
     }
 
+    #[Route('/seasons/{season}/elements/{code}', name: 'admin_medals_season_element', methods: ['PATCH'], requirements: ['season' => '\d{4}', 'code' => self::ELEMENT_CODE])]
+    #[OA\Patch(path: '/admin/medals/seasons/{season}/elements/{code}', summary: 'Stars (1 to 5, null = measured) and « Esprit sportif » withholding (null = file) of an element for a season; journalled. Profile 1 only (§ 13.9)')]
+    public function updateSeasonElement(string $season, string $code, Request $request): JsonResponse
+    {
+        $changes = json_decode($request->getContent(), true);
+        if (!is_array($changes)) {
+            return $this->invalid();
+        }
+        try {
+            $found = $this->catalog->updateSeason($season, $code, $changes, $this->user());
+        } catch (\InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $found ? $this->json(['season' => $season, 'code' => $code]) : $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND);
+    }
+
+    #[Route('/seasons/{season}/groups', name: 'admin_medals_season_group_list', methods: ['GET'], requirements: ['season' => '\d{4}'])]
+    #[OA\Get(path: '/admin/medals/seasons/{season}/groups', summary: 'Groups of a computed season, finished or not, and those selected for the group medals (§ 13.9)')]
+    public function seasonGroups(string $season): JsonResponse
+    {
+        if (!$this->service->seasonIsComputed($season)) {
+            return $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json($this->groups->groups($season));
+    }
+
+    #[Route('/seasons/{season}/groups/selection', name: 'admin_medals_season_group_selection', methods: ['PUT'], requirements: ['season' => '\d{4}'])]
+    #[OA\Put(path: '/admin/medals/seasons/{season}/groups/selection', summary: 'Groups given group medals: { groups: list | null } (null = every finished group); journalled. Profile 1 only (§ 13.9)')]
+    public function saveSeasonGroups(string $season, Request $request): JsonResponse
+    {
+        $body = json_decode($request->getContent(), true);
+        if (!$this->service->seasonIsComputed($season)) {
+            return $this->json(['error' => 'not_found'], Response::HTTP_NOT_FOUND);
+        }
+        if (!is_array($body) || !array_key_exists('groups', $body)) {
+            return $this->invalid();
+        }
+        try {
+            $this->groups->saveSelection($season, $body['groups'], $this->user());
+        } catch (\InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+
+        return $this->json($this->groups->groups($season));
+    }
+
     #[Route('/seasons/{season}', name: 'admin_medals_season_delete', methods: ['DELETE'], requirements: ['season' => '\d{4}'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
     #[OA\Delete(path: '/admin/medals/seasons/{season}', summary: 'Deletes every calculation of a season; it is not computed again until a full computation; profile 1 only')]
     public function deleteSeason(string $season): JsonResponse
     {
@@ -254,7 +347,7 @@ final class AdminMedalsController extends AbstractController
         ], $this->stats->visibleKinds(MedalSurface::Admin))]);
     }
 
-    #[Route('/stats/{kind}', name: 'admin_medals_stat', methods: ['GET'], requirements: ['kind' => '[a-z_]{1,40}'])]
+    #[Route('/stats/{kind}', name: 'admin_medals_stat', methods: ['GET'], requirements: ['kind' => self::ELEMENT_CODE])]
     #[OA\Get(path: '/admin/medals/stats/{kind}', summary: 'One timeline statistic over a season and a set of competitions (all active elements)')]
     public function stat(string $kind, Request $request): JsonResponse
     {

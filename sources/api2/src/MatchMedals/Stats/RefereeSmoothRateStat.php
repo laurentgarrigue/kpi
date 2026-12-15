@@ -23,7 +23,7 @@ final class RefereeSmoothRateStat extends AbstractRefereeStat
         return [
             'rows' => $this->refereeRows($q, static fn (array $officiated): array => [
                 'percent' => self::percent(count(array_filter($officiated, static fn (array $g): bool => $isSmooth($g['game']))), count($officiated)),
-            ]),
+            ], sortKey: 'percent'),
             'summary' => ['average' => self::percent(count(array_filter($games, $isSmooth)), count($games))],
         ];
     }

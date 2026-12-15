@@ -70,10 +70,7 @@ useSeoMeta({ title: () => t('medals.page.title'), description: () => t('medals.p
             :data-medal="item.code"
             data-testid="medal-explained"
           >
-            <span class="row-span-3 flex flex-col items-center gap-1">
-              <MedalShield :item="item" :size="88" />
-              <MedalStars :item="item" />
-            </span>
+            <MedalShield :item="item" :size="88" class="row-span-3 self-start justify-self-center" />
             <h3 class="font-sans text-lg font-bold">
               {{ medalName(item, locale).main }}<span v-if="medalName(item, locale).english" class="font-normal text-muted italic"> · {{ medalName(item, locale).english }}</span>
             </h3>

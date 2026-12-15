@@ -4,7 +4,7 @@
 # (make api2_match_medals_compute season=…): each season keeps the copy of the thresholds it was computed with.
 # Changing a RULE in the code instead: increment match_medals.rules_version.
 parameters:
-    match_medals.rules_version: 4
+    match_medals.rules_version: 5
     match_medals.thresholds:
         bounceBackSeconds: 15          # Réplique · Bounce Back (tiers § 13.2: 15 / 10 / 5 s; 30 until 2026)
         bounceBackSeconds2: 10         # Réplique éclair · Quick Response
@@ -37,6 +37,10 @@ parameters:
         teamPlayScorers: 5             # Jeu collectif · Team Play: different scorers (§ 13.3)
         groupMinGames: 4               # group medals: games of the team in the group (§ 13.5)
         groupWallCleanSheets: 3        # Muraille · The Wall: clean sheets in the group
-        sportSpiritCompetitions: [N15, N18, N21, CF15, UNSS, N2D]  # « Esprit sportif » competitions (§ 13.4)
+        sportSpiritCompetitions: [N15, N15A, N18, N18A, N21, CF15, UNSS, N2D]  # « Esprit sportif » competitions (§ 13.4)
+        compressedMinEvents: 4         # unrealistic entry (§ 13.12): a period of at least N facts…
+        compressedMaxGapSeconds: 20    # …less than N seconds apart on average is a fictitious clock
+        untimedCompetitions: []        # competitions declared without a real clock: no timeline medal (§ 13.12)
+        excludedCompetitions: []       # competitions excluded from all medals and statistics: games not eligible (§ 13.20)
     # Medals never awarded in a « Esprit sportif » competition: changing this list changes a rule (rules_version).
     match_medals.sport_spirit_withheld: [big_win, scoring_run_2, scoring_run_3, quadruple, quintuple, natural_quadruple]

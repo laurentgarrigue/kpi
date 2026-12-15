@@ -28,7 +28,7 @@ final class MatchMedalsSeason2027Test extends ApiTestCase
         $this->medals()->computeSeason('2998');
         $catalog = $this->getJson('/medals/catalog?season=2998');
 
-        self::assertSame(['N15', 'N18', 'N21', 'CF15', 'UNSS', 'N2D'], $catalog['sport_spirit']['competitions']);
+        self::assertSame(['N15', 'N15A', 'N18', 'N18A', 'N21', 'CF15', 'UNSS', 'N2D'], $catalog['sport_spirit']['competitions']);
         self::assertContains('big_win', $catalog['sport_spirit']['withheld']);
         self::assertStringStartsWith('Compétition Esprit sportif : pas de médaille Grande série, Série record, Quadruplé', $catalog['sport_spirit']['explanation_fr']);
         self::assertStringContainsString('ni Large victoire', $catalog['sport_spirit']['explanation_fr']);
@@ -100,7 +100,7 @@ final class MatchMedalsSeason2027Test extends ApiTestCase
         self::assertSame(1, $app2['group_fair_play'] ?? null);
         $app3 = array_column($this->getJson('/team/161/medals?season=2998')['medals'], null, 'code');
         self::assertSame([1, []], [$app3['group_wall']['count'], $app3['group_wall']['games']]);
-        self::assertSame(3, $this->requestAs('TADMIN', 'GET', '/admin/medals/seasons')['seasons'][0]['group_medals'] ?? null);
+        self::assertSame(3, $this->requestAs('TSUPER', 'GET', '/admin/medals/seasons')['seasons'][0]['group_medals'] ?? null);
 
         $this->requestAs('TSUPER', 'DELETE', '/admin/medals/seasons/2998');
         self::assertSame(0, (int) $this->db->fetchOne("SELECT COUNT(*) FROM kp_group_medal WHERE season = '2998'"));
@@ -135,7 +135,7 @@ final class MatchMedalsSeason2027Test extends ApiTestCase
     {
         $this->medals()->computeSeason('2998');
 
-        $rows = $this->requestAs('TADMIN', 'GET', '/admin/medals/stats/medals_collection?season=2998&competitions=MED')['rows'];
+        $rows = $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/medals_collection?season=2998&competitions=MED')['rows'];
         $oscar = array_values(array_filter($rows, static fn (array $r): bool => $r['team']['label'] === 'Medal Oscar'))[0];
         $codes = $this->db->fetchFirstColumn("SELECT DISTINCT md.code FROM kp_match_medal md INNER JOIN kp_medal_catalog c ON (c.code = md.code) WHERE md.team_id = 9361 AND md.scope <> 'referee' AND c.status = 'active' AND c.type = 'medal'");
 
@@ -145,7 +145,7 @@ final class MatchMedalsSeason2027Test extends ApiTestCase
         self::assertSame((int) $this->db->fetchOne("SELECT COUNT(*) FROM kp_medal_catalog WHERE type = 'medal' AND status = 'active' AND scopes REGEXP '[TP]'"), $oscar['available']);
 
         $this->sportSpirit(['MED']);
-        $spirit = $this->requestAs('TADMIN', 'GET', '/admin/medals/stats/medals_collection?season=2998&competitions=MED')['rows'];
+        $spirit = $this->requestAs('TSUPER', 'GET', '/admin/medals/stats/medals_collection?season=2998&competitions=MED')['rows'];
         self::assertSame($oscar['available'] - 6, $spirit[0]['available'], 'the six withheld medals do not exist there');
     }
 

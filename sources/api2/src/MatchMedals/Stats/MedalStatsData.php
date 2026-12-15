@@ -122,6 +122,16 @@ final class MedalStatsData
     }
 
     /** Game summary for lists (highlights, comebacks…). */
+    /** True when the perimeter holds a knockout competition (CP), the only kind with overtime (§ 13.16). */
+    public function hasKnockoutCompetition(): bool
+    {
+        return $this->scope->competitions !== [] && (bool) $this->connection->fetchOne(
+            "SELECT 1 FROM kp_competition WHERE Code_saison = ? AND Code IN (?) AND Code_typeclt = 'CP' LIMIT 1",
+            [$this->scope->season, $this->scope->competitions],
+            [\PDO::PARAM_STR, ArrayParameterType::STRING],
+        );
+    }
+
     public function gameSummary(int $gameId): array
     {
         $g = $this->games[$gameId];
