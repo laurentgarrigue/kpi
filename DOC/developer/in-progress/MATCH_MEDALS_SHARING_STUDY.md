@@ -1,6 +1,8 @@
 # Étude : partager les médailles sur les réseaux sociaux et mesurer l'effet des partages
 
-**Créé le** : 16 décembre 2026 — **Statut** : 📝 Proposition à discuter (aucun code)
+**Créé le** : 16 décembre 2026 — **Révisé le** : 16 décembre 2026 (v2 : décisions Q1–Q8, ressources serveur,
+mineurs, `#KPI`, page « Dernières médailles », exemples de cartes) — **Statut** : 📝 Proposition, décisions de
+cadrage prises (§ 13), spec à écrire (aucun code)
 **Liens** : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (le § 11 range les « badges
 partageables » hors périmètre : cette étude les prépare), [FEATURE_ANALYTICS.md](../../specs/public/FEATURE_ANALYTICS.md)
 § 6.6 (campagnes et QR codes), [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 2 et § 3.4
@@ -88,7 +90,10 @@ Points de détail :
   d'atterrissage grâce à son `og:image` (la carte au format paysage). D'où une seule image, servie par une adresse
   stable, utilisée à la fois comme fichier partagé et comme aperçu.
 - Texte proposé avec le partage (modifiable par l'utilisateur dans l'application cible) :
-  « 🏅 Triplé consécutif · Natural Hat-trick pour Léa M. en N1D ! #médaillesKPI #kayakpolo » + l'adresse.
+  « 🏅 Triplé consécutif · Natural Hat-trick pour Léa M. en N1D ! #KPI #médaillesKPI #kayakpolo » + l'adresse.
+- **`#KPI` systématique** (décision du 16/12/2026) : en tête des hashtags de **toutes** les cartes et de **tous** les
+  textes de partage, en français comme en anglais ; suivi de `#médaillesKPI #kayakpolo` (FR) ou
+  `#KPImedals #canoepolo` (EN), comme dans le plan de communication.
 
 ## 5. La carte
 
@@ -100,10 +105,10 @@ Points de détail :
 | Centre | **Blason grand format** (≈ 360 px sur 1080), **étoiles** au-dessus | Même dessin que partout (§ 7.3 de la spec) |
 | Titre | **Nom double** « Triplé consécutif · Natural Hat-trick » (FR) ; nom anglais seul sur une carte EN | Règle d'appellation inchangée |
 | Rareté | « ★★★★ · obtenue par 1,5 % des équipes en 2024–2026 » | `stars`, `rate`, `stars_source` du catalogue |
-| Porteur | Joueur : prénom, nom (§ 9), n°, équipe ; équipe : nom + **logo du club** ; arbitre : nom | Pas de photo de personne (droit à l'image), pas de photo d'équipe tant que l'étude RGPD de PAGE_TEAM n'a pas tranché |
+| Porteur | Joueur : prénom, nom, n°, équipe (**prénom + initiale pour un mineur**, § 9) ; équipe : nom + **logo du club** (initiales sur la couleur de la famille à défaut) ; arbitre : nom | Pas de photo de personne (droit à l'image), pas de photo d'équipe tant que l'étude RGPD de PAGE_TEAM n'a pas tranché |
 | Contexte | Match : équipes, **score**, compétition, journée/phase, date, lieu ; pour un but, le moment (« 2ᵉ mi-temps · 03:12 ») | Données publiques de la feuille de match |
-| Explication | Une phrase (explication rendue avec les seuils de la saison) | Facultative au format story si trop long |
-| Bas | **QR code** (logo KPI au centre, correction H) + adresse courte **lisible sans paramètres** + `#médaillesKPI` | Règle ANA-19/20 : adresse écrite propre, adresse encodée marquée |
+| Explication | Une phrase (explication rendue avec les seuils de la saison) | Au format story ; absente du carré, faute de place |
+| Bas | **QR code** (logo KPI au centre, correction H) + adresse courte **lisible sans paramètres** (`kayak-polo.info/m/7Kx2Qa`) + `#KPI #médaillesKPI #kayakpolo` | Règle ANA-19/20 : adresse écrite propre, adresse encodée marquée (§ 7, § 8.2) |
 
 ### 5.2 Formats
 
@@ -115,6 +120,22 @@ Points de détail :
 
 Thème clair uniquement (une image partagée ne suit pas le thème de celui qui la regarde). Langue : celle de
 l'interface au moment du partage (`/en/…` pour l'anglais).
+
+### 5.3 Exemples (maquettes, données fictives)
+
+Générés par [medal-sharing/build_cards.mjs](medal-sharing/build_cards.mjs) avec la charte réelle (Agency FB,
+Raleway, couleurs des familles, blason et pictogrammes servis par api2, logo KPI, QR code lisible). Les noms, clubs,
+scores et taux sont **inventés** ; le bandeau « Maquette » ne figure pas sur les vraies cartes.
+
+| Carte | Format | Ce qu'elle montre |
+|---|---|---|
+| [Joueur](medal-sharing/carte-joueur-carre.png) | carré 1080 × 1080 | Médaille de joueur majeur : nom complet, n°, club |
+| [Joueuse mineure](medal-sharing/carte-joueur-mineur-carre.png) | carré | Prénom + initiale (« Jade L. »), compétition « Esprit sportif » |
+| [Équipe](medal-sharing/carte-equipe-story.png) | story 1080 × 1920 | Médaille d'équipe, explication, initiales du club faute de logo, QR code plus grand, zones sûres en haut et en bas |
+| [Arbitre, en anglais](medal-sharing/carte-arbitre-apercu-en.png) | paysage 1200 × 630 (`og:image`) | Aperçu d'un lien sur Facebook, X, WhatsApp ; pas de QR code (le lien est cliquable) |
+| [Étiquette de match](medal-sharing/carte-etiquette-carre.png) | carré | *Suspense · Thriller* (lot 2) |
+
+![Carte de joueur, format carré](medal-sharing/carte-joueur-carre.png)
 
 ## 6. Rendu de l'image : trois options
 
@@ -128,10 +149,60 @@ l'interface au moment du partage (`/en/…` pour l'anglais).
 | Coût serveur | nul | un rendu par carte et par format (~0,5 à 1 s), puis cache | rendu à la demande |
 | Kit de communication (lot 3) | ❌ | ✅ rendu par lot depuis l'admin | ❌ |
 
-**Recommandation : B.** Une seule source de vérité, l'aperçu des liens fonctionne, le gabarit réutilise la charte et le
-QR code des PDF, et l'admin peut produire les visuels de la révélation. Le cache se fait sur la clé + format + langue
-+ `computed_at` de la saison (un recalcul invalide naturellement l'image). Protection : limiteur de débit comme
-`PublicPdfThrottle`, une image n'est rendue que pour une attribution **publiée sur au moins une surface**, 404 sinon.
+**Décision (16/12/2026) : B.** Une seule source de vérité, l'aperçu des liens fonctionne, le gabarit réutilise la
+charte et le QR code des PDF, et l'admin peut produire les visuels de la révélation. Une image n'est rendue que pour
+une attribution **publiée sur au moins une surface** (404 sinon).
+
+### 6.1 Impacts sur les ressources du serveur
+
+**Le contexte** ([PDF_GOTENBERG.md](../../specs/PDF_GOTENBERG.md), mesures du 27/10/2026) : le VPS a **2 cœurs** et
+7,8 Gio de RAM (≈ 4 Gio libres), 56 Go de disque libres. Gotenberg y est réglé pour ne jamais gêner le reste :
+**1 rendu à la fois**, file de **10** demandes au plus, plafonds **1 CPU** et **1 Gio** (prod), demi-cœur en préprod.
+**Le CPU est la ressource rare, pas la mémoire.** Les cartes partageraient cette file avec les PDF.
+
+**Mesures sur les maquettes** (§ 5.3, Chromium local, 4 cœurs) : 5 cartes en **1,3 s** navigateur compris, soit
+0,15 à 0,25 s par carte une fois Chromium lancé. Sur le VPS, avec l'envoi des polices et du gabarit à Gotenberg et le
+plafond d'un cœur, compter **0,5 à 1,5 s par rendu** (à mesurer en préprod). Poids des fichiers :
+
+| Format | PNG brut (maquette, fond dégradé) | **JPEG qualité 88** | WebP 88 |
+|---|---:|---:|---:|
+| Carré 1080 × 1080 | 580 Ko | **≈ 125 Ko** | 60 Ko |
+| Story 1080 × 1920 | 970 Ko | **≈ 170 Ko** | 75 Ko |
+| Paysage 1200 × 630 | 280 Ko | **≈ 75 Ko** | 35 Ko |
+
+Le **JPEG** est retenu pour les fichiers partagés et l'`og:image` : Instagram et certains robots d'aperçu acceptent mal
+le WebP. Le PNG brut est trop lourd (un fond plat le réduirait, mais le JPEG reste 4 à 5 fois plus léger).
+
+**Volumes attendus** : environ 1 000 matchs éligibles par saison ; les vagues du plan de communication publient de
+l'ordre de **30 médailles pour 100 matchs** à la révélation, puis **≈ 200 pour 100 matchs** une fois les ★★ publiées,
+soit **2 000 à 2 500 attributions publiées par saison**.
+
+| Scénario | Rendus | CPU (1 cœur) | Disque |
+|---|---:|---:|---:|
+| Tout pré-rendre (3 formats × 2 langues) | ≈ 15 000 / saison | ≈ 4 h | ≈ 1,8 Go |
+| **Rendu à la première demande, puis cache** (retenu) | quelques centaines / saison (cartes réellement ouvertes) | quelques minutes | < 100 Mo |
+| Pic : lundi de la révélation, 500 ouvertures en 1 h, toutes différentes | 500 | ≈ 8 min sur l'heure | ≈ 60 Mo |
+| Robots qui suivent les pages de partage | 0 de plus | — | — |
+
+**Risques et parades** :
+
+| Risque | Parade proposée |
+|---|---|
+| Un pic de cartes **retarde ou refuse (503) les PDF** (même file Gotenberg) | Au plus **un rendu de carte à la fois** (verrou Symfony Lock) : la carte attend, le PDF passe ; délai d'attente court (5 s), puis réponse de repli (ligne suivante) |
+| Rendu indisponible ou trop lent | **Image de repli par médaille** (≈ 50 images, une par élément du catalogue, générées au déploiement) : la page de partage et son aperçu marchent toujours, sans porteur ni match |
+| Rendus en boucle par des robots ou un abus | Cache disque (une attribution n'est jamais rendue deux fois dans le même format et la même langue) ; limiteur de débit par IP comme `PublicPdfThrottle` (30 / min) ; seules les attributions publiées existent ; pages de partage hors sitemap ; le robot de Facebook ne télécharge l'`og:image` qu'une fois par adresse |
+| Cache qui grossit sans fin | Fichiers dans `var/` d'api2 (pas dans les médias sauvegardés) ; clé = jeton + format + langue + `computed_at` de la saison (un recalcul rend les anciennes images inutiles) ; purge des fichiers non lus depuis 90 jours par le cron existant |
+| Pré-rendu utile pour la révélation | Facultatif : rendre la nuit, par lot et un à un, le **carré français** des médailles ★★★ et plus des matchs validés dans la journée (≈ 30 par journée de championnat) |
+| Préprod | Gotenberg préprod bridé à un demi-cœur : les tests de charge se font là sans toucher la prod |
+
+**Mémoire et autres conteneurs** : rien de plus pour Gotenberg (plafond inchangé) ; api2 ne fait que transmettre ;
+app3 rend la page de partage côté serveur, mise en cache comme les autres pages (cache LRU borné, cf.
+[APP3_LOAD_BOTS_STUDY.md](APP3_LOAD_BOTS_STUDY.md)) ; la bande passante sortante reste modeste (≈ 125 Ko par carte
+ouverte).
+
+**Plan B si la file Gotenberg se révèle trop chargée** (mesure en préprod puis en prod) : écrire le gabarit en **SVG**
+et le convertir en image sans navigateur (`resvg` ou Imagick : ≈ 50 ms, quelques Mo de mémoire, aucune file). Le prix :
+retour à la ligne des textes et polices à gérer soi-même. À ne faire que si la mesure le justifie.
 
 ## 7. Adresse stable d'une attribution
 
@@ -142,10 +213,18 @@ feuille de match ne change pas :
 - `{match_id}-{code}-{portée}-{porteur}-{rang}` où *porteur* = côté (A/B) pour une équipe, **identifiant public
   opaque** du joueur ou de l'arbitre (le même que `scorers`, jamais le numéro de licence), et *rang* l'occurrence
   (deux buts en supériorité = deux attributions) ;
-- encodée en un **jeton court** (ex. `m/4812-hat_trick_natural-p-7Kx2`), lisible dans les journaux.
+- associée à un **jeton court** aléatoire (6 caractères, ex. `7Kx2Qa`), créé au premier partage et conservé dans une
+  petite table (`kp_medal_share` : jeton, clé naturelle, date ; migration Doctrine). Un jeton court garde le QR code
+  **peu dense**, donc lisible de loin sur une story.
 
-Page d'atterrissage app3 : `/medailles/partage/{jeton}` (+ `/en/medals/share/{jeton}`), à valider avec le plan de
-redirections. Si l'attribution disparaît (match dévalidé, médaille retirée, seuil changé), la page **ne fait pas
+Adresses (Q3, validée) :
+
+| Adresse | Rôle |
+|---|---|
+| `kayak-polo.info/m/{jeton}` | Adresse **courte**, écrite sur la carte et encodée dans le QR code (`?q` en plus) ; app3 répond **301** vers la page de partage, avec la campagne (§ 8.2) |
+| `/medailles/partage/{jeton}` (+ `/en/medals/share/{jeton}`) | Page de partage d'app3 (rendue côté serveur, balises `og:*`) |
+
+Si l'attribution disparaît (match dévalidé, médaille retirée, seuil changé), la page **ne fait pas
 d'erreur** : elle affiche « Cette médaille n'est plus attribuée » avec la feuille de match et la page `/medals`, et
 garde son `og:image` générique KPI. Pas de `noindex` imposé, mais pas de sitemap non plus (pages de partage, pas de
 contenu de fond).
@@ -166,7 +245,8 @@ Cohérent avec § 6.6 de FEATURE_ANALYTICS et le plan de communication (`mtm_con
 
 | Adresse | Paramètres |
 |---|---|
-| **QR code** de la carte | `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3}` |
+| **QR code** de la carte | encode `kayak-polo.info/m/{jeton}?q` ; la redirection 301 d'app3 ajoute `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3}` |
+| Adresse courte **tapée** à la main (sans `?q`) | la redirection ajoute `mtm_medium=carte&mtm_source=adresse` (lue sur une image republiée) |
 | **Lien** partagé (texte du partage, liens réseaux, copie) | `mtm_campaign=medailles&mtm_medium=partage&mtm_source={natif\|facebook\|x\|…}&mtm_content={code}&mtm_keyword={app2\|app3}` |
 | Adresse **écrite** sur la carte | aucune (règle ANA-19/20) |
 | Publications du compte KPI (lot 3) | leur campagne du plan (`saison2027` / `euro2027`), `mtm_content=medailles-{code}` |
@@ -197,7 +277,7 @@ et Matomo reste lisible (≈ 40 valeurs). Le jeton est déjà dans l'URL de la p
 | Sujet | Proposition |
 |---|---|
 | Données affichées | Uniquement ce qui est déjà public sur la feuille de match (nom, numéro, équipe, score) ; **jamais** de numéro de licence, de date de naissance ni de photo de personne |
-| Joueurs mineurs (compétitions jeunes, souvent « Esprit sportif ») | **À décider** (Q2) : carte nominative comme la feuille de match, ou **prénom + initiale** du nom pour les catégories jeunes |
+| Joueurs mineurs | **Décidé (Q2, 16/12/2026) : prénom + initiale du nom** (« Jade L. ») sur la carte, le texte de partage, la page de partage, son `og:title` et la page « Dernières médailles » (§ 10.1). Mineur = âge atteint dans la saison inférieur à 18 ans, selon la règle des catégories d'âge déjà codée dans api2 (saison − année de naissance, `kp_licence.Naissance`) ; la date de naissance ne sort jamais d'api2. Date de naissance inconnue : traité comme mineur (prudence). Vaut pour les joueurs et pour les arbitres mineurs |
 | Qui partage | Toute personne qui voit la médaille (pas de connexion : app2 n'en a pas). L'image ne révèle rien de plus que la page publique |
 | Retrait | Une médaille retirée ou un match dévalidé rend la carte indisponible (§ 7) ; une demande d'effacement d'un joueur (anonymisation) doit aussi vider le cache des images (à prévoir dans la procédure RGPD existante) |
 | Scripts tiers | Aucun bouton « J'aime » ni SDK Facebook : de simples liens, comme `NewsShare.vue` |
@@ -209,20 +289,62 @@ et Matomo reste lisible (≈ 40 valeurs). Le jeton est déjà dans l'URL de la p
 | **app2** | Feuille de match (bloc Médailles, ligne des arbitres), page équipe (médailles de l'équipe et des joueurs, compteur « ×n » → liste des matchs) | 1 |
 | **app3** | Fiche équipe (« Médailles de la saison »), page d'atterrissage, page `/medals` (lien « Partager » sur les médailles à débloquer, pour le compte KPI) | 1 (atterrissage, fiche équipe), 3 (`/medals`) |
 | **app3**, onglet Stats | *Médailles des joueurs* dépliée (un clic sur le joueur montre ses médailles nommées, § 13.21) : chaque nom devient partageable | 2 |
+| **app3**, nouvelle page | **Dernières médailles** (§ 10.1) | 1 |
 | **app4** | Opérations › Médailles : « Kit de révélation » — choisir une journée, obtenir en lot les cartes des médailles les plus rares (carré + story) pour les comptes KPI | 3 |
 | Incrustations TV | Hors sujet (la spec les repousse) | — |
+
+### 10.1 Page app3 « Dernières médailles »
+
+**Oui, c'est faisable et c'est un bon complément** : la page donne une vitrine à chaque journée, un point d'entrée
+pour les publications du compte KPI (« toutes les médailles du week-end ») et des liens vers les compétitions et
+les événements. Elle ne demande aucune donnée nouvelle.
+
+**Adresse** : `/medailles/dernieres` (+ `/en/medals/latest`), liée depuis la page `/medals`, le menu « Médailles »
+et, en option, un bloc « Médailles du week-end » de l'accueil (3 à 6 médailles les plus rares, lien « Toutes »).
+
+**Contenu** (maquette à faire avec la spec) :
+
+```
+ Dernières médailles                                   [Saison 2027 ▾]
+ Filtres : (Tout) (Joueurs) (Équipes) (Arbitres) (Étiquettes)   ☐ Rares seulement (★★★ et plus)
+
+ ▸ Week-end du 13–14 mars 2027
+   N1H · Journée 1 — Ville-sur-Lac            → compétition (app3) · événement (app3)
+     [blason ★★★★] Triplé consécutif   Théo Marchand (n° 7, Club Exemple)
+                   Club Exemple 7–5 Rivière Sud · 13/03          → feuille de match (app2)   [Partager]
+     [blason ★★★★] Cage inviolée       Club Exemple
+                   Club Exemple 4–0 Étang Bleu · 14/03           → feuille de match (app2)   [Partager]
+   Championnat U15 · Esprit sportif — Lac-Bleu
+     [blason ★★★]  Infériorité         Jade L. (n° 4, Club Exemple)  …
+ ▸ Week-end du 6–7 mars 2027 …
+                                                    [Médailles plus anciennes]
+```
+
+| Règle | Proposition |
+|---|---|
+| Ce qui est listé | Attributions **publiées sur app3** des matchs validés, avec les médailles d'arbitre et (lot 2) les étiquettes ; rien avant la révélation, puisque rien n'est publié |
+| Ordre | Par **week-end** (date du match), le plus récent d'abord ; dans un week-end, par compétition (ordre habituel du site), puis de la plus rare à la plus courante |
+| Liens | Compétition → onglet Stats ou Matchs d'app3 ; événement → page événement d'app3 ; match → feuille de match d'app2 ; équipe → fiche équipe d'app3 ; chaque ligne a son bouton **Partager** (§ 4) |
+| Volume | Les médailles ★ ne sont pas publiées ; la case « Rares seulement » (★★★ et plus) est cochée par défaut si un week-end dépasse 50 lignes ; pagination « plus anciennes » par curseur |
+| Mineurs | Prénom + initiale (§ 9) |
+| Données | Un endpoint public `GET /medals/latest?surface=app3&season=&scope=&min_stars=&before=` (liste plate triée, le regroupement se fait dans app3), même règles que les autres endpoints de médailles (§ 6.4 de la spec : pas de licence, identifiant public opaque) |
+| Charge | Page rendue côté serveur et mise en cache comme les autres pages d'app3 ; requête indexée sur la date du match et `kp_match_medal` ; purge du cache quand des matchs sont validés (même mécanisme que la publication du CMS) ou durée de cache courte (5 min) |
+| Mesure | Page vue Matomo ; clics « Partager » comptés comme au § 8 avec `mtm_keyword=dernieres` |
+| Flux | En option (lot 3) : flux RSS des médailles ★★★★ et plus, pour les clubs et les comptes qui republient |
 
 ## 11. Découpage proposé
 
 | Lot | Contenu | Pourquoi maintenant |
 |---|---|---|
-| **1 — Carte et partage** | Spec (amendement § 14 de FEATURE_MATCH_MEDALS ou spec dédiée), endpoint de rendu api2 (carré, story, paysage), jeton stable, page d'atterrissage app3 avec `og:*`, fenêtre « Médaille » + partage dans app2 (feuille de match, page équipe) et app3 (fiche équipe), événements et campagne Matomo | Prêt pour la **révélation de la semaine du 15 mars 2027** : les joueurs médaillés de la J1 deviennent les premiers relais |
+| **1 — Carte et partage** | Spec (amendement § 14 de FEATURE_MATCH_MEDALS ou spec dédiée), endpoint de rendu api2 (carré, story, paysage) avec cache, verrou et images de repli (§ 6.1), jeton court et redirection `/m/`, page de partage app3 avec `og:*`, fenêtre « Médaille » + partage dans app2 (feuille de match, page équipe) et app3 (fiche équipe), règle des mineurs, événements et campagne Matomo | Prêt pour la **révélation de la semaine du 15 mars 2027** : les joueurs médaillés de la J1 deviennent les premiers relais |
+| **1 bis — Dernières médailles** | Page app3 du § 10.1, endpoint `GET /medals/latest`, entrée de menu ; bloc de l'accueil en option | Même échéance si possible : c'est la page que le compte KPI mettra en lien le jour de la révélation |
 | **2 — Bilans** | Étiquettes de match, bilan équipe/joueur (points, médailles les plus rares), collection de fin de saison, partage depuis l'onglet Stats | Vague 2 (avril) et fin de saison |
 | **3 — Kit de communication** | Rendu par lot dans app4, cartes « à débloquer », tableau de bord Matomo | Vagues du plan de com, arbitres en mai |
 | **4 — Podiums** | Cartes « Champion de France », 2ᵉ, 3ᵉ (P7) à partir des classements | Finales de fin de saison ; à confirmer (Q5) |
 
 Pour le lot 1, une estimation grossière : 1 gabarit Twig + 1 endpoint api2, 1 page app3, 1 composant fenêtre par app
-(app2, app3), les tests (TDD sur les critères), la doc utilisateur — de l'ordre d'une à deux semaines.
+(app2, app3), les tests (TDD sur les critères), la doc utilisateur — de l'ordre d'une à deux semaines. Le lot 1 bis
+ajoute 3 à 5 jours.
 
 ## 12. Ébauche de critères d'acceptation (lot 1, à reprendre dans la spec)
 
@@ -234,8 +356,9 @@ Pour le lot 1, une estimation grossière : 1 gabarit Twig + 1 endpoint api2, 1 p
   `mtm_campaign=medailles&mtm_medium=partage&mtm_source=natif`.
 - **SHARE-03** — Étant donné un navigateur sans partage de fichiers, alors *Télécharger l'image* et *Copier le lien*
   sont proposés à la place.
-- **SHARE-04** — Le QR code de la carte encode l'adresse de la page d'atterrissage marquée
-  `mtm_medium=qr&mtm_source=carte&mtm_content={code}` ; l'adresse écrite sous le QR code n'a aucun paramètre.
+- **SHARE-04** — Le QR code de la carte encode `kayak-polo.info/m/{jeton}?q`, qui redirige (301) vers la page de
+  partage marquée `mtm_medium=qr&mtm_source=carte&mtm_content={code}` ; l'adresse écrite sur la carte est
+  `kayak-polo.info/m/{jeton}`, sans paramètre.
 - **SHARE-05** — La page d'atterrissage rendue côté serveur porte `og:image` = carte paysage 1200 × 630,
   `og:title` = nom de la médaille et porteur, `twitter:card` = `summary_large_image`.
 - **SHARE-06** — Étant donné un recalcul de la saison qui conserve l'attribution, alors l'adresse partagée avant le
@@ -245,16 +368,38 @@ Pour le lot 1, une estimation grossière : 1 gabarit Twig + 1 endpoint api2, 1 p
 - **SHARE-08** — Aucune image, adresse ni réponse ne contient de numéro de licence.
 - **SHARE-09** — Ouvrir la fenêtre envoie l'événement `Médaille / ouvrir / {code}` ; chaque action de partage envoie
   `Partage / {moyen} / {code}`.
+- **SHARE-10** — Toute carte et tout texte de partage, en français comme en anglais, commencent leurs hashtags par
+  `#KPI`.
+- **SHARE-11** — Étant donné une joueuse de 14 ans dans la saison, alors sa carte, son texte de partage, sa page de
+  partage (`og:title` compris) et la page « Dernières médailles » affichent « Jade L. » ; étant donné un joueur sans
+  date de naissance connue, alors il est traité de même.
+- **SHARE-12** — Étant donné 600 demandes d'images différentes en une heure, alors aucun PDF public n'attend
+  derrière plus d'un rendu de carte, et une carte qui ne peut pas être rendue en 5 s est remplacée par l'image de
+  repli de sa médaille.
+- **LATEST-01** — Étant donné des médailles publiées sur app3 les week-ends du 6 et du 13 mars, alors
+  `/medailles/dernieres` montre d'abord le 13 mars, groupé par compétition, chaque médaille avec un lien vers sa
+  compétition, son événement, la feuille de match et un bouton *Partager*.
+- **LATEST-02** — Une médaille non publiée sur app3, ou d'un match non validé, n'apparaît pas.
 
-## 13. Questions pour le propriétaire
+## 13. Décisions et questions restantes
+
+| # | Sujet | Décision (16/12/2026) |
+|---|---|---|
+| Q1 | Rendu de l'image | **api2 + Gotenberg** (§ 6), avec les parades du § 6.1 |
+| Q2 | Joueurs mineurs | **Prénom + initiale** (§ 9) |
+| Q3 | Adresses | `/medailles/partage/{jeton}`, `/en/medals/share/{jeton}`, adresse courte `/m/{jeton}` (§ 7) |
+| Q4 | Campagne Matomo | `medailles`, permanente (§ 8.2) |
+| Q5 | Podiums de compétition | Oui, lot 4 |
+| Q6 | Logo du club sur la carte d'équipe | Oui ; initiales du club à défaut |
+| Q7 | Format story | Dès le lot 1 |
+| Q8 | Échéance du lot 1 | Révélation, semaine du 15 mars 2027 : spec en janvier, préprod fin février |
+| — | Hashtags | **`#KPI` sur toutes les cartes et tous les textes de partage** (§ 4) |
+| — | Page « Dernières médailles » | Proposée en lot 1 bis (§ 10.1) |
+
+Questions restantes, à trancher avec la spec :
 
 | # | Question | Proposition par défaut |
 |---|---|---|
-| Q1 | Rendu de l'image : B (api2 + Gotenberg) ? | **Oui** (§ 6) |
-| Q2 | Joueurs mineurs : nom complet comme la feuille de match, ou prénom + initiale dans les catégories jeunes ? | Prénom + initiale pour les compétitions jeunes (liste « Esprit sportif » ou catégorie d'âge) |
-| Q3 | Adresse de la page d'atterrissage : `/medailles/partage/{jeton}` (FR) et `/en/medals/share/{jeton}` ? | Oui |
-| Q4 | Nom de la campagne Matomo : `medailles` (distincte de `saison2027` / `euro2027`) ? | Oui, permanente comme `qrcode` |
-| Q5 | Les podiums de compétition (titres) entrent-ils dans le même dispositif ? | Oui, en lot 4, après les médailles de match |
-| Q6 | Logo du club sur la carte d'équipe (si présent dans `img/logo`) ? | Oui ; logo KPI seul sinon |
-| Q7 | Format story dès le lot 1, ou carré seul pour commencer ? | Les deux : la story est le format le plus partagé par les joueurs |
-| Q8 | Lot 1 visé pour la révélation (semaine du 15 mars 2027) ? | Oui : spec en janvier, livraison préprod fin février |
+| Q9 | La feuille de match d'app2 affiche aujourd'hui le nom complet des mineurs : faut-il l'aligner sur la règle des cartes ? | Non dans ce chantier ; à voir avec l'étude RGPD de PAGE_TEAM |
+| Q10 | Bloc « Médailles du week-end » sur l'accueil d'app3 ? | Oui, après la révélation, 3 à 6 médailles ★★★★ et plus |
+| Q11 | Pré-rendu de nuit des cartes ★★★ et plus (§ 6.1) ? | Oui pour la révélation, puis selon les mesures |
