@@ -1,7 +1,7 @@
 # Étude : partager les médailles sur les réseaux sociaux et mesurer l'effet des partages
 
 **Créé le** : 16 décembre 2026 — **Révisé le** : 16 décembre 2026 (v3 : cartes épurées, routes en anglais, page
-« Dernières médailles » dans le sous-menu Médailles, Q9–Q11 tranchées ; v2 : décisions Q1–Q8, ressources serveur,
+« Dernières médailles » dans le menu Compétitions, Q9–Q11 tranchées ; v2 : décisions Q1–Q8, ressources serveur,
 mineurs, `#KPI`, exemples de cartes) — **Statut** : ✅ Décisions prises (§ 13) ; spec
 écrite : [FEATURE_MEDAL_SHARING.md](../../specs/public/FEATURE_MEDAL_SHARING.md) (aucun code)
 **Liens** : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (le § 11 range les « badges
@@ -109,12 +109,12 @@ ou un clic.
 | Haut | **Logo KPI** (pictogramme de l'arbitre + « KPI » en bleu KPI de la charte `#357b9c`, [logo-kpi.png](medal-sharing/logo-kpi.png)) à gauche ; **pastille** de la couleur de la famille à droite : *Médaille de joueur / de joueuse / d'équipe / d'arbitre*, *Étiquette de match* ; bandeau de la couleur de la famille | Pas de « kayak-polo.info » à côté du logo : l'adresse courte en bas le dit déjà. La pastille est indispensable à certaines médailles (*Knockout* ne dit rien sans « Médaille d'arbitre ») ; au masculin ou au féminin selon le porteur. Le pictogramme seul reste au centre du QR code, où il faut un carré |
 | Centre | **Blason très grand** (400 px sur 1080 en carré, 560 px en story), **étoiles** au-dessus | Les étoiles suffisent à dire la rareté |
 | Titre | **Nom double** « Triplé consécutif » + « Natural Hat-trick » en plus petit (FR) ; nom anglais seul en EN | Règle d'appellation inchangée |
-| Porteur | Joueur : prénom et nom (**prénom + initiale pour un mineur**, § 9) puis son club ; équipe : nom + **logo du club** (initiales à défaut) ; arbitre : nom ; étiquette : les deux équipes | Pas de numéro de maillot ; pas de photo de personne |
+| Porteur | Joueur : numéro, prénom et nom (**prénom + initiale pour un mineur**, § 9) puis son club ; équipe : nom + **logo du club** (initiales à défaut) ; arbitre : nom ; étiquette : les deux équipes | Numéro de maillot devant le prénom (« #7 Théo Marchand », remis le 16/12/2026) ; pas de photo de personne |
 | Contexte | **Compétition** (libellé lisible, « Nationale 1 Hommes ») **et date**, sur une ligne | Ni score, ni adversaire, ni journée, ni lieu |
 | Bas | `#KPI #médaillesKPI #kayakpolo`, adresse courte `kayak-polo.info/m/7Kx2Qa`, **QR code** (logo KPI au centre) | Règle ANA-19/20 : adresse écrite propre, adresse encodée marquée (§ 7, § 8.2) |
 
 **Retiré des cartes** : la rareté chiffrée (« obtenue par 1,6 % des joueurs », gardée sur la page de partage et dans
-l'aperçu au survol des sites), le match et le score, le lieu, le numéro de maillot, l'explication, la légende du QR code. Le texte de partage (§ 4) peut porter l'adversaire et le score, car
+l'aperçu au survol des sites), le match et le score, le lieu, l'explication, la légende du QR code. Le texte de partage (§ 4) peut porter l'adversaire et le score, car
 il est modifiable par celui qui partage.
 
 ### 5.2 Formats
@@ -311,12 +311,9 @@ anglais ; seul le libellé est traduit (« Dernières médailles » / « Latest 
 
 **Accès, sans nouvelle entrée dans le menu principal** (décision du 16/12/2026) :
 
-- Menu **Compétitions** : l'entrée **Médailles** devient un **sous-menu** à deux liens, *Comment ça marche*
-  (`/medals`, la page d'explications actuelle) et *Dernières médailles* (`/medals/latest`). La règle MED-MENU
-  s'applique au sous-menu entier : il est masqué tant qu'aucun élément n'est publié. À vérifier dans la spec
-  SITE_NAVIGATION : le menu configuré (`app/utils/navigation.ts`) a aujourd'hui des groupes à un seul niveau ; les
-  sous-entrées (`subLinks`) n'existent que pour le menu éditorial, il faut donc les ouvrir aux entrées configurées
-  (ou, à défaut, deux liens côte à côte dans le groupe Compétitions).
+- Menu **Compétitions** : lien *Dernières médailles* juste après *Médailles et statistiques*, dans le même groupe,
+  sans troisième niveau (Q-S1 de la spec, conforme à SITE_NAVIGATION) ; même règle MED-MENU. Maquette :
+  [menu-competitions.png](medal-sharing/menu-competitions.png).
 - Page `/medals` : un lien « Voir les dernières médailles » en tête.
 - **Accueil** : bloc « Médailles du week-end » (Q10, retenu), 3 à 6 médailles ★★★★ et plus, lien « Toutes les
   médailles », à partir de la révélation.
@@ -356,7 +353,7 @@ anglais ; seul le libellé est traduit (« Dernières médailles » / « Latest 
 | Lot | Contenu | Pourquoi maintenant |
 |---|---|---|
 | **1 — Carte et partage** | Spec (amendement § 14 de FEATURE_MATCH_MEDALS ou spec dédiée), endpoint de rendu api2 (carré, story, paysage) avec cache, verrou et images de repli (§ 6.1), jeton court et redirection `/m/`, page de partage app3 avec `og:*`, fenêtre « Médaille » + partage dans app2 (feuille de match, page équipe) et app3 (fiche équipe), règle des mineurs, événements et campagne Matomo | Prêt pour la **révélation de la semaine du 15 mars 2027** : les joueurs médaillés de la J1 deviennent les premiers relais |
-| **1 bis — Dernières médailles** | Page app3 du § 10.1 (`/medals/latest`), endpoint `GET /medals/latest`, sous-menu Médailles du menu Compétitions, bloc « Médailles du week-end » de l'accueil | Même échéance si possible : c'est la page que le compte KPI mettra en lien le jour de la révélation |
+| **1 bis — Dernières médailles** | Page app3 du § 10.1 (`/medals/latest`), endpoint `GET /medals/latest`, lien dans le menu Compétitions, bloc « Médailles du week-end » de l'accueil | Même échéance si possible : c'est la page que le compte KPI mettra en lien le jour de la révélation |
 | **2 — Bilans** | Étiquettes de match, bilan équipe/joueur (points, médailles les plus rares), collection de fin de saison, partage depuis l'onglet Stats | Vague 2 (avril) et fin de saison |
 | **3 — Kit de communication** | Rendu par lot dans app4, cartes « à débloquer », tableau de bord Matomo | Vagues du plan de com, arbitres en mai |
 | **4 — Podiums** | Cartes « Champion de France », 2ᵉ, 3ᵉ (P7) à partir des classements | Finales de fin de saison ; à confirmer (Q5) |
@@ -413,7 +410,7 @@ ajoute 3 à 5 jours.
 | Q7 | Format story | Dès le lot 1 |
 | Q8 | Échéance du lot 1 | Révélation, semaine du 15 mars 2027 : spec en janvier, préprod fin février |
 | — | Hashtags | **`#KPI` sur toutes les cartes et tous les textes de partage** (§ 4) |
-| — | Page « Dernières médailles » | `/medals/latest`, sous-menu Médailles du menu Compétitions, lot 1 bis (§ 10.1) |
+| — | Page « Dernières médailles » | `/medals/latest`, lien dans le menu Compétitions, lot 1 bis (§ 10.1) |
 | — | Contenu des cartes | Grosse médaille, peu de texte : ni rareté chiffrée, ni match, ni score ; compétition et date ; « KPI » seul à côté du logo (§ 5.1) |
 | Q9 | Règle des mineurs sur la feuille de match d'app2 | **Non** : la règle ne vaut que pour les cartes, la page de partage et la page « Dernières médailles » |
 | Q10 | Bloc « Médailles du week-end » sur l'accueil d'app3 | **Oui**, à partir de la révélation (§ 10.1) |

@@ -1,6 +1,6 @@
 # Partage des médailles sur les réseaux sociaux et page « Dernières médailles »
 
-**Phase** : transverse — **Statut** : 📝 Brouillon (16/12/2026) — **Surfaces** : api2, app3, app2 —
+**Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
 **Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
@@ -25,9 +25,10 @@ périmètre (§ 15).
 |---|---|
 | Ce qui se partage | Une **attribution** : une médaille de match obtenue par un joueur, une équipe ou un arbitre sur un match. Les étiquettes de match (*Suspense*) suivent au lot 2. |
 | Rendu de l'image | **api2 + Gotenberg** (route `screenshot/html`), JPEG, mis en cache, un rendu de carte à la fois, image de repli (§ 11) — Q1 |
-| Contenu de la carte | **Une grosse médaille, peu de texte** : logo KPI, pastille du type, étoiles, blason, nom, porteur, compétition et date, hashtags, adresse courte, QR code. **Ni** rareté chiffrée, **ni** score, **ni** adversaire, **ni** lieu, **ni** explication (§ 4) |
+| Contenu de la carte | **Une grosse médaille, peu de texte** : logo KPI, pastille du type, étoiles, blason, nom, porteur (avec son **numéro** pour un joueur), compétition et date, hashtags, adresse courte, QR code. **Ni** rareté chiffrée, **ni** score, **ni** adversaire, **ni** lieu, **ni** explication (§ 4) |
 | Logo | Pictogramme de l'arbitre + « KPI » en **bleu KPI de la charte** (`#357b9c`) ; jamais « kayak-polo.info » à côté |
 | Pastille | Conservée : elle dit ce qu'est la médaille (*Knockout* ne se comprend pas sans « Médaille d'arbitre ») |
+| Numéro de joueur | **Remis** devant le prénom sur les cartes de joueur (« #7 Théo Marchand ») — décision du 16/12/2026 |
 | Mineurs | **Prénom + initiale du nom** sur la carte, le texte de partage, la page de partage et la page « Dernières médailles » — Q2. La feuille de match d'app2 ne change pas — Q9 |
 | Hashtags | **`#KPI` en tête**, toujours : `#KPI #médaillesKPI #kayakpolo` (FR), `#KPI #KPImedals #canoepolo` (EN) |
 | Routes | **En anglais**, comme toutes les routes d'app3, d'app2 et d'app4 : `/medals/share/{jeton}`, `/medals/latest` ; libellés traduits |
@@ -77,7 +78,7 @@ La fenêtre se ferme par Échap, par le bouton Fermer ou par un clic hors d'elle
 | Bandeau | Filet supérieur de la couleur de la famille |
 | Centre | **Étoiles** de rareté (or), puis le **blason** (dessin du § 7.3 de FEATURE_MATCH_MEDALS, pictogramme d'api2) : 370 px de large en carré, 560 px en story, 360 px en paysage |
 | Titre | Nom de la médaille en Agency FB ; en français, le nom anglais dessous en plus petit, dans la couleur de la famille (sauf s'il est identique) ; en anglais, le nom anglais seul |
-| Porteur | Joueur : **nom affiché**, puis son club ; équipe : nom de l'équipe et **logo du club** (initiales sur un disque de la couleur de la famille à défaut) ; arbitre : nom affiché |
+| Porteur | Joueur : **numéro de maillot** du match devant le prénom (« **#7** Théo Marchand », numéro dans la couleur de la famille), puis son club ; équipe : nom de l'équipe et **logo du club** (initiales sur un disque de la couleur de la famille à défaut) ; arbitre : nom affiché |
 | Contexte | **Compétition** (libellé lisible, ex. « Nationale 1 Hommes », jamais le seul code) **· date du match** (« 13 mars 2027 » ; « 13 March 2027 » en anglais) |
 | Bas gauche | Hashtags (§ 1.1), puis l'adresse courte écrite `kayak-polo.info/m/{jeton}` |
 | Bas droite | QR code de l'adresse courte (§ 8), correction H, pictogramme KPI au centre ; absent du format paysage |
@@ -173,8 +174,10 @@ l'adresse écrite reste `kayak-polo.info/m/{jeton}`.
 
 **Accès** :
 
-- menu **Compétitions** : entrée « Dernières médailles » à côté de « Médailles » (§ 15, Q-S1 à confirmer), soumise à
-  la même règle que l'entrée « Médailles » (MED-MENU : masquée si rien n'est publié) ;
+- menu **Compétitions** : entrée « Dernières médailles » juste après « Médailles et statistiques », dans le même
+  groupe, **sans troisième niveau** (Q-S1, conforme à SITE_NAVIGATION § 3) ; soumise à la même règle que
+  « Médailles et statistiques » (MED-MENU : masquée si rien n'est publié). Maquette :
+  [menu-competitions.png](../../developer/in-progress/medal-sharing/menu-competitions.png) ;
 - page `/medals` : lien « Voir les dernières médailles » en tête ;
 - accueil : bloc « Médailles du week-end » (§ 9.2).
 
@@ -296,7 +299,7 @@ FEATURE_ANALYTICS § 6.6 reçoit la ligne des cartes de médailles (QR code et l
 - **SHARE-03** — Étant donné un navigateur qui ne sait pas partager de fichiers, alors *Partager* ouvre les liens
   Facebook, X, LinkedIn, WhatsApp et e-mail, sans script tiers, et *Télécharger l'image* reste proposé.
 - **SHARE-04** — La carte carrée d'une attribution montre le logo KPI, la pastille, les étoiles, le blason, le nom,
-  le porteur, la compétition et la date, les hashtags, l'adresse courte et le QR code, et **ne montre ni** taux de
+  le porteur (« #7 Théo Marchand » pour un joueur ; « #4 Jade L. » pour une mineure), la compétition et la date, les hashtags, l'adresse courte et le QR code, et **ne montre ni** taux de
   rareté, **ni** score, **ni** adversaire, **ni** lieu, **ni** explication.
 - **SHARE-05** — Étant donné une médaille d'arbitre, alors la pastille dit « Médaille d'arbitre » (« Referee medal »
   en anglais) ; étant donné une porteuse, « Médaille de joueuse ».
@@ -364,10 +367,10 @@ FEATURE_ANALYTICS § 6.6 reçoit la ligne des cartes de médailles (QR code et l
 kit de communication dans app4, flux RSS — lot 3 ; podiums de compétition — lot 4 ; partage depuis les tableaux de
 l'onglet Stats ; incrustations TV.
 
-**Questions à confirmer avant validation** :
+**Questions tranchées le 16/12/2026** :
 
 | # | Question | Pourquoi | Proposition |
 |---|---|---|---|
-| Q-S1 | « Dernières médailles » dans le menu : **lien à côté de « Médailles »** dans le groupe Compétitions, ou **sous-menu « Médailles »** (troisième niveau) ? | [SITE_NAVIGATION.md](SITE_NAVIGATION.md) § 3 (validée) ne prévoit que deux niveaux dans le menu configuré (groupe → liens) ; l'étude v3 proposait un troisième niveau | Un lien à côté de « Médailles », sans troisième niveau |
-| Q-S2 | Pages de partage en `noindex` ? | Nouveau choix de cette spec, non tranché dans l'étude | Oui (elles nomment des personnes et ne servent qu'aux liens partagés) |
-| Q-S3 | Pastille « Médaille de joueuse » accordée au sexe de la licence ? | Nouveau choix de cette spec | Oui ; « Médaille de joueur » si le sexe est inconnu |
+| Q-S1 | « Dernières médailles » dans le menu : lien à côté de « Médailles », ou sous-menu « Médailles » (troisième niveau) ? | [SITE_NAVIGATION.md](SITE_NAVIGATION.md) § 3 (validée) ne prévoit que deux niveaux dans le menu configuré (groupe → liens) ; l'étude v3 proposait un troisième niveau | ✅ **Un lien à côté de « Médailles et statistiques »**, sans troisième niveau |
+| Q-S2 | Pages de partage en `noindex` ? | Nouveau choix de cette spec, non tranché dans l'étude | ✅ **Oui** |
+| Q-S3 | Pastille « Médaille de joueuse » accordée au sexe de la licence ? | Nouveau choix de cette spec | ✅ **Oui** ; « Médaille de joueur » si le sexe est inconnu |

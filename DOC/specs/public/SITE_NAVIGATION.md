@@ -21,6 +21,8 @@ Navigation principale (ordre d'affichage) :
 | 3 | **Calendrier** | — | `/calendar` | `/kpcalendrier.php` | phase 3 |
 | 4 | **Compétitions** | Compétitions et résultats | `/competitions` | `/kpclassements.php` | phase 2 |
 | | | Historique et palmarès | `/history` | `/kphistorique.php` | phase 3 |
+| | | Médailles et statistiques (masquée si rien n'est publié, MED-MENU) | `/medals` | — | médailles (FEATURE_MATCH_MEDALS § 9.2) |
+| | | Dernières médailles (même règle) | `/medals/latest` | — | [FEATURE_MEDAL_SHARING](FEATURE_MEDAL_SHARING.md) § 9 |
 | 5 | **Clubs et équipes** | — (une seule entrée, maquettes du 22/10/2026) | `/clubs` (`/teams` y redirige) | `/kpclubs.php` | phase 3 |
 | 6 | **En direct** | — | app2 (`NUXT_PUBLIC_APP2_BASE_URL`) | — | phase 1 (lien externe) |
 

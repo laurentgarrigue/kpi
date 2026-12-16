@@ -65,6 +65,7 @@ body { font-family: Raleway, sans-serif; color: #20265b; background: #fff; }
 .expl { color: #5d5f63; text-align: center; font-style: italic; }
 .holder { text-align: center; }
 .holder b { display: block; font-weight: 800; }
+.holder .num { font-style: normal; color: var(--fam); margin-right: .25em; }
 .holder span { display: block; color: #5d5f63; font-weight: 600; line-height: 1.3; }
 .match { display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; background: #eef5f9; }
 .score { background: #20265b; color: #fff; font-family: 'Agency FB'; display: flex; align-items: center; justify-content: center; gap: .25em; }
@@ -84,6 +85,8 @@ body { font-family: Raleway, sans-serif; color: #20265b; background: #fff; }
 .mock { position: absolute; right: -60px; top: 40px; transform: rotate(35deg); background: #c94a4c; color: #fff; font-weight: 800; font-size: 20px; padding: 6px 70px; opacity: .85; }
 `
 
+// Numéro de maillot devant le prénom, pour une médaille de joueur (décision du 16/12/2026).
+const num = c => (c.number ? `<i class="num">#${c.number}</i>` : '')
 const brand = (height = 80) => `<div class="brand"><img src="${LOGO}" alt="KPI" style="height:${height}px"></div>`
 // Pastille : dit ce qu'est la médaille (de joueur, d'équipe, d'arbitre, étiquette de match), indispensable à « Knockout ».
 const header = (c, height, tagSize) => `<div style="position:relative;display:flex;justify-content:space-between;align-items:center">${brand(height)}<span class="tag" style="font-size:${tagSize}px">${c.tag}</span></div>`
@@ -106,7 +109,7 @@ async function square(c) {
     </div>
     <div style="position:relative;display:flex;gap:28px;align-items:flex-end;margin-top:auto">
       <div style="flex:1;display:flex;flex-direction:column;gap:22px">
-        <div class="holder" style="text-align:left"><b style="font-size:46px">${c.holder}</b><span style="font-size:28px">${c.context}</span></div>
+        <div class="holder" style="text-align:left"><b style="font-size:46px">${num(c)}${c.holder}</b><span style="font-size:28px">${c.context}</span></div>
         ${footer(c, 26)}</div>
       ${await qrBlock(c, 170)}
     </div></div>`
@@ -123,7 +126,7 @@ async function story(c) {
     </div>
     <div class="holder" style="position:relative;margin-top:56px;display:flex;align-items:center;justify-content:center;gap:28px">
       ${c.crest ? `<span class="crest" style="font-size:120px"><span style="font-size:.5em;line-height:1;color:#fff">${c.crest}</span></span>` : ''}
-      <div style="text-align:left"><b style="font-size:66px">${c.holder}</b><span style="font-size:36px">${c.context}</span></div></div>
+      <div style="text-align:left"><b style="font-size:66px">${num(c)}${c.holder}</b><span style="font-size:36px">${c.context}</span></div></div>
     <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto">
       ${footer(c, 34)}${await qrBlock(c, 220)}
     </div></div>`
@@ -137,7 +140,7 @@ async function og(c) {
     <div style="position:relative;flex:1;display:flex;flex-direction:column;gap:18px">
       ${header(c, 64, 22)}
       <div class="name" style="font-size:112px;text-align:left">${c.name}</div>
-      <div class="holder" style="text-align:left"><b style="font-size:44px">${c.holder}</b><span style="font-size:28px">${c.context}</span></div>
+      <div class="holder" style="text-align:left"><b style="font-size:44px">${num(c)}${c.holder}</b><span style="font-size:28px">${c.context}</span></div>
       <span class="hash" style="font-size:24px;font-weight:700">${c.hashtags}</span>
     </div></div>`
 }
@@ -147,13 +150,13 @@ const CARDS = [
   {
     file: 'carte-joueur-carre.png', render: square, lang: 'fr', code: 'natural_hat_trick', tag: 'Médaille de joueur', color: FAMILY.finition,
     stars: 4, name: 'Triplé consécutif', en: 'Natural Hat-trick',
-    holder: 'Théo Marchand', context: 'Club Exemple<br>Nationale 1 Hommes · 13 mars 2027',
+    number: 7, holder: 'Théo Marchand', context: 'Club Exemple<br>Nationale 1 Hommes · 13 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/7Kx2Qa', qrUrl: `${SHORT}7Kx2Qa?q`,
   },
   {
     file: 'carte-joueur-mineur-carre.png', render: square, lang: 'fr', code: 'shorthanded', tag: 'Médaille de joueuse', color: FAMILY.superiorite,
     stars: 3, name: 'Infériorité', en: 'Shorthanded',
-    holder: 'Jade L.', context: 'Club Exemple<br>Championnat U15 · 20 mars 2027',
+    number: 4, holder: 'Jade L.', context: 'Club Exemple<br>Championnat U15 · 20 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/Q2m9Lp', qrUrl: `${SHORT}Q2m9Lp?q`,
   },
   {
