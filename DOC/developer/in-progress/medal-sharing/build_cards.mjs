@@ -20,7 +20,9 @@ const FONTS = {
   raleway: dataUri('sources/kpi-layer/public/fonts/raleway/raleway-latin-wght-normal.woff2', 'font/woff2'),
   ralewayExt: dataUri('sources/kpi-layer/public/fonts/raleway/raleway-latin-ext-wght-normal.woff2', 'font/woff2'),
 }
-const LOGO = dataUri('sources/app2/public/img/logo_kp.png', 'image/png')
+// Logo KPI complet (pictogramme + « KPI ») en tête ; le pictogramme seul au centre du QR code, où il faut un carré.
+const LOGO = dataUri('DOC/developer/in-progress/medal-sharing/logo-kpi.png', 'image/png')
+const QR_LOGO = dataUri('sources/app2/public/img/logo_kp.png', 'image/png')
 const FAMILY = { finition: '#3a45a3', superiorite: '#0d7466', defense: '#4b5d77', arbitrage: '#45484f', match: '#9b3a6f', reaction: '#b4530f' }
 const icon = code => read(`sources/api2/public/medals/icons/${code}.svg`, 'utf8')
   .replace('<svg ', '<svg class="picto" ')
@@ -48,7 +50,7 @@ body { font-family: Raleway, sans-serif; color: #20265b; background: #fff; }
 .band { position: absolute; inset: 0 0 auto 0; height: 18px; background: var(--fam); }
 .glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--fam) 16%, transparent) 0, transparent 68%); }
 .brand { display: flex; align-items: center; gap: 14px; }
-.brand img { width: 64px; height: 64px; }
+.brand img { width: auto; display: block; }
 .brand b { font-family: 'Agency FB'; font-weight: 400; font-size: 64px; line-height: .8; color: #357b9c; }
 .brand small { display: block; font-size: 22px; font-weight: 600; color: #5d5f63; }
 .tag { font-size: 22px; font-weight: 700; color: #fff; background: var(--fam); border-radius: 999px; padding: 8px 20px; white-space: nowrap; }
@@ -82,8 +84,10 @@ body { font-family: Raleway, sans-serif; color: #20265b; background: #fff; }
 .mock { position: absolute; right: -60px; top: 40px; transform: rotate(35deg); background: #c94a4c; color: #fff; font-weight: 800; font-size: 20px; padding: 6px 70px; opacity: .85; }
 `
 
-const brand = () => `<div class="brand"><img src="${LOGO}" alt=""><b>KPI</b></div>`
-const qrBlock = async (c, size) => `<div class="qr" style="width:${size}px;height:${size}px">${await qr(c.qrUrl)}<img src="${LOGO}" alt=""></div>`
+const brand = (height = 80) => `<div class="brand"><img src="${LOGO}" alt="KPI" style="height:${height}px"></div>`
+// Pastille : dit ce qu'est la médaille (de joueur, d'équipe, d'arbitre, étiquette de match), indispensable à « Knockout ».
+const header = (c, height, tagSize) => `<div style="position:relative;display:flex;justify-content:space-between;align-items:center">${brand(height)}<span class="tag" style="font-size:${tagSize}px">${c.tag}</span></div>`
+const qrBlock = async (c, size) => `<div class="qr" style="width:${size}px;height:${size}px">${await qr(c.qrUrl)}<img src="${QR_LOGO}" alt=""></div>`
 const medal = (c, width, starSize) => `
   <div class="stars" style="font-size:${starSize}px">${'★'.repeat(c.stars)}</div>
   <div class="shield-box" style="width:${width}px;height:${Math.round(width * 1.15)}px">${shield(c.code, c.color)}</div>`
@@ -94,10 +98,10 @@ const footer = (c, hashSize) => `<div class="foot" style="flex-direction:column;
 async function square(c) {
   return `<div class="card" style="--fam:${c.color};width:1080px;height:1080px;padding:48px 60px 52px">
     <div class="band"></div><div class="glow" style="width:960px;height:960px;left:60px;top:-40px"></div><div class="mock">${c.lang === 'en' ? 'MOCK-UP' : 'MAQUETTE'}</div>
-    <div style="position:relative">${brand()}</div>
-    <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-34px">
-      ${medal(c, 400, 54)}
-      <div class="name" style="font-size:104px;margin-top:14px">${c.name}</div>
+    ${header(c, 72, 24)}
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-6px">
+      ${medal(c, 370, 50)}
+      <div class="name" style="font-size:100px;margin-top:12px">${c.name}</div>
       ${c.en ? `<div class="en" style="font-size:36px">${c.en}</div>` : ''}
     </div>
     <div style="position:relative;display:flex;gap:28px;align-items:flex-end;margin-top:auto">
@@ -111,7 +115,7 @@ async function square(c) {
 async function story(c) {
   return `<div class="card" style="--fam:${c.color};width:1080px;height:1920px;padding:250px 80px 250px">
     <div class="band" style="height:24px"></div><div class="glow" style="width:1300px;height:1300px;left:-110px;top:260px"></div><div class="mock">MAQUETTE</div>
-    <div style="position:relative">${brand()}</div>
+    ${header(c, 100, 32)}
     <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:60px">
       ${medal(c, 560, 76)}
       <div class="name" style="font-size:140px;margin-top:20px">${c.name}</div>
@@ -131,7 +135,7 @@ async function og(c) {
     <div class="band" style="inset:0 auto 0 0;width:16px;height:auto"></div><div class="glow" style="width:700px;height:700px;left:-90px;top:-40px"></div><div class="mock">MOCK-UP</div>
     <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:400px">${medal(c, 360, 54)}</div>
     <div style="position:relative;flex:1;display:flex;flex-direction:column;gap:18px">
-      ${brand()}
+      ${header(c, 64, 22)}
       <div class="name" style="font-size:112px;text-align:left">${c.name}</div>
       <div class="holder" style="text-align:left"><b style="font-size:44px">${c.holder}</b><span style="font-size:28px">${c.context}</span></div>
       <span class="hash" style="font-size:24px;font-weight:700">${c.hashtags}</span>
@@ -141,31 +145,31 @@ async function og(c) {
 const SHORT = 'https://kayak-polo.info/m/'
 const CARDS = [
   {
-    file: 'carte-joueur-carre.png', render: square, lang: 'fr', code: 'natural_hat_trick', color: FAMILY.finition,
+    file: 'carte-joueur-carre.png', render: square, lang: 'fr', code: 'natural_hat_trick', tag: 'Médaille de joueur', color: FAMILY.finition,
     stars: 4, name: 'Triplé consécutif', en: 'Natural Hat-trick',
     holder: 'Théo Marchand', context: 'Club Exemple<br>Nationale 1 Hommes · 13 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/7Kx2Qa', qrUrl: `${SHORT}7Kx2Qa?q`,
   },
   {
-    file: 'carte-joueur-mineur-carre.png', render: square, lang: 'fr', code: 'shorthanded', color: FAMILY.superiorite,
+    file: 'carte-joueur-mineur-carre.png', render: square, lang: 'fr', code: 'shorthanded', tag: 'Médaille de joueuse', color: FAMILY.superiorite,
     stars: 3, name: 'Infériorité', en: 'Shorthanded',
     holder: 'Jade L.', context: 'Club Exemple<br>Championnat U15 · 20 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/Q2m9Lp', qrUrl: `${SHORT}Q2m9Lp?q`,
   },
   {
-    file: 'carte-equipe-story.png', render: story, lang: 'fr', code: 'clean_sheet', color: FAMILY.defense,
+    file: 'carte-equipe-story.png', render: story, lang: 'fr', code: 'clean_sheet', tag: 'Médaille d’équipe', color: FAMILY.defense,
     stars: 4, name: 'Cage inviolée', en: 'Clean Sheet',
     crest: 'CE', holder: 'Club Exemple', context: 'Nationale 1 Dames<br>14 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/A8r4Tz', qrUrl: `${SHORT}A8r4Tz?q`,
   },
   {
-    file: 'carte-arbitre-apercu-en.png', render: og, lang: 'en', code: 'ref_knockout', color: FAMILY.arbitrage,
+    file: 'carte-arbitre-apercu-en.png', render: og, lang: 'en', code: 'ref_knockout', tag: 'Referee medal', color: FAMILY.arbitrage,
     stars: 3, name: 'Knockout', en: null,
     holder: 'Camille Durand', context: 'International tournament · 23 May 2027',
     hashtags: '#KPI #KPImedals #canoepolo',
   },
   {
-    file: 'carte-etiquette-carre.png', render: square, lang: 'fr', code: 'thriller', color: FAMILY.match,
+    file: 'carte-etiquette-carre.png', render: square, lang: 'fr', code: 'thriller', tag: 'Étiquette de match', color: FAMILY.match,
     stars: 3, name: 'Suspense', en: 'Thriller',
     holder: 'Club Exemple – Rivière Sud', context: 'Nationale 2 Hommes · 10 avril 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/M5c1Wd', qrUrl: `${SHORT}M5c1Wd?q`,

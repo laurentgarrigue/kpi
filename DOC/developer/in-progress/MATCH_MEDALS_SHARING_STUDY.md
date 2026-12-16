@@ -106,7 +106,7 @@ ou un clic.
 
 | Zone | Contenu | Remarque |
 |---|---|---|
-| Haut | **Logo KPI + « KPI »** ; bandeau de la couleur de la famille | « kayak-polo.info » n'est plus à côté du logo : l'adresse courte en bas le dit déjà |
+| Haut | **Logo KPI** (pictogramme de l'arbitre + « KPI » bleu, [logo-kpi.png](medal-sharing/logo-kpi.png)) à gauche ; **pastille** de la couleur de la famille à droite : *Médaille de joueur / de joueuse / d'équipe / d'arbitre*, *Étiquette de match* ; bandeau de la couleur de la famille | Pas de « kayak-polo.info » à côté du logo : l'adresse courte en bas le dit déjà. La pastille est indispensable à certaines médailles (*Knockout* ne dit rien sans « Médaille d'arbitre ») ; au masculin ou au féminin selon le porteur. Le pictogramme seul reste au centre du QR code, où il faut un carré |
 | Centre | **Blason très grand** (400 px sur 1080 en carré, 560 px en story), **étoiles** au-dessus | Les étoiles suffisent à dire la rareté |
 | Titre | **Nom double** « Triplé consécutif » + « Natural Hat-trick » en plus petit (FR) ; nom anglais seul en EN | Règle d'appellation inchangée |
 | Porteur | Joueur : prénom et nom (**prénom + initiale pour un mineur**, § 9) puis son club ; équipe : nom + **logo du club** (initiales à défaut) ; arbitre : nom ; étiquette : les deux équipes | Pas de numéro de maillot ; pas de photo de personne |
@@ -114,8 +114,7 @@ ou un clic.
 | Bas | `#KPI #médaillesKPI #kayakpolo`, adresse courte `kayak-polo.info/m/7Kx2Qa`, **QR code** (logo KPI au centre) | Règle ANA-19/20 : adresse écrite propre, adresse encodée marquée (§ 7, § 8.2) |
 
 **Retiré des cartes** : la rareté chiffrée (« obtenue par 1,6 % des joueurs », gardée sur la page de partage et dans
-l'aperçu au survol des sites), le match et le score, le lieu, le numéro de maillot, la pastille « Médaille de
-joueur », l'explication, la légende du QR code. Le texte de partage (§ 4) peut porter l'adversaire et le score, car
+l'aperçu au survol des sites), le match et le score, le lieu, le numéro de maillot, l'explication, la légende du QR code. Le texte de partage (§ 4) peut porter l'adversaire et le score, car
 il est modifiable par celui qui partage.
 
 ### 5.2 Formats
