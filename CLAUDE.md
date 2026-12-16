@@ -48,6 +48,13 @@ reference (`grep -rn FILE_NAME` across the repo: code comments, workflows, Makef
 
 See [DOC/README.md](DOC/README.md) for the complete index.
 
+## Owner decisions
+
+- **Ask for confirmation before applying a decision that raises a doubt or contradicts an earlier one**: when an
+  answer or a decision of the owner conflicts with what a validated spec, the charter, an ADR or earlier work already
+  settled (or when it is unclear which one wins), say which earlier decision it contradicts and ask which to keep,
+  instead of silently applying either (requested by the owner on 2026-12-16).
+
 ## Git conventions
 
 - **Branch names are explicit**: name every new branch after its subject (`claude/test-coverage-baseline`,
