@@ -150,19 +150,19 @@ const CARDS = [
   {
     file: 'carte-joueur-carre.png', render: square, lang: 'fr', code: 'natural_hat_trick', tag: 'Médaille de joueur', color: FAMILY.finition,
     stars: 4, name: 'Triplé consécutif', en: 'Natural Hat-trick',
-    number: 7, holder: 'Théo Marchand', context: 'Club Exemple<br>Nationale 1 Hommes · 13 mars 2027',
+    number: 7, holder: 'Théo Marchand', context: 'Ville-sur-Lac 1<br>Nationale 1 Hommes · 13 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/7Kx2Qa', qrUrl: `${SHORT}7Kx2Qa?q`,
   },
   {
     file: 'carte-joueur-mineur-carre.png', render: square, lang: 'fr', code: 'shorthanded', tag: 'Médaille de joueuse', color: FAMILY.superiorite,
     stars: 3, name: 'Infériorité', en: 'Shorthanded',
-    number: 4, holder: 'Jade L.', context: 'Club Exemple<br>Championnat U15 · 20 mars 2027',
+    number: 4, holder: 'Jade L.', context: 'Ville-sur-Lac U15<br>Championnat U15 · 20 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/Q2m9Lp', qrUrl: `${SHORT}Q2m9Lp?q`,
   },
   {
     file: 'carte-equipe-story.png', render: story, lang: 'fr', code: 'clean_sheet', tag: 'Médaille d’équipe', color: FAMILY.defense,
     stars: 4, name: 'Cage inviolée', en: 'Clean Sheet',
-    crest: 'CE', holder: 'Club Exemple', context: 'Nationale 1 Dames<br>14 mars 2027',
+    crest: 'VL', holder: 'Ville-sur-Lac 1', context: 'Nationale 1 Dames<br>14 mars 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/A8r4Tz', qrUrl: `${SHORT}A8r4Tz?q`,
   },
   {
@@ -174,7 +174,7 @@ const CARDS = [
   {
     file: 'carte-etiquette-carre.png', render: square, lang: 'fr', code: 'thriller', tag: 'Étiquette de match', color: FAMILY.match,
     stars: 3, name: 'Suspense', en: 'Thriller',
-    holder: 'Club Exemple – Rivière Sud', context: 'Nationale 2 Hommes · 10 avril 2027',
+    holder: 'Ville-sur-Lac 2 – Rivière Sud', context: 'Nationale 2 Hommes · 10 avril 2027',
     hashtags: '#KPI #médaillesKPI #kayakpolo', printedUrl: 'kayak-polo.info/m/M5c1Wd', qrUrl: `${SHORT}M5c1Wd?q`,
   },
 ]

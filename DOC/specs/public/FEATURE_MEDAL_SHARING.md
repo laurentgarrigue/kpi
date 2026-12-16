@@ -29,6 +29,7 @@ périmètre (§ 15).
 | Logo | Pictogramme de l'arbitre + « KPI » en **bleu KPI de la charte** (`#357b9c`) ; jamais « kayak-polo.info » à côté |
 | Pastille | Conservée : elle dit ce qu'est la médaille (*Knockout* ne se comprend pas sans « Médaille d'arbitre ») |
 | Numéro de joueur | **Remis** devant le prénom sur les cartes de joueur (« #7 Théo Marchand ») — décision du 16/12/2026 |
+| Équipe et logo | Le **nom de l'équipe**, jamais celui du club ; logo de l'équipe, sinon du club, sinon de la nation (`TeamLogos`, déjà utilisé par les résultats publics) — décision du 16/12/2026 |
 | Mineurs | **Prénom + initiale du nom** sur la carte, le texte de partage, la page de partage et la page « Dernières médailles » — Q2. La feuille de match d'app2 ne change pas — Q9 |
 | Hashtags | **`#KPI` en tête**, toujours : `#KPI #médaillesKPI #kayakpolo` (FR), `#KPI #KPImedals #canoepolo` (EN) |
 | Routes | **En anglais**, comme toutes les routes d'app3, d'app2 et d'app4 : `/medals/share/{jeton}`, `/medals/latest` ; libellés traduits |
@@ -78,7 +79,7 @@ La fenêtre se ferme par Échap, par le bouton Fermer ou par un clic hors d'elle
 | Bandeau | Filet supérieur de la couleur de la famille |
 | Centre | **Étoiles** de rareté (or), puis le **blason** (dessin du § 7.3 de FEATURE_MATCH_MEDALS, pictogramme d'api2) : 370 px de large en carré, 560 px en story, 360 px en paysage |
 | Titre | Nom de la médaille en Agency FB ; en français, le nom anglais dessous en plus petit, dans la couleur de la famille (sauf s'il est identique) ; en anglais, le nom anglais seul |
-| Porteur | Joueur : **numéro de maillot** du match devant le prénom (« **#7** Théo Marchand », numéro dans la couleur de la famille), puis son club ; équipe : nom de l'équipe et **logo du club** (initiales sur un disque de la couleur de la famille à défaut) ; arbitre : nom affiché |
+| Porteur | Joueur : **numéro de maillot** du match devant le prénom (« **#7** Théo Marchand », numéro dans la couleur de la famille), puis le **nom de son équipe** (libellé de l'équipe dans la compétition, `kp_competition_equipe`, jamais le nom du club) ; équipe : son **nom** et son **logo** ; arbitre : nom affiché. **Logo** : celui que les résultats publics fournissent déjà (`TeamLogos` d'api2 : logo de l'équipe, sinon du club, sinon drapeau de la nation) ; s'il n'y en a aucun (logo vide), initiales de l'équipe sur un disque de la couleur de la famille |
 | Contexte | **Compétition** (libellé lisible, ex. « Nationale 1 Hommes », jamais le seul code) **· date du match** (« 13 mars 2027 » ; « 13 March 2027 » en anglais) |
 | Bas gauche | Hashtags (§ 1.1), puis l'adresse courte écrite `kayak-polo.info/m/{jeton}` |
 | Bas droite | QR code de l'adresse courte (§ 8), correction H, pictogramme KPI au centre ; absent du format paysage |
@@ -128,8 +129,8 @@ Marchand, Nationale 1 Hommes, 13 mars 2027 »). Utilisé pour l'aperçu dans la 
 
 ### 6.2 Texte de partage
 
-FR : « 🏅 {Nom FR} · {Nom EN} pour {nom affiché} ({club}) en {compétition} ! #KPI #médaillesKPI #kayakpolo »
-EN : « 🏅 {Name} for {display name} ({club}) in {competition}! #KPI #KPImedals #canoepolo »
+FR : « 🏅 {Nom FR} · {Nom EN} pour {nom affiché} ({équipe}) en {compétition} ! #KPI #médaillesKPI #kayakpolo »
+EN : « 🏅 {Name} for {display name} ({team}) in {competition}! #KPI #KPImedals #canoepolo »
 Pour une médaille d'équipe, « pour {équipe} » ; d'arbitre, « pour l'arbitre {nom affiché} ». L'adresse est ajoutée par
 la feuille de partage ou par le lien du réseau. Le texte reste modifiable dans l'application choisie.
 
@@ -190,7 +191,7 @@ l'adresse écrite reste `kayak-polo.info/m/{jeton}`.
   (ordre habituel du site), avec son libellé, son lieu et ses liens **compétition** et **événement** ; dans une
   compétition, de la plus rare à la plus courante (étoiles, puis ordre du catalogue).
 - Chaque ligne : blason de 56 px avec ses étoiles, nom de la médaille (nom double en français), porteur (nom affiché
-  et club, ou équipe), match (équipes, score, date) lié à la **feuille de match** (app2), bouton **Partager** (§ 3).
+  et équipe, ou équipe seule), match (équipes, score, date) lié à la **feuille de match** (app2), bouton **Partager** (§ 3).
 - Plus de 50 lignes dans un week-end : la case « Rares seulement » est cochée d'office pour ce chargement (le visiteur
   peut la décocher).
 - Bas de page : « Médailles plus anciennes » (curseur, 4 week-ends par page).
@@ -210,7 +211,7 @@ du code).
   date de naissance absente ou invalide : traité comme mineur. Vaut pour les joueurs et les arbitres.
 - Aucune réponse publique, aucune image, aucune adresse ne contient de numéro de licence, de date de naissance ni de
   sexe (le sexe ne sert qu'à accorder la pastille, côté api2).
-- Pas de photo de personne ni d'équipe ; logo de club seulement.
+- Pas de photo de personne ni d'équipe ; logos seulement (équipe, club ou nation).
 - Aucun script ni bouton tiers ; Matomo sans cookie (FEATURE_ANALYTICS § 7).
 - Anonymisation d'un licencié (procédure RGPD) : ses images en cache sont supprimées (commande de purge par jeton).
 
@@ -228,7 +229,7 @@ calcul à l'autre. Les lignes ne sont jamais supprimées (un lien déjà partag�
 | Endpoint | Contenu |
 |---|---|
 | `GET /game-sheet/{id}`, `GET …/team/{teamId}/medals`, `GET /team/{id}/medals` (existants) | Chaque attribution **ajoute** `share_token` ; pour un blason à compteur, la liste des attributions (`games`) porte le jeton de chacune |
-| `GET /medals/shares/{token}?lang=` | Données de la page de partage : médaille (code, noms, explication rendue, famille, étoiles, taux, `icon_svg`), type de pastille, porteur (`display_name`, club, logo, équipe), match (équipes, score, compétition, journée, date, lieu, `event_id`, liens), `available` (`false` si l'attribution a disparu) ; 404 si le jeton est inconnu |
+| `GET /medals/shares/{token}?lang=` | Données de la page de partage : médaille (code, noms, explication rendue, famille, étoiles, taux, `icon_svg`), type de pastille, porteur (`display_name`, numéro, équipe : nom et `logo` résolu par `TeamLogos`), match (équipes, score, compétition, journée, date, lieu, `event_id`, liens), `available` (`false` si l'attribution a disparu) ; 404 si le jeton est inconnu |
 | `GET /medals/cards/{token}/{format}.jpg?lang=&from=` | Carte JPEG (`format` = `square`, `story`, `og` ; `from` = `app2`, `app3`, `dernieres`, pour `mtm_keyword`) ; `Cache-Control: public, max-age=86400` ; 404 si l'attribution n'est plus publiée |
 | `GET /medals/latest?surface=app3&season=&scope=&min_stars=&before=&limit=` | Liste plate triée (date du match décroissante, rareté, catalogue) des attributions publiées, avec médaille, porteur (`display_name`), match, compétition, événement, `share_token` ; curseur `next` |
 | `GET /medals/fallback/{code}/{format}.jpg?lang=` | Image de repli d'une médaille (§ 11.4) |
