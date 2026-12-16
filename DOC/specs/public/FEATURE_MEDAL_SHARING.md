@@ -29,7 +29,7 @@ périmètre (§ 15).
 | Logo | Pictogramme de l'arbitre + « KPI » en **bleu KPI de la charte** (`#357b9c`) ; jamais « kayak-polo.info » à côté |
 | Pastille | Conservée : elle dit ce qu'est la médaille (*Knockout* ne se comprend pas sans « Médaille d'arbitre ») |
 | Numéro de joueur | **Remis** devant le prénom sur les cartes de joueur (« #7 Théo Marchand ») — décision du 16/12/2026 |
-| Équipe et logo | Le **nom de l'équipe**, jamais celui du club ; logo de l'équipe, sinon du club, sinon de la nation (`TeamLogos`, déjà utilisé par les résultats publics) — décision du 16/12/2026 |
+| Équipe et logo | Le **nom de l'équipe**, jamais celui du club ; sur les **cartes d'équipe seulement**, logo de l'équipe, sinon du club, sinon de la nation (`TeamLogos`, déjà utilisé par les résultats publics) — décision du 16/12/2026 |
 | Mineurs | **Prénom + initiale du nom** sur la carte, le texte de partage, la page de partage et la page « Dernières médailles » — Q2. La feuille de match d'app2 ne change pas — Q9 |
 | Hashtags | **`#KPI` en tête**, toujours : `#KPI #médaillesKPI #kayakpolo` (FR), `#KPI #KPImedals #canoepolo` (EN) |
 | Routes | **En anglais**, comme toutes les routes d'app3, d'app2 et d'app4 : `/medals/share/{jeton}`, `/medals/latest` ; libellés traduits |
@@ -79,7 +79,7 @@ La fenêtre se ferme par Échap, par le bouton Fermer ou par un clic hors d'elle
 | Bandeau | Filet supérieur de la couleur de la famille |
 | Centre | **Étoiles** de rareté (or), puis le **blason** (dessin du § 7.3 de FEATURE_MATCH_MEDALS, pictogramme d'api2) : 370 px de large en carré, 560 px en story, 360 px en paysage |
 | Titre | Nom de la médaille en Agency FB ; en français, le nom anglais dessous en plus petit, dans la couleur de la famille (sauf s'il est identique) ; en anglais, le nom anglais seul |
-| Porteur | Joueur : **numéro de maillot** du match devant le prénom (« **#7** Théo Marchand », numéro dans la couleur de la famille), puis le **nom de son équipe** (libellé de l'équipe dans la compétition, `kp_competition_equipe`, jamais le nom du club) ; équipe : son **nom** et son **logo** ; arbitre : nom affiché. **Logo** : celui que les résultats publics fournissent déjà (`TeamLogos` d'api2 : logo de l'équipe, sinon du club, sinon drapeau de la nation) ; s'il n'y en a aucun (logo vide), initiales de l'équipe sur un disque de la couleur de la famille |
+| Porteur | Joueur : **numéro de maillot** du match devant le prénom (« **#7** Théo Marchand », numéro dans la couleur de la famille), puis le **nom de son équipe** (libellé de l'équipe dans la compétition, `kp_competition_equipe`, jamais le nom du club) ; équipe : son **nom** et son **logo** ; arbitre : nom affiché. **Logo, sur les cartes d'équipe seulement** (ni joueur ni arbitre, décision du 16/12/2026) : celui que les résultats publics fournissent déjà (`TeamLogos` d'api2 : logo de l'équipe, sinon du club, sinon drapeau de la nation) ; s'il n'y en a aucun (logo vide), initiales de l'équipe sur un disque de la couleur de la famille |
 | Contexte | **Compétition** (libellé lisible, ex. « Nationale 1 Hommes », jamais le seul code) **· date du match** (« 13 mars 2027 » ; « 13 March 2027 » en anglais) |
 | Bas gauche | Hashtags (§ 1.1), puis l'adresse courte écrite `kayak-polo.info/m/{jeton}` |
 | Bas droite | QR code de l'adresse courte (§ 8), correction H, pictogramme KPI au centre ; absent du format paysage |
