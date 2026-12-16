@@ -2,8 +2,8 @@
 
 **Créé le** : 16 décembre 2026 — **Révisé le** : 16 décembre 2026 (v3 : cartes épurées, routes en anglais, page
 « Dernières médailles » dans le sous-menu Médailles, Q9–Q11 tranchées ; v2 : décisions Q1–Q8, ressources serveur,
-mineurs, `#KPI`, exemples de cartes) — **Statut** : 📝 Proposition, décisions de
-cadrage prises (§ 13), spec à écrire (aucun code)
+mineurs, `#KPI`, exemples de cartes) — **Statut** : ✅ Décisions prises (§ 13) ; spec
+écrite : [FEATURE_MEDAL_SHARING.md](../../specs/public/FEATURE_MEDAL_SHARING.md) (aucun code)
 **Liens** : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (le § 11 range les « badges
 partageables » hors périmètre : cette étude les prépare), [FEATURE_ANALYTICS.md](../../specs/public/FEATURE_ANALYTICS.md)
 § 6.6 (campagnes et QR codes), [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 2 et § 3.4
