@@ -357,6 +357,27 @@
     "Referees": "Médailles d’arbitre (pour les deux) :",
     "Times": "{label}, {n} fois",
     "Stars": "{n} étoile sur 5, obtenue dans {rate} % des cas possibles | {n} étoiles sur 5, obtenue dans {rate} % des cas possibles",
-    "SportSpirit": "Esprit sportif"
+    "SportSpirit": "Esprit sportif",
+    "ShareLabel": "{label} — partager",
+    "Share": {
+      "Title": "Médaille",
+      "Choose": "Quelle médaille partager ?",
+      "Close": "Fermer",
+      "Format": "Format de l’image",
+      "square": "Carré",
+      "story": "Story",
+      "Share": "Partager",
+      "Download": "Télécharger l’image",
+      "CopyLink": "Copier le lien",
+      "Copied": "Lien copié",
+      "Unavailable": "Cette médaille ne peut pas être partagée pour l’instant.",
+      "On": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    }
   }
 }

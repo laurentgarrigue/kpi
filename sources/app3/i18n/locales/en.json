@@ -751,6 +751,27 @@
     "game": "Game",
     "goneTitle": "This medal is no longer awarded",
     "gone": "The game may have been unvalidated or its sheet corrected, or this medal is no longer published.",
+    "open": "Share",
+    "shieldLabel": "{label} — share",
+    "dialog": {
+      "title": "Medal",
+      "close": "Close",
+      "format": "Image format",
+      "square": "Square",
+      "story": "Story",
+      "share": "Share",
+      "download": "Download the image",
+      "copyLink": "Copy the link",
+      "copied": "Link copied",
+      "unavailable": "This medal cannot be shared for now.",
+      "on": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    },
     "latest": {
       "title": "Latest medals",
       "intro": "The game medals awarded every weekend, from the rarest to the most common.",

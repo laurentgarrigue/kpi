@@ -751,6 +751,27 @@
     "game": "Match",
     "goneTitle": "Cette médaille n’est plus attribuée",
     "gone": "Le match a pu être dévalidé ou la feuille de match corrigée, ou cette médaille n’est plus publiée.",
+    "open": "Partager",
+    "shieldLabel": "{label} — partager",
+    "dialog": {
+      "title": "Médaille",
+      "close": "Fermer",
+      "format": "Format de l’image",
+      "square": "Carré",
+      "story": "Story",
+      "share": "Partager",
+      "download": "Télécharger l’image",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "unavailable": "Cette médaille ne peut pas être partagée pour l’instant.",
+      "on": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    },
     "latest": {
       "title": "Dernières médailles",
       "intro": "Les médailles de match attribuées chaque week-end, de la plus rare à la plus courante.",

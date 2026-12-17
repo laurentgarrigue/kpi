@@ -241,10 +241,20 @@ describe('createMatomoTracker — not found, search, events', () => {
     ])
   })
 
+  it('ANA-13: an event may carry a numeric value, after its name (FEATURE_MEDAL_SHARING.md § 12)', () => {
+    const browser = fakeBrowser({ href: 'https://beta.kayak-polo.info/', title: 'Accueil' })
+    browser.tracker.event({ category: 'Partage', action: 'natif', name: 'powerplay', value: 2 })
+    expect(browser.hits()).toEqual([['trackEvent', 'Partage', 'natif', 'powerplay', 2]])
+  })
+
   it('ANA-13: reads an event from data-analytics-* attributes, ignores incomplete ones', () => {
     expect(analyticsEventOf({ analyticsCategory: 'Partage', analyticsAction: 'facebook', analyticsName: '/news/finale' }))
       .toEqual({ category: 'Partage', action: 'facebook', name: '/news/finale' })
     expect(analyticsEventOf({ analyticsCategory: 'Langue', analyticsAction: 'en' })).toEqual({ category: 'Langue', action: 'en' })
+    expect(analyticsEventOf({ analyticsCategory: 'Partage', analyticsAction: 'x', analyticsName: 'powerplay', analyticsValue: '1' }))
+      .toEqual({ category: 'Partage', action: 'x', name: 'powerplay', value: 1 })
+    expect(analyticsEventOf({ analyticsCategory: 'Partage', analyticsAction: 'x', analyticsName: 'powerplay', analyticsValue: 'carré' }))
+      .toEqual({ category: 'Partage', action: 'x', name: 'powerplay' })
     expect(analyticsEventOf({ analyticsCategory: 'Partage' })).toBeNull()
     expect(analyticsEventOf({})).toBeNull()
   })
@@ -280,6 +290,10 @@ describe('app2 and app4 copies (ANA-14)', () => {
   it.each(['../../app2', '../../app4'])('ANA-14: %s uses the same tracker and plugin as the layer', (app) => {
     expect(read(`${app}/utils/matomo.ts`)).toBe(read('../app/utils/matomo.ts'))
     expect(read(`${app}/plugins/matomo.client.ts`)).toBe(read('../app/plugins/matomo.client.ts'))
+  })
+
+  it('ANA-14: app2 sends its events with the same composable as the layer (medal sharing, § 12)', () => {
+    expect(read('../../app2/composables/useMatomo.ts')).toBe(read('../app/composables/useMatomo.ts'))
   })
 })
 

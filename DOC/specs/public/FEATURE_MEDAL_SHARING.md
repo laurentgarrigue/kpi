@@ -3,7 +3,8 @@
 **Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; 🚧 implémentation en cours
 (branche `claude/medal-sharing` : api2 livré — jetons, nom affiché, `/medals/shares`, `/medals/latest`, cartes images,
 images de repli, pré-rendu et purge ; app3 livré — `/m/{jeton}`, page de partage, « Dernières médailles », menu, lien de
-`/medals`, bloc de l'accueil, sitemap ; reste la fenêtre de partage et ses boutons *Partager*, § 3) — **Surfaces** : api2, app3, app2 —
+`/medals`, bloc de l'accueil, sitemap ; fenêtre Médaille livrée sur app3 et app2, § 9.4 ; reste la recette en
+préprod et la mise en production) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
 **Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
@@ -233,6 +234,34 @@ Précisions de réalisation :
 - **Rareté sur la page de partage** : le texte des étoiles du site (« 3 étoiles sur 5, obtenue dans 1,6 % des cas
   possibles ») ; api2 ne donne pas les saisons de la mesure (« 2024–2026 » de l'exemple du § 7).
 - **Cache** : 5 minutes (comme les pages équipes) pour `/medals/latest` et `/medals/share/*`.
+
+### 9.4 Réalisation de la fenêtre Médaille (app2, app3)
+
+| Élément | Fichiers |
+|---|---|
+| Règles du partage (texte § 6.2, adresse marquée § 8, liens des réseaux, carte, nom du fichier, valeur de mesure) | `app3/app/utils/medal-share-links.ts`, **copie identique** `app2/utils/medal-share-links.ts` (vérifiée par `app3/tests/unit/medal-share-links.spec.ts`) |
+| Fenêtre app3 | `app/components/medal/MedalShareDialog.vue` ; ouverte depuis la page de partage (« Partager »), chaque ligne des « Dernières médailles » et la fiche équipe (`components/team/TeamMatchMedals.vue`) |
+| Fenêtre app2 | `components/MedalShareDialog.vue`, `utils/medalShareChoices.ts` ; blasons de `GameMedals.vue`, ligne des arbitres de `GameSheet.vue`, page équipe (`pages/team/[[team]].vue`, `TeamPlayerStats.vue`) ; `MedalPill` devient un bouton (`shareable`) |
+| Mesure | valeur d'événement ajoutée à `utils/matomo.ts` (layer et copies), `composables/useMatomo.ts` copié dans app2 |
+| Tests | `app3/tests/nuxt/medal-share-dialog.spec.ts`, `app2/tests/nuxt/medal-share.spec.ts`, `kpi-layer/tests/matomo.spec.ts` |
+
+Précisions de réalisation :
+
+- **Données** : la fenêtre lit l'attribution par son jeton (`/medals/shares/{jeton}`) : le nom affiché (mineurs, § 10),
+  l'équipe et la compétition du texte de partage viennent d'api2, jamais de la feuille de match d'app2.
+- **`<dialog>` natif** (`showModal`) : focus piégé et Échap par le navigateur ; clic hors de la fenêtre et bouton Fermer
+  la ferment ; le focus revient à l'élément qui l'a ouverte.
+- **Partager** : les cartes sont chargées à l'ouverture (et au choix Story) pour que la feuille de partage s'ouvre
+  dans le geste de la personne (Safari) ; sans `navigator.canShare({ files })`, les liens des réseaux s'affichent sous
+  les actions. *Télécharger l'image* donne la carte chargée (`blob:`), l'attribut `download` étant ignoré d'une autre
+  origine (app2 → api2).
+- **Plusieurs attributions sous un blason** : app3 (fiche équipe) — un blason gagné une fois ouvre la fenêtre, un
+  compteur ouvre la liste de ses matchs, chacun avec un bouton de partage ; app2 — la fenêtre liste d'abord les
+  attributions : les matchs (date, équipes, score) pour un compteur de la page équipe, le nom affiché lu dans api2 pour
+  les deux arbitres d'un match ou un compteur de la feuille de match.
+- **Aperçu** : il suit le format choisi (carré par défaut, story sur demande).
+- **Attribution disparue entre l'affichage et l'ouverture** : « Cette médaille ne peut pas être partagée pour
+  l'instant. »
 
 ## 10. Vie privée
 

@@ -2,7 +2,8 @@
 import { joinURL } from 'ufo'
 import { formatEventDates } from '~/utils/events'
 import { NEW_TAB_ATTRS } from '~/utils/links'
-import { attributionHolder, cardAlt, cardUrl, sharedTitle, type SharedMedal } from '~/utils/medal-shares'
+import { attributionHolder, cardAlt, sharedTitle, type SharedMedal } from '~/utils/medal-shares'
+import { cardUrl, type MedalShareRequest } from '~/utils/medal-share-links'
 import { medalExplanation, medalName } from '~/utils/medals'
 
 // Share page of a medal (FEATURE_MEDAL_SHARING.md § 7): where a shared card leads. Server-rendered for the previews
@@ -20,6 +21,11 @@ const holder = computed(() => (medal.value ? attributionHolder(medal.value) : nu
 const name = computed(() => (medal.value ? medalName(medal.value.medal, locale.value) : null))
 const date = computed(() => (medal.value ? formatEventDates(medal.value.game.date, medal.value.game.date, language.value) : ''))
 const alt = computed(() => (medal.value ? cardAlt(medal.value, locale.value, language.value) : ''))
+// « Un bouton Partager repartage la même attribution » (§ 7)
+const sharing = ref<MedalShareRequest | null>(null)
+const reshare = () => {
+  sharing.value = medal.value ? { token: token.value, code: medal.value.medal.code, origin: 'app3' } : null
+}
 const rarity = computed(() => (medal.value?.medal.stars
   ? t('medals.stars', { n: medal.value.medal.stars, rate: n(medal.value.medal.rate ?? 0, { maximumFractionDigits: 2 }) }, medal.value.medal.stars)
   : ''))
@@ -84,6 +90,9 @@ useSeoMeta({
           <dd class="text-lg font-semibold">{{ medal.game.team_a.name }} {{ medal.game.score_a ?? '' }} – {{ medal.game.score_b ?? '' }} {{ medal.game.team_b.name }}</dd>
           <dd class="text-sm text-muted">{{ [medal.competition.label, medal.game.phase, date, medal.competition.venue].filter(Boolean).join(' · ') }}</dd>
         </dl>
+        <button type="button" class="flex items-center gap-1 rounded bg-navy px-4 py-2 text-white hover:opacity-90" data-testid="medal-share-open" @click="reshare">
+          <UIcon name="i-heroicons-share" class="size-5" aria-hidden="true" />{{ $t('medalShare.open') }}
+        </button>
         <ul class="space-y-1.5" data-testid="medal-share-links">
           <li v-for="link in links" :key="link.href">
             <a v-if="link.external" :href="link.href" v-bind="NEW_TAB_ATTRS" class="underline">{{ link.label }}<span class="sr-only"> {{ $t('a11y.newTab') }}</span></a>
@@ -100,5 +109,6 @@ useSeoMeta({
         <NuxtLink :to="localePath('/medals/latest')" class="underline">{{ $t('medalShare.allLatest') }}</NuxtLink>
       </p>
     </section>
+    <MedalShareDialog :share="sharing" @close="sharing = null" />
   </div>
 </template>

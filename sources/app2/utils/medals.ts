@@ -67,7 +67,7 @@ export const FAMILY_CLASSES: Record<MedalFamily, { text: string, disc: string }>
   analyse: { text: 'text-fam-analyse', disc: 'bg-fam-analyse/15 ring-fam-analyse/35' },
 }
 
-export function medalName(item: MedalItem, locale: string): MedalName {
+export function medalName(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): MedalName {
   if (locale === ENGLISH) {
     return { main: item.name_en, english: null }
   }
@@ -75,12 +75,12 @@ export function medalName(item: MedalItem, locale: string): MedalName {
 }
 
 /** « Supériorité · Powerplay » in French, « Powerplay » in English: for labels and accessible names. */
-export function medalLabel(item: MedalItem, locale: string): string {
+export function medalLabel(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): string {
   const { main, english } = medalName(item, locale)
   return english ? `${main} · ${english}` : main
 }
 
-export function medalExplanation(item: MedalItem, locale: string): string {
+export function medalExplanation(item: Pick<MedalItem, 'explanation_fr' | 'explanation_en'>, locale: string): string {
   return locale === ENGLISH ? item.explanation_en : item.explanation_fr
 }
 

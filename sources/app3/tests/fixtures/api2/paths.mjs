@@ -99,6 +99,8 @@ export const FIXTURE_PATHS = [
   '/medals/shares/s68Srkwk',
   '/medals/shares/jgfr6Bj1',
   '/medals/shares/rJHsuT2J',
+  // Team powerplay of Medal Oscar in game 9461, won once (its shield on the team sheet opens the window)
+  '/medals/shares/CEd1TC80',
   '/medals/shares/zzzzzzzz',
 ]
 

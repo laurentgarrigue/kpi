@@ -40,18 +40,19 @@
             <td class="py-2 px-2 text-center">{{ player.red_cards > 0 ? player.red_cards : '' }}</td>
             <td class="py-2 px-2 text-center">{{ player.exclusions > 0 ? player.exclusions : '' }}</td>
             <td v-if="hasMedals" class="hidden sm:table-cell py-1 px-3 align-middle">
-              <div class="flex flex-wrap gap-1"><MedalPill v-for="medal in medalsOf(player)" :key="medal.item.code" :item="medal.item" :count="medal.count" compact /></div>
+              <div class="flex flex-wrap gap-1"><MedalPill v-for="medal in medalsOf(player)" :key="medal.item.code" :item="medal.item" :count="medal.count" compact :shareable="medal.choices.length > 0" @share="sharing = shareTarget(medal.item.code, medal.choices)" /></div>
             </td>
           </tr>
           <!-- Small screens: the medals go on a line under the player, to keep the table on one screen width -->
           <tr v-if="medalsOf(player).length" class="sm:hidden border-b">
             <td colspan="6" class="px-3 pb-2">
-              <div class="flex flex-wrap gap-1"><MedalPill v-for="medal in medalsOf(player)" :key="medal.item.code" :item="medal.item" :count="medal.count" compact /></div>
+              <div class="flex flex-wrap gap-1"><MedalPill v-for="medal in medalsOf(player)" :key="medal.item.code" :item="medal.item" :count="medal.count" compact :shareable="medal.choices.length > 0" @share="sharing = shareTarget(medal.item.code, medal.choices)" /></div>
             </td>
           </tr>
         </template>
       </tbody>
     </table>
+    <MedalShareDialog :target="sharing" @close="sharing = null" />
   </div>
 </template>
 
@@ -60,22 +61,25 @@ import GameEventIcon from '~/components/GameEventIcon.vue'
 import { formatNom, formatPrenom } from '~/utils/nameFormat'
 import { GOAL_ICON_SVG } from '~/utils/goalIcon'
 import { playerKey, type MedalItem } from '~/utils/medals'
+import { gameChoices, shareTarget, type MedalShareGame, type MedalShareTarget } from '~/utils/medalShareChoices'
 
 /**
  * Player statistics of a team page (goals as numbers under the ball, cards) and, from api2, the medals of each
- * player (FEATURE_MATCH_MEDALS.md § 9.1, MED-65). Only the medals the catalogue publishes on app2 appear.
+ * player (FEATURE_MATCH_MEDALS.md § 9.1, MED-65). Only the medals the catalogue publishes on app2 appear. A medal
+ * opens the list of its games, each shareable (FEATURE_MEDAL_SHARING.md § 5.1).
  */
 interface StatPlayer { licence: string, name: string, firstname: string, number: number | null, captain: string | null, goals: number, green_cards: number, yellow_cards: number, red_cards: number, exclusions: number }
-interface MedalPlayer { first_name: string | null, last_name: string | null, medals: { code: string, count: number }[] }
+interface MedalPlayer { first_name: string | null, last_name: string | null, medals: { code: string, count: number, games?: MedalShareGame[] }[] }
 
 const props = withDefaults(defineProps<{ players: StatPlayer[], medalPlayers?: MedalPlayer[], catalog?: Map<string, MedalItem>, headClass?: string }>(), {
   medalPlayers: () => [],
   catalog: () => new Map(),
   headClass: 'bg-bar text-white'
 })
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const sharing = ref<MedalShareTarget | null>(null)
 const byPlayer = computed(() => new Map(props.medalPlayers.map(player => [playerKey(player.first_name, player.last_name), player.medals])))
 const medalsOf = (player: StatPlayer) => (byPlayer.value.get(playerKey(player.firstname, player.name)) ?? [])
-  .flatMap(medal => props.catalog.get(medal.code) ? [{ item: props.catalog.get(medal.code)!, count: medal.count }] : [])
+  .flatMap(medal => props.catalog.get(medal.code) ? [{ item: props.catalog.get(medal.code)!, count: medal.count, choices: gameChoices(medal.games ?? [], locale.value) }] : [])
 const hasMedals = computed(() => props.players.some(player => medalsOf(player).length > 0))
 </script>

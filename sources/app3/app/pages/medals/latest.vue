@@ -10,7 +10,9 @@ import {
   wantsRareOnly,
   type AttributionScope,
   type LatestPage,
+  type MedalAttribution,
 } from '~/utils/medal-shares'
+import type { MedalShareRequest } from '~/utils/medal-share-links'
 import { medalName } from '~/utils/medals'
 
 // « Dernières médailles » (FEATURE_MEDAL_SHARING.md § 9): the attributions published on app3, by weekend then by
@@ -57,6 +59,8 @@ const scopeLinks = computed(() => [null, ...LATEST_SCOPES].map(item => ({
   current: (item ?? undefined) === scope.value,
 })))
 const rareLink = computed(() => linkWith({ rare: rareOnly.value ? '0' : '1', before: null }))
+const sharing = ref<MedalShareRequest | null>(null)
+const shareLabel = (item: MedalAttribution) => t('medalShare.shieldLabel', { label: `${medalName(item.medal, locale.value).main}, ${attributionHolder(item).name}` })
 const score = (game: { score_a: number | null, score_b: number | null }) => `${game.score_a ?? ''} – ${game.score_b ?? ''}`
 
 useSeoMeta({ title: () => t('medalShare.latest.title'), description: () => t('medalShare.latest.description') })
@@ -111,7 +115,7 @@ useSeoMeta({ title: () => t('medalShare.latest.title'), description: () => t('me
           <li
             v-for="item in entry.items"
             :key="item.share_token"
-            class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 border-b border-line py-3"
+            class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-line py-3"
             :data-token="item.share_token"
             :data-scope="item.holder.scope"
             data-testid="latest-row"
@@ -122,6 +126,15 @@ useSeoMeta({ title: () => t('medalShare.latest.title'), description: () => t('me
             <a :href="joinURL(app2BaseUrl, 'game', String(item.game.id))" v-bind="NEW_TAB_ATTRS" class="text-sm text-muted underline decoration-dotted underline-offset-4" data-testid="latest-game">
               {{ item.game.team_a.name }} {{ score(item.game) }} {{ item.game.team_b.name }}<span class="sr-only">, {{ $t('results.gameSheet') }} {{ $t('a11y.newTab') }}</span>
             </a>
+            <button
+              type="button"
+              class="col-start-3 row-span-3 row-start-1 flex items-center gap-1 rounded border border-line px-3 py-1 text-sm hover:bg-wash"
+              :aria-label="shareLabel(item)"
+              data-testid="medal-share-open"
+              @click="sharing = { token: item.share_token, code: item.medal.code, origin: 'dernieres' }"
+            >
+              <UIcon name="i-heroicons-share" class="size-4" aria-hidden="true" /><span class="max-sm:sr-only">{{ $t('medalShare.open') }}</span>
+            </button>
           </li>
         </ul>
       </section>
@@ -129,5 +142,6 @@ useSeoMeta({ title: () => t('medalShare.latest.title'), description: () => t('me
     <p v-if="page?.next" class="mt-8">
       <NuxtLink :to="linkWith({ before: page.next })" class="underline" data-testid="latest-older">{{ $t('medalShare.latest.older') }}</NuxtLink>
     </p>
+    <MedalShareDialog :share="sharing" @close="sharing = null" />
   </div>
 </template>

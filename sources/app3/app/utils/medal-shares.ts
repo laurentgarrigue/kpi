@@ -1,4 +1,4 @@
-import { joinURL, withQuery } from 'ufo'
+import { withQuery } from 'ufo'
 import { formatEventDates } from './events'
 import { medalName, type MedalItem } from './medals'
 
@@ -153,11 +153,6 @@ export function attributionHolder(item: Pick<MedalAttribution, 'holder'>): { num
     return { number: null, name: item.holder.display_name ?? '', team: null }
   }
   return { number: item.holder.number ?? null, name: item.holder.display_name ?? '', team: item.holder.team.name }
-}
-
-/** Image card of an attribution, rendered by api2 (§ 4, § 11.2); `origin` is written in its QR code (§ 8). */
-export function cardUrl(api2BaseUrl: string, token: string, format: 'square' | 'story' | 'og', lang: string, origin: 'app2' | 'app3' | 'dernieres'): string {
-  return withQuery(joinURL(api2BaseUrl, 'medals/cards', token, `${format}.jpg`), { lang, from: origin })
 }
 
 /** Text alternative of the card (§ 6.1): « Supériorité — Ana M., Médailles Test, 1 mai 2998 ». */
