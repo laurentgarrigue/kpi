@@ -1,5 +1,5 @@
 import { withQuery } from 'ufo'
-import { MAIN_MENU, MEDALS_LINK_ID, withoutLink, isActiveLink, resolveMenu, stripLocalePrefix, withEditorialMenu, type EditorialMenuEntry, type ResolvedLink } from '~/utils/navigation'
+import { MAIN_MENU, MEDAL_LINK_IDS, withoutLink, currentMenuLink, isMenuGroup, resolveMenu, stripLocalePrefix, withEditorialMenu, type EditorialMenuEntry, type ResolvedLink } from '~/utils/navigation'
 import { cmsLanguageQuery } from '~/utils/news'
 import { PREFIXED_LOCALES } from '~~/shared/locales'
 
@@ -21,13 +21,14 @@ export async function useMainMenu() {
     () => api2<EditorialMenuEntry[]>(withQuery('/menu', cmsLanguageQuery(locale.value))).catch(() => []),
   )
 
-  // Nothing published on app2 nor app3 (surface `public` = app2 OR app3): the explanation page is pointless (MED-MENU).
+  // Nothing published on app2 nor app3 (surface `public` = app2 OR app3): the explanation page and the latest medals
+  // are pointless (MED-MENU, LATEST-06).
   const medalsRequest = useAsyncData(
     'medals-published',
     () => api2<{ items: unknown[] }>('/medals/catalog').then(catalog => catalog.items.length > 0).catch(() => false),
   )
   const [{ data: editorial }, { data: hasMedals }] = await Promise.all([editorialRequest, medalsRequest])
-  const menu = computed(() => hasMedals.value ? MAIN_MENU : withoutLink(MAIN_MENU, MEDALS_LINK_ID))
+  const menu = computed(() => hasMedals.value ? [...MAIN_MENU] : MEDAL_LINK_IDS.reduce((items, id) => withoutLink(items, id), [...MAIN_MENU]))
 
   const items = computed(() => withEditorialMenu(
     resolveMenu(menu.value, {
@@ -42,7 +43,13 @@ export async function useMainMenu() {
 
   const currentPath = computed(() => stripLocalePrefix(route.path, PREFIXED_LOCALES))
 
-  const isActive = (link: ResolvedLink): boolean => link.kind === 'internal' && isActiveLink(link.to, currentPath.value)
+  const internalLinks = computed(() => items.value
+    .flatMap(item => (isMenuGroup(item) ? item.children : [item]))
+    .flatMap(link => [link, ...(link.subLinks ?? [])])
+    .flatMap(link => (link.kind === 'internal' ? [link.to] : [])))
+  const current = computed(() => currentMenuLink(internalLinks.value, currentPath.value))
+
+  const isActive = (link: ResolvedLink): boolean => link.kind === 'internal' && link.to === current.value
 
   return { items, isActive }
 }

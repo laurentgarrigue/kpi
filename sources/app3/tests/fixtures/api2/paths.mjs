@@ -87,6 +87,19 @@ export const FIXTURE_PATHS = [
   '/team/161',
   '/team/161/medals?season=2998',
   '/team/161/roster/2998/MED',
+  // Medal sharing (FEATURE_MEDAL_SHARING.md § 11.2), on the same computation of season 2998. Tokens are derived from
+  // the secret of the test environment: stable from one capture to the next. The season has no stars yet (a single
+  // computed season): the tests that need rare medals set them on these bodies.
+  '/medals/catalog?surface=app3',
+  '/medals/latest',
+  '/medals/latest?season=2998',
+  '/medals/latest?season=2998&scope=referee',
+  '/medals/latest?season=2998&min_stars=3',
+  '/medals/latest?min_stars=4&limit=1',
+  '/medals/shares/s68Srkwk',
+  '/medals/shares/jgfr6Bj1',
+  '/medals/shares/rJHsuT2J',
+  '/medals/shares/zzzzzzzz',
 ]
 
 /** File name of a request: `/competition/2999/RCH/stats/scorers?limit=20` → `competition_2999_RCH_stats_scorers_limit=20.json`. */

@@ -29,7 +29,8 @@
     "live": "En direct",
     "events": "Événements",
     "editorial": "Le kayak-polo",
-    "medals": "Médailles et statistiques"
+    "medals": "Médailles et statistiques",
+    "medals-latest": "Dernières médailles"
   },
   "footer": {
     "kayakPolo": "Kayak-polo",
@@ -66,7 +67,9 @@
     "agenda": "Agenda",
     "after": "Ensuite",
     "latestResults": "Derniers résultats",
-    "fullCalendar": "Calendrier complet"
+    "fullCalendar": "Calendrier complet",
+    "weekendMedals": "Médailles du week-end",
+    "allMedals": "Toutes les médailles"
   },
   "error": {
     "notFoundTitle": "Page introuvable",
@@ -731,6 +734,39 @@
     "showCommon": "Afficher aussi les médailles courantes (★)",
     "legend": "Voir les noms des médailles",
     "pointsHelp": "Une médaille vaut son nombre d’étoiles (1 point sans étoiles)",
-    "pointsShort": "pts"
+    "pointsShort": "pts",
+    "latest": {
+      "weekend": "Week-end des {dates}",
+      "week": "Semaine du {dates}"
+    }
+  },
+  "medalShare": {
+    "gameSheet": "Feuille de match",
+    "competition": "Compétition : {competition}",
+    "event": "Événement",
+    "team": "Fiche équipe : {team}",
+    "howMedals": "Comment sont attribuées les médailles ?",
+    "allLatest": "Toutes les dernières médailles",
+    "installApp": "Suivre les résultats en direct avec l’application",
+    "game": "Match",
+    "goneTitle": "Cette médaille n’est plus attribuée",
+    "gone": "Le match a pu être dévalidé ou la feuille de match corrigée, ou cette médaille n’est plus publiée.",
+    "latest": {
+      "title": "Dernières médailles",
+      "intro": "Les médailles de match attribuées chaque week-end, de la plus rare à la plus courante.",
+      "description": "Les médailles de match attribuées chaque week-end en kayak-polo",
+      "filters": "Filtrer les médailles",
+      "scope": {
+        "all": "Tout",
+        "player": "Joueurs",
+        "team": "Équipes",
+        "referee": "Arbitres"
+      },
+      "rareOnly": "Rares seulement (★★★ et plus)",
+      "competition": "Compétition",
+      "older": "Médailles plus anciennes",
+      "empty": "Aucune médaille pour l’instant.",
+      "seeLatest": "Voir les dernières médailles"
+    }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "season": "2998",
+    "seasons": [
+      "2998"
+    ],
+    "items": [],
+    "next": null
+  }
+}

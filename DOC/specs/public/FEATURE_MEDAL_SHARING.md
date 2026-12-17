@@ -2,7 +2,8 @@
 
 **Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; 🚧 implémentation en cours
 (branche `claude/medal-sharing` : api2 livré — jetons, nom affiché, `/medals/shares`, `/medals/latest`, cartes images,
-images de repli, pré-rendu et purge ; restent les pages d'app3 et la fenêtre de partage) — **Surfaces** : api2, app3, app2 —
+images de repli, pré-rendu et purge ; app3 livré — `/m/{jeton}`, page de partage, « Dernières médailles », menu, lien de
+`/medals`, bloc de l'accueil, sitemap ; reste la fenêtre de partage et ses boutons *Partager*, § 3) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
 **Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
@@ -206,6 +207,32 @@ l'adresse écrite reste `kayak-polo.info/m/{jeton}`.
 d'abord, en blasons avec porteur et compétition, et le lien « Toutes les médailles » vers `/medals/latest`. Masqué
 s'il n'y en a aucune sur les 14 derniers jours. Placé après « Derniers résultats » (PAGE_HOME, à amender au moment
 du code).
+
+### 9.3 Réalisation (app3)
+
+| Élément | Fichiers |
+|---|---|
+| Règles pures (requête, regroupement, titres, case « Rares », bloc de l'accueil) | `app/utils/medal-shares.ts` |
+| Adresse courte, 301 | `server/routes/m/[token].get.ts`, `server/utils/medal-short-links.ts` |
+| Page de partage | `app/pages/medals/share/[token].vue` (robots : `shared/utils/robots.ts`, `sharedPageRobotsDirective`) |
+| Dernières médailles | `app/pages/medals/latest.vue` ; `app/pages/medals.vue` devient `app/pages/medals/index.vue` |
+| Menu | `app/utils/navigation.ts` (`LATEST_MEDALS_LINK_ID`, `currentMenuLink` : seul le lien le plus précis est marqué courant) |
+| Accueil | `app/components/home/HomeMedals.vue` |
+| Sitemap | `server/routes/sitemap.xml.get.ts` |
+| Tests | `tests/unit/medal-shares.spec.ts`, `tests/nuxt/medal-sharing.spec.ts`, `tests/e2e/platform.spec.ts` (SHARE-09, SHARE-10, sitemap) |
+
+Précisions de réalisation :
+
+- **Sitemap** : `/medals/latest` n'y figure qu'une fois une médaille publiée sur app3 (`/medals/catalog?surface=app3`
+  non vide) : avant la publication, aucune page vide n'est proposée aux moteurs.
+- **Robots** : `noindex, follow` une fois le site sorti de bêta ; en bêta, la règle du site (`noindex, nofollow`) reste.
+- **« Rares seulement »** : `rare=1` / `rare=0` dans l'adresse ; sans choix, cochée d'office si une période de la page
+  dépasse 50 médailles (LATEST-04, second chargement avec `min_stars=3`).
+- **Ordre des compétitions dans un week-end** : celui de leur match le plus récent (api2 trie par date) ; l'attribution
+  ne porte pas l'ordre habituel du site.
+- **Rareté sur la page de partage** : le texte des étoiles du site (« 3 étoiles sur 5, obtenue dans 1,6 % des cas
+  possibles ») ; api2 ne donne pas les saisons de la mesure (« 2024–2026 » de l'exemple du § 7).
+- **Cache** : 5 minutes (comme les pages équipes) pour `/medals/latest` et `/medals/share/*`.
 
 ## 10. Vie privée
 

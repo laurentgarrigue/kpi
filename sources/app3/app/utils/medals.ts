@@ -28,6 +28,9 @@ export interface MedalItem {
   sport_spirit_withheld?: boolean
 }
 
+/** What a shield, its stars and its pictogram need: a catalogue item or the medal of a shared attribution. */
+export type MedalVisual = Pick<MedalItem, 'code' | 'family' | 'icon_svg' | 'stars'> & Partial<Pick<MedalItem, 'rate'>>
+
 /** « Esprit sportif » competitions of the season and the generated explanation of their badge (§ 13.4). */
 export interface SportSpirit {
   competitions: string[]
@@ -66,7 +69,7 @@ export const FAMILY_CLASSES: Record<MedalFamily, { text: string, disc: string }>
   analyse: { text: 'text-fam-analyse', disc: 'bg-fam-analyse/15 ring-fam-analyse/35' },
 }
 
-export function medalName(item: MedalItem, locale: string): MedalName {
+export function medalName(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): MedalName {
   if (locale === ENGLISH) {
     return { main: item.name_en, english: null }
   }
@@ -74,13 +77,13 @@ export function medalName(item: MedalItem, locale: string): MedalName {
 }
 
 /** « Supériorité · Powerplay » in French, « Powerplay » in English: for labels and accessible names. */
-export function medalLabel(item: MedalItem, locale: string): string {
+export function medalLabel(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): string {
   const { main, english } = medalName(item, locale)
   return english ? `${main} · ${english}` : main
 }
 
-export function medalExplanation(item: MedalItem, locale: string): string {
-  return locale === ENGLISH ? item.explanation_en : item.explanation_fr
+export function medalExplanation(item: Partial<Pick<MedalItem, 'explanation_fr' | 'explanation_en'>>, locale: string): string {
+  return (locale === ENGLISH ? item.explanation_en : item.explanation_fr) ?? ''
 }
 
 /** « ★★★ » (MED-97); nothing without a measure. */

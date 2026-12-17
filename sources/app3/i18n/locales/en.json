@@ -29,7 +29,8 @@
     "live": "Live",
     "events": "Events",
     "editorial": "Kayak polo",
-    "medals": "Medals and statistics"
+    "medals": "Medals and statistics",
+    "medals-latest": "Latest medals"
   },
   "footer": {
     "kayakPolo": "Canoe polo",
@@ -66,7 +67,9 @@
     "agenda": "Agenda",
     "after": "Next",
     "latestResults": "Latest results",
-    "fullCalendar": "Full calendar"
+    "fullCalendar": "Full calendar",
+    "weekendMedals": "Medals of the weekend",
+    "allMedals": "All the medals"
   },
   "error": {
     "notFoundTitle": "Page not found",
@@ -731,6 +734,39 @@
     "showCommon": "Also show the common medals (★)",
     "legend": "Show the names of the medals",
     "pointsHelp": "A medal is worth its number of stars (1 point without stars)",
-    "pointsShort": "pts"
+    "pointsShort": "pts",
+    "latest": {
+      "weekend": "Weekend of {dates}",
+      "week": "Week of {dates}"
+    }
+  },
+  "medalShare": {
+    "gameSheet": "Game sheet",
+    "competition": "Competition: {competition}",
+    "event": "Event",
+    "team": "Team page: {team}",
+    "howMedals": "How are the medals awarded?",
+    "allLatest": "All the latest medals",
+    "installApp": "Follow the results live with the app",
+    "game": "Game",
+    "goneTitle": "This medal is no longer awarded",
+    "gone": "The game may have been unvalidated or its sheet corrected, or this medal is no longer published.",
+    "latest": {
+      "title": "Latest medals",
+      "intro": "The game medals awarded every weekend, from the rarest to the most common.",
+      "description": "The game medals awarded every weekend in canoe polo",
+      "filters": "Filter the medals",
+      "scope": {
+        "all": "All",
+        "player": "Players",
+        "team": "Teams",
+        "referee": "Referees"
+      },
+      "rareOnly": "Rare only (★★★ and more)",
+      "competition": "Competition",
+      "older": "Older medals",
+      "empty": "No medal yet.",
+      "seeLatest": "See the latest medals"
+    }
   }
 }

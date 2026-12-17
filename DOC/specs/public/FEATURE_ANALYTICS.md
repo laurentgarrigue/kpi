@@ -130,6 +130,7 @@ l'adresse **écrite** à côté du QR code reste l'adresse propre, sans paramèt
 | Affiches d'un événement : site public (`qrcodes`) et application (`qrcode-app`) | api2, `EventQrCodesDocument` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=affiche&mtm_content=evt-{id}` |
 | Pied de page des PDF publics (PDF-DESIGN-08) | api2, `PdfRenderer` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=pdf` |
 | « Partager » d'app2 : événement ou groupe sélectionné | app2, `EventQrCode.vue` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=app2&mtm_content=evt-{id}` ou `grp-{saison}-{code}` |
+| Cartes de médailles : QR code et adresse écrite `/m/{jeton}` ([FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) § 8) | api2 (`MedalCardText::qrUrl`), app3 (`server/routes/m/[token].get.ts`, 301) | `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3\|dernieres}` ; adresse tapée : `mtm_medium=carte&mtm_source=adresse` |
 
 Non marqués : le QR code de la feuille de marque vers la console de scoring (outil interne) et les QR codes des
 supports de communication, qui portent déjà leur propre campagne (kit de relais).

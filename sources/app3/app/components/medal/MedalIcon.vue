@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { svgWithUniqueIds, type MedalItem } from '~/utils/medals'
+import { svgWithUniqueIds, type MedalVisual } from '~/utils/medals'
 
 // Pictogram of a medal, label or statistic (FEATURE_MATCH_MEDALS.md § 7.1), drawn by api2 in `currentColor`.
-const props = withDefaults(defineProps<{ item: MedalItem, size?: number }>(), { size: 20 })
+const props = withDefaults(defineProps<{ item: MedalVisual, size?: number }>(), { size: 20 })
 const id = useId()
 const markup = computed(() => svgWithUniqueIds(props.item.icon_svg, id.replace(/[^a-z0-9-]/gi, '')))
 </script>

@@ -849,7 +849,7 @@ Livrée sur la branche `claude/optimistic-cray-9nl0r6` ; déploiement : [rollout
 | Moteur | `sources/api2/src/MatchMedals/` (`MatchTimeline`, `Rule/*`, `MatchMedalCalculator`) | `tests/Unit/MatchMedals/` (MED-01 à 29, 53, 56) |
 | Persistance, commandes | `MatchMedalRepository`, `MatchMedalService`, `app:match-medals:compute` / `:sync`, recalcul dans `AdminGamesController` | `tests/Integration/MatchMedalsPersistenceTest.php`, `MatchMedalsValidationTest.php` |
 | Endpoints, statistiques | `Catalog/MedalCatalog`, `Stats/*` (20 statistiques), `MatchMedalReader`, `PublicMedalsController`, `AdminMedalsController` | `tests/Integration/MatchMedalsEndpointsTest.php` |
-| app3 | `components/medal/` (dont `MedalShield.vue`), `pages/medals.vue`, `components/team/TeamMatchMedals.vue`, onglet Stats, liste des matchs | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` |
+| app3 | `components/medal/` (dont `MedalShield.vue`), `pages/medals/index.vue`, `components/team/TeamMatchMedals.vue`, onglet Stats, liste des matchs | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` |
 | app2 | `components/GameMedals.vue`, `MedalPill.vue`, `MedalShield.vue`, `GoalCount.vue`, `TeamPlayerStats.vue`, `pages/team/[[team]].vue`, `GameEventIcon.vue` (ballon) | lint (app2 n'a pas de tests) |
 | app4 | `pages/medals/index.vue` | `tests/unit/medals.spec.ts` |
 
@@ -894,7 +894,7 @@ du catalogue non publiés) :
 | Médailles de groupe | `GroupMedalService`, `app:match-medals:groups`, `POST /admin/medals/seasons/{season}/groups` | `MatchMedalsSeason2027Test.php` (MED-92 à 94) |
 | Collection | `Stats/MedalsCollectionStat` | MED-99 |
 | app4 | `pages/medals/index.vue` (colonne Étoiles, tri, badge, liste, bouton groupes), `components/MedalSortButton.vue` | `tests/unit/medals.spec.ts` (MED-88, 97, 98) |
-| app3 | `components/medal/MedalStars.vue`, `MedalSportSpiritBadge.vue`, `pages/medals.vue`, `TeamMatchMedals.vue`, `MedalStatView.vue` | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-89, 91, 97) |
+| app3 | `components/medal/MedalStars.vue`, `MedalSportSpiritBadge.vue`, `pages/medals/index.vue`, `TeamMatchMedals.vue`, `MedalStatView.vue` | `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-89, 91, 97) |
 | app2 | `MedalPill.vue` (étoiles), `MedalSportSpiritBadge.vue`, `GameMedals.vue`, `pages/team/[[team]].vue` | lint |
 | Réglages par saison (§ 13.9, 14/12/2026) | `MedalSeasonSettings`, `MedalCatalog::updateSeason`, `GroupMedalService::groups` / `saveSelection`, migration `Version20261215100000` ; app4 `pages/medals/index.vue`, `components/MedalGroupSelection.vue` | `MatchMedalsSeasonSettingsTest.php` (MED-100 à 103), `tests/unit/medals.spec.ts` (MED-103) |
 | Lisibilité publique (§ 13.10, 15/12/2026) | app3 `MedalShield.vue` / `MedalStars.vue` (étoiles au-dessus), `MedalPill.vue` (nom accessible), `MedalStatView.vue` (en-têtes, sujet, collection, délai), `utils/medals.ts` (`statSubject`, `statSubjectKind`, `formatStatCell`) ; app2 `MedalShield.vue`, `MedalPill.vue` | app3 `tests/unit/medals.spec.ts`, `tests/nuxt/medals.spec.ts` (MED-105 à 107) |
