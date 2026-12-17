@@ -46,13 +46,18 @@ final class MatchMedalReader
         $team = [];
         foreach (array_filter($medals, static fn (array $m): bool => $m['scope'] === 'team') as $m) {
             $key = $m['code'].$m['side'];
-            $team[$key] ??= ['code' => $m['code'], 'side' => $m['side'], 'count' => 0, 'events' => []];
+            $team[$key] ??= ['code' => $m['code'], 'side' => $m['side'], 'count' => 0, 'events' => [], 'share_tokens' => []];
             ++$team[$key]['count'];
+            $team[$key]['share_tokens'][] = $m['share_token'];
             if ($m['event_id'] !== null) {
                 $team[$key]['events'][] = ['event_id' => $m['event_id'], 'seconds' => $m['seconds']];
             }
         }
-        $referee = array_values(array_unique(array_column(array_filter($medals, static fn (array $m): bool => $m['scope'] === 'referee'), 'code')));
+        $referee = [];
+        foreach (array_filter($medals, static fn (array $m): bool => $m['scope'] === 'referee') as $m) {
+            $referee[$m['code']]['code'] = $m['code'];
+            $referee[$m['code']]['share_tokens'][] = $m['share_token'];
+        }
 
         $players = array_values(array_filter($medals, static fn (array $m): bool => $m['scope'] === 'player' && $m['team_id'] !== null));
         usort($players, static fn (array $a, array $b): int => $rarest($a['code'], $b['code']));
@@ -70,9 +75,10 @@ final class MatchMedalReader
                 ...$data->player((int) $m['team_id'], (int) $m['matric']),
                 'event_id' => $m['event_id'],
                 'seconds' => $m['seconds'],
+                'share_token' => $m['share_token'],
             ], $players),
-            // common to both referees of the game (§ 9.1)
-            'referee' => array_map(static fn (string $code): array => ['code' => $code], $referee),
+            // common to both referees of the game (§ 9.1); one attribution, so one token, per referee
+            'referee' => array_values($referee),
         ];
     }
 
@@ -117,7 +123,8 @@ final class MatchMedalReader
             }
             $byCode[$m['code']] ??= ['code' => $m['code'], 'count' => 0, 'games' => []];
             ++$byCode[$m['code']]['count'];
-            $byCode[$m['code']]['games'][$m['match_id']] = ['side' => $m['side'], ...$data->gameSummary($m['match_id'])];
+            $byCode[$m['code']]['games'][$m['match_id']] ??= ['side' => $m['side'], ...$data->gameSummary($m['match_id']), 'share_tokens' => []];
+            $byCode[$m['code']]['games'][$m['match_id']]['share_tokens'][] = $m['share_token'];
         }
         foreach ($this->groupMedals($season, $teamNumber, null, $surface) as $code) {
             $byCode[$code] ??= ['code' => $code, 'count' => 0, 'games' => []];
@@ -160,6 +167,7 @@ final class MatchMedalReader
         $visible = $this->catalog->visibleCodes($surface, 'medal');
         $teamVersion = $this->codesWithATeamVersion();
         $team = [];
+        $teamGames = [];
         $players = [];
         foreach ($competitionsBySeason as $season => $competitions) {
             $data = new MedalStatsData($this->connection, new MedalScope((string) $season, array_values($competitions)), $this->catalog->thresholdsOf((string) $season));
@@ -171,11 +179,13 @@ final class MatchMedalReader
                 }
                 if ($m['scope'] === 'team' || !in_array($m['code'], $teamVersion, true)) {
                     $team[$m['code']] = ($team[$m['code']] ?? 0) + 1;
+                    self::addGame($teamGames[$m['code']], $m, $data);
                 }
                 if ($m['scope'] === 'player' && $m['matric'] !== null) {
                     $key = (string) $m['matric'];
-                    $players[$key] ??= [...$data->player((int) $m['team_id'], (int) $m['matric']), 'medals' => []];
+                    $players[$key] ??= [...$data->player((int) $m['team_id'], (int) $m['matric']), 'medals' => [], 'games' => []];
                     $players[$key]['medals'][$m['code']] = ($players[$key]['medals'][$m['code']] ?? 0) + 1;
+                    self::addGame($players[$key]['games'][$m['code']], $m, $data);
                 }
             }
         }
@@ -192,19 +202,39 @@ final class MatchMedalReader
         }
         $season = array_key_first($competitionsBySeason);
         $rarest = $this->rarestFirst($season === null ? null : (string) $season, [...$visible, ...$this->catalog->visibleCodes($surface, 'group')]);
-        $ranked = static function (array $counts) use ($rarest): array {
+        // each counter lists its games, each with the tokens of its attributions (FEATURE_MEDAL_SHARING.md § 5.1)
+        $ranked = static function (array $counts, array $games) use ($rarest): array {
             uksort($counts, static fn (string $a, string $b): int => $rarest($a, $b, $counts[$b] <=> $counts[$a]));
 
-            return array_map(static fn (string $code, int $count): array => ['code' => $code, 'count' => $count], array_keys($counts), $counts);
+            return array_map(
+                static fn (string $code, int $count): array => ['code' => $code, 'count' => $count, 'games' => array_values($games[$code] ?? [])],
+                array_keys($counts),
+                $counts,
+            );
         };
-        $players = array_map(static fn (array $p): array => [...$p, 'medals' => $ranked($p['medals'])], array_values($players));
+        $players = array_map(
+            static fn (array $p): array => [...array_diff_key($p, ['games' => true]), 'medals' => $ranked($p['medals'], $p['games'])],
+            array_values($players),
+        );
         usort($players, static fn (array $a, array $b): int => [$a['number'] ?? PHP_INT_MAX, $a['last_name'], $a['first_name']] <=> [$b['number'] ?? PHP_INT_MAX, $b['last_name'], $b['first_name']]);
         $sportSpirit = $competitionsBySeason !== [];
         foreach ($competitionsBySeason as $s => $competitions) {
             $sportSpirit = $sportSpirit && MedalCatalog::isSportSpirit(array_values($competitions), $this->catalog->thresholdsOf((string) $s));
         }
 
-        return ['sport_spirit' => $sportSpirit, 'team' => $ranked($team), 'players' => $players];
+        return ['sport_spirit' => $sportSpirit, 'team' => $ranked($team, $teamGames), 'players' => $players];
+    }
+
+    /**
+     * One more attribution in the games of a counter: the game's summary, once, and the attribution's token.
+     *
+     * @param array<int, array<string, mixed>>|null $games
+     * @param array<string, mixed>                   $medal
+     */
+    private static function addGame(?array &$games, array $medal, MedalStatsData $data): void
+    {
+        $games[$medal['match_id']] ??= [...$data->gameSummary($medal['match_id']), 'share_tokens' => []];
+        $games[$medal['match_id']]['share_tokens'][] = $medal['share_token'];
     }
 
     /**
