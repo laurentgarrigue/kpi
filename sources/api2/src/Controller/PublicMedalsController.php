@@ -6,6 +6,7 @@ use App\Http\UnicodeJsonResponse;
 use App\MatchMedals\Catalog\MedalCatalog;
 use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\MatchMedalReader;
+use App\MatchMedals\Share\MedalShareReader;
 use App\PublicResults\Scope\CompetitionScope;
 use App\PublicResults\Scope\EventScopeFactory;
 use App\PublicResults\Scope\GroupScope;
@@ -26,8 +27,11 @@ final class PublicMedalsController extends AbstractController
     private const MAX_AGE = 300;
     private const SEASON_PATTERN = '/^\d{4}$/';
 
-    public function __construct(private readonly MedalCatalog $catalog, private readonly MatchMedalReader $medals)
-    {
+    public function __construct(
+        private readonly MedalCatalog $catalog,
+        private readonly MatchMedalReader $medals,
+        private readonly MedalShareReader $shares,
+    ) {
     }
 
     #[Route('/medals/catalog', name: 'public_medals_catalog', methods: ['GET'])]
@@ -111,6 +115,19 @@ final class PublicMedalsController extends AbstractController
     public function competitionTeamMedals(string $season, string $code, int $teamId): JsonResponse
     {
         return $this->scopedTeamMedals(new CompetitionScope($season, $code), $teamId);
+    }
+
+    #[Route('/medals/shares/{token}', name: 'public_medal_share', methods: ['GET'], requirements: ['token' => '[0-9A-Za-z]{1,16}'])]
+    #[OA\Get(
+        path: '/medals/shares/{token}',
+        summary: 'One shared attribution (FEATURE_MEDAL_SHARING.md § 7): the medal, its holder and the game; available=false once withdrawn or unpublished',
+        tags: [self::DOC_TAG],
+    )]
+    public function share(string $token): JsonResponse
+    {
+        $share = $this->shares->forToken($token);
+
+        return $share === null ? new UnicodeJsonResponse(['error' => 'not_found'], 404) : $this->cached($share);
     }
 
     private function scopedTeamMedals(ResultsScope $scope, int $teamId): JsonResponse
