@@ -36,8 +36,11 @@ final class MedalShareEndpointTest extends ApiTestCase
         $game = $share['game'];
         self::assertSame([9461, '2998-05-01', 4, 3], [$game['id'], $game['date'], $game['score_a'], $game['score_b']]);
         self::assertSame(['Medal Oscar', 'Medal Papa'], [$game['team_a']['name'], $game['team_b']['name']]);
-        self::assertSame(['MED', '2998', 'Médailles Test'], [$game['competition']['code'], $game['competition']['season'], $game['competition']['label']]);
-        self::assertSame(['Poule A', 'Testville'], [$game['phase'], $game['venue']]);
+        self::assertSame('Poule A', $game['phase']);
+        $competition = $share['competition'];
+        self::assertSame(['MED', '2998', 'Médailles Test', 'Testville'], [$competition['code'], $competition['season'], $competition['label'], $competition['venue']]);
+        self::assertArrayHasKey('event_id', $competition);
+        self::assertArrayHasKey('rate', $share['medal'], 'the sharing page gives the rarity rate');
     }
 
     public function testShare04APlayerIsShownWithHisNumberAndTheNameOfHisTeam(): void

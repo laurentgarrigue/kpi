@@ -6,6 +6,7 @@ use App\Http\UnicodeJsonResponse;
 use App\MatchMedals\Catalog\MedalCatalog;
 use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\MatchMedalReader;
+use App\MatchMedals\Share\LatestMedalsReader;
 use App\MatchMedals\Share\MedalShareReader;
 use App\PublicResults\Scope\CompetitionScope;
 use App\PublicResults\Scope\EventScopeFactory;
@@ -26,11 +27,15 @@ final class PublicMedalsController extends AbstractController
     private const DOC_TAG = '7. Site public';
     private const MAX_AGE = 300;
     private const SEASON_PATTERN = '/^\d{4}$/';
+    private const DATE_PATTERN = '/^\d{4}-\d{2}-\d{2}$/';
+    private const MAX_STARS = 5;
+    private const MAX_PERIODS = 12;
 
     public function __construct(
         private readonly MedalCatalog $catalog,
         private readonly MatchMedalReader $medals,
         private readonly MedalShareReader $shares,
+        private readonly LatestMedalsReader $latest,
     ) {
     }
 
@@ -128,6 +133,44 @@ final class PublicMedalsController extends AbstractController
         $share = $this->shares->forToken($token);
 
         return $share === null ? new UnicodeJsonResponse(['error' => 'not_found'], 404) : $this->cached($share);
+    }
+
+    #[Route('/medals/latest', name: 'public_medals_latest', methods: ['GET'])]
+    #[OA\Get(
+        path: '/medals/latest',
+        summary: 'Attributions published on app3 over a season, latest first, by pages of weekends (FEATURE_MEDAL_SHARING.md § 9)',
+        tags: [self::DOC_TAG],
+        parameters: [
+            new OA\Parameter(name: 'season', in: 'query', required: false, schema: new OA\Schema(type: 'string', example: '2027')),
+            new OA\Parameter(name: 'scope', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['player', 'team', 'referee'])),
+            new OA\Parameter(name: 'min_stars', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 0, maximum: 5, default: 0)),
+            new OA\Parameter(name: 'before', in: 'query', required: false, description: 'Cursor: the `next` of the previous page', schema: new OA\Schema(type: 'string', format: 'date')),
+            new OA\Parameter(name: 'limit', in: 'query', required: false, description: 'Number of weekends', schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 12, default: 4)),
+        ],
+    )]
+    public function latestMedals(Request $request): JsonResponse
+    {
+        $query = $request->query;
+        $seasons = $this->latest->seasons();
+        $season = (string) $query->get('season', $seasons[0] ?? '');
+        $scope = $query->get('scope') ?: null;
+        $minStars = filter_var($query->get('min_stars', '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => self::MAX_STARS]]);
+        $before = $query->get('before') ?: null;
+        $limit = filter_var($query->get('limit', (string) LatestMedalsReader::DEFAULT_PERIODS), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::MAX_PERIODS]]);
+        if (($season !== '' && preg_match(self::SEASON_PATTERN, $season) !== 1) || ($scope !== null && !in_array($scope, LatestMedalsReader::SCOPES, true))
+            || $minStars === false || $limit === false || ($before !== null && !self::isDate((string) $before))) {
+            return new UnicodeJsonResponse(['error' => 'invalid_parameter'], 400);
+        }
+        $page = $season === '' ? ['items' => [], 'next' => null] : $this->latest->latest($season, $scope, $minStars, $before, $limit);
+
+        return $this->cached(['season' => $season === '' ? null : $season, 'seasons' => $seasons, ...$page]);
+    }
+
+    private static function isDate(string $value): bool
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return preg_match(self::DATE_PATTERN, $value) === 1 && $date !== false && $date->format('Y-m-d') === $value;
     }
 
     private function scopedTeamMedals(ResultsScope $scope, int $teamId): JsonResponse

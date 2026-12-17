@@ -83,6 +83,7 @@ final class PublicApiDocumentationTest extends ApiTestCase
             '/medals/catalog',
             // FEATURE_MEDAL_SHARING.md § 11.2
             '/medals/shares/{token}',
+            '/medals/latest',
             '/team/{number}/medals',
         ], $documented);
     }
