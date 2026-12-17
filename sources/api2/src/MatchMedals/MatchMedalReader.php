@@ -179,13 +179,13 @@ final class MatchMedalReader
                 }
                 if ($m['scope'] === 'team' || !in_array($m['code'], $teamVersion, true)) {
                     $team[$m['code']] = ($team[$m['code']] ?? 0) + 1;
-                    self::addGame($teamGames[$m['code']], $m, $data);
+                    $teamGames[$m['code']] = self::withGame($teamGames[$m['code']] ?? [], $m, $data);
                 }
                 if ($m['scope'] === 'player' && $m['matric'] !== null) {
                     $key = (string) $m['matric'];
                     $players[$key] ??= [...$data->player((int) $m['team_id'], (int) $m['matric']), 'medals' => [], 'games' => []];
                     $players[$key]['medals'][$m['code']] = ($players[$key]['medals'][$m['code']] ?? 0) + 1;
-                    self::addGame($players[$key]['games'][$m['code']], $m, $data);
+                    $players[$key]['games'][$m['code']] = self::withGame($players[$key]['games'][$m['code']] ?? [], $m, $data);
                 }
             }
         }
@@ -228,13 +228,17 @@ final class MatchMedalReader
     /**
      * One more attribution in the games of a counter: the game's summary, once, and the attribution's token.
      *
-     * @param array<int, array<string, mixed>>|null $games
-     * @param array<string, mixed>                   $medal
+     * @param array<int, array<string, mixed>> $games
+     * @param array<string, mixed>             $medal
+     *
+     * @return array<int, array<string, mixed>>
      */
-    private static function addGame(?array &$games, array $medal, MedalStatsData $data): void
+    private static function withGame(array $games, array $medal, MedalStatsData $data): array
     {
         $games[$medal['match_id']] ??= [...$data->gameSummary($medal['match_id']), 'share_tokens' => []];
         $games[$medal['match_id']]['share_tokens'][] = $medal['share_token'];
+
+        return $games;
     }
 
     /**
