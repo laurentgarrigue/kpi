@@ -830,7 +830,8 @@ Les profils au-delà de 2 ne voient ni la page ni les éléments non publiés. L
 - Fiche joueur publique, collection de joueur et collection de carrière (la collection d'équipe de la saison est au § 13.7).
 - Exploit contre plus fort (piste E de l'étude) et seuils par catégorie (remplacés par la liste « Esprit sportif », § 13.4).
 - Tirs (`T`) et arrêts (`A`) : médailles de gardien et d'efficacité dès que ces faits seront saisis régulièrement.
-- Agrégats de saison toutes compétitions, palmarès historique des médailles, badges partageables.
+- Agrégats de saison toutes compétitions, palmarès historique des médailles. Les badges partageables ont leur spec :
+  [FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) (16/12/2026).
 - Statistiques par rôle d'arbitre (impossible sans saisie de l'arbitre auteur de chaque carton).
 - Statistiques des autres officiels (secrétaire, chronométreur, juges de ligne).
 
