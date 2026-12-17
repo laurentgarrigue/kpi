@@ -1,8 +1,8 @@
 # Partage des médailles sur les réseaux sociaux et page « Dernières médailles »
 
 **Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; 🚧 implémentation en cours
-(branche `claude/medal-sharing` : données d'api2 livrées — jetons, nom affiché, `/medals/shares`, `/medals/latest` ; restent
-les cartes, les pages d'app3 et la fenêtre de partage) — **Surfaces** : api2, app3, app2 —
+(branche `claude/medal-sharing` : api2 livré — jetons, nom affiché, `/medals/shares`, `/medals/latest`, cartes images,
+images de repli, pré-rendu et purge ; restent les pages d'app3 et la fenêtre de partage) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
 **Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
@@ -160,13 +160,14 @@ générique du site. Jeton inconnu : 404.
 
 | Adresse | Réponse d'app3 |
 |---|---|
-| `/m/{jeton}?q` (encodée dans le QR code) | **301** vers `/medals/share/{jeton}?mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3\|dernieres}` |
+| `/m/{jeton}?q={app2\|app3\|dernieres}` (encodée dans le QR code) | **301** vers `/medals/share/{jeton}?mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3\|dernieres}` |
 | `/m/{jeton}` (adresse écrite, tapée à la main) | **301** vers `…?mtm_campaign=medailles&mtm_medium=carte&mtm_source=adresse&mtm_content={code}` |
 | Lien du partage (feuille de partage, liens réseaux, copie) | la page de partage marquée `mtm_campaign=medailles&mtm_medium=partage&mtm_source={natif\|facebook\|x\|linkedin\|whatsapp\|email\|copie}&mtm_content={code}&mtm_keyword={app2\|app3\|dernieres}` |
 
-`mtm_keyword` = l'endroit d'où part le partage, figé dans le QR code au moment du rendu : la carte rendue pour
-l'app2 et celle rendue pour l'app3 diffèrent donc par ce paramètre (deux entrées de cache). La langue suit le préfixe :
-une carte anglaise encode `/m/{jeton}?q&lang=en`, redirigée vers `/en/medals/share/{jeton}`.
+`mtm_keyword` = l'endroit d'où part le partage, figé dans le QR code au moment du rendu (valeur de `q`, le `from` de la
+carte) : la carte rendue pour l'app2 et celle rendue pour l'app3 diffèrent donc par ce paramètre (deux entrées de cache).
+Une valeur de `q` inconnue est ignorée (pas de `mtm_keyword`). La langue suit le préfixe : une carte anglaise encode
+`/m/{jeton}?q=app3&lang=en`, redirigée vers `/en/medals/share/{jeton}`.
 
 Le QR code encode `https://www.kayak-polo.info/m/…` (pas de redirection `kayak-polo.info` → `www` en plus) ;
 l'adresse écrite reste `kayak-polo.info/m/{jeton}`.
@@ -256,24 +257,33 @@ d'un événement publié ou `null`).
   `/forms/chromium/screenshot/html`, sortie JPEG qualité 88, à la taille exacte du format.
 - **Cache disque** dans `var/medal-cards/` : clé = jeton + format + langue + `from` + `computed_at` de la saison
   (un recalcul rend les anciennes images inutiles). Une carte en cache ne passe jamais par Gotenberg.
-- **Un rendu de carte à la fois** (verrou Symfony Lock) : les PDF gardent le reste de la file de Gotenberg. Une carte
+- **Un rendu de carte à la fois** (verrou de fichier `flock` sur `var/medal-cards/{env}/.render.lock`, partagé par
+  les workers FrankenPHP et la console ; pas de dépendance `symfony/lock` pour un seul verrou) : les PDF gardent le reste de la file de Gotenberg. Une carte
   qui n'est pas rendue en **5 s** (attente du verrou comprise) répond par une **redirection 302 vers l'image de
   repli** de sa médaille.
 - **Limiteur de débit** : 30 cartes non en cache par minute et par IP (même mécanisme que `PublicPdfThrottle`) ;
   au-delà, image de repli.
-- **Purge** : les fichiers non lus depuis 90 jours, par le cron existant.
+- **Purge** : `app:medal-cards:purge` (cron quotidien) supprime les cartes non lues depuis 90 jours (une lecture
+  touche le fichier) ; les images de repli restent. `--token={jeton}` supprime toutes les cartes d'une attribution
+  (anonymisation, § 10).
+- Classes : `src/MatchMedals/Card/` (`MedalCards` orchestre cache, limiteur, verrou et repli ; `MedalCardRenderer`,
+  gabarit `templates/medal_card/card.html.twig`, `MedalCardCache`, `MedalCardLock`, `MedalCardThrottle`,
+  `MedalCardText`) ; `GotenbergClient::screenshot()`. L'attente maximale (5 s) est le paramètre
+  `medal_cards.wait_seconds`.
 
 ### 11.4 Images de repli
 
 Une image par élément du catalogue publié, par format et par langue (blason, étoiles, nom, logo KPI, hashtags ; ni
-porteur ni QR code), générée par une commande (`app:medal-cards:fallback`) jouée au déploiement et après une
-modification du catalogue.
+porteur ni QR code), générée par une commande (`app:medal-cards:fallback`, `make api2_medal_cards_fallback`) jouée
+au déploiement et après une modification du catalogue. Tant qu'elle n'a pas tourné, l'image de repli répond 404 ;
+elle répond aussi 404 pour un élément non publié.
 
 ### 11.5 Pré-rendu de nuit
 
 Commande `app:medal-cards:prerender` (cron, 03:00) : carte `square`, français, `from=app2`, des attributions ★★★ et plus
-des matchs validés depuis la veille, **une à une**, en respectant le verrou. Aussi `make api2_medal_cards_prerender
-season=AAAA [since=AAAA-MM-JJ]` pour la révélation.
+publiées sur app2 des matchs validés depuis la veille (médailles calculées depuis la veille à 00:00,
+`kp_match_insight.computed_at`), **une à une**, en respectant le verrou. Aussi `make api2_medal_cards_prerender
+season=AAAA [since=AAAA-MM-JJ]` pour la révélation : tous les matchs de la saison, ou ceux joués à partir de `since`.
 
 ## 12. Mesure (Matomo)
 
@@ -318,14 +328,14 @@ FEATURE_ANALYTICS § 6.6 reçoit la ligne des cartes de médailles (QR code et l
   en anglais) ; étant donné une porteuse, « Médaille de joueuse ».
 - **SHARE-06** — Toute carte et tout texte de partage commencent leurs hashtags par `#KPI`, en français comme en
   anglais.
-- **SHARE-07** — Le QR code d'une carte encode `https://www.kayak-polo.info/m/{jeton}?q` (`&lang=en` en anglais) ;
+- **SHARE-07** — Le QR code d'une carte encode `https://www.kayak-polo.info/m/{jeton}?q={from}` (`&lang=en` en anglais) ;
   l'adresse écrite est `kayak-polo.info/m/{jeton}`, sans paramètre.
 - **SHARE-08** — Les formats `square`, `story` et `og` ont exactement 1080 × 1080, 1080 × 1920 et 1200 × 630 px ;
   `og` n'a pas de QR code.
 
 **Adresses, page de partage**
 
-- **SHARE-09** — `/m/{jeton}?q` répond 301 vers `/medals/share/{jeton}` marquée `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}` ;
+- **SHARE-09** — `/m/{jeton}?q={from}` répond 301 vers `/medals/share/{jeton}` marquée `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}` ;
   `/m/{jeton}` sans `q`, vers la même page marquée `mtm_medium=carte&mtm_source=adresse`.
 - **SHARE-10** — La page de partage rendue côté serveur porte `og:image` (carte `og` de sa langue), `og:title`,
   `og:image:alt`, `twitter:card=summary_large_image` et `robots=noindex, follow` ; elle n'est pas dans le sitemap.

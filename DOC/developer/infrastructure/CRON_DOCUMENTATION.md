@@ -8,13 +8,14 @@
 
 ## Vue d'ensemble
 
-Le système KPI utilise **5 tâches automatisées** :
+Le système KPI utilise **6 tâches automatisées** :
 
 1. **Import licences PCE** (FFCK) - Quotidien
 2. **Verrouillage présences** compétitions - Multi-quotidien
 3. **Purge RGPD des inscriptions** (site public) - Quotidien
 4. **Médailles de match** (site public, app2) - Toutes les 10 minutes
 5. **Cumuls de cartons et suspensions** (notifications au bureau CNA et aux RC) - Toutes les 10 minutes
+6. **Cartes images des médailles** (partage) - Pré-rendu et purge quotidiens
 
 Ces tâches sont implémentées comme **services Symfony** dans API2, exposées à la fois comme :
 - **Endpoints HTTP** (`POST /admin/operations/...`) utilisables depuis app4
@@ -328,3 +329,30 @@ Les scripts suivants sont remplacés par les commandes Symfony ci-dessus :
    WHERE Code_saison = 2026
    AND Code_competition LIKE 'N%';
    ```
+
+## 6. Cartes images des médailles (partage)
+
+Cartes JPEG des médailles partagées, rendues par Gotenberg et gardées en cache disque dans
+`sources/api2/var/medal-cards/{env}/`. Spec : [FEATURE_MEDAL_SHARING.md](../../specs/public/FEATURE_MEDAL_SHARING.md)
+§ 11.3 à 11.5.
+
+| Composant | Fichier |
+|-----------|---------|
+| Service | `sources/api2/src/MatchMedals/Card/MedalCards.php` |
+| Pré-rendu (cron 03:00) | `app:medal-cards:prerender` (`make api2_medal_cards_prerender [season=AAAA] [since=AAAA-MM-JJ]`) |
+| Purge (cron quotidien) | `app:medal-cards:purge` (`make api2_medal_cards_purge [token=<jeton>]`) |
+| Images de repli (déploiement) | `app:medal-cards:fallback` (`make api2_medal_cards_fallback`) |
+
+### Configuration CRON
+
+À installer par le dépôt **vps-manager** (comme les médailles de match) ; préprod décalée de 5 minutes :
+
+```cron
+# Cartes des médailles - pré-rendu des cartes ★★★ des matchs validés la veille, une à une (prod ; préprod : 5 3 et kpi_preprod_api2)
+0 3 * * * docker exec -t kpi_api2 php bin/console app:medal-cards:prerender > $LOGS_BASE_DIR/cron/medal-cards-prerender.log 2>&1
+# Cartes des médailles - purge des cartes non lues depuis 90 jours (prod ; préprod : 35 4)
+30 4 * * * docker exec -t kpi_api2 php bin/console app:medal-cards:purge > $LOGS_BASE_DIR/cron/medal-cards-purge.log 2>&1
+```
+
+`app:medal-cards:fallback` n’est pas un cron : **à ajouter** au script de déploiement (`deploy-wrapper.sh`, vps-manager), après
+les migrations ; à rejouer après une modification du catalogue (publication d'un élément).
