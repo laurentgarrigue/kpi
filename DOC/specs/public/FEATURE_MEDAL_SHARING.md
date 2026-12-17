@@ -1,6 +1,8 @@
 # Partage des médailles sur les réseaux sociaux et page « Dernières médailles »
 
-**Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) — **Surfaces** : api2, app3, app2 —
+**Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; 🚧 implémentation en cours
+(branche `claude/medal-sharing` : données d'api2 livrées — jetons, nom affiché, `/medals/shares`, `/medals/latest` ; restent
+les cartes, les pages d'app3 et la fenêtre de partage) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
 **Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
@@ -219,23 +221,33 @@ du code).
 
 ### 11.1 Table
 
-`kp_medal_share` (migration Doctrine `Version<…>.php`, `IF NOT EXISTS`) : `token` (clé, 8 caractères),
+`kp_medal_share` (migration Doctrine `Version20261217100000.php`, `IF NOT EXISTS`) : `token` (clé, 8 caractères),
 `natural_key` (unique), `match_id`, `code`, `created_at`. Remplie (`INSERT IGNORE`) au calcul des médailles d'un
 match (validation, `sync`, recalcul de saison) : le jeton étant dérivé de la clé naturelle, il reste le même d'un
-calcul à l'autre. Les lignes ne sont jamais supprimées (un lien déjà partagé doit toujours répondre, § 7).
+calcul à l'autre. Les lignes ne sont jamais supprimées (un lien déjà partagé doit toujours répondre, § 7). La clé
+naturelle se calcule en SQL (rang = ordre des lignes `kp_match_medal` du match, réécrites dans l'ordre de la feuille) ;
+`app:match-medals:sync` (cron, toutes les 10 minutes) donne aussi leur jeton aux attributions calculées avant la
+migration. Le registre garde le premier jeton d'une clé : changer le secret d'api2 ne casse aucun lien déjà partagé.
 
 ### 11.2 Endpoints publics
 
 | Endpoint | Contenu |
 |---|---|
-| `GET /game-sheet/{id}`, `GET …/team/{teamId}/medals`, `GET /team/{id}/medals` (existants) | Chaque attribution **ajoute** `share_token` ; pour un blason à compteur, la liste des attributions (`games`) porte le jeton de chacune |
-| `GET /medals/shares/{token}?lang=` | Données de la page de partage : médaille (code, noms, explication rendue, famille, étoiles, taux, `icon_svg`), type de pastille, porteur (`display_name`, numéro, équipe : nom et `logo` résolu par `TeamLogos`), match (équipes, score, compétition, journée, date, lieu, `event_id`, liens), `available` (`false` si l'attribution a disparu) ; 404 si le jeton est inconnu |
+| `GET /game-sheet/{id}`, `GET …/team/{teamId}/medals`, `GET /team/{id}/medals` (existants) | Chaque attribution **ajoute** son jeton : `share_token` pour un joueur de la feuille de match ; `share_tokens` (un par attribution) pour un blason d'équipe à compteur et pour une médaille d'arbitre (un par arbitre, l'arbitre principal d'abord) ; pour un blason à compteur, la liste des matchs (`games`, ajoutée aux médailles d'équipe et de joueur d'app2) porte les jetons de chacun |
+| `GET /medals/shares/{token}` | Données de la page de partage : `token`, `available`, puis la forme commune d'une attribution (ci-dessous) avec, pour la médaille, l'explication rendue et le taux. Les deux langues sont rendues : pas de paramètre `lang`. Attribution disparue, dépubliée ou match non public : `{ token, available: false }`, sans autre détail ; 404 si le jeton est inconnu |
 | `GET /medals/cards/{token}/{format}.jpg?lang=&from=` | Carte JPEG (`format` = `square`, `story`, `og` ; `from` = `app2`, `app3`, `dernieres`, pour `mtm_keyword`) ; `Cache-Control: public, max-age=86400` ; 404 si l'attribution n'est plus publiée |
-| `GET /medals/latest?surface=app3&season=&scope=&min_stars=&before=&limit=` | Liste plate triée (date du match décroissante, rareté, catalogue) des attributions publiées, avec médaille, porteur (`display_name`), match, compétition, événement, `share_token` ; curseur `next` |
+| `GET /medals/latest?season=&scope=&min_stars=&before=&limit=` | Attributions publiées sur **app3** (surface d'office) d'une saison (la plus récente calculée par défaut ; `seasons` liste les saisons) : liste plate triée (date du match décroissante, rareté, catalogue), chaque attribution dans la forme commune avec sa `period` (`weekend` samedi–dimanche, ou `week` lundi–vendredi pour un match en semaine). `scope` = `player`, `team` ou `referee` ; `min_stars` 0 à 5 ; `limit` = **nombre de week-ends** de la page (1 à 12, 4 par défaut) ; `before` = curseur (date), `next` = début de la dernière période de la page, `null` à la fin ; 400 sur un paramètre invalide |
 | `GET /medals/fallback/{code}/{format}.jpg?lang=` | Image de repli d'une médaille (§ 11.4) |
 
 Mêmes règles que les autres endpoints de médailles (FEATURE_MATCH_MEDALS § 6.4) : éléments publiés seulement,
 pas de numéro de licence.
+
+**Forme commune d'une attribution** (page de partage, dernières médailles) : `share_token` ; `medal` (`code`,
+`family`, `name_fr`, `name_en`, `icon`, `icon_svg`, `stars`) ; `badge` (`player`, `player_female`, `team`,
+`referee`, la pastille du § 4.1) ; `holder` (`scope`, `display_name` — nul pour une équipe —, `number` du joueur,
+`team` : `id`, `number`, `name`, et `logo` pour une médaille d'équipe seulement) ; `game` (`id`, `date`, `time`,
+`phase`, `team_a`, `team_b`, `score_a`, `score_b`) ; `competition` (`code`, `season`, `label`, `venue`, `event_id`
+d'un événement publié ou `null`).
 
 ### 11.3 Rendu
 
