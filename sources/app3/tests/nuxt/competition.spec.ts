@@ -227,13 +227,20 @@ describe('pitch card (§ 3.2)', () => {
     expect(event.find('[data-game="9411"] [data-testid="pitch-category"]').text().replace(/\s+/g, ' ')).toBe('Finale Poule A')
   })
 
-  it('CMP-17: the final is edged in gold; the winner of a finished game is in bold; a game to come shows no score', async () => {
+  // One page mounted per test: three in one test came close to the 5 s limit under coverage (CI).
+  it('CMP-17: the final is edged in gold', async () => {
     const final = (await mountRoute('/competitions/2999/RCP/pitches?day=2999-04-02')).find('[data-game="9412"]')
     expect(final.attributes('data-final')).toBeDefined()
+  })
+
+  it('CMP-17: the winner of a finished game is in bold', async () => {
     const game = (await mountRoute('/competitions/2999/RCP/pitches?day=2999-04-01')).find('[data-testid="pitch-board"] [data-game="9411"]')
     const [winner, loser] = game.findAll('a[data-kind="team"]')
     expect(winner!.classes()).toContain('font-bold')
     expect(loser!.classes()).not.toContain('font-bold')
+  })
+
+  it('CMP-17: a game to come shows no score', async () => {
     const toCome = (await mountRoute('/competitions/2999/RCH/pitches?day=2999-04-01')).find('[data-game="9405"]')
     expect(toCome.find('[data-side]').exists()).toBe(false)
   })
