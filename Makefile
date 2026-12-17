@@ -66,7 +66,7 @@ api2_composer_install api2_composer_update api2_composer_require api2_cache_clea
 api2_restart api2_logs api2_logs_errors mercure_generate_secret pdf_tokens_sync gotenberg_logs nginx_static_reload \
 api2_test api2_test_unit api2_test_integration api2_test_fixtures api2_phpstan api2_coverage app2_test app2_coverage app3_coverage app4_coverage ci_scripts_test test db_migrate \
 dev dev_status dev_logs dev_down dev_certs app2_logs app4_logs \
-api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_match_medals_groups api2_card_suspensions_sync \
+api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_match_medals_groups api2_medal_cards_fallback api2_medal_cards_prerender api2_medal_cards_purge api2_card_suspensions_sync \
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
@@ -928,6 +928,16 @@ api2_match_medals_groups: ## Calcule les médailles de groupe d'une saison, grou
 
 api2_match_medals_sync: ## Met à jour les médailles des matchs validés nouveaux ou modifiés (ce que fait le cron)
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:sync
+
+# Cartes images du partage des médailles (DOC/specs/public/FEATURE_MEDAL_SHARING.md § 11.3 à 11.5).
+api2_medal_cards_fallback: ## Rend les images de repli des médailles publiées (au déploiement et après une modification du catalogue)
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:fallback
+
+api2_medal_cards_prerender: ## Pré-rend les cartes ★★★ (sans argument : ce que fait le cron ; make api2_medal_cards_prerender season=AAAA [since=AAAA-MM-JJ] pour la révélation)
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:prerender $(if $(season),--season=$(season)) $(if $(since),--since=$(since))
+
+api2_medal_cards_purge: ## Supprime les cartes non lues depuis 90 jours (ce que fait le cron) ; token=<jeton> : toutes les cartes d'une attribution
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:purge $(if $(token),--token=$(token))
 
 # Cumuls de cartons et suspensions (DOC/specs/FEATURE_CARD_SUSPENSIONS.md S13) : ce que fait le cron toutes les 10 min,
 # sur la saison active. silent=1 enregistre sans e-mail ni rapport (mise en service sur une saison en cours).

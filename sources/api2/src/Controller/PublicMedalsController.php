@@ -3,6 +3,9 @@
 namespace App\Controller;
 
 use App\Http\UnicodeJsonResponse;
+use App\MatchMedals\Card\MedalCardFormat;
+use App\MatchMedals\Card\MedalCards;
+use App\MatchMedals\Card\MedalCardText;
 use App\MatchMedals\Catalog\MedalCatalog;
 use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\MatchMedalReader;
@@ -15,7 +18,9 @@ use App\PublicResults\Scope\ResultsScope;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -30,12 +35,17 @@ final class PublicMedalsController extends AbstractController
     private const DATE_PATTERN = '/^\d{4}-\d{2}-\d{2}$/';
     private const MAX_STARS = 5;
     private const MAX_PERIODS = 12;
+    /** An image never changes under its URL for a day: a recalculation changes the cached file, not the URL (§ 11.3) */
+    private const IMAGE_MAX_AGE = 86400;
+    private const DEFAULT_LANG = 'fr';
+    private const DEFAULT_ORIGIN = 'app3';
 
     public function __construct(
         private readonly MedalCatalog $catalog,
         private readonly MatchMedalReader $medals,
         private readonly MedalShareReader $shares,
         private readonly LatestMedalsReader $latest,
+        private readonly MedalCards $cards,
     ) {
     }
 
@@ -164,6 +174,71 @@ final class PublicMedalsController extends AbstractController
         $page = $season === '' ? ['items' => [], 'next' => null] : $this->latest->latest($season, $scope, $minStars, $before, $limit);
 
         return $this->cached(['season' => $season === '' ? null : $season, 'seasons' => $seasons, ...$page]);
+    }
+
+    #[Route('/medals/cards/{token}/{format}.jpg', name: 'public_medal_card', methods: ['GET'], requirements: ['token' => '[0-9A-Za-z]{1,16}', 'format' => '[a-z]{1,10}'])]
+    #[OA\Get(
+        path: '/medals/cards/{token}/{format}.jpg',
+        summary: 'Image card of a shared attribution (FEATURE_MEDAL_SHARING.md § 4); a 302 to the fallback image of the medal when it cannot be rendered in time',
+        tags: [self::DOC_TAG],
+        parameters: [
+            new OA\Parameter(name: 'format', in: 'path', required: true, schema: new OA\Schema(type: 'string', enum: ['square', 'story', 'og'])),
+            new OA\Parameter(name: 'lang', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: MedalCardText::LANGUAGES, default: self::DEFAULT_LANG)),
+            new OA\Parameter(name: 'from', in: 'query', required: false, description: 'Origin of the share, carried by the QR code', schema: new OA\Schema(type: 'string', enum: MedalCardText::ORIGINS, default: self::DEFAULT_ORIGIN)),
+        ],
+    )]
+    public function card(string $token, string $format, Request $request): Response
+    {
+        $cardFormat = MedalCardFormat::tryFrom($format);
+        if ($cardFormat === null) {
+            return new UnicodeJsonResponse(['error' => 'not_found'], 404);
+        }
+        $lang = (string) $request->query->get('lang', self::DEFAULT_LANG);
+        $origin = (string) $request->query->get('from', self::DEFAULT_ORIGIN);
+        if (!in_array($lang, MedalCardText::LANGUAGES, true) || !in_array($origin, MedalCardText::ORIGINS, true)) {
+            return new UnicodeJsonResponse(['error' => 'invalid_parameter'], 400);
+        }
+        $result = $this->cards->card($token, $cardFormat, $lang, $origin, $request->getClientIp());
+        if ($result->jpeg !== null) {
+            return $this->image($result->jpeg);
+        }
+        if ($result->fallbackCode === null) {
+            return new UnicodeJsonResponse(['error' => 'not_found'], 404);
+        }
+
+        // relative: the /api2 prefix is stripped by Traefik, an absolute path would miss it
+        return new RedirectResponse(sprintf('../../fallback/%s/%s.jpg?lang=%s', $result->fallbackCode, $cardFormat->value, $lang), 302);
+    }
+
+    #[Route('/medals/fallback/{code}/{format}.jpg', name: 'public_medal_fallback', methods: ['GET'], requirements: ['code' => '[a-z0-9_]{1,40}', 'format' => '[a-z]{1,10}'])]
+    #[OA\Get(
+        path: '/medals/fallback/{code}/{format}.jpg',
+        summary: 'Generic image of a published medal, without holder (FEATURE_MEDAL_SHARING.md § 11.4)',
+        tags: [self::DOC_TAG],
+        parameters: [
+            new OA\Parameter(name: 'format', in: 'path', required: true, schema: new OA\Schema(type: 'string', enum: ['square', 'story', 'og'])),
+            new OA\Parameter(name: 'lang', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: MedalCardText::LANGUAGES, default: self::DEFAULT_LANG)),
+        ],
+    )]
+    public function fallback(string $code, string $format, Request $request): Response
+    {
+        $cardFormat = MedalCardFormat::tryFrom($format);
+        $lang = (string) $request->query->get('lang', self::DEFAULT_LANG);
+        if (!in_array($lang, MedalCardText::LANGUAGES, true)) {
+            return new UnicodeJsonResponse(['error' => 'invalid_parameter'], 400);
+        }
+        $jpeg = $cardFormat === null ? null : $this->cards->fallback($code, $cardFormat, $lang);
+
+        return $jpeg === null ? new UnicodeJsonResponse(['error' => 'not_found'], 404) : $this->image($jpeg);
+    }
+
+    private function image(string $jpeg): Response
+    {
+        $response = new Response($jpeg, 200, ['Content-Type' => 'image/jpeg']);
+        $response->setPublic();
+        $response->setMaxAge(self::IMAGE_MAX_AGE);
+
+        return $response;
     }
 
     private static function isDate(string $value): bool
