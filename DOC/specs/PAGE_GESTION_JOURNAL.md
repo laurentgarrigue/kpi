@@ -157,7 +157,7 @@ insensible a la casse comme la collation `_ci` de la colonne) — source unique 
 
 | Ordre d'affichage | Cle | Libelle FR | Exemples d'actions | Coche par defaut |
 |---|---|---|---|---|
-| 1 | `connexion` | Connexion | Connexion, Connexion Admin, Revocation appareil, Lien Google ajoute, Reset mot de passe | ✅ |
+| 1 | `connexion` | Connexion | Connexion, Connexion Admin, Reprise de session (retour sur une session encore valide, au plus une ligne par 12 h), Revocation appareil, Lien Google ajoute, Reset mot de passe | ✅ |
 | 2 | `administration` | Administration | utilisateurs, mandats, saisons, clubs / CD, licencies (`ATHLETE_*`), RC, images et logos, fusions, Change code, Import PCE, Purge Cache, Update Locks | ✅ |
 | 3 | `operation` | Gestion sportive | **categorie par defaut** de toute action non reconnue : competitions, journees, matchs, equipes, classements, evenements, groupes | ✅ |
 | 4 | `presence` | Presence | titulaires, copies de composition, `Modification kp_competition_equipe_joueur` / `kp_match_joueur`, joueurs de match, controle equipement (`Scrut *`) | ✅ |
