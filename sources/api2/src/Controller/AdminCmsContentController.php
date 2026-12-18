@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Cms\App3CachePurger;
 use App\Cms\ArticleEditor;
+use App\Cms\ArticleLinkSearch;
+use App\Cms\ArticleRepository;
 use App\Cms\CategoryRepository;
 use App\Cms\CmsRules;
 use App\Cms\PageEditor;
@@ -27,6 +29,7 @@ class AdminCmsContentController extends AdminCmsBaseController
         Connection $connection,
         App3CachePurger $purger,
         private readonly ArticleEditor $articles,
+        private readonly ArticleLinkSearch $linkSearch,
         private readonly PageEditor $pages,
         private readonly CategoryRepository $categories,
         private readonly PreviewToken $previewToken,
@@ -46,6 +49,18 @@ class AdminCmsContentController extends AdminCmsBaseController
     }
 
     // ---------------------------------------------------------------- articles
+
+    /** Cibles possibles du lien d'un article, cherchées par nom ou par code (PAGE_CMS.md § 2.2). */
+    #[Route('/link-targets', name: 'admin_cms_link_targets', methods: ['GET'])]
+    public function linkTargets(Request $request): JsonResponse
+    {
+        $kind = $request->query->getString('kind');
+        if (!in_array($kind, ArticleRepository::LINK_KINDS, true)) {
+            return $this->ok(['message' => 'Unknown link kind'], 400);
+        }
+
+        return $this->ok($this->linkSearch->search($kind, $request->query->getString('q')));
+    }
 
     #[Route('/articles', name: 'admin_cms_articles', methods: ['GET'])]
     public function articles(Request $request): JsonResponse

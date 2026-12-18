@@ -58,6 +58,7 @@ La page Compétitions permet de gérer les compétitions d'une saison : créatio
 | 14 | Options d'affichage (checkboxes) | ≤ 3 | ✅ Implémenté |
 | 15 | Images bandeau / logo / sponsor | ≤ 3 | ✅ Implémenté |
 | 16 | Commentaires privés | ≤ 3 | ✅ Implémenté |
+| 17 | Création uniquement : case « Créer aussi une journée de calendrier public » qui ouvre le cadre vert de la journée (nom pré-rempli avec le libellé, dates, lieu avec autocomplétion et département, plan d'eau ; phase en plus si la compétition n'est pas un championnat) ; la journée est créée par `POST /admin/gamedays` juste après la compétition | ≤ 3 | ✅ Implémenté |
 
 ### 2.3 Gestion des images
 

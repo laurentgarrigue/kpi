@@ -12,6 +12,7 @@ import { computed } from 'vue'
  * - showNationalOption: Afficher l'option "National (sans compétition)" (défaut: true)
  * - required: Champ obligatoire (défaut: false)
  * - disabled: Désactiver le sélecteur (défaut: false)
+ * - codes: Restreindre la liste à ces codes de compétition (défaut: toutes celles du contexte)
  *
  * Events:
  * - update:modelValue: Émis lors du changement de sélection
@@ -22,12 +23,14 @@ interface Props {
   showNationalOption?: boolean
   required?: boolean
   disabled?: boolean
+  codes?: string[] | null
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   showNationalOption: true,
   required: false,
   disabled: false,
+  codes: null,
 })
 
 const emit = defineEmits<{
@@ -49,7 +52,7 @@ const groupedCompetitions = computed(() => {
   // Grouper les compétitions par section
   const groups = new Map<string, typeof workContext.competitions>()
 
-  workContext.competitions.forEach((competition) => {
+  workContext.competitions.filter(c => !props.codes || props.codes.includes(c.code)).forEach((competition) => {
     // Trouver le CompetitionGroup qui contient cette compétition
     const group = workContext.groups?.find(g =>
       g.competitions.some(c => c.code === competition.code),

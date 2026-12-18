@@ -997,6 +997,10 @@
       "code_hint": "Le code doit être unique pour la saison",
       "niveau": "Niveau",
       "libelle": "Libellé",
+      "season_badge": "Saison {season}",
+      "create_gameday": "Créer aussi une journée de calendrier public",
+      "gameday_error": "La compétition est créée, mais pas sa journée : {error}",
+      "gameday_phase_required": "La phase est obligatoire pour la journée.",
       "libelle_placeholder": "Nom de la compétition",
       "soustitre": "Sous-titre",
       "soustitre_placeholder": "Sous-titre (optionnel)",
@@ -1587,6 +1591,8 @@
     "bulk_calendar_updated": "Calendrier mis à jour pour {count} journée(s).",
     "bulk_deleted": "{deleted} journée(s) supprimée(s).",
     "bulk_deleted_partial": "{deleted} supprimée(s), {skipped} ignorée(s) (matchs ou événements liés).",
+    "form_required": "Compétition, saison et phase sont obligatoires.",
+    "form_required_no_phase": "Compétition et saison sont obligatoires.",
     "calendar_public": "Calendrier public",
     "bulk_officials_title": "Copier officiels et calendrier",
     "bulk_officials_hint": "Copier les officiels et paramètres du calendrier public depuis une phase source vers les {count} phase(s) sélectionnée(s).",
@@ -3387,16 +3393,16 @@
         "published_at": "Publication"
       },
       "links": "En lien avec",
-      "links_help": "Compétition « saison/code » (2026/N1H), numéro d'événement ou code de club : l'article s'affiche aussi sur ces pages.",
+      "links_help": "Cherchez la compétition, l'événement ou le club par son nom ou son code : l'article s'affiche aussi sur ces pages.",
       "link_kind": {
         "competition": "Compétition",
         "event": "Événement",
         "club": "Club"
       },
       "link_placeholder": {
-        "competition": "2026/N1H",
-        "event": "N° d'événement",
-        "club": "Code club"
+        "competition": "Nom ou code (2026/N1H)",
+        "event": "Nom, lieu ou n° d'événement",
+        "club": "Nom ou code du club"
       },
       "add_link": "Ajouter un lien",
       "delete_confirm": "Supprimer définitivement l'article « {title} » ?"

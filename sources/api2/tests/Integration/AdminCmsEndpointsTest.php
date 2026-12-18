@@ -26,6 +26,23 @@ final class AdminCmsEndpointsTest extends ApiTestCase
         self::assertSame(5, $this->requestAs('TADMIN', 'GET', '/admin/cms/articles')['total']);
     }
 
+    /** Lien d'un article (PAGE_CMS.md § 2.2) : la cible se cherche par son nom, pas seulement par son code. */
+    public function testCms06LinkTargetsAreSearchedByNameOrCodeForEachKind(): void
+    {
+        $search = fn (string $kind, string $q): array => $this->requestAs('TEDIT', 'GET', '/admin/cms/link-targets?kind=' . $kind . '&q=' . rawurlencode($q));
+
+        self::assertSame([['ref' => 'C001', 'label' => 'Club Alpha Lacville', 'detail' => 'C001']], $search('club', 'alpha'));
+        self::assertSame('C002', $search('club', 'C002')[0]['ref']);
+        self::assertSame(['2999/RCH'], array_column($search('competition', 'Championnat Résultats'), 'ref'));
+        self::assertContains('2999/RCH', array_column($search('competition', 'RCH'), 'ref'));
+        self::assertContains('2999/RCH', array_column($search('competition', '2999/RCH'), 'ref'));
+        self::assertSame('77', $search('event', 'Tournoi Résultats')[0]['ref']);
+        self::assertSame('77', $search('event', '77')[0]['ref']);
+        self::assertSame([], $search('club', 'a'), 'moins de 2 caractères : rien');
+        $this->requestAs('TEDIT', 'GET', '/admin/cms/link-targets?kind=page&q=alpha', expectedStatus: 400);
+        $this->requestAs('TVIEW', 'GET', '/admin/cms/link-targets?kind=club&q=alpha', expectedStatus: 403);
+    }
+
     public function testAdmCms01MenuHomeAndRedirectsAreForProfile1Only(): void
     {
         foreach (['/admin/cms/menu', '/admin/cms/home-blocks', '/admin/cms/redirects'] as $uri) {

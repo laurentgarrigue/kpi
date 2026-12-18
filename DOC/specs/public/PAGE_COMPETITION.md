@@ -288,6 +288,7 @@ et matchs), l'une par étape en colonnes, l'autre par niveau en liste : un seul 
 - **CMP-24** — Déroulement horizontal : une colonne par tour sans titre visible (titre pour lecteurs d'écran), contenu centré ; toucher une équipe surligne ses apparitions (`data-followed`) et propose « Ne plus suivre ».
 - **CMP-25** — Déroulement d'un championnat : aucune bascule de vue ; une carte par journée (dans l'ordre d'api2) avec « Journée n », dates, lieu, classement de cette journée seule (rangs non répétés d'une journée à l'autre) ou « Classement à venir », et lien vers `games?gameday={id}` ; toucher une équipe surligne sa ligne dans chaque journée (`data-followed`) et propose « Ne plus suivre ».
 - **CMP-26** — Déroulement vertical d'une coupe : tableau de poule au-dessus de ses matchs, colonnes Pts, J, +/− réparties sur la largeur (`data-spread`) ; toucher une équipe surligne son parcours (tableaux et matchs) et propose « Ne plus suivre ».
+- **CMP-27** — Infos : l'article lié à la compétition est remonté dans la colonne principale, sous les dates et le lieu (avec une seule journée : après son lien « Ajouter à mon agenda »), avec le titre « Article lié » (« Articles liés » s'il y en a plusieurs) ; il n'est plus répété en bas de page (sous les autres onglets, le bloc « Actualités » reste en bas).
 - **CMP-16** — Un événement couvrant au moins 75 % des journées (ou celui du paramètre `event`) est mis en avant avec un lien vers `/events/{id}` ; les autres sont listés discrètement.
 
 ## 7. Grille de parité legacy ↔ app3 (recette)

@@ -19,8 +19,8 @@ final class SqlFilters
      */
     public const PUBLISHED_GAMEDAYS = self::PUBLIC_COMPETITION . " AND j.Publication = 'O' AND c.Code_typeclt != '" . PublicDisplayRules::MULTI_TYPE . "'";
 
-    /** Journées qui ne sont pas des phases de jeu. */
-    public const NO_BREAKS = "j.Phase != 'Break' AND j.Phase != 'Pause'";
+    /** Journées qui ne sont pas des pauses. Une phase NULL (journée de championnat sans phase) en est une. */
+    public const NO_BREAKS = "(j.Phase IS NULL OR j.Phase NOT IN ('Break', 'Pause'))";
 
     /**
      * Vrai (1) quand toutes les compétitions publiées ayant une journée publiée dans l'événement appartiennent au

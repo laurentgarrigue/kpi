@@ -354,15 +354,15 @@ Legacy utilise `UpdateCellJQ.php` avec une table whitelist. En API2, créer un e
 
 | Champ | Type | Requis | Profil | Validation | Description |
 |-------|------|--------|--------|------------|-------------|
-| Saison | Select | Oui | ≤ 2 | Années > 1900 | Code saison (ex: 2026) |
-| Compétition | Select groupé | Oui | ≤ 2 | Existante dans saison | Code compétition |
-| Phase | Text + Select | Oui | ≤ 4 | Max 30 chars | Nom de la phase (avec suggestions prédéfinies) |
+| Saison | Texte non modifiable | Oui | — | — | Saison du contexte de travail |
+| Compétition | Select groupé | Oui | ≤ 2 | Existante dans saison | Compétition choisie dans le filtre Compétition (liste figée) ; sinon select limité aux compétitions du filtre Événement / Groupe |
+| Phase | Text + Select | Oui, sauf compétition CHPT | ≤ 4 | Max 30 chars | Nom de la phase (avec suggestions prédéfinies) ; facultatif pour un championnat |
 | Niveau | Select | Oui | ≤ 4 | 1-29 | Importance dans le classement général |
 | Étape/Tour | Select | Oui | ≤ 4 | 1-19 | Position dans le schéma de jeu |
 | Nb équipes | Select | Oui | ≤ 4 | 1-19 | Nombre d'équipes dans la phase |
 | Type | Radio | Oui | ≤ 4 | C ou E | Classification ou Élimination |
-| Date début | Date | Oui | ≤ 4 | Date valide | Début de la journée |
-| Date fin | Date | Oui | ≤ 4 | Date valide, ≥ début | Fin de la journée |
+| Date début | Date | Oui | ≤ 4 | Date valide | Début de la journée (cadre vert « Calendrier public », sous Nom) |
+| Date fin | Date | Oui | ≤ 4 | Date valide, ≥ début | Fin de la journée (cadre vert « Calendrier public », sous Nom) |
 | Nom | Text | Non | ≤ 4 | Max 80 chars | Nom public (autocomplete kp_journee_ref) |
 | Libellé | Text | Non | ≤ 4 | Max 80 chars | Description longue |
 | Lieu | Text | Non | ≤ 4 | Max 40 chars | Ville (autocomplete villes) |
