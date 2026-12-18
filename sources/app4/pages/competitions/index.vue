@@ -1248,8 +1248,13 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
     >
       <template #header>
         <div class="flex-1 pr-8">
-          <h3 class="text-lg font-semibold text-header-900 dark:text-header-50">
+          <h3 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold text-header-900 dark:text-header-50">
             {{ editingCompetition ? (isFormReadOnly ? t('competitions.form.view_title') : t('competitions.form.edit_title')) : t('competitions.form.add_title') }}
+            <!-- Season of the work context, unmistakable: a competition is created for this season only -->
+            <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-primary-600 text-white text-base" data-testid="competition-form-season">
+              <UIcon name="heroicons:calendar-days" class="w-4 h-4" />
+              {{ t('competitions.form.season_badge', { season: workContext.season }) }}
+            </span>
           </h3>
           <!-- Read-only banner for ended competitions -->
           <div

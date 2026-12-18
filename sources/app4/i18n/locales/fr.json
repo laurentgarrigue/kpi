@@ -997,6 +997,7 @@
       "code_hint": "Le code doit être unique pour la saison",
       "niveau": "Niveau",
       "libelle": "Libellé",
+      "season_badge": "Saison {season}",
       "create_gameday": "Créer aussi une journée de calendrier public",
       "gameday_error": "La compétition est créée, mais pas sa journée : {error}",
       "gameday_phase_required": "La phase est obligatoire pour la journée.",

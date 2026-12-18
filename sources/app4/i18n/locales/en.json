@@ -985,6 +985,7 @@
       "code_hint": "Code must be unique for the season",
       "niveau": "Level",
       "libelle": "Name",
+      "season_badge": "Season {season}",
       "create_gameday": "Also create a public calendar gameday",
       "gameday_error": "The competition was created, but not its gameday: {error}",
       "gameday_phase_required": "The phase is required for the gameday.",
