@@ -1,10 +1,13 @@
 <template>
-  <span
+  <component
+    :is="shareable ? 'button' : 'span'"
+    :type="shareable ? 'button' : undefined"
     class="group relative inline-flex gap-2 rounded-lg align-middle text-sm leading-tight"
-    :class="stacked ? 'w-28 flex-col items-center text-center' : 'items-center'"
-    tabindex="0"
-    :aria-label="accessibleName"
+    :class="[stacked ? 'w-28 flex-col items-center text-center' : 'items-center', { 'cursor-pointer': shareable }]"
+    :tabindex="shareable ? undefined : 0"
+    :aria-label="shareable ? t('Medals.ShareLabel', { label: accessibleName }) : accessibleName"
     :data-medal="item.code"
+    @click="shareable && emit('share')"
   >
     <MedalShield :item="item" :size="shieldSize" :count="count" />
     <span v-if="!compact" aria-hidden="true">
@@ -17,14 +20,16 @@
     >
       <b v-if="compact" class="block">{{ label }}</b>{{ explanation }}<span v-if="stars" class="block text-on-bar-muted">{{ stars }}</span><span v-if="detail" class="block text-on-bar-muted">{{ detail }}</span>
     </span>
-  </span>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { medalExplanation, medalLabel, medalName, type MedalItem } from '~/utils/medals'
 
 // Medal pill (FEATURE_MATCH_MEDALS.md § 7): pictogram in its family shield (counter on it), double name, tooltip. `stacked`: name under the shield.
-const props = withDefaults(defineProps<{ item: MedalItem, count?: number, detail?: string, compact?: boolean, stacked?: boolean }>(), { count: 1, detail: '', compact: false, stacked: false })
+// `shareable`: a button opening the Médaille window, the tooltip kept on hover (FEATURE_MEDAL_SHARING.md § 3, § 13).
+const props = withDefaults(defineProps<{ item: MedalItem, count?: number, detail?: string, compact?: boolean, stacked?: boolean, shareable?: boolean }>(), { count: 1, detail: '', compact: false, stacked: false, shareable: false })
+const emit = defineEmits<{ share: [] }>()
 const { locale, t } = useI18n()
 const shieldSize = computed(() => (props.stacked ? 64 : props.compact ? 40 : 36))
 const name = computed(() => medalName(props.item, locale.value))

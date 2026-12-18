@@ -18,6 +18,8 @@ parameters:
     live_document_root: '%legacy_document_root%'
     # Adresse du site public (app3), pour les liens des fichiers ICS. Définie par docker/compose.*.yaml
     # (beta.* jusqu'à la bascule) ; repli si une instance ne la fournit pas encore.
+    # Attente maximale d'une carte de médaille, verrou compris, avant l'image de repli (FEATURE_MEDAL_SHARING.md § 11.3).
+    medal_cards.wait_seconds: 5.0
     public_site_url_default: 'https://beta.kayak-polo.info'
     public_site_url: '%env(default:public_site_url_default:PUBLIC_SITE_URL)%'
     # Adresse d'app2 (résultats, vue match) : QR code « application » d'un événement (PDF_GOTENBERG.md § 7.5).
@@ -136,6 +138,9 @@ services:
             $roleHierarchy: '@security.role_hierarchy'
 
 when@test:
+    parameters:
+        # A held lock is not waited for 5 s in the tests (SHARE-17).
+        medal_cards.wait_seconds: 0.3
     services:
         # Integration tests never reach a Gotenberg: the fake keeps the HTML sent to it (PDF_GOTENBERG.md § 13).
         App\Tests\Support\FakeGotenbergClient:

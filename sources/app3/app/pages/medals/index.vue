@@ -26,6 +26,9 @@ useSeoMeta({ title: () => t('medals.page.title'), description: () => t('medals.p
   <div class="pb-14">
     <SiteBreadcrumb :items="[{ label: $t('nav.home'), to: localePath('/') }, { label: $t('medals.page.title') }]" />
     <SitePageHeading :title="$t('medals.page.title')" :intro="$t('medals.page.intro')" />
+    <p class="mt-3">
+      <NuxtLink :to="localePath('/medals/latest')" class="font-semibold underline" data-testid="medals-latest-link">{{ $t('medalShare.latest.seeLatest') }}</NuxtLink>
+    </p>
     <div class="mt-6 grid gap-10 md:grid-cols-[13rem_minmax(0,1fr)]">
       <aside class="space-y-4 text-sm md:sticky md:top-4 md:self-start">
         <nav v-if="(catalog?.seasons.length ?? 0) > 1" :aria-label="$t('medals.page.season')" class="flex flex-wrap gap-2" data-testid="medal-seasons">

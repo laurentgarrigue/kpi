@@ -26,7 +26,10 @@
               "logo": null
             },
             "score_a": 4,
-            "score_b": 3
+            "score_b": 3,
+            "share_tokens": [
+              "EH32lMoR"
+            ]
           },
           {
             "side": "A",
@@ -47,7 +50,10 @@
               "logo": null
             },
             "score_a": 2,
-            "score_b": 1
+            "score_b": 1,
+            "share_tokens": [
+              "vVMryJTO"
+            ]
           },
           {
             "side": "A",
@@ -68,7 +74,10 @@
               "logo": null
             },
             "score_a": 3,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "wI55lSyL"
+            ]
           },
           {
             "side": "A",
@@ -89,7 +98,10 @@
               "logo": null
             },
             "score_a": 1,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "zrB3BqX9"
+            ]
           }
         ]
       },
@@ -116,7 +128,10 @@
               "logo": null
             },
             "score_a": 2,
-            "score_b": 1
+            "score_b": 1,
+            "share_tokens": [
+              "gLQdLX4o"
+            ]
           },
           {
             "side": "A",
@@ -137,7 +152,10 @@
               "logo": null
             },
             "score_a": 1,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "jgfr6Bj1"
+            ]
           }
         ]
       },
@@ -164,7 +182,10 @@
               "logo": null
             },
             "score_a": 3,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "6TPBI95I"
+            ]
           },
           {
             "side": "A",
@@ -185,7 +206,10 @@
               "logo": null
             },
             "score_a": 1,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "LBal2RK5"
+            ]
           }
         ]
       },
@@ -212,7 +236,10 @@
               "logo": null
             },
             "score_a": 2,
-            "score_b": 1
+            "score_b": 1,
+            "share_tokens": [
+              "8FHso1Mx"
+            ]
           }
         ]
       },
@@ -239,7 +266,10 @@
               "logo": null
             },
             "score_a": 4,
-            "score_b": 3
+            "score_b": 3,
+            "share_tokens": [
+              "CEd1TC80"
+            ]
           }
         ]
       },
@@ -266,7 +296,10 @@
               "logo": null
             },
             "score_a": 3,
-            "score_b": 0
+            "score_b": 0,
+            "share_tokens": [
+              "KZ9AZrHB"
+            ]
           }
         ]
       }

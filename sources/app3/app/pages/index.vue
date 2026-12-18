@@ -43,7 +43,11 @@ const agenda = computed(() => homeAgenda(fixtures.value?.upcoming ?? []))
         </section>
         <HomePhotoOfDay v-if="layout.photo" :block="layout.photo" />
       </div>
-      <HomeAgenda v-if="fixtures && !error" :after="agenda.after" :recent="fixtures.recent" :has-next="agenda.next !== null" :class="{ 'lg:col-start-2': !layout.news.length && !layout.photo }" />
+      <div :class="{ 'lg:col-start-2': !layout.news.length && !layout.photo }">
+        <HomeAgenda v-if="fixtures && !error" :after="agenda.after" :recent="fixtures.recent" :has-next="agenda.next !== null" />
+        <!-- After « Derniers résultats » (FEATURE_MEDAL_SHARING.md § 9.2) -->
+        <HomeMedals />
+      </div>
     </div>
     <HomePartners v-if="layout.partners" :block="layout.partners" />
   </div>

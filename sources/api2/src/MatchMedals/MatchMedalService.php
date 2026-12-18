@@ -2,6 +2,7 @@
 
 namespace App\MatchMedals;
 
+use App\MatchMedals\Share\MedalShareRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -17,6 +18,7 @@ final class MatchMedalService
         private readonly MedalSettings $settings,
         private readonly MedalRarity $rarity,
         private readonly MedalSeasonSettings $seasonSettings,
+        private readonly MedalShareRegistry $shares,
         #[Autowire('%match_medals.rules_version%')] private readonly int $rulesVersion,
         #[Autowire(service: 'services_resetter')] private readonly ResetInterface $servicesResetter,
     ) {
@@ -34,6 +36,7 @@ final class MatchMedalService
         $thresholds = $this->seasonThresholds($loaded['season']);
         $result = $this->calculator->compute($loaded['game'], $thresholds, $this->repository->retiredCodes(), $this->seasonSettings->withheldInForce($loaded['season']));
         $this->repository->save($result, $loaded['season'], $loaded['teams'], $loaded['hash']);
+        $this->shares->registerGame($gameId);
         $this->repository->refreshSeasonCounts($loaded['season']);
     }
 
@@ -83,7 +86,8 @@ final class MatchMedalService
     }
 
     /**
-     * Incremental update (cron, legacy validations): new or changed validated games, and no longer validated ones.
+     * Incremental update (cron, legacy validations): new or changed validated games, and no longer validated ones;
+     * then the tokens of the attributions computed before the share registry (FEATURE_MEDAL_SHARING.md § 11.1).
      *
      * @return array{computed: int, removed: int}
      */
@@ -93,6 +97,7 @@ final class MatchMedalService
         $this->refreshBatch($stale);
         $orphans = $this->repository->orphanGameIds();
         array_map(fn (int $id) => $this->repository->delete($id), $orphans);
+        $this->shares->registerMissing();
 
         return ['computed' => count($stale), 'removed' => count($orphans)];
     }

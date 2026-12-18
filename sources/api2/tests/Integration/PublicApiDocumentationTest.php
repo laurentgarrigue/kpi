@@ -81,6 +81,11 @@ final class PublicApiDocumentationTest extends ApiTestCase
             // Médailles de match (FEATURE_MATCH_MEDALS.md § 6.4)
             '/competition/{season}/{code}/labels',
             '/medals/catalog',
+            // FEATURE_MEDAL_SHARING.md § 11.2
+            '/medals/shares/{token}',
+            '/medals/latest',
+            '/medals/cards/{token}/{format}.jpg',
+            '/medals/fallback/{code}/{format}.jpg',
             '/team/{number}/medals',
         ], $documented);
     }

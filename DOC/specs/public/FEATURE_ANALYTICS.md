@@ -59,7 +59,8 @@ Défauts relevés en production sur le plugin commun à app2 et app4 :
 | `composables/useMatomo.ts` | `sources/kpi-layer/app/` | `trackNotFound`, `trackSiteSearch`, `trackEvent` pour les pages. Sans effet côté serveur ou si le suivi est coupé. |
 
 app3 les reçoit par le layer. **app2 et app4 utilisent une copie identique** de `utils/matomo.ts` et
-`plugins/matomo.client.ts` (vérifiée par un test) jusqu'à leur adoption du layer en phase 6.
+`plugins/matomo.client.ts` (vérifiée par un test) jusqu'à leur adoption du layer en phase 6 ; app2 a aussi la copie de
+`composables/useMatomo.ts` (partage des médailles).
 
 Legacy Smarty : chaque gabarit et `utyGetMatomoScript()` envoient `disableCookies` avant la page vue. WordPress : réglage
 du module « Connect Matomo » (checklist).
@@ -103,13 +104,16 @@ variable » de SITE_PLATFORM.md § 3 : le numéro de site ne se déduit pas du d
   vue (`definePageMeta({ analytics: 'manual' })`), une fois par mot-clé et par filtre.
 
 ### 6.5 Événements (app3)
-Déclarés sur l'élément cliqué par `data-analytics-category`, `-action`, `-name` :
+Déclarés sur l'élément cliqué par `data-analytics-category`, `-action`, `-name` et, si besoin, `-value` (nombre ;
+envoyé seulement avec un nom, à la position que Matomo lui donne), ou envoyés par `trackEvent({ category, action, name, value })` :
 
 | Catégorie | Action | Nom | Élément |
 |---|---|---|---|
 | `Direct` | `Suivre en direct` | URL app2 visée | Boutons « Suivre en direct » (accueil, compétition, événement, groupe) |
 | `Calendrier` | `Abonnement` / `Copie du lien` | URL du flux ICS | Bloc « Dans votre agenda » (le téléchargement `.ics` est compté comme téléchargement) |
 | `Partage` | `facebook`, `email`… / `copie` / `natif` | URL de l'article | Bouton « Partager » |
+| `Médaille` | `ouvrir` | code de la médaille | Fenêtre Médaille (app2, app3 ; [FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) § 12) |
+| `Partage` | `natif`, `facebook`, `x`, `linkedin`, `whatsapp`, `email`, `copie`, `telechargement` | code de la médaille, **valeur** 1 (carré) ou 2 (story) | Actions de la fenêtre Médaille |
 | `Langue` | `fr` / `en` | — | Sélecteur de langue |
 
 ### 6.6 Campagnes, QR codes et application installée (app2, app3, app4, api2)
@@ -130,6 +134,7 @@ l'adresse **écrite** à côté du QR code reste l'adresse propre, sans paramèt
 | Affiches d'un événement : site public (`qrcodes`) et application (`qrcode-app`) | api2, `EventQrCodesDocument` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=affiche&mtm_content=evt-{id}` |
 | Pied de page des PDF publics (PDF-DESIGN-08) | api2, `PdfRenderer` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=pdf` |
 | « Partager » d'app2 : événement ou groupe sélectionné | app2, `EventQrCode.vue` | `mtm_campaign=qrcode&mtm_medium=qr&mtm_source=app2&mtm_content=evt-{id}` ou `grp-{saison}-{code}` |
+| Cartes de médailles : QR code et adresse écrite `/m/{jeton}` ([FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) § 8) | api2 (`MedalCardText::qrUrl`), app3 (`server/routes/m/[token].get.ts`, 301) | `mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content={code}&mtm_keyword={app2\|app3\|dernieres}` ; adresse tapée : `mtm_medium=carte&mtm_source=adresse` |
 
 Non marqués : le QR code de la feuille de marque vers la console de scoring (outil interne) et les QR codes des
 supports de communication, qui portent déjà leur propre campagne (kit de relais).

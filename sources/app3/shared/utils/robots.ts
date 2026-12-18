@@ -16,3 +16,11 @@ export function robotsTxt({ beta, siteUrl }: { beta: boolean, siteUrl: string })
 export function robotsDirective(beta: boolean): string | null {
   return beta ? BETA_ROBOTS_DIRECTIVE : null
 }
+
+/** Pages made for shared links, which name people (FEATURE_MEDAL_SHARING.md § 7, Q-S2): never indexed, links followed. */
+const SHARED_PAGE_ROBOTS_DIRECTIVE = 'noindex, follow'
+
+/** Robots meta tag of a page never indexed: the beta rule while it applies, which also stops the links (SHARE-10). */
+export function sharedPageRobotsDirective(beta: boolean): string {
+  return robotsDirective(beta) ?? SHARED_PAGE_ROBOTS_DIRECTIVE
+}

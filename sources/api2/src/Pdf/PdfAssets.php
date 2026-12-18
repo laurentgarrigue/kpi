@@ -19,6 +19,8 @@ class PdfAssets
         'fonts/raleway-latin-ext.woff2' => 'kpi-layer/public/fonts/raleway/raleway-latin-ext-wght-normal.woff2',
         'fonts/agencyfb.ttf' => 'kpi-layer/public/fonts/agency-fb/agencyfb.ttf',
         'img/logo-kpi.png' => 'app4/public/img/logo_kp.png',
+        // KPI logo in the charter blue (pictogram + « KPI »), header of the medal cards (FEATURE_MEDAL_SHARING.md § 4.1)
+        'img/logo-kpi-blue.png' => 'kpi-layer/public/img/brand/kpi.png',
         'img/logo-ffck.png' => 'kpi-layer/public/img/brand/ffck.png',
         'img/logo-cna.png' => 'kpi-layer/public/img/brand/cna-kayak-polo.png',
     ];
@@ -31,6 +33,9 @@ class PdfAssets
 
     /** Logos of a scoresheet without banner nor logo of its competition (§ 8.4.1). */
     public const SCORESHEET_LOGOS = ['logo-ffck.png', 'logo-kpi.png'];
+
+    public const MEDAL_CARD_LOGO = 'logo-kpi-blue.png';
+    public const MEDAL_CARD_QR_LOGO = 'logo-kpi.png';
 
     private const FONTS = ['raleway-latin.woff2', 'raleway-latin-ext.woff2', 'agencyfb.ttf'];
 
@@ -62,6 +67,25 @@ class PdfAssets
             $files[$font] = $this->read('fonts/' . $font);
         }
         foreach (self::LOGOS[$theme->value] as $logo) {
+            $files[$logo] = $this->read('img/' . $logo);
+        }
+
+        return $files;
+    }
+
+    /**
+     * Files of a medal card (FEATURE_MEDAL_SHARING.md § 11.3): public charter tokens, fonts, KPI logo in the charter
+     * blue for the header and the KPI pictogram for the centre of the QR code.
+     *
+     * @return array<string, string>
+     */
+    public function medalCardFiles(): array
+    {
+        $files = [self::tokensFile(PdfTheme::Public) => $this->read('tokens/' . PdfTheme::Public->value . '.css')];
+        foreach (self::FONTS as $font) {
+            $files[$font] = $this->read('fonts/' . $font);
+        }
+        foreach ([self::MEDAL_CARD_LOGO, self::MEDAL_CARD_QR_LOGO] as $logo) {
             $files[$logo] = $this->read('img/' . $logo);
         }
 

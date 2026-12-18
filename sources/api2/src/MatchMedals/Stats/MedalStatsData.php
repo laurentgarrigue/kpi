@@ -3,6 +3,7 @@
 namespace App\MatchMedals\Stats;
 
 use App\MatchMedals\MedalThresholds;
+use App\MatchMedals\Share\MedalShareRegistry;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -207,7 +208,14 @@ final class MedalStatsData
             'match_id' => (int) $m['match_id'], 'code' => $m['code'], 'scope' => $m['scope'], 'side' => $m['team_side'],
             'team_id' => $m['team_id'] === null ? null : (int) $m['team_id'], 'matric' => $m['person_matric'] === null ? null : (int) $m['person_matric'],
             'event_id' => $m['event_detail_id'], 'seconds' => $m['game_seconds'] === null ? null : (int) $m['game_seconds'],
-        ], $this->connection->fetchAllAssociative('SELECT * FROM kp_match_medal WHERE match_id IN (?) ORDER BY id', $ids, $types));
+            'share_token' => $m['share_token'],
+        ], $this->connection->fetchAllAssociative(
+            // the token of each attribution, for the sharing of a medal (FEATURE_MEDAL_SHARING.md § 11.2)
+            'SELECT k.*, s.token share_token FROM ('.MedalShareRegistry::KEYED_MEDALS_SQL.' WHERE mm.match_id IN (?)) k
+            LEFT JOIN kp_medal_share s ON (s.natural_key = k.natural_key) ORDER BY k.id',
+            $ids,
+            $types,
+        ));
         $this->cards = array_map(static fn (array $c): array => [
             'match_id' => (int) $c['match_id'], 'side' => $c['team_side'], 'code' => $c['code'], 'motif' => $c['motif'],
             'seconds' => $c['game_seconds'] === null ? null : (int) $c['game_seconds'],

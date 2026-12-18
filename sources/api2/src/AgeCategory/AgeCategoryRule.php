@@ -55,7 +55,7 @@ final class AgeCategoryRule
     }
 
     /** Age reached during the season: season minus birth year. */
-    private static function ageIn(string $birthDate, string $season): int
+    public static function ageIn(string $birthDate, string $season): int
     {
         return (int) $season - (int) substr($birthDate, 0, 4);
     }

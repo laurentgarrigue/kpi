@@ -323,6 +323,35 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
     expect(xml).not.toContain('brouillon')
   })
 
+  it('SHARE-09: /m/{token} answers 301 to the share page, marked for the campaign; an unknown token is a 404', async () => {
+    const scanned = await fetch('/m/s68Srkwk?q=app2', { redirect: 'manual' })
+    expect(scanned.status).toBe(301)
+    expect(scanned.headers.get('location')).toBe('/medals/share/s68Srkwk?mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content=powerplay&mtm_keyword=app2')
+    const typed = await fetch('/m/s68Srkwk', { redirect: 'manual' })
+    expect(typed.headers.get('location')).toBe('/medals/share/s68Srkwk?mtm_campaign=medailles&mtm_medium=carte&mtm_source=adresse&mtm_content=powerplay')
+    expect((await fetch('/m/zzzzzzzz', { redirect: 'manual' })).status).toBe(404)
+  })
+
+  it('SHARE-10: the share page is rendered by the server with its preview, and not indexed', async () => {
+    const response = await fetch('/medals/share/s68Srkwk')
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain(`<meta property="og:image" content="${api2Url}/medals/cards/s68Srkwk/og.jpg?lang=fr&from=app3">`)
+    expect(html).toContain('<meta property="og:title" content="Supériorité — Ana M.">')
+    expect(html).toContain('<meta property="og:image:alt" content="Supériorité — Ana M., Médailles Test, 1 mai 2998">')
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+    // In beta (this build), the beta rule; « noindex, follow » once live (tests/unit/robots.spec.ts).
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
+    expect((await fetch('/medals/share/zzzzzzzz', { headers: { Accept: 'text/html' } })).status).toBe(404)
+  })
+
+  it('§ 13: the sitemap lists the latest medals once some are published, never a share page', async () => {
+    const xml = await (await fetch('/sitemap.xml')).text()
+    expect(xml).toContain('<loc>https://kpi.localhost/medals/latest</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/en/medals/latest</loc>')
+    expect(xml).not.toContain('/medals/share/')
+  })
+
   const postForm = (path: string, fields: Record<string, string | string[]>) => {
     const body = new URLSearchParams()
     for (const [key, value] of Object.entries(fields)) {

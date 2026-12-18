@@ -106,6 +106,9 @@ export default defineNuxtConfig({
       ...cachedPage(`${prefix}/news/*`, NEWS_CACHE),
       // A form carries an anti-bot token issued at display time, and receives the POST of its answers.
       [`${prefix}/forms/**`, NO_CACHE],
+      // Medal sharing (FEATURE_MEDAL_SHARING.md § 7, § 9): api2 computes the medals every 10 minutes.
+      ...cachedPage(`${prefix}/medals/latest`, SLOW_CACHE),
+      ...cachedPage(`${prefix}/medals/share/*`, SLOW_CACHE),
     ])),
   },
 

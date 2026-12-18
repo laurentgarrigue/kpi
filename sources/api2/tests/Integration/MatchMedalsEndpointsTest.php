@@ -133,7 +133,8 @@ final class MatchMedalsEndpointsTest extends ApiTestCase
         $players = array_column($body['players'], null, 'number');
         self::assertSame('Ben', $players[2]['first_name']);
         self::assertContains('game_winner', array_column($players[2]['medals'], 'code'));
-        self::assertSame(['code' => 'hat_trick', 'count' => 1], array_values(array_filter($players[1]['medals'], static fn (array $m): bool => $m['code'] === 'hat_trick'))[0]);
+        $hatTrick = array_values(array_filter($players[1]['medals'], static fn (array $m): bool => $m['code'] === 'hat_trick'))[0];
+        self::assertSame(['code' => 'hat_trick', 'count' => 1], array_intersect_key($hatTrick, ['code' => true, 'count' => true]));
         foreach (['9531', '9532', 'matric', 'licence'] as $private) {
             self::assertStringNotContainsString($private, json_encode($body), "the response exposes $private");
         }

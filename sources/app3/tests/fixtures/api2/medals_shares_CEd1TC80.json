@@ -1,0 +1,58 @@
+{
+  "status": 200,
+  "body": {
+    "token": "CEd1TC80",
+    "available": true,
+    "medal": {
+      "code": "powerplay",
+      "family": "superiorite",
+      "name_fr": "Supériorité",
+      "name_en": "Powerplay",
+      "explanation_fr": "Marque pendant qu’un adversaire est exclu (supériorité numérique).",
+      "explanation_en": "Scores while an opponent is excluded (power play).",
+      "icon": "medals/icons/powerplay.svg",
+      "icon_svg": "<path d=\"M13.5 2.5L5 13.5h6.5l-1 8 8.5-11h-6.5z\"/>",
+      "stars": null,
+      "rate": null
+    },
+    "badge": "team",
+    "holder": {
+      "scope": "team",
+      "display_name": null,
+      "number": null,
+      "team": {
+        "id": 9361,
+        "number": 161,
+        "name": "Medal Oscar",
+        "logo": "KIP/logo/empty-logo.png"
+      }
+    },
+    "game": {
+      "id": 9461,
+      "date": "2998-05-01",
+      "time": "10:00",
+      "phase": "Poule A",
+      "team_a": {
+        "id": 9361,
+        "number": 161,
+        "name": "Medal Oscar",
+        "logo": "KIP/logo/empty-logo.png"
+      },
+      "team_b": {
+        "id": 9362,
+        "number": 162,
+        "name": "Medal Papa",
+        "logo": "KIP/logo/empty-logo.png"
+      },
+      "score_a": 4,
+      "score_b": 3
+    },
+    "competition": {
+      "code": "MED",
+      "season": "2998",
+      "label": "Médailles Test",
+      "venue": "Testville",
+      "event_id": null
+    }
+  }
+}

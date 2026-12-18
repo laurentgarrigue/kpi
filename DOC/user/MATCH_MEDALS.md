@@ -34,6 +34,15 @@ l'événement (ou le groupe) choisi.
 
 Chaque onglet a un champ de **recherche** (sans accents ni majuscules) qui filtre ce qui est affiché : médailles, saisons et seuils, lignes d'une statistique.
 
+## Partager une médaille
+
+Une fois les médailles publiées, chaque blason des feuilles de match et des pages équipes (app2), de la fiche équipe,
+de la page de partage et des « Dernières médailles » (site public) s'ouvre d'un toucher sur la fenêtre **Médaille** :
+aperçu de la carte (format **Carré** ou **Story**), puis **Partager** (feuille de partage du téléphone, ou liens
+Facebook, X, LinkedIn, WhatsApp, e-mail), **Télécharger l'image** et **Copier le lien**. Le lien mène à la page de
+partage du site public ; un mineur y est nommé « Prénom I. ». Détail :
+[FEATURE_MEDAL_SHARING.md](../specs/public/FEATURE_MEDAL_SHARING.md).
+
 ## Calcul et recalcul
 
 - Valider ou dévalider un match dans l'admin calcule ou supprime ses médailles **aussitôt**.

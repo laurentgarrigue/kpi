@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "body": {
+    "token": "rJHsuT2J",
+    "available": true,
+    "medal": {
+      "code": "ref_smooth_game",
+      "family": "arbitrage",
+      "name_fr": "Match fluide",
+      "name_en": "Smooth Game",
+      "explanation_fr": "Arbitre un match sans aucun carton.",
+      "explanation_en": "Referees a game without any card.",
+      "icon": "medals/icons/ref_smooth_game.svg",
+      "icon_svg": "<mask id=\"m-ref_smooth_game\"><rect width=\"24\" height=\"24\" fill=\"#fff\" stroke=\"none\"/><circle cx=\"18\" cy=\"18\" r=\"7.2\" fill=\"#000\" stroke=\"none\"/></mask><g mask=\"url(#m-ref_smooth_game)\"><rect x=\"7\" y=\"3.5\" width=\"10\" height=\"15\" rx=\"1.6\" transform=\"rotate(-8 12 11)\"/><path d=\"M4 20.5L20 3.5\"/></g><g transform=\"translate(12.3 12.3) scale(.475)\" stroke-width=\"3.6\"><circle cx=\"14.5\" cy=\"14\" r=\"5.5\"/><path d=\"M14.5 8.5H3v4.5h6.6\"/><circle cx=\"14.5\" cy=\"14\" r=\"1.6\"/><path d=\"M19.2 9.6l2.3-2.3\"/></g>",
+      "stars": null,
+      "rate": null
+    },
+    "badge": "referee",
+    "holder": {
+      "scope": "referee",
+      "display_name": "One R.",
+      "number": null,
+      "team": null
+    },
+    "game": {
+      "id": 9462,
+      "date": "2998-05-01",
+      "time": "11:00",
+      "phase": "Poule A",
+      "team_a": {
+        "id": 9361,
+        "number": 161,
+        "name": "Medal Oscar",
+        "logo": "KIP/logo/empty-logo.png"
+      },
+      "team_b": {
+        "id": 9362,
+        "number": 162,
+        "name": "Medal Papa",
+        "logo": "KIP/logo/empty-logo.png"
+      },
+      "score_a": 2,
+      "score_b": 1
+    },
+    "competition": {
+      "code": "MED",
+      "season": "2998",
+      "label": "Médailles Test",
+      "venue": "Testville",
+      "event_id": null
+    }
+  }
+}

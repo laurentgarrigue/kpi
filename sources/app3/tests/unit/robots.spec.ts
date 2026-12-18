@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { robotsDirective, robotsTxt } from '../../shared/utils/robots'
+import { robotsDirective, robotsTxt, sharedPageRobotsDirective } from '../../shared/utils/robots'
 
 describe('robotsTxt (PLT-02)', () => {
   it('PLT-02: disallows everything while the site is in beta', () => {
@@ -20,5 +20,12 @@ describe('robotsDirective (PLT-03)', () => {
 
   it('PLT-03: is absent once live', () => {
     expect(robotsDirective(false)).toBeNull()
+  })
+})
+
+describe('sharedPageRobotsDirective (FEATURE_MEDAL_SHARING.md § 7)', () => {
+  it('SHARE-10: a share page is "noindex, follow" once live, and keeps the beta rule before', () => {
+    expect(sharedPageRobotsDirective(false)).toBe('noindex, follow')
+    expect(sharedPageRobotsDirective(true)).toBe('noindex, nofollow')
   })
 })

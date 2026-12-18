@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { starsText, type MedalItem } from '~/utils/medals'
+import { starsText, type MedalVisual } from '~/utils/medals'
 
 // Rarity stars of a medal, above its shield (FEATURE_MATCH_MEDALS.md § 13.6, § 13.10); nothing without a measure.
-const props = withDefaults(defineProps<{ item: MedalItem, size?: number }>(), { size: 56 })
+const props = withDefaults(defineProps<{ item: MedalVisual, size?: number }>(), { size: 56 })
 const MIN_FONT_PX = 9
 const FONT_RATIO = 0.2
 const fontSize = computed(() => `${Math.max(MIN_FONT_PX, Math.round(props.size * FONT_RATIO))}px`)

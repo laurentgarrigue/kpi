@@ -74,7 +74,9 @@ ou d'indisponibilité, cartes événement / groupe) sont inchangées.
    catégorie) puis deux en vignettes — lien « Toutes les actualités » ; l'article à la une est le premier du bloc
    « à la une », sinon la dernière actualité. À droite **Agenda** : « Ensuite » (les autres rendez-vous à venir) et
    « Derniers résultats » (7 au plus), une ligne par rendez-vous (dates courtes en Agency FB, nom, lieu), lien
-   « Calendrier complet ».
+   « Calendrier complet ». Sous l'agenda, le bloc **« Médailles du week-end »** (les 6 médailles ★★★★ et plus du
+   dernier week-end qui en a, masqué s'il n'y en a aucune sur 14 jours ;
+   [FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) § 9.2, LATEST-07).
 4. Les partenaires ferment la page ; l'alerte reste en tête.
 
 ## 3. Données
