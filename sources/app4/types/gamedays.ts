@@ -39,8 +39,18 @@ export interface Gameday {
   competitionStatut: string | null
 }
 
+// Fields shown by the public calendar (green block of the gameday forms)
+export interface GamedayCalendarFields {
+  nom: string
+  dateDebut: string
+  dateFin: string
+  lieu: string
+  departement: string
+  planEau: string
+}
+
 // Form data for create/edit
-export interface GamedayFormData {
+export interface GamedayFormData extends GamedayCalendarFields {
   codeCompetition: string
   codeSaison: string
   phase: string
@@ -48,13 +58,7 @@ export interface GamedayFormData {
   etape: number
   nbEquipes: number
   type: 'C' | 'E'
-  dateDebut: string
-  dateFin: string
-  nom: string
   libelle: string
-  lieu: string
-  departement: string
-  planEau: string
   organisateur: string
   codeOrganisateur: string
   responsableInsc: string

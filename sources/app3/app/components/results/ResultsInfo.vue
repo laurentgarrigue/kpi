@@ -9,6 +9,7 @@ import { competitionIcsUrl, gamedayIcsUrl } from '~/utils/page-links'
 /**
  * « Info » tab (CMP-08, CMP-23): dates and place first when every gameday shares them, officials as a grid, teams by
  * pool with their logos, schema; aside, the podium of a finished competition and the calendar subscription (CAL-06).
+ * Slot `linked`: content linked to the competition, raised above the officials (CMP-27).
  * `subscriptionUrl` replaces the competition calendar, e.g. by the event's one (EVT-10).
  */
 const props = defineProps<{
@@ -45,6 +46,7 @@ const officials = (gameday: Gameday) => OFFICIALS.filter(official => gameday.off
     </section>
 
     <div class="space-y-9">
+      <slot name="linked" />
       <p v-if="info.gamedays.length === 0">{{ $t('results.info.noGamedays') }}</p>
       <section v-if="single" aria-labelledby="officials-title" data-testid="gameday">
         <template v-if="officials(single).length">

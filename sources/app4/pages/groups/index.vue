@@ -122,12 +122,8 @@ const groupsBySection = computed<GroupsBySection[]>(() => {
     map.get(g.section)!.groups.push(g)
   }
 
-  // Sort by section: 1, 2, 3, 4, 5, 100
-  return Array.from(map.values()).sort((a, b) => {
-    if (a.section === 100) return 1
-    if (b.section === 100) return -1
-    return a.section - b.section
-  })
+  // Sort by section: 1, 2, 3, 4, 5, 100 (Divers), 999 (Privé, always last)
+  return Array.from(map.values()).sort((a, b) => a.section - b.section)
 })
 
 const totalGroups = computed(() => {

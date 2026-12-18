@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ScopeModalTarget } from '~/utils/designations'
+import type { GamedayCalendarFields } from '~/types/gamedays'
 import type {
   AdminCompetition,
   CompetitionFormData,
@@ -54,6 +55,15 @@ const editingCompetition = ref<AdminCompetition | null>(null)
 const formData = ref<CompetitionFormData>(getDefaultFormData())
 const formError = ref('')
 
+// Optional gameday created together with the competition (creation only)
+const createGameday = ref(false)
+const gamedayData = ref<GamedayCalendarFields>(getDefaultGamedayData())
+const gamedayPhase = ref('')
+// The gameday name follows the competition name until it is typed in by hand
+const gamedayNomTouched = ref(false)
+// A championship has no phase; the other types need one (api2 rule)
+const gamedayPhaseRequired = computed(() => formData.value.codeTypeclt !== 'CHPT')
+
 // Import mode state (for creating from previous season)
 const importMode = ref<CompetitionImportMode>({
   mode: 'import',
@@ -88,6 +98,10 @@ function getLevelRules(level: string): Pick<CompetitionFormData, 'points' | 'goa
 
 function onLevelChange() {
   Object.assign(formData.value, getLevelRules(formData.value.codeNiveau))
+}
+
+function getDefaultGamedayData(): GamedayCalendarFields {
+  return { nom: '', dateDebut: '', dateFin: '', lieu: '', departement: '', planEau: '' }
 }
 
 // Default form data
@@ -319,6 +333,10 @@ const openAddModal = () => {
   importMode.value = { mode: 'import', selectedCompetition: null }
   isCodeEditable.value = false
   importedFromSeason.value = null
+  createGameday.value = false
+  gamedayData.value = getDefaultGamedayData()
+  gamedayPhase.value = ''
+  gamedayNomTouched.value = false
   isModalOpen.value = true
 
   // Focus autocomplete input after modal opens
@@ -326,6 +344,13 @@ const openAddModal = () => {
     autocompleteRef.value?.focusInput()
   })
 }
+
+watch(() => formData.value.libelle, (libelle) => {
+  if (!gamedayNomTouched.value) gamedayData.value.nom = libelle
+})
+watch(() => gamedayData.value.nom, (nom) => {
+  if (nom !== formData.value.libelle) gamedayNomTouched.value = true
+})
 
 // Handle competition selection from autocomplete
 const onCompetitionSelected = async (competition: CompetitionSearchResult) => {
@@ -475,6 +500,11 @@ const saveCompetition = async () => {
     return
   }
 
+  if (!editingCompetition.value && createGameday.value && gamedayPhaseRequired.value && !gamedayPhase.value.trim()) {
+    formError.value = t('competitions.form.gameday_phase_required')
+    return
+  }
+
   loading.value = true
   try {
     if (editingCompetition.value) {
@@ -490,6 +520,7 @@ const saveCompetition = async () => {
       // Create
       const createdCode = formData.value.code
       await api.post('/admin/competitions', { ...formData.value, season: workContext.season })
+      const gamedayError = createGameday.value ? await createCompetitionGameday(createdCode) : null
 
       // Reload work context and integrate the new competition into it
       await workContext.integrateNewCompetitions([createdCode], workContext.season, api)
@@ -500,6 +531,14 @@ const saveCompetition = async () => {
         color: 'success',
         duration: 3000
       })
+      if (gamedayError) {
+        toast.add({
+          title: t('common.error'),
+          description: t('competitions.form.gameday_error', { error: gamedayError }),
+          color: 'warning',
+          duration: 8000
+        })
+      }
     }
     closeModal()
     loadCompetitions()
@@ -507,6 +546,21 @@ const saveCompetition = async () => {
     formError.value = (error as { message?: string })?.message || t('competitions.error_save')
   } finally {
     loading.value = false
+  }
+}
+
+// Create the gameday asked in the creation form; returns the error message, or null on success
+const createCompetitionGameday = async (competitionCode: string): Promise<string | null> => {
+  try {
+    await api.post('/admin/gamedays', {
+      ...gamedayData.value,
+      codeCompetition: competitionCode,
+      codeSaison: workContext.season,
+      phase: gamedayPhaseRequired.value ? gamedayPhase.value : ''
+    })
+    return null
+  } catch (error: unknown) {
+    return (error as { message?: string })?.message || t('common.error')
   }
 }
 
@@ -1614,6 +1668,27 @@ const isMultiType = computed(() => formData.value.codeTypeclt === 'MULTI')
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Gameday created along with the competition (creation only) -->
+        <div v-if="!editingCompetition" class="mt-4 space-y-4">
+          <label class="flex items-center gap-2 text-sm font-medium text-header-900 dark:text-header-50">
+            <input v-model="createGameday" type="checkbox" class="rounded border-header-300 dark:border-header-700 text-primary-600 dark:text-primary-300">
+            {{ t('competitions.form.create_gameday') }}
+          </label>
+          <template v-if="createGameday">
+            <div v-if="gamedayPhaseRequired">
+              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.phase') }} *</label>
+              <input
+                v-model="gamedayPhase"
+                type="text"
+                maxlength="30"
+                required
+                class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50"
+              >
+            </div>
+            <AdminGamedayCalendarFields v-model="gamedayData" />
+          </template>
         </div>
 
         <!-- Footer -->

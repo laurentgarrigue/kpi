@@ -308,17 +308,22 @@ class AdminGamedaysController extends AbstractController
         $season = trim($data['codeSaison'] ?? '');
         $phase = trim($data['phase'] ?? '');
 
-        if (empty($competition) || empty($season) || empty($phase)) {
-            return $this->json(['message' => 'Competition, season and phase are required'], Response::HTTP_BAD_REQUEST);
+        if (empty($competition) || empty($season)) {
+            return $this->json(['message' => 'Competition and season are required'], Response::HTTP_BAD_REQUEST);
         }
 
         // Verify competition exists
-        $exists = $this->connection->prepare(
-            "SELECT COUNT(*) FROM kp_competition WHERE Code = ? AND Code_saison = ?"
+        $typeClt = $this->connection->prepare(
+            "SELECT Code_typeclt FROM kp_competition WHERE Code = ? AND Code_saison = ?"
         )->executeQuery([$competition, $season])->fetchOne();
 
-        if (!$exists) {
+        if ($typeClt === false) {
             return $this->json(['message' => 'Competition not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        // The phase is optional for a championship (CHPT): its gamedays are the rounds of one league
+        if ($phase === '' && $typeClt !== 'CHPT') {
+            return $this->json(['message' => 'Phase is required'], Response::HTTP_BAD_REQUEST);
         }
 
         if ($this->isCompetitionReadOnly($competition, $season)) {
@@ -333,7 +338,7 @@ class AdminGamedaysController extends AbstractController
             'Id' => $nextId,
             'Code_competition' => $competition,
             'Code_saison' => $season,
-            'Phase' => $phase,
+            'Phase' => $phase !== '' ? $phase : null,
             'Niveau' => (int) ($data['niveau'] ?? 1),
             'Etape' => (int) ($data['etape'] ?? 1),
             'Nbequipes' => (int) ($data['nbEquipes'] ?? 1),

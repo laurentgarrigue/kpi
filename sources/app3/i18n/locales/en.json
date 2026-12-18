@@ -545,7 +545,8 @@
     "galleryPrevious": "Previous image",
     "galleryNext": "Next image",
     "galleryClose": "Close the viewer",
-    "linkedNews": "News"
+    "linkedNews": "News",
+    "linkedArticle": "Linked article | Linked articles"
   },
   "content": {
     "toc": "On this page",

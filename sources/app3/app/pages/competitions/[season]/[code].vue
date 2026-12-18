@@ -76,6 +76,7 @@ provideCupCompetitions(() => (competition.value ? [competition.value] : []))
     <ResultsCompetitionChips v-if="siblings.length > 1" :items="siblings" />
     <ResultsTabs :tabs="tabs" :current="current ?? ''" />
     <NuxtPage :competition="competition" />
-    <ContentLinked kind="competition" :reference="`${season}/${code}`" />
+    <!-- The Info tab shows the linked article itself, above (CMP-27) -->
+    <ContentLinked kind="competition" :reference="`${season}/${code}`" :section="current === 'info' ? 'forms' : 'all'" />
   </div>
 </template>
