@@ -15,6 +15,7 @@ final class JournalCategoriesTest extends TestCase
         // Libellés réellement écrits par le legacy (utyJournal) et par api2 (AdminLoggableTrait, PdfJournal…).
         yield 'connexion legacy' => ['Connexion', JournalCategories::CONNEXION];
         yield 'connexion app4' => ['Connexion Admin', JournalCategories::CONNEXION];
+        yield 'reprise de session' => ['Reprise de session', JournalCategories::CONNEXION];
         yield 'révocation appareil' => ['Révocation appareil', JournalCategories::CONNEXION];
         yield 'lien Google' => ['Lien Google ajouté', JournalCategories::CONNEXION];
         yield 'reset mot de passe' => ['Reset mot de passe', JournalCategories::CONNEXION];

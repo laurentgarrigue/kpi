@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Cms\EditorialAccess;
 use App\Entity\User;
+use App\Journal\SessionResumeLogger;
 use App\Security\KnownDeviceService;
 use App\Security\LoginAttemptLogger;
 use App\Security\LoginRateLimiter;
@@ -48,6 +49,7 @@ class AdminAuthController extends AbstractController
         private readonly PasswordVerifier $passwordVerifier,
         private readonly PasswordRenewalService $passwordRenewals,
         private readonly PasswordRenewalToken $renewalTokens,
+        private readonly SessionResumeLogger $sessionResumeLogger,
     ) {
     }
 
@@ -318,6 +320,7 @@ class AdminAuthController extends AbstractController
 
         /** @var User $user */
         $user = $this->userProvider->loadUserByIdentifier($result['userCode']);
+        $this->sessionResumeLogger->logIfDue($user);
         $accessToken = $this->jwtManager->create($user);
         $mandates = $this->loadMandates($user->getCode());
 
