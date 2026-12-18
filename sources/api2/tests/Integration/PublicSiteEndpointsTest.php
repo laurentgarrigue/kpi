@@ -358,6 +358,7 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     public function testApi10SiteFixturesMixPublishedEventsCpGroupsAndChptGamedaysOutsideEventsSplitOnToday(): void
     {
+        $this->hideChampionshipModeGamedays();
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/site');
 
@@ -394,6 +395,7 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     public function testApi10AppFixturesUseApp2EventsAndPublicSectionsOnly(): void
     {
+        $this->hideChampionshipModeGamedays();
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/app');
 
@@ -406,6 +408,15 @@ final class PublicSiteEndpointsTest extends ApiTestCase
     public function testApi10UnknownFixtureScopeIsNotFound(): void
     {
         self::assertSame(['error' => 'not_found'], $this->getJson('/fixtures/other', 404));
+    }
+
+    /**
+     * Les journées 9101–9108 (jeu « événements », mode 'champ', sans phase) sont des rendez-vous CHPT hors événement :
+     * on les dépublie le temps du test pour ne pas saturer FIXTURES_LIMIT avec un scénario qui n'est pas le sien.
+     */
+    private function hideChampionshipModeGamedays(): void
+    {
+        $this->beginWrites()->executeStatement("UPDATE kp_journee SET Publication = 'N' WHERE Id BETWEEN 9101 AND 9108");
     }
 
     /**

@@ -257,6 +257,14 @@ final class PublicCompetitionEndpointsTest extends ApiTestCase
         self::assertNull($info['schema']);
     }
 
+    /** Une journée de championnat sans phase (phase facultative en CHPT, colonne NULL) reste une journée publiée. */
+    public function testInfoListsAPublishedGamedayWithoutPhase(): void
+    {
+        $this->beginWrites()->executeStatement('UPDATE kp_journee SET Phase = NULL WHERE Id = 9202');
+
+        self::assertSame([9201, 9202], self::column($this->getJson('/competition/2999/RCH/info')['gamedays'], 'id'));
+    }
+
     public function testInfoHidesTeamsBeforeTheCompetitionStarts(): void
     {
         self::assertSame([], $this->getJson('/competition/2999/RAT/info')['teams_by_pool']);

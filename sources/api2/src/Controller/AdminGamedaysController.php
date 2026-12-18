@@ -338,7 +338,7 @@ class AdminGamedaysController extends AbstractController
             'Id' => $nextId,
             'Code_competition' => $competition,
             'Code_saison' => $season,
-            'Phase' => $phase !== '' ? $phase : null,
+            'Phase' => $phase, // '' when absent, like the legacy: a NULL phase escapes the `Phase != 'Break'` filters
             'Niveau' => (int) ($data['niveau'] ?? 1),
             'Etape' => (int) ($data['etape'] ?? 1),
             'Nbequipes' => (int) ($data['nbEquipes'] ?? 1),
