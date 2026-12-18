@@ -177,7 +177,7 @@ v-for="category in categories" :key="category.id" :model-value="article.categori
           <p class="text-sm text-header-600 dark:text-header-300">{{ t('cms.articles.links_help') }}</p>
           <div v-for="(link, index) in article.links" :key="index" class="flex gap-1">
             <USelect v-model="link.kind" :items="linkKindItems" class="w-32" />
-            <UInput v-model="link.ref" class="flex-1" :placeholder="t(`cms.articles.link_placeholder.${link.kind}`)" />
+            <CmsLinkTargetPicker v-model="link.ref" :kind="link.kind" />
             <UButton icon="heroicons:x-mark" variant="ghost" color="neutral" :aria-label="t('cms.remove')" @click="article.links.splice(index, 1)" />
           </div>
           <p v-if="errors.links" class="text-sm text-danger-600">{{ t('cms.errors.links_invalid') }}</p>

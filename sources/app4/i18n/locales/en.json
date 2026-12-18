@@ -3381,16 +3381,16 @@
         "published_at": "Publication"
       },
       "links": "Related to",
-      "links_help": "Competition « season/code » (2026/N1H), event number or club code: the article is also shown on these pages.",
+      "links_help": "Search the competition, event or club by name or code: the article is also shown on these pages.",
       "link_kind": {
         "competition": "Competition",
         "event": "Event",
         "club": "Club"
       },
       "link_placeholder": {
-        "competition": "2026/N1H",
-        "event": "Event number",
-        "club": "Club code"
+        "competition": "Name or code (2026/N1H)",
+        "event": "Name, place or event number",
+        "club": "Club name or code"
       },
       "add_link": "Add a link",
       "delete_confirm": "Permanently delete the article « {title} »?"

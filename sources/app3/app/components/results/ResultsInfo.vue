@@ -46,7 +46,8 @@ const officials = (gameday: Gameday) => OFFICIALS.filter(official => gameday.off
     </section>
 
     <div class="space-y-9">
-      <slot name="linked" />
+      <!-- Linked article (CMP-27): under the header, or after the « Ajouter à mon agenda » link of a single gameday. -->
+      <slot v-if="!single" name="linked" />
       <p v-if="info.gamedays.length === 0">{{ $t('results.info.noGamedays') }}</p>
       <section v-if="single" aria-labelledby="officials-title" data-testid="gameday">
         <template v-if="officials(single).length">
@@ -60,7 +61,8 @@ const officials = (gameday: Gameday) => OFFICIALS.filter(official => gameday.off
         </template>
         <a v-if="groups[0]!.gamedays.length === 1" :href="gamedayIcsUrl(api2BaseUrl, single.id)" class="mt-3 inline-block text-sm underline" data-testid="gameday-ics">{{ $t('calendar.addGameday') }}</a>
       </section>
-      <section v-else-if="groups.length" aria-labelledby="gamedays-title">
+      <slot v-if="single" name="linked" />
+      <section v-if="!single && groups.length" aria-labelledby="gamedays-title">
         <h2 id="gamedays-title" class="mb-3 text-[1.75rem] leading-tight text-kpi-blue-700">{{ $t('results.info.gamedays') }}</h2>
         <ul class="grid gap-4 md:grid-cols-2">
           <li v-for="group in groups" :key="group.gamedays[0]!.id" class="rounded-lg border border-line p-4" data-testid="gameday">
