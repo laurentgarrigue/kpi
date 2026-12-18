@@ -39,7 +39,8 @@ site public », profils 1–2).
     médiathèque, tableau, vidéo YouTube / Vimeo par URL, annuler / rétablir) ;
   - panneau latéral : statut et date de publication (programmation), **catégories** (cases à cocher, au moins une
     pour publier), **signature** (texte libre, défaut « La CNA Kayak-Polo »), image de une, liens vers
-    compétitions / événements / clubs (autocomplétions existantes d'app4), SEO (titre, description, aperçu) ;
+    compétitions / événements / clubs (**recherche par nom ou par code** : compétition par libellé ou « saison/code »,
+    événement par nom, lieu ou numéro, club par nom ou code ; 2 caractères minimum, 15 résultats ; `GET /admin/cms/link-targets`), SEO (titre, description, aperçu) ;
   - actions : Enregistrer, Publier / Dépublier, **Prévisualiser** (en tête du panneau latéral, au-dessus de la dernière
     modification ; le panneau entier reste visible au défilement, ADM-CMS-35) (ouvre `beta.*/news/{slug}?preview=…` dans un
     nouvel onglet), Archiver ; profils 1–2 : Supprimer.
