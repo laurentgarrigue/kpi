@@ -1,6 +1,6 @@
 # Pictogramme de l'événement (« billet étoilé »)
 
-**Phase** : transverse — **Statut** : ✅ Validée (19/12/2026, Q1 tranchée) — **Surfaces** : app3, app2, app4, api2 (PDF), communication —
+**Phase** : transverse — **Statut** : ✅ Validée (19/12/2026, Q1 tranchée), implémentée le 19/12/2026 (branche `claude/event-pictogram-spec`) — **Surfaces** : app3, app2, app4, api2 (PDF), communication —
 **Route(s)** : aucune nouvelle — **Remplace** : `heroicons:calendar-days` comme icône des Événements dans app4
 **Maquettes** : canevas [KPI — Pictogramme événement](https://claude.ai/artifact/MFtGkhdkkkZ8jZ8vFcpaPD) (claude.ai,
 19/12/2026 ; piste **B · Billet étoilé** retenue par le porteur du projet le 19/12/2026) —
@@ -63,6 +63,7 @@ interfaces, jusqu'à 260 px en filigrane de visuel. En dessous de 14 px le picto
 | Endroit | Composant | Rendu |
 |---|---|---|
 | Choix de ce que l'on suit | `EventSelector` | Le bouton du mode **événement** (`std`) porte le pictogramme 17 px ; le mode groupe n'a pas de pictogramme. |
+| Libellé « Événement suivi » | `EventSelector` | Pictogramme avant le libellé quand un événement est suivi. |
 | Rappel de ce que l'on suit | `SecondaryNav` (`eventInfo`) | Pictogramme 16 px avant le libellé quand c'est un **événement** (`prefs.lastEvent`), aucun quand c'est un groupe (`prefs.lastGroup`). |
 
 Aucune entrée de navigation n'est ajoutée (la barre d'onglets du bas des maquettes est une illustration, hors
@@ -74,7 +75,7 @@ périmètre).
 |---|---|---|
 | Menu Administration › Référentiels | `components/admin/Header.vue` | Entrée « Événements » : `kpi:event` au lieu de `heroicons:calendar-days`. |
 | Bandeau de contexte de travail | `ContextBadge` | Quand `selectionType === 'event'`, pictogramme 16 px avant le libellé de l'événement. Les autres types de contexte (groupe, section, sélection, tout) sont inchangés. |
-| Choix du contexte de travail | `WorkContextSelector`, `WorkContextSummary`, `EventGroupSelect` | Le choix « Événement » et les événements proposés portent le pictogramme ; les groupes non. |
+| Choix du contexte de travail | `WorkContextSelector`, `WorkContextSummary` | Le bouton radio « Événement » et le résumé d'un contexte événement portent le pictogramme ; les groupes non. La liste déroulante `EventGroupSelect` reste textuelle : une `<option>` native ne peut pas contenir d'icône. |
 | Liste des événements | `pages/events/index.vue` | Pictogramme 16 px avant le libellé de chaque événement. |
 | Association journées ↔ événement | `pages/events/[id]/gamedays.vue` | Pictogramme dans le titre de la page (l'icône `trophy`, qui désigne les compétitions, reste sur les compétitions). |
 
@@ -83,6 +84,8 @@ périmètre).
 Les documents dont la **portée est un événement** (programme `scope=event`, QR codes de l'événement : PDF_GOTENBERG.md)
 affichent le pictogramme 24 px, `sky` sur une vignette marine de 40 px, devant le nom de l'événement dans l'en-tête.
 Les documents de portée compétition, journée ou matchs sont inchangés.
+Le SVG est intégré tel quel dans la page (pas une image `<img>`) pour que ses traits prennent la couleur de la
+charte (`currentColor`) ; un masque CSS sur un fichier local ne s'affiche pas dans Chromium.
 
 ### 2.6 Communication
 
@@ -101,11 +104,13 @@ déjà ce qui est un événement.
 - **Copies** : `sources/app2/assets/icons/event.svg`, `sources/app4/assets/icons/event.svg` (collection `kpi` dans
   leur `nuxt.config.ts`, avec `includeCustomCollections` déjà actif), `sources/kpi-layer/public/img/brand/event.svg`
   et `sources/api2/assets/pdf/img/event.svg` (ajouté à `PdfAssets::CHARTER_FILES`, recopié par
-  `make pdf_tokens_sync`).
-- **Synchronisation** : une cible `make event_icon_sync` recopie la source dans app2, app4 et `public/img/brand/` ;
+  `make pdf_tokens_sync`) ; `PdfCompetitions::eventHeader` l'ajoute à l'en-tête des deux documents de portée
+  événement.
+- **Synchronisation** : une cible `make event_icon_sync` recopie la source dans app2, app4, `public/img/brand/` et `api2/assets/pdf/img/` ;
   un test de `scripts/ci/` (lancé par `make ci_scripts_test`) échoue si une copie diffère de la source. Le test PDF
   existant (`ChartTokensTest`, qui parcourt `PdfAssets::CHARTER_FILES`) couvre la copie d'api2.
-- **Composant** : un composant `EventIcon` par application (`<UIcon :name="EVENT_ICON" aria-hidden="true"
+- **Composant** : un composant `EventPictogram` par application (pas `EventIcon`, déjà pris dans app4 par
+  `components/scoring/EventIcon.vue`, l'icône d'un fait de match) (`<UIcon :name="EVENT_ICON" aria-hidden="true"
   data-event-icon />`, taille et couleur par les classes de l'appelant) ; la constante `EVENT_ICON = 'kpi:event'`
   évite la valeur magique. Les tests repèrent le pictogramme par `[data-event-icon]`.
 

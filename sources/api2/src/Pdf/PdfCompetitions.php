@@ -100,6 +100,28 @@ class PdfCompetitions
     }
 
     /**
+     * Header of an event-scoped document: the event name and place, the visuals of its first competition (§ 8.4.1)
+     * and the pictogram of the event (inline SVG) before its name (FEATURE_EVENT_PICTOGRAM.md § 2.5, EVI-12).
+     *
+     * @param array{title: string, place: string, ...} $event
+     * @param array{season: string, code: string}|null $first first competition of the event (firstOfEvent)
+     *
+     * @return array{competition: array<string, mixed>, images: array<string, string>}
+     */
+    public function eventHeader(array $event, ?array $first, bool $publishedOnly): array
+    {
+        $header = $this->withVisualsOf(
+            ['code' => '', 'title' => $event['title'], 'subtitle' => $event['place'] ?: null],
+            $first['season'] ?? null,
+            $first['code'] ?? null,
+            $publishedOnly,
+        );
+
+        // Inline markup: its strokes take the colour of the charter (currentColor), which an <img> cannot.
+        return [...$header, 'competition' => [...$header['competition'], 'event_pictogram' => $this->assets->eventPictogram()]];
+    }
+
+    /**
      * First competition of an event, in the order of the event page (§ 8.4.1), published only for a public document.
      *
      * @return array{season: string, code: string}|null

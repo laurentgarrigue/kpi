@@ -527,6 +527,19 @@ final class PdfEndpointsTest extends ApiTestCase
         self::assertSame(Response::HTTP_NOT_FOUND, $this->client->getResponse()->getStatusCode(), 'event not published');
     }
 
+    public function testEvi12OnlyTheEventScopedPdfsCarryTheEventPictogram(): void
+    {
+        foreach (['/pdf/games-list?season=2999&event=77', '/pdf/qrcodes?season=2999&event=77'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), $url);
+            self::assertMatchesRegularExpression('/data-event-icon><svg /', (string) $this->gotenberg()->html, $url);
+        }
+
+        $this->client->request('GET', '/pdf/games-list?season=2999&competition=RCH');
+        self::assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        self::assertStringNotContainsString('data-event-icon', (string) $this->gotenberg()->html, 'competition scope');
+    }
+
     public function testStatsExportIsRenderedByGotenberg(): void
     {
         $this->client->request('GET', '/admin/stats/export/pdf?season=2999&type=Buteurs&competitions[]=RCH&title=Scorers&locale=en', server: [

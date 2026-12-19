@@ -124,6 +124,22 @@ h1, h2, h3 {
 .pdf-header__document { font-size: 22pt; }
 .theme-public .pdf-header__document { color: var(--pdf-title); }
 .pdf-header__competition { font-size: 13pt; font-weight: 600; margin-top: 1mm; }
+
+/* Pictogram of the event (FEATURE_EVENT_PICTOGRAM.md § 2.5): 24 px in the accent colour on a 40 px band-coloured
+   tile, before its name; inline SVG so that its strokes take the colour (currentColor). */
+.pdf-event-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 2mm;
+  vertical-align: middle;
+  border-radius: 6px;
+  background: var(--pdf-band);
+  color: var(--pdf-accent);
+}
+.pdf-event-tile svg { width: 24px; height: 24px; }
 .pdf-header__line { display: flex; align-items: baseline; justify-content: space-between; gap: 4mm; }
 .pdf-header__season { font-size: 16pt; font-weight: 700; white-space: nowrap; }
 

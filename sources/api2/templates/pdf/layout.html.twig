@@ -25,7 +25,7 @@
                 {% if season %}<span class="pdf-header__season">{{ season }}</span>{% endif %}
             </div>
             {% if competition is defined %}
-                <div class="pdf-header__competition">{{ competition.title }}{% if competition.subtitle %} · {{ competition.subtitle }}{% endif %}</div>
+                <div class="pdf-header__competition">{% if competition.event_pictogram is defined %}<span class="pdf-event-tile" aria-hidden="true" data-event-icon>{{ competition.event_pictogram|raw }}</span>{% endif %}{{ competition.title }}{% if competition.subtitle %} · {{ competition.subtitle }}{% endif %}</div>
             {% endif %}
         </div>
         {% if competition_logo %}

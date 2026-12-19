@@ -23,6 +23,8 @@ class PdfAssets
         'img/logo-kpi-blue.png' => 'kpi-layer/public/img/brand/kpi.png',
         'img/logo-ffck.png' => 'kpi-layer/public/img/brand/ffck.png',
         'img/logo-cna.png' => 'kpi-layer/public/img/brand/cna-kayak-polo.png',
+        // Pictogram of the event, header of the event-scoped documents (FEATURE_EVENT_PICTOGRAM.md § 2.5)
+        'img/' . self::EVENT_PICTOGRAM => 'kpi-layer/app/assets/icons/event.svg',
     ];
 
     /** Logos of each charter (§ 8.3, § 8.4, PDF-DESIGN-04). */
@@ -33,6 +35,9 @@ class PdfAssets
 
     /** Logos of a scoresheet without banner nor logo of its competition (§ 8.4.1). */
     public const SCORESHEET_LOGOS = ['logo-ffck.png', 'logo-kpi.png'];
+
+    /** Pictogram of the event (FEATURE_EVENT_PICTOGRAM.md § 2.5), inlined in the event-scoped documents. */
+    public const EVENT_PICTOGRAM = 'event.svg';
 
     public const MEDAL_CARD_LOGO = 'logo-kpi-blue.png';
     public const MEDAL_CARD_QR_LOGO = 'logo-kpi.png';
@@ -100,6 +105,12 @@ class PdfAssets
     public function charterLogo(string $name): array
     {
         return ['name' => $name, 'content' => $this->read('img/' . $name)];
+    }
+
+    /** Markup of the pictogram of the event (SVG), inlined in the header of an event-scoped document. */
+    public function eventPictogram(): string
+    {
+        return $this->read('img/' . self::EVENT_PICTOGRAM);
     }
 
     /**
