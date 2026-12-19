@@ -136,6 +136,19 @@ describe('games tab (§ 3.1)', () => {
     expect(day.findAll('[data-game]').map(row => row.attributes('data-game'))).toEqual(['9401', '9402'])
   })
 
+  it('CMP-06: a gameday link with an old id (renumbered gameday) goes to the current id, other filters kept', async () => {
+    api2.mockImplementation((path: string) => path === '/gameday/2100000001/current' ? Promise.resolve({ id: 9202 }) : fakeApi2(path))
+    const wrapper = await mountRoute('/competitions/2999/RCH/games?gameday=2100000001&day=')
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.query).toEqual({ gameday: '9202', day: '' }))
+    expect(wrapper.findAll('[data-game]').map(row => row.attributes('data-game'))).toEqual(['9404', '9405'])
+  })
+
+  it('CMP-06: a current gameday id costs no extra request, an unknown one is left to the filter', async () => {
+    await mountRoute('/competitions/2999/RCH/games?gameday=9202')
+    await mountRoute('/competitions/2999/RCH/games?gameday=777')
+    expect(api2.mock.calls.map(([path]) => path).filter((path: string) => path.includes('/current'))).toEqual(['/gameday/777/current'])
+  })
+
   it('CMP-06 / CMP-19: in a cup, days are links keeping the other filters', async () => {
     const wrapper = await mountRoute('/competitions/2999/RCP/games?upcoming=1')
     const days = wrapper.findAll('[data-testid="games-days"] a')

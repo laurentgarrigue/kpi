@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Cms\CmsRules;
 use App\Cms\NewsService;
 use App\Cms\PageService;
+use App\Gameday\RenumberedGamedays;
 use App\Http\UnicodeJsonResponse;
 use App\PublicResults\PublicCompetitionService;
 use App\PublicSite\FixtureScope;
@@ -50,6 +51,7 @@ class PublicSiteController extends AbstractController
         private readonly SearchThrottle $throttle,
         private readonly NewsService $news,
         private readonly PageService $pages,
+        private readonly RenumberedGamedays $renumberedGamedays,
     ) {
     }
 
@@ -137,9 +139,24 @@ class PublicSiteController extends AbstractController
     #[OA\Get(path: '/gameday/{id}.ics', summary: 'One published gameday, in iCalendar', tags: [self::DOC_TAG])]
     public function gamedayIcs(int $id): Response
     {
+        // Abonnement enregistré sous un ancien Id (journée renumérotée) : le nouvel Id remplace l'ancien pour de bon.
+        $currentId = $this->renumberedGamedays->currentId($id);
+        if ($currentId !== null) {
+            return $this->redirectToRoute('public_gameday_ics', ['id' => $currentId], Response::HTTP_MOVED_PERMANENTLY);
+        }
+
         $ics = $this->site->gamedayIcs($id);
 
         return $ics === null ? $this->notFound() : $this->ics($ics, sprintf('gameday-%d.ics', $id));
+    }
+
+    #[Route('/gameday/{id}/current', name: 'public_gameday_current', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[OA\Get(path: '/gameday/{id}/current', summary: 'Current id of a gameday renumbered by the id cleanup (old links); 404 when the id was never renumbered', tags: [self::DOC_TAG])]
+    public function gamedayCurrent(int $id): JsonResponse
+    {
+        $currentId = $this->renumberedGamedays->currentId($id);
+
+        return $currentId === null ? $this->notFound() : $this->cached(['id' => $currentId], self::LONG_MAX_AGE);
     }
 
     #[Route('/history', name: 'public_history_groups', methods: ['GET'])]
