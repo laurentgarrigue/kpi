@@ -39,7 +39,7 @@ pictogramme, le **billet étoilé**.
 - **Couvrir une saison entière ou plusieurs sites** : ce n'est plus un rassemblement.
 
 > À venir : des affiches à QR codes pour **une compétition** (et une journée de championnat), sans événement
-> ([spec](../specs/FEATURE_COMPETITION_QR_CODES.md)).
+> ([spec validée](../specs/FEATURE_COMPETITION_QR_CODES.md)).
 
 ## Mettre en place un événement
 

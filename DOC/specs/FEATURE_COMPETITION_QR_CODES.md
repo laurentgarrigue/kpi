@@ -1,6 +1,6 @@
 # Spécification — Affiches à QR codes d'une compétition (sans événement)
 
-> **Statut** : 📝 Proposée (19/12/2026), à valider (questions § 7).
+> **Statut** : ✅ Validée (19/12/2026, Q1–Q3 tranchées § 7), à implémenter.
 > **Documents** : `qrcodes` et `qrcode-app` du catalogue PDF ([PDF_GOTENBERG.md](PDF_GOTENBERG.md) § 7.5), publics,
 > rendus par Gotenberg — on leur ajoute une **portée compétition** à côté de la portée événement.
 > **Origine** : [EVENT_OPTIONAL_FEASIBILITY.md](../developer/in-progress/EVENT_OPTIONAL_FEASIBILITY.md) § 2 ; guide
@@ -73,7 +73,7 @@ Section **Matchs** (mode compétition, tous profils, comme les autres documents 
 - deux liens **« QR codes »** et **« QR code de l'application »** pour la compétition de la page, affichés seulement
   pour les types championnat et coupe / phases (`CHPT`, `CP`) ;
 - pour un championnat, une liste **« Journée »** (« Toute la compétition » par défaut, puis les journées publiées)
-  règle le lien « QR codes » (question Q1).
+  règle le lien « QR codes » (Q1).
 
 La section **Événement** (profils 1–2) est inchangée.
 
@@ -104,10 +104,8 @@ La section **Événement** (profils 1–2) est inchangée.
   pour une `MULTI` ; le lien « QR codes » d'un championnat suit la journée choisie.
 - **CQR-10** — Les affiches de portée événement sont inchangées (tests existants verts).
 
-## 7. Questions ouvertes
+## 7. Décisions (19/12/2026)
 
-- **Q1** — Choix de la journée dans app4 dès ce lot (proposé : oui, pour un championnat), ou compétition seule
-  d'abord ?
-- **Q2** — Deuxième carte d'un championnat : **Déroulement** (proposé, identique à l'événement) ou **Classement** ?
-- **Q3** — `qrcode-app` vers le **groupe** (proposé), ou ne pas proposer cette affiche sans événement tant qu'app2
-  n'a pas de vue par compétition ou par journée ?
+- **Q1** — Le choix de la journée est proposé dans app4 **dès ce lot**, pour un championnat.
+- **Q2** — Deuxième carte d'un championnat : **Déroulement**, comme pour un événement.
+- **Q3** — `qrcode-app` d'une compétition mène au **groupe** dans app2.

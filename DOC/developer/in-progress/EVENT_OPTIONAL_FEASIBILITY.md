@@ -66,6 +66,35 @@ par catégorie côté client. `CompetitionScope` existe dans api2 (pages app3, m
 `competition`. Faisable (routes games/charts/stats par compétition + un mode du sélecteur) : effort moyen. Utile
 surtout pour un tournoi d'une seule compétition dont le groupe contient d'autres compétitions.
 
+### 3.1 Renuméroter les journées à partir de 10000 ? (question du 19/12/2026)
+
+**Données relevées en prod** : les journées d'identifiant ≤ 3000 vont jusqu'à la saison 2017 ;
+`MAX(Id) WHERE Id < 20085061` = **10211** ; au-dessus, la plage reprend à **20085061**. Les identifiants ne sont pas
+auto-incrémentés : `MyBdd::GetNextIdJournee` et api2 (`AdminGamedaysController`, `AdminCompetitionCopyController`)
+prennent `MAX(Id) + 1` **sous 19000001**, la plage haute (≥ 19000001) est réservée à un autre usage historique.
+
+**Ce qu'il faudrait réécrire** (aucune clé étrangère déclarée : tout à la main, en une transaction) :
+- colonnes : `kp_match.Id_journee`, `kp_evenement_journee.Id_journee`, `kp_competition_equipe_journee.Id_journee`,
+  `kp_card_suspension.journee_id`, `kp_journal.Journees` ;
+- valeurs textuelles : `kp_designation.perimetre_id` et `kp_report.perimetre_id` (portée `JOURNEE`), filtres de
+  journées des comptes et des mandats (listes séparées par des virgules) ;
+- **adresses publiées hors de KPI**, qu'aucune migration n'atteint : calendriers abonnés `/gameday/{id}.ics`,
+  liens `?gameday=` du site public, liens partagés d'app2, préférences d'app2 enregistrées dans les navigateurs,
+  historique Matomo. Il faudrait une table de correspondance ancien → nouveau et des redirections, à garder
+  indéfiniment.
+
+**« À partir de 10000 »** entre en collision avec les journées 10000 à 10211 existantes : il faudrait partir
+au-dessus du maximum courant, et le générateur continuerait de toute façon après.
+
+**Recommandation : ne pas renuméroter.** Le seul problème est la convention « ≥ 3000 » d'app2, et il ne touche que
+des journées des saisons ≤ 2017, qu'app2 ne propose jamais (le mode `champ` ne liste que la saison active) : il
+faudrait un lien tapé à la main vers une vieille journée pour tomber dessus. La route explicite `/gameday/{id}`
+(§ 3, option b) supprime la convention sans rien casser, pour un coût bien moindre.
+
+**Constat annexe (à vérifier)** : `SeasonOperationsService::getNextJourneeId` prend `MAX(Id) + 1` **sans** le filtre
+`< 19000001` ; s'il a servi, il a créé des journées dans la plage haute (`SELECT COUNT(*), MAX(Id) FROM kp_journee
+WHERE Id >= 19000001;` le dira). À aligner sur les autres générateurs (correctif à part).
+
 ## 4. Scoring en direct
 
 **Console de marque (app4 `games/[id]/scoreboard`)** : tout est rangé **par match** (`scoring_live_state`,
