@@ -244,6 +244,13 @@ export interface OperationResult {
   data?: unknown
 }
 
+// Gameday of an event file whose id already designates another gameday in the database (import refused, 409)
+export interface EventImportConflict {
+  id: number
+  database: { competition: string, season: string }
+  file: { competition: string, season: string }
+}
+
 // Event for export dropdown
 export interface OperationsEvent {
   id: number
