@@ -16,11 +16,13 @@ use App\PublicSite\PublicSiteService;
 use App\PublicSite\SearchThrottle;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Endpoints publics transverses du site public (DOC/specs/public/API_PUBLIC_TRANSVERSE.md) : calendrier, ICS,
@@ -52,6 +54,8 @@ class PublicSiteController extends AbstractController
         private readonly NewsService $news,
         private readonly PageService $pages,
         private readonly RenumberedGamedays $renumberedGamedays,
+        #[Autowire('%public_base_path%')]
+        private readonly string $publicBasePath,
     ) {
     }
 
@@ -142,7 +146,9 @@ class PublicSiteController extends AbstractController
         // Abonnement enregistré sous un ancien Id (journée renumérotée) : le nouvel Id remplace l'ancien pour de bon.
         $currentId = $this->renumberedGamedays->currentId($id);
         if ($currentId !== null) {
-            return $this->redirectToRoute('public_gameday_ics', ['id' => $currentId], Response::HTTP_MOVED_PERMANENTLY);
+            $path = $this->generateUrl('public_gameday_ics', ['id' => $currentId], UrlGeneratorInterface::ABSOLUTE_PATH);
+
+            return $this->redirect('/' . trim($this->publicBasePath, '/') . $path, Response::HTTP_MOVED_PERMANENTLY);
         }
 
         $ics = $this->site->gamedayIcs($id);

@@ -35,7 +35,8 @@ final class RenumberedGamedayRedirectTest extends ApiTestCase
 
         $response = $this->client->getResponse();
         self::assertSame(301, $response->getStatusCode());
-        self::assertStringEndsWith('/gameday/' . self::NEW_ID . '.ics', (string) $response->headers->get('Location'));
+        // Traefik retire /api2 avant api2 : la redirection doit le remettre, sinon l'abonnement tombe en 404.
+        self::assertSame('/api2/gameday/' . self::NEW_ID . '.ics', parse_url((string) $response->headers->get('Location'), PHP_URL_PATH));
     }
 
     public function testCurrentGamedayIdOfARenumberedGameday(): void

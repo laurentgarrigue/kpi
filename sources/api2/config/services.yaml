@@ -20,6 +20,11 @@ parameters:
     # (beta.* jusqu'à la bascule) ; repli si une instance ne la fournit pas encore.
     # Attente maximale d'une carte de médaille, verrou compris, avant l'image de repli (FEATURE_MEDAL_SHARING.md § 11.3).
     medal_cards.wait_seconds: 5.0
+    # Préfixe public d'api2 (« api2 », chemin de DEFAULT_URI, sans barre initiale) : Traefik le retire avant FrankenPHP, donc une redirection
+    # générée par Symfony l'oublie et mène hors d'api2 (404). Toute redirection vers une route d'api2 le remet.
+    # Repli « api2 » si DEFAULT_URI n'a pas de chemin : le contrôleur ne doit jamais tomber en 500 pour cela.
+    public_base_path_default: 'api2'
+    public_base_path: '%env(default:public_base_path_default:key:path:url:DEFAULT_URI)%'
     public_site_url_default: 'https://beta.kayak-polo.info'
     public_site_url: '%env(default:public_site_url_default:PUBLIC_SITE_URL)%'
     # Adresse d'app2 (résultats, vue match) : QR code « application » d'un événement (PDF_GOTENBERG.md § 7.5).
