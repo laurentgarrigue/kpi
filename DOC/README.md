@@ -143,6 +143,7 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
+- **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision
 - **[PLAN_COMMUNICATION_SAISON_2027.md](developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md)** - Plan de communication Facebook / Instagram de la saison 2027 (plénières, formation arbitre, J1, championnats d'Europe de Thury-Harcourt) : nouveautés app2, app3, app4 et règlement 2027-2030, chantiers et échéances
 
 ### [Archives](developer/archive/) — sujets traités

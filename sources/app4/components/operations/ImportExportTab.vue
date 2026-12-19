@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OperationsEvent } from '~/types/operations'
+import type { EventImportConflict, OperationsEvent } from '~/types/operations'
 
 const { t } = useI18n()
 const api = useApi()
@@ -24,6 +24,9 @@ const importFileInput = ref<HTMLInputElement | null>(null)
 const confirmImportModal = ref(false)
 const doubleConfirmModal = ref(false)
 const doubleConfirmInput = ref('')
+const importConflicts = ref<EventImportConflict[]>([])
+
+const HTTP_CONFLICT = 409
 
 // Debounce timeout
 let searchTimeout: ReturnType<typeof setTimeout> | null = null
@@ -101,11 +104,13 @@ const onImportFileSelected = (event: Event) => {
   const target = event.target as HTMLInputElement
   if (target.files && target.files.length > 0) {
     importFile.value = target.files[0]
+    importConflicts.value = []
   }
 }
 
 const clearImportFile = () => {
   importFile.value = null
+  importConflicts.value = []
   if (importFileInput.value) {
     importFileInput.value.value = ''
   }
@@ -133,11 +138,13 @@ const confirmImport = async () => {
   if (!importEventId.value || !importFile.value || !canDoubleConfirm.value) return
 
   loading.value = true
+  importConflicts.value = []
   try {
     const formData = new FormData()
     formData.append('jsonFile', importFile.value)
 
-    await api.upload(`/admin/operations/events/${importEventId.value}/import`, formData)
+    // 409 = gameday id conflicts: listed on the page, not as a generic error toast
+    await api.upload(`/admin/operations/events/${importEventId.value}/import`, formData, [HTTP_CONFLICT])
 
     toast.add({
       title: t('common.success'),
@@ -148,7 +155,13 @@ const confirmImport = async () => {
     doubleConfirmModal.value = false
     clearImportFile()
     importEventId.value = null
-  } catch {
+  } catch (error) {
+    const refused = error as { status?: number, conflicts?: EventImportConflict[] }
+    if (refused.status === HTTP_CONFLICT && Array.isArray(refused.conflicts)) {
+      importConflicts.value = refused.conflicts
+      doubleConfirmModal.value = false
+      return
+    }
     toast.add({
       title: t('common.error'),
       description: t('operations.import_export.error_import'),
@@ -300,6 +313,27 @@ const canImport = computed(() => importEventId.value !== null && importEventId.v
           <p v-if="importFile" class="mt-1 text-sm text-header-600 dark:text-header-300">
             {{ importFile.name }} ({{ Math.round(importFile.size / 1024) }} Ko)
           </p>
+        </div>
+
+        <!-- Import refused: gameday ids already used by other gamedays -->
+        <div
+          v-if="importConflicts.length"
+          class="bg-danger-50 dark:bg-danger-950 border border-danger-200 rounded-lg p-4"
+          data-testid="import-conflicts"
+        >
+          <p class="text-sm font-medium text-danger-800 dark:text-danger-200">{{ t('operations.import_export.conflict_title') }}</p>
+          <p class="mt-1 text-sm text-danger-800 dark:text-danger-200">{{ t('operations.import_export.conflict_help') }}</p>
+          <ul class="mt-2 list-disc pl-5 text-sm text-danger-800 dark:text-danger-200">
+            <li v-for="conflict in importConflicts" :key="conflict.id">
+              {{ t('operations.import_export.conflict_line', {
+                id: conflict.id,
+                databaseCompetition: conflict.database.competition,
+                databaseSeason: conflict.database.season,
+                fileCompetition: conflict.file.competition,
+                fileSeason: conflict.file.season
+              }) }}
+            </li>
+          </ul>
         </div>
 
         <button
