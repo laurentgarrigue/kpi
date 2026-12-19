@@ -1,6 +1,6 @@
 # Pictogramme de l'événement (« billet étoilé »)
 
-**Phase** : transverse — **Statut** : 📝 Brouillon — **Surfaces** : app3, app2, app4, api2 (PDF), communication —
+**Phase** : transverse — **Statut** : ✅ Validée (19/12/2026, Q1 tranchée) — **Surfaces** : app3, app2, app4, api2 (PDF), communication —
 **Route(s)** : aucune nouvelle — **Remplace** : `heroicons:calendar-days` comme icône des Événements dans app4
 **Maquettes** : canevas [KPI — Pictogramme événement](https://claude.ai/artifact/MFtGkhdkkkZ8jZ8vFcpaPD) (claude.ai,
 19/12/2026 ; piste **B · Billet étoilé** retenue par le porteur du projet le 19/12/2026) —
@@ -161,5 +161,5 @@ déjà ce qui est un événement.
 - **Pages legacy** (`kp*.php`, `admin/*.php`) : non modifiées, elles disparaissent.
 - **Variante pleine** (silhouette remplie pour fonds chargés) : non créée tant qu'aucun usage ne la demande.
 - **Nouvelle navigation dans app2** (onglet « Événement » de la barre du bas des maquettes) : non prévue.
-- **Q1** — Faut-il aussi le pictogramme dans les **titres d'onglet / favicon** des pages événement d'app3 (ex.
-  partage de lien) ? Proposition : non, le titre reste textuel.
+- **Q1** (tranchée le 19/12/2026) — Pas de pictogramme dans le titre d'onglet, le favicon ni l'aperçu de partage
+  des pages événement d'app3 : le titre reste textuel.

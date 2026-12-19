@@ -42,7 +42,7 @@ Une évolution d'une page livrée commence par la mise à jour de sa spec (crit�
 | [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) | Médailles de match (équipes, joueurs, arbitres) et statistiques de timeline et d'arbitrage, publication par surface (app2, app3), catalogue admin (app4) | transverse | ✅ Validée (09/11/2026) — 🛠 Implémentée, à déployer |
 | [FEATURE_MEDAL_SHARING.md](FEATURE_MEDAL_SHARING.md) | Partage des médailles sur les réseaux sociaux (carte image, QR code, page de partage), page « Dernières médailles », mesure Matomo | transverse | ✅ Validée (16/12/2026) |
 | [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md) | Règles d'affichage public par profil de compétition (Divers, MULTI, CP, CHPT, Privé) : accueil, calendrier, ICS, onglets, direct, app2 ; catalogue `public-display` | transverse | ✅ Validée (06/12/2026) — 🛠 Implémentée, à déployer |
-| [FEATURE_EVENT_PICTOGRAM.md](FEATURE_EVENT_PICTOGRAM.md) | Pictogramme de l'événement (« billet étoilé ») : app3, app2, app4, PDF, kit de communication | transverse | 📝 Brouillon |
+| [FEATURE_EVENT_PICTOGRAM.md](FEATURE_EVENT_PICTOGRAM.md) | Pictogramme de l'événement (« billet étoilé ») : app3, app2, app4, PDF, kit de communication | transverse | ✅ Validée (19/12/2026) |
 | [SITE_REDIRECTS.md](SITE_REDIRECTS.md) | Redirections 301 de la bascule de `www` : legacy `kp*.php`, WordPress, `beta.*`, sitemap, Search Console, suivi des 404 | 5 | 📝 Brouillon |
 | [maquettes/](maquettes/README.md) | Modernisation de l'interface : maquettes HTML de toutes les pages, décisions de design | — | ✅ Validées (22/10/2026) — specs à mettre à jour page par page |
 
