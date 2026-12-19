@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### User Documentation
 - **[DOC/user/](DOC/user/)** - User guides and functionality descriptions
+  - [Events](DOC/user/EVENTS.md) - When to create an event, and what works without one
   - [Event Cache Manager](DOC/user/EVENT_CACHE_MANAGER.md) - Background worker for video overlays
   - [Image Upload Management](DOC/user/IMAGE_UPLOAD_MANAGEMENT.md) - Logo and photo management
   - [Team Composition Copy](DOC/user/TEAM_COMPOSITION_COPY.md) - Copy player lists between teams

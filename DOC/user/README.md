@@ -21,6 +21,11 @@ Cette section contient la documentation orientée utilisateurs finaux du systèm
   - Page Opérations › Médailles (profils 1 et 2)
   - **Statut**: 🛠 À déployer
 
+- **[EVENTS.md](EVENTS.md)** - **Quand créer un événement**
+  - Situations où l'événement est nécessaire (streaming, rassemblement multi-compétitions, QR codes, direct)
+  - Ce qui fonctionne sans événement, mise en place pas à pas
+  - **Statut**: ✅ En production
+
 - **[EVENT_CACHE_MANAGER.md](EVENT_CACHE_MANAGER.md)** - **Event Cache Manager - Worker en arrière-plan**
   - Génération automatique des caches d'événements pour les incrustations vidéo
   - Fonctionnement 24/7 sans navigateur ouvert

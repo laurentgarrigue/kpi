@@ -49,6 +49,7 @@ Convention de nommage des fichiers : [NAMING_CONVENTION.md](NAMING_CONVENTION.md
 - **[PASSWORD_RENEWAL.md](user/PASSWORD_RENEWAL.md)** - Renouvellement du mot de passe de saison 2027 (app4)
 - **[ADMIN_STATISTICS.md](user/ADMIN_STATISTICS.md)** - Statistiques - nouvelle interface (app4)
 - **[PUBLIC_SITE_EDITORIAL.md](user/PUBLIC_SITE_EDITORIAL.md)** - Rubrique Éditorial du site public : articles, pages, médias, menu, accueil, formulaires (app4)
+- **[EVENTS.md](user/EVENTS.md)** - Quand créer un événement (et quand s'en passer)
 - **[EVENT_CACHE_MANAGER.md](user/EVENT_CACHE_MANAGER.md)** - Worker de cache pour incrustations vidéo
 - **[IMAGE_UPLOAD_MANAGEMENT.md](user/IMAGE_UPLOAD_MANAGEMENT.md)** - Upload et gestion d'images
 - **[TEAM_COMPOSITION_COPY.md](user/TEAM_COMPOSITION_COPY.md)** - Copie de composition d'équipe
@@ -71,6 +72,8 @@ App2 (application bord de terrain) : [APP2_RATING.md](specs/APP2_RATING.md) (not
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :
 [PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon).
+Affiches à QR codes d'une compétition ou d'une journée, sans événement :
+[FEATURE_COMPETITION_QR_CODES.md](specs/FEATURE_COMPETITION_QR_CODES.md) (proposée).
 Carton noir et carton rouge simple (règlement 2027) sur toutes les surfaces non legacy :
 [FEATURE_CARTON_NOIR.md](specs/FEATURE_CARTON_NOIR.md).
 Statistiques de jeu étendues (possession, tirs, arrêts), calculées après le match à partir de la console Scoring :

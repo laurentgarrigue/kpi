@@ -1,6 +1,8 @@
 # Étude — se passer d'un événement KPI : QR codes, suivi app2, scoring en direct
 
-**Statut** : étude (19/12/2026), préalable au guide utilisateur « Quand créer un événement ». Aucune décision prise.
+**Statut** : étude (19/12/2026). Suites décidées le 19/12/2026 : guide utilisateur sur l'existant
+([DOC/user/EVENTS.md](../../user/EVENTS.md)) et QR codes de portée compétition
+([FEATURE_COMPETITION_QR_CODES.md](../../specs/FEATURE_COMPETITION_QR_CODES.md)).
 **Question du propriétaire** : pour le suivi en direct du public (QR codes, app2) et la table de marque en direct,
 peut-on se passer d'un événement et travailler à la compétition ou à la journée ?
 
@@ -51,10 +53,12 @@ dans le catalogue des documents d'app4.
 - le mode `champ` n'a plus de bouton dans `EventSelector` (seuls « Groupe » et « Événement ») : on n'y arrive que
   par un lien direct ou un QR code ;
 - la convention ≥ 3000 suppose que tous les `kp_evenement.Id` restent < 3000 et tous les `kp_journee.Id` ≥ 3000.
-  **À vérifier en prod** (`SELECT MAX(Id) FROM kp_evenement; SELECT MIN(Id) FROM kp_journee;`).
+  **Vérifié en prod le 19/12/2026** : `MAX(kp_evenement.Id) = 249` (marge confortable), mais
+  `MIN(kp_journee.Id) = 1` : **les journées d'identifiant < 3000 (anciennes saisons) sont lues comme des
+  événements** — la convention est fausse pour elles et ne doit plus servir à de nouveaux liens (QR codes compris).
 
-Options : (a) réafficher un troisième mode « Journée » (faible, mais hérite de la convention fragile et du
-« CHPT seulement ») ; (b) une route explicite `/gameday/{id}` dans api2 et app2, sans le seuil 3000, ouverte à tout
+Options : (a) réafficher un troisième mode « Journée » (faible, mais hérite de la convention fausse pour les anciennes
+journées et du « CHPT seulement ») ; (b) une route explicite `/gameday/{id}` dans api2 et app2, sans le seuil 3000, ouverte à tout
 type de compétition (moyen, et l'occasion de retirer la convention).
 
 **Compétition seule** — app2 suit un **groupe** sur la saison (`/group/{saison}/{groupe}/games|charts`) puis filtre
