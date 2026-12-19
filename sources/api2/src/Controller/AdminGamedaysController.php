@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\ClubRanking\OrganiserClubResolver;
 use App\Designation\GamedayDesignations;
+use App\Gameday\GamedayIdGenerator;
 use App\Designation\GamedayRoleLabels;
 
 use App\Entity\User;
@@ -40,6 +41,7 @@ class AdminGamedaysController extends AbstractController
         private readonly Connection $connection,
         private readonly GamedayDesignations $gamedayDesignations,
         private readonly GamedayRoleLabels $roleLabels,
+        private readonly GamedayIdGenerator $gamedayIds,
     ) {
     }
 
@@ -330,8 +332,7 @@ class AdminGamedaysController extends AbstractController
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        // Get next ID for journee (max + 1, with upper limit to avoid conflicts with existing federal IDs > 19000000)
-        $nextId = (int) $this->connection->executeQuery("SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001")->fetchOne();
+        $nextId = $this->gamedayIds->next();
 
         // Build insert data
         $insertData = [
@@ -670,8 +671,7 @@ class AdminGamedaysController extends AbstractController
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        // Get next ID for journee (max + 1, with upper limit to avoid conflicts with existing federal IDs > 19000000)
-        $nextId = (int) $this->connection->executeQuery("SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001")->fetchOne();
+        $nextId = $this->gamedayIds->next();
 
         $this->connection->beginTransaction();
         try {

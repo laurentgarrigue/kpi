@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Gameday\GamedayIdGenerator;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -36,7 +37,8 @@ class AdminCompetitionCopyController extends AbstractController
     ];
 
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
+        private readonly GamedayIdGenerator $gamedayIds,
     ) {
     }
 
@@ -433,10 +435,7 @@ class AdminCompetitionCopyController extends AbstractController
             $matchsCreated = 0;
 
             foreach ($journees as $j) {
-                // Get next journee ID
-                $nextJourneeId = (int) $this->connection->executeQuery(
-                    "SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001"
-                )->fetchOne();
+                $nextJourneeId = $this->gamedayIds->next();
 
                 $jDateDebut = $resolve($dateDebut, $j['Date_debut']);
                 $jDateFin = $resolve($dateFin, $j['Date_fin']);

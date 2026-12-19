@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Gameday\GamedayIdGenerator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -12,7 +13,8 @@ use Doctrine\DBAL\Connection;
 class SeasonOperationsService
 {
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
+        private readonly GamedayIdGenerator $gamedayIds,
     ) {
     }
 
@@ -401,7 +403,7 @@ class SeasonOperationsService
 
                 foreach ($journees as $journee) {
                     $oldIdJournee = $journee['Id'];
-                    $newIdJournee = $this->getNextJourneeId();
+                    $newIdJournee = $this->gamedayIds->next();
 
                     $newDateDebut = $this->adjustDateSameWeekday($journee['Date_debut'], $yearOffset);
                     $newDateFin = $this->adjustDateSameWeekday($journee['Date_fin'], $yearOffset);
@@ -544,17 +546,6 @@ class SeasonOperationsService
             $this->connection->rollBack();
             throw $e;
         }
-    }
-
-    /**
-     * Get next journee ID
-     */
-    private function getNextJourneeId(): int
-    {
-        $sql = "SELECT MAX(Id) + 1 FROM kp_journee";
-        $stmt = $this->connection->prepare($sql);
-        $result = $stmt->executeQuery();
-        return (int) $result->fetchOne() ?: 1;
     }
 
     /**

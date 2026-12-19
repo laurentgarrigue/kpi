@@ -1,7 +1,8 @@
 # Identifiants de journée (`kp_journee.Id`) — diagnostic et correctif proposé
 
-> **Statut** : **diagnostic + spec, en attente des décisions du propriétaire** (v1, 2026-12-19). Aucune ligne de code
-> ni aucune donnée modifiée. Branche `fix/gameday-id-generator`.
+> **Statut** : **correctif § 3.1 livré** (2026-12-19, branche `fix/gameday-id-generator`) : `GamedayIdGenerator` est
+> l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Reste en attente des
+> décisions du propriétaire** : renumérotation du bloc haut (§ 5, D2/D3), D1, D4, D5. Aucune donnée n'est modifiée.
 >
 > **Origine** : relevé fait pendant l'étude `EVENT_OPTIONAL_FEASIBILITY.md` § 3.1
 > (branche `claude/event-optional-feasibility`, pas encore fusionnée), complété par les chiffres de prod fournis par le propriétaire.
@@ -198,6 +199,26 @@ SELECT @@GLOBAL.sql_mode;
 Lecture attendue si l'hypothèse du § 2.2 est juste : R3 montre un ou quelques Id isolés (fédéraux, `2008…`) puis un ou
 plusieurs **blocs contigus** se terminant à 1 809 654 949, de la ou des saisons copiées depuis app4 (2027 au moins) ;
 R5 ne montre aucune action de création pour ces blocs.
+
+### 4.1 Résultats (R1 à R9 rejouées le 2026-12-19 sur la base dev, copie de la prod synchronisée le jour même)
+
+**Verdict : l'hypothèse du § 2.2 est confirmée.**
+
+| Requête | Résultat |
+|---|---|
+| R1 | `1-3000` : 2 297 journées (saisons 2008-2017) ; local `3001-10211` : 5 554 (2015-2027) ; `19000001-999999999` : 251 (20085061 → 402146269, saisons 2008-2015) ; `≥ 1e9` : 71 (1206441760 → 1809654949, saisons 2013-2028). **Aucun Id ≤ 0.** |
+| R2 / R3 | Les 251 journées de la plage `19000001-999999999` sont des Id fédéraux (`2008xxxx` à `2010xxxx`, quelques `4021…`, `2010717…`, `4021462…`), isolés ou en petits groupes, `Code_uti` NULL. Le dernier bloc commence à **1809654885**, une journée **isolée de 2013 (MCP)** : c'est la graine. Au-dessus : **62 journées quasi contiguës** de 2027 (ECM, ECU21M, N2, N3x, T-…, NPOH…) et 2028 (N15, N18), deux trous, `1809654907` et `1809654938` (suppressions : R5 compte 2 « Suppression journee »). Deux autres graines hautes isolées : `1206441760` (2015, MCP2) et `1608587790-96` (2015, MCP, 7 journées), probablement des imports d'événement (non vérifié). |
+| R4 | Les 20 premières journées hautes sont fédérales (2008, `Code_uti` NULL, `Id_dupli` NULL). |
+| R5 | **Aucune action de création** pour les Id ≥ 19000001 (seulement modifications, publications, matchs, 2 suppressions). Les « Copie officiels+calendrier » de 2026 portent sur des Id locaux (sources 9xxx-10xxx). Conforme : la copie api2 n'écrit rien dans `kp_journal`. |
+| R6 | Compétitions mélangeant les deux plages **en 2027 : `N3A` (1 bas / 2 hauts), `N3C` (1 / 2), `NPOH` (9 / 1)**. Les autres lignes (2008 à 2014) sont de l'historique fédéral. Le risque R-a (ordre faux) est donc **déjà réel** pour trois compétitions de 2027. |
+| R7 | Références aux Id ≥ 19000001, **toute la plage haute confondue** : `kp_match` 1 311, `kp_competition_equipe_journee` 551, `kp_journal` 300, `kp_evenement_journee` 34, `kp_tv.Url` 5, `kp_designation` 4, `kp_user_mandat.filtre_journee` 4, `kp_journee.Id_dupli` 2 ; `kp_card_suspension`, `kp_report`, `kp_user.Filtre_journee` : 0. Restreinte au bloc `Id >= 1809654885` (le seul concerné par l'option B) : `kp_match` **67**, `kp_competition_equipe_journee` 4, `kp_evenement_journee` 1, `kp_designation` 4, `kp_user_mandat.filtre_journee` 4, `kp_journee.Id_dupli` 2, `kp_journal` 300 (**tout** le journal de la plage haute), `kp_tv.Url` 0, les autres 0. Les 5 URL `kp_tv`, les 1 244 autres matchs et les 547 autres équipes-journées sont donc sur des journées fédérales, hors option B. |
+| R8 | 3 FK vers `kp_journee` : `fk_matchs_journee`, `fk_equipes_journee`, `fk_evenements_journee`, toutes en `RESTRICT` (update et delete) : pas de cascade, `FOREIGN_KEY_CHECKS = 0` nécessaire pour une renumérotation. |
+| R9 | `sql_mode` **vide** (mode non strict) : au plafond de l'`int`, MariaDB écrête à 2 147 483 647 puis la deuxième insertion échoue en doublon (risque R-b). Vide aussi en prod (vérifié par le propriétaire le 2026-12-19). |
+
+Conséquences pour les décisions du § 6 : le correctif du générateur (§ 3.1) est justifié ; l'option B ne concerne que
+**63 journées** (67 matchs, 4 équipes-journées, 1 lien événement, 4 désignations, 4 mandats : migration modeste) (graine 2013 + 62 copiées pour 2027 et 2028), récentes, donc peu de liens diffusés ; elle supprimerait
+les trois compétitions mélangées de R6. Les journées des saisons 2015 isolées (`1206441760`, `1608587790-96`) restent
+à examiner à part (origine à confirmer).
 
 ## 5. Renumérotation des journées hautes : options
 
