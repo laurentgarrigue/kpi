@@ -13,9 +13,9 @@
           <NuxtLink
             v-if="eventInfo"
             to="/?openSelector=1"
-            class="hidden md:inline text-sm font-medium text-gray-700 text-center truncate max-w-xs lg:max-w-md hover:text-blue-600 cursor-pointer"
+            class="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 text-center max-w-xs lg:max-w-md hover:text-blue-600 cursor-pointer"
           >
-            {{ eventInfo }}
+            <EventIcon v-if="followsEvent" class="h-4 w-4" /><span class="truncate">{{ eventInfo }}</span>
           </NuxtLink>
           <slot name="center" />
         </template>
@@ -57,6 +57,9 @@ const props = defineProps({
 const { previousPage, nextPage } = useNavigation()
 const { isLoading } = useLoadingState()
 const preferenceStore = usePreferenceStore()
+
+// The event pictogram marks a followed event, never a followed group (EVI-07).
+const followsEvent = computed(() => Boolean(props.showEventInfo && preferenceStore.preferences?.lastEvent))
 
 const eventInfo = computed(() => {
   if (!props.showEventInfo) return null

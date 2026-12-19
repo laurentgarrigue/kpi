@@ -48,4 +48,14 @@ describe('SecondaryNav', () => {
 
     expect((await mountSuspended(SecondaryNav)).find('a').exists()).toBe(false)
   })
+
+  it('EVI-07: the followed event is preceded by the event pictogram, a followed group is not', async () => {
+    selectEvent()
+    const event = (await mountSuspended(SecondaryNav, { props: { showEventInfo: true } })).find('a')
+    expect(event.find('[data-event-icon]').exists()).toBe(true)
+    expect(event.find('[data-event-icon]').attributes('aria-hidden')).toBe('true')
+
+    usePreferenceStore().preferences = { lastGroup: { code: 'N1H', libelle: 'Nationale 1 Hommes' }, lastSeason: '2026' }
+    expect((await mountSuspended(SecondaryNav, { props: { showEventInfo: true } })).find('[data-event-icon]').exists()).toBe(false)
+  })
 })
