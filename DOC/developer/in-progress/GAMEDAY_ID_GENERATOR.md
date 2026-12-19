@@ -231,6 +231,41 @@ les trois compétitions mélangées de R6. Les journées des saisons 2015 isolé
 **Recommandation : A tout de suite (correctif § 3.1), puis B si R6 montre des compétitions mélangées ou si R7 montre
 peu de références publiques**, de préférence **avant** que la saison 2027 ne démarre vraiment (moins de liens diffusés).
 
+### 5.1 Évaluation de l'option B : bloc `Id >= 1809654885` (2026-12-19)
+
+**Périmètre** : 63 journées (la graine 2013 + 62 copiées pour 2027 et 2028), dont 49 publiées (2027) et 14 non
+publiées. 4 seulement ont des matchs (67 au total) ; 1 est rattachée à un événement (44 ← 1809654885).
+
+**Références internes** (réécrites par la migration, sans redirection) : `kp_match` 67, `kp_competition_equipe_journee` 4,
+`kp_evenement_journee` 1, `kp_designation` 4 et `kp_user_mandat.filtre_journee` 4 (toutes sur la journée 1809654897, N2),
+`kp_journee.Id_dupli` 2 (journées 10196 et 10197, copiées de 1809654911 et 1809654917), `kp_journal` 300. Les `match.Id`
+ne changent pas : aucun lien de match ne casse.
+
+**Liens externes**, mesurés dans les logs d'accès Traefik du VPS (`/var/log/traefik/`, du 2025-01-13 au 2026-12-19). Les
+journées du bloc n'apparaissent dans les logs qu'à partir du 2026-11-15 ; 3 728 requêtes en tout, 629 IP, **aucune avant
+la copie**. Chiffres sans les appels d'admin :
+
+| Lien portant l'Id | Requêtes / IP distinctes | Origine | À rediriger ? |
+|---|---|---|---|
+| `/api2/gameday/{id}.ics` | 346 / **196** (50 Id distincts, 119 par des applications de calendrier) | abonnements enregistrés dans des agendas tiers : **le plus exposé** | **Oui, obligatoire** : 301 `ancien → nouveau` (D3) ; sans cela l'abonnement reçoit une 404 en silence |
+| app3 `/competitions/{saison}/{code}/games?gameday={id}` (+ `/en/…`) | 400 / 277 sans referer (liens partagés, favoris, moteurs) ; ~2 000 autres requêtes sont des navigations internes depuis `/calendar` | app3, **l'Id est dans l'URL** (correction du § « app3 non concerné » de la 1ʳᵉ évaluation) | **Oui** : l'api2 public doit traduire l'ancien Id, sinon la page s'affiche sans filtre de journée ou vide (comportement exact à vérifier) |
+| legacy `/kpdetails.php?…&J={id}` (puis 301 d'app3) | 82 / 33+ | anciens liens `kp*.php` | Oui, via la même traduction que app3 |
+| legacy `/upload_ics.php?J={id}` | 14 / 8 | page legacy d'export | Oui, même traduction |
+| app4 / legacy admin (`journee=`, `journeeId=`, `Autocompl_session_journee.php`) | 333 / 4 | administrateurs seulement | Non : l'Id est relu à chaque page |
+| fichiers `sources/live/cache/` | — | nommés par Id de match | Non |
+| app2 `/event/{id}` | non observé pour le bloc | | Facultatif |
+
+**Mécanisme proposé** : une seule table de correspondance `kp_journee_renumber(old_id, new_id)` (déjà prévue ci-dessous),
+lue par :
+1. une route api2 `GET /gameday/{old}.ics` qui répond **301** vers le nouvel Id ;
+2. la résolution du paramètre `gameday` dans `PublicCompetitionService` (et les endpoints de journée publics) : un ancien
+   Id est traduit **avant** le filtrage, ce qui répare d'un coup app3, `kpdetails.php` (qui passe par app3) et `upload_ics.php`
+   à l'API près, sans toucher aux fronts.
+
+**Conclusion** : B reste réalisable (≈ 400 lignes à réécrire), mais il y a **trois points d'entrée publics** à traduire
+(`.ics`, `gameday=` d'app3/api2, `upload_ics.php`) au lieu d'un seul. Le trafic est récent et concentré sur 2027 :
+**plus B est faite tôt, moins il y a de liens à conserver**. D3 : redirection **oui pour `.ics` et `gameday=`**.
+
 Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<…>.php`) :
 
 - **Idempotente** : table de correspondance `kp_journee_renumber(old_id, new_id)` remplie une seule fois
@@ -253,6 +288,6 @@ Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<�
 |---|---|---|
 | D1 | L'import du calendrier fédéral (`calendrier.csv`, page legacy *Opérations*) sert-il encore ? | S'il est abandonné, la plage haute reste réservée par prudence (journées existantes) mais plus rien ne doit y écrire ; supprimer l'import est un autre chantier. |
 | D2 | Renuméroter : option A, B ou C (§ 5) ? | A maintenant, B selon R6 / R7. |
-| D3 | Si B : faut-il rediriger les anciens liens (`.ics`, app2, app3) via la table de correspondance ? | Oui pour `.ics` (abonnements), à voir pour le reste. |
+| D3 | Si B : faut-il rediriger les anciens liens (`.ics`, app2, app3) via la table de correspondance ? | Oui pour `.ics` (196 IP) **et** pour `gameday=` d'app3 (277 IP sans referer), via la table de correspondance (§ 5.1) ; app2 facultatif. |
 | D4 | Traiter dans la foulée R-c (import d'événement qui écrase une journée de même Id) et R-d (course) ? | Non : à part, après ce correctif. |
 | D5 | Trier les journées par date (puis Id) plutôt que par Id dans les lectures du risque R-a ? | Oui, indépendamment de D2 ; à spécifier à part. |
