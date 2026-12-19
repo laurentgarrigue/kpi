@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Designation\GamedayRefereeOfficials;
+use App\Game\RenumberedMatches;
 use App\Entity\User;
 use App\MatchMedals\MatchMedalService;
 use App\Service\EventCacheService;
@@ -40,6 +41,7 @@ class AdminGamesController extends AbstractController
         private readonly MatchMedalService $matchMedals,
         private readonly MatchStartersService $matchStarters,
         private readonly GamedayRefereeOfficials $gamedayRefereeOfficials,
+        private readonly RenumberedMatches $renumberedMatches,
     ) {
     }
 
@@ -327,6 +329,16 @@ class AdminGamesController extends AbstractController
             'phaseLibelle' => $phaseLibelle,
             'dates' => $dates,
         ]);
+    }
+
+    /**
+     * Current id of a game, from the id printed on a game sheet before the renumbering
+     * (MATCH_ID_RENUMBERING.md § 4): the old id of a 2026+ game, an existing id as is, else null.
+     */
+    #[Route('/{id}/current', name: 'admin_games_current_id', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function currentId(int $id): JsonResponse
+    {
+        return $this->json(['id' => $this->renumberedMatches->currentId($id)]);
     }
 
     /**
