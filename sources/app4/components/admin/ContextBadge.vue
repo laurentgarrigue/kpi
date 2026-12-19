@@ -15,7 +15,7 @@ onMounted(() => {
     <UIcon name="i-heroicons-calendar" class="w-4 h-4" />
     <span>{{ t('context.season') }}: <strong>{{ workContext.season }}</strong></span>
     <span class="text-header-600 dark:text-header-300">|</span>
-    <span class="inline-flex items-center gap-1.5"><EventPictogram v-if="workContext.selectionType === 'event'" class="w-4 h-4" />{{ workContext.contextLabel }}</span>
+    <span class="inline-flex items-center gap-1.5"><EventPictogram v-if="workContext.selectionType === 'event'" class="w-5 h-5" />{{ workContext.contextLabel }}</span>
     <span class="text-header-600 dark:text-header-300">({{ t('context.competitions_count', { count: workContext.competitionCount }) }})</span>
     <NuxtLink to="/" class="text-primary-600 hover:underline text-sm ml-2">
       {{ t('context.change') }}

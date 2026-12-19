@@ -512,7 +512,8 @@ const formatDate = (date: string | null) => {
                   :active="event.app"
                   active-icon="heroicons:device-phone-mobile-solid"
                   inactive-icon="heroicons:device-phone-mobile"
-                  active-color="primary"
+                  active-color="success"
+                  inactive-tone="muted"
                   :active-title="t('events.app_enabled')"
                   :inactive-title="t('events.app_disabled')"
                   size="md"
@@ -538,7 +539,7 @@ const formatDate = (date: string | null) => {
 
               <!-- Libelle -->
               <td class="px-4 py-3 text-sm text-header-900 dark:text-header-50 font-medium">
-                <span class="inline-flex items-center gap-1.5"><EventPictogram class="w-4 h-4 text-primary-600" />{{ event.libelle }}</span>
+                <span class="inline-flex items-center gap-1.5"><EventPictogram class="w-5 h-5 text-primary-600" />{{ event.libelle }}</span>
               </td>
 
               <!-- Lieu -->
@@ -630,7 +631,7 @@ const formatDate = (date: string | null) => {
         <!-- Header -->
         <template #header>
           <h3 class="flex items-center gap-1.5 font-semibold text-header-900 dark:text-header-50 min-w-0">
-            <EventPictogram class="w-4 h-4 text-primary-600" /><span class="truncate">{{ event.libelle }}</span>
+            <EventPictogram class="w-5 h-5 text-primary-600" /><span class="truncate">{{ event.libelle }}</span>
           </h3>
         </template>
         <template #header-right>
@@ -669,7 +670,8 @@ const formatDate = (date: string | null) => {
             :active="event.app"
             active-icon="heroicons:device-phone-mobile-solid"
             inactive-icon="heroicons:device-phone-mobile"
-            active-color="primary"
+            active-color="success"
+            inactive-tone="muted"
             :active-title="t('events.app_enabled')"
             :inactive-title="t('events.app_disabled')"
             @toggle="toggleApp(event)"

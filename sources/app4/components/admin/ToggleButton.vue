@@ -4,6 +4,8 @@ interface Props {
   activeIcon?: string
   inactiveIcon?: string
   activeColor?: 'success' | 'primary' | 'danger' | 'warning'
+  /** muted: dims the inactive state, for a toggle whose two icons share the same shape (COMMON_ADMIN_SPECS § 3.9) */
+  inactiveTone?: 'neutral' | 'muted'
   activeTitle?: string
   inactiveTitle?: string
   size?: 'sm' | 'md' | 'lg'
@@ -15,6 +17,7 @@ withDefaults(defineProps<Props>(), {
   activeIcon: 'heroicons:check-circle-solid',
   inactiveIcon: 'heroicons:x-circle-solid',
   activeColor: 'success',
+  inactiveTone: 'neutral',
   activeTitle: '',
   inactiveTitle: '',
   size: 'md',
@@ -32,6 +35,11 @@ const activeColorClasses = {
   warning: 'text-warning-600 dark:text-warning-300 hover:text-warning-600'
 }
 
+const inactiveToneClasses = {
+  neutral: 'text-header-600 dark:text-header-300',
+  muted: 'text-header-400 dark:text-header-500 opacity-60'
+}
+
 const sizeClasses = {
   sm: 'w-5 h-5',
   md: 'w-6 h-6',
@@ -43,7 +51,7 @@ const sizeClasses = {
   <button
     :class="[
       'p-1.5 transition-colors',
-      active ? activeColorClasses[activeColor] : 'text-header-600 dark:text-header-300',
+      active ? activeColorClasses[activeColor] : inactiveToneClasses[inactiveTone],
       disabled ? 'opacity-40 cursor-not-allowed' : 'hover:opacity-80'
     ]"
     :title="active ? activeTitle : inactiveTitle"

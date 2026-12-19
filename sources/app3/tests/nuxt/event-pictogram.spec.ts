@@ -80,14 +80,14 @@ describe('event pictogram on app3 (FEATURE_EVENT_PICTOGRAM.md)', () => {
     expect(hasIcon(row.find('[data-testid="calendar-event"]'))).toBe(true)
   })
 
-  it('EVI-13: the pictogram is hidden from assistive technologies, never under 14 px, and named after the kpi collection', async () => {
+  it('EVI-13: the pictogram is hidden from assistive technologies, never under 18 px, and named after the kpi collection', async () => {
     const wrapper = await mountRoute('/competitions/2999/RCP/ranking')
     const all = [...icons(wrapper), ...icons(await mountRoute('/events/77/games'))]
     expect(all.length).toBeGreaterThan(0)
     all.forEach((icon) => {
       expect(icon.attributes('aria-hidden')).toBe('true')
-      // size-3.5 = 14 px is the smallest size allowed.
-      expect(icon.classes().filter(name => /^size-(?:[0-2](?:\.5)?|3)$/.test(name))).toEqual([])
+      // size-4.5 = 18 px is the smallest size allowed (scripts/ci/event-pictogram-sizes.mjs checks every usage).
+      expect(icon.classes().filter(name => /^size-(?:[0-3](?:\.5)?|4)$/.test(name))).toEqual([])
     })
     expect(EVENT_ICON).toBe('kpi:event')
   })
