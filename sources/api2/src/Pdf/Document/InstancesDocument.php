@@ -195,7 +195,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
         $members = $holders(self::JURY_MEMBER_ROLE);
         $names = $this->designations->personLabels(array_values(array_unique(array_map(
             static fn (Designation $designation): int => $designation->matric,
-            [...array_merge([], ...array_map(static fn (array $holder): array => array_slice($holders($holder[0]), 0, 1), self::SEAT_HOLDERS)), ...$members],
+            [...array_merge([], ...array_values(array_map(static fn (array $holder): array => array_slice($holders($holder[0]), 0, 1), self::SEAT_HOLDERS))), ...$members],
         ))));
         $nameOf = static fn (?Designation $designation, ?string $legacy = null): string => CompetitionRules::personName(
             $designation === null ? $legacy : ($names[$designation->matric] ?? null),
