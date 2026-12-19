@@ -308,12 +308,12 @@ Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<�
 - Test : la migration appliquée à une fixture contenant un bloc haut et ses références ne laisse aucun Id ≥ 19000001
   pour ce bloc, aucune référence orpheline, et rejouée ne change rien.
 
-## 6. Décisions attendues du propriétaire
+## 6. Décisions du propriétaire (2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| D1 | L'import du calendrier fédéral (`calendrier.csv`, page legacy *Opérations*) sert-il encore ? | S'il est abandonné, la plage haute reste réservée par prudence (journées existantes) mais plus rien ne doit y écrire ; supprimer l'import est un autre chantier. |
-| D2 | Renuméroter : option A, B ou C (§ 5) ? | A maintenant, B selon R6 / R7. |
-| D3 | Si B : faut-il rediriger les anciens liens (`.ics`, app2, app3) via la table de correspondance ? | Oui pour `.ics` (196 IP) **et** pour `gameday=` d'app3 (277 IP sans referer), via la table de correspondance (§ 5.1) ; app2 facultatif. |
-| D4 | Traiter dans la foulée R-c (import d'événement qui écrase une journée de même Id) et R-d (course) ? | Non : à part, après ce correctif. |
-| D5 | Trier les journées par date (puis Id) plutôt que par Id dans les lectures du risque R-a ? | Oui, indépendamment de D2 ; à spécifier à part. |
+| D1 | L'import du calendrier fédéral (`calendrier.csv`, page legacy *Opérations*) sert-il encore ? | **Conservé.** Il a très peu servi et pas depuis longtemps, mais il sera peut-être ré-étudié courant ou fin 2027. La plage ≥ 19000001 reste donc réservée aux Id fédéraux ; rien n'est supprimé. |
+| D2 | Renuméroter : option A, B ou C (§ 5) ? | **Option B confirmée.** A (générateur) est livrée ; B est écrite (§ 5.2). Reste à la jouer en prod, avec ses redirections, avant que la saison 2027 démarre vraiment. |
+| D3 | Rediriger les anciens liens ? | **`.ics`, `gameday=` d'app3, `kpdetails.php` et `upload_ics.php`** : livré (§ 5.1). **Pas d'app2 `/event/{id}`** : aucun trafic observé, pas de nécessité. |
+| D4 | Traiter l'import d'événement qui écrase une journée de même Id (R-c) et la course à la création (R-d) ? | **Oui, spec préparée** : [GAMEDAY_IMPORT_AND_CREATION_SAFETY.md](GAMEDAY_IMPORT_AND_CREATION_SAFETY.md). |
+| D5 | Trier les journées par date (puis Id) plutôt que par Id (R-a) ? | **Oui, spec préparée** : [GAMEDAY_ORDERING.md](GAMEDAY_ORDERING.md). |
