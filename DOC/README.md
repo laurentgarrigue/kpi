@@ -140,6 +140,7 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[MATCH_MEDALS_CALIBRATION_STUDY.md](developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md)** - Étude : rareté de chaque médaille de match sur les compétitions nationales 2024–2026, seuils proposés pour 2027, points ou niveaux de rareté
 - **[MATCH_MEDALS_SHARING_STUDY.md](developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md)** - Étude : partager les médailles sur les réseaux sociaux (carte image, QR code, page d'atterrissage app3) et mesurer les partages dans Matomo
 - **[SCORING_MULTI_DEVICE_STUDY.md](developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md)** - Étude : saisie d'un match à plusieurs postes (secrétaire, chronométreurs, statisticien), à l'étude avant R1/R2
+- **[EVENT_OPTIONAL_FEASIBILITY.md](developer/in-progress/EVENT_OPTIONAL_FEASIBILITY.md)** - Étude : se passer d'un événement pour les QR codes d'affichage, le suivi app2 d'une journée et le scoring en direct (préalable au guide « Quand créer un événement »)
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
