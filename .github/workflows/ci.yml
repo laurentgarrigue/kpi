@@ -89,6 +89,8 @@ jobs:
               - 'sources/api2/src/Cms/MediaLibrary.php'
               # + copies du pictogramme de l'événement, gardées par event-icon-copies.test.mjs (EVI-01).
               - '**/event.svg'
+              # + taille minimale du pictogramme (18 px), gardée par event-pictogram-sizes.test.mjs (EVI-13).
+              - 'sources/app[234]/**/*.vue'
 
   # ---------------------------------------------------------------------------
   # 2. Lint ESLint des apps Nuxt (app2 / app3 / app4).
@@ -1141,7 +1143,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: command -v nginx >/dev/null || (sudo apt-get update && sudo apt-get install -y nginx-light)
-      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs
+      - run: node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs scripts/ci/event-pictogram-sizes.test.mjs
 
   ci-summary:
     needs: [changes, lint-nuxt, build-nuxt, tests-app3, tests-ci-scripts, lint-api2, phpstan-api2, smoke-api2, tests-api2, lint-legacy, lint-docker, audit-composer, audit-npm, secrets-scan, trivy-config]
