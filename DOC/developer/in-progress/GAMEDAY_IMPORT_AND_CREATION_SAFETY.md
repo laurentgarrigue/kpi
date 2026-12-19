@@ -1,6 +1,6 @@
 # Journées : import d'événement sûr et création sans collision — spec
 
-> **Statut** : **spec v1 (2026-12-19) ; EIS-1 à EIS-4 livrés**, reste la fermeture de l'import legacy, EIS-5 (app4) et EIS-6 à EIS-8 (création). Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
+> **Statut** : **spec v1 (2026-12-19) ; EIS-1 à EIS-4 livrés**, import legacy fermé ; reste EIS-5 (app4) et EIS-6 à EIS-8 (création). Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
 > R-c et R-d ; décision D4 du propriétaire : « oui, prépare la spec »).
 >
 > **Règle du dépôt** : spec avant code, tests écrits d'abord d'après les critères ci-dessous.
@@ -72,7 +72,7 @@ pas la transaction MariaDB).
 | # | Question | Décision |
 |---|---|---|
 | Q1 | Conflit d'Id à l'import : refuser ou renuméroter ? | **Refuser d'abord** (v1). La renumérotation à l'import reste une v2 si des conflits se produisent réellement. |
-| Q2 | L'import legacy `GestionOperations::ImportEvt` sert-il encore ? | **Non, il ne sert plus** : le fermer (réponse 410, comme les autres outils archivés, `LEGACY_ARCHIVED_ENDPOINTS.md`) au lieu de lui recopier le contrôle. Reste à faire. |
+| Q2 | L'import legacy `GestionOperations::ImportEvt` sert-il encore ? | **Non, il ne sert plus** : le fermer au lieu de lui recopier le contrôle. **Fait (2026-12-19)** : action `ImportEvt`, formulaire et script retirés de la page legacy *Opérations* (ce n'est pas un point d'entrée HTTP, la réponse 410 de `LEGACY_ARCHIVED_ENDPOINTS.md` ne s'applique pas) ; l'export legacy reste. |
 | Q3 | Identifiant d'instance dans l'export ? | Non en v1. |
 
 ## 5. Hors périmètre
