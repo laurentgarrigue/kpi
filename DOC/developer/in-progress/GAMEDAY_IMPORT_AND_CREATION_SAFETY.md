@@ -1,6 +1,6 @@
 # Journées : import d'événement sûr et création sans collision — spec
 
-> **Statut** : **spec, v1 (2026-12-19), aucun code.** Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
+> **Statut** : **spec v1 (2026-12-19) ; EIS-4 livré** (risque confirmé par le test, corrigé), le reste à coder. Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
 > R-c et R-d ; décision D4 du propriétaire : « oui, prépare la spec »).
 >
 > **Règle du dépôt** : spec avant code, tests écrits d'abord d'après les critères ci-dessous.
@@ -18,7 +18,7 @@ transaction (clés étrangères désactivées) le fichier d'un export, en gardan
 |---|---|---|
 | `importJournees` | `INSERT … ON DUPLICATE KEY UPDATE` sur `kp_journee.Id`, y compris `Code_competition` et `Code_saison` | **la journée de prod est remplacée** par celle du fichier (autre compétition, autre saison) |
 | `importMatches` | `DELETE FROM kp_match WHERE Id_journee IN (…)` puis `INSERT` avec l'Id source | tous les matchs de la journée écrasée sont **supprimés** |
-| `importCompetitionTeams` | `DELETE FROM kp_competition_equipe WHERE Code_compet IN (codes du fichier)` | **sans filtre de saison** : les équipes d'une compétition de même code **dans toutes les saisons** sont supprimées (à confirmer par le test EIS-4) |
+| `importCompetitionTeams` | `DELETE FROM kp_competition_equipe WHERE Code_compet IN (codes du fichier)` | **sans filtre de saison** : les équipes d'une compétition de même code **dans toutes les saisons** sont supprimées **confirmé par le test EIS-4 (2026-12-19), corrigé** : la suppression est bornée aux couples `(code, saison)` du fichier |
 | `importCompetitionTeams`, `importMatches`, … | `INSERT` avec l'Id source | collision de clé primaire : l'import échoue et est annulé (fail-safe) |
 
 Un même Id désigne deux journées différentes dès que l'instance locale d'un tournoi (qui numérote en `MAX + 1` de sa
@@ -61,19 +61,19 @@ pas la transaction MariaDB).
 | EIS-1 | Importer un fichier dont une journée a l'Id d'une journée **d'une autre compétition ou saison** déjà en base répond **409**, liste le conflit, et **ne modifie rien** (journée, matchs, équipes inchangés). | Intégration api2 ; rouge aujourd'hui (la journée est écrasée) |
 | EIS-2 | **Ré-importer l'export d'un événement déjà en base** (mêmes identités) réussit et met à jour (non-régression). | Intégration api2 ; vert aujourd'hui |
 | EIS-3 | Une journée du fichier absente de la base (Id libre) est créée normalement. | Intégration api2 |
-| EIS-4 | Importer un événement dont la compétition a le même code qu'une compétition d'**une autre saison** ne supprime **pas** les équipes de l'autre saison. | Intégration api2 ; rouge aujourd'hui si la lecture du § 1.1 est exacte |
+| EIS-4 | Importer un événement dont la compétition a le même code qu'une compétition d'**une autre saison** ne supprime **pas** les équipes de l'autre saison. | Intégration api2 (`EventImportSafetyTest`) ; **fait : rouge puis vert** |
 | EIS-5 | Le 409 est rendu par l'écran d'import d'app4 avec la liste des conflits (message lisible, pas une erreur générique). | Test de composant app4 |
 | EIS-6 | `GamedayCreator::create()` attribue `next()`, insère et renvoie l'Id. | Intégration api2 |
 | EIS-7 | Si l'Id calculé est pris entre le calcul et l'insertion (simulé : une journée insérée avec cet Id par un second accès), `create()` réessaie et renvoie l'Id suivant ; après 3 échecs elle lève une exception explicite. | Intégration api2 |
 | EIS-8 | Plus aucun appelant n'enchaîne `next()` puis `INSERT INTO kp_journee` : création, duplication, copie de structure et copie de saison passent par `create()`. | Test d'architecture (comme GID-4) |
 
-## 4. Questions pour le propriétaire
+## 4. Décisions du propriétaire (2026-12-19)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| Q1 | **Que faire d'un conflit réel** (Id source déjà pris par une autre journée) : refuser (v1) ou **renuméroter à l'import** (nouvel Id par `GamedayIdGenerator`, réécriture de `Id_journee` des matchs et des équipes-journées du fichier) ? | v1 : refuser, avec le message. La renumérotation à l'import est une v2 si les conflits se produisent réellement : elle complique l'import (toutes les références du fichier) et change les Id déjà publiés sur l'instance locale. |
-| Q2 | L'import legacy `GestionOperations::ImportEvt` sert-il encore, puisque l'import api2 existe (`PAGE_OPERATIONS.md` § 10) ? | S'il ne sert plus, le fermer (410) plutôt que de lui recopier le contrôle. |
-| Q3 | L'export d'événement doit-il porter un identifiant de l'instance d'origine pour expliquer les conflits à l'écran ? | Non en v1. |
+| Q1 | Conflit d'Id à l'import : refuser ou renuméroter ? | **Refuser d'abord** (v1). La renumérotation à l'import reste une v2 si des conflits se produisent réellement. |
+| Q2 | L'import legacy `GestionOperations::ImportEvt` sert-il encore ? | **Non, il ne sert plus** : le fermer (réponse 410, comme les autres outils archivés, `LEGACY_ARCHIVED_ENDPOINTS.md`) au lieu de lui recopier le contrôle. Reste à faire. |
+| Q3 | Identifiant d'instance dans l'export ? | Non en v1. |
 
 ## 5. Hors périmètre
 

@@ -340,10 +340,10 @@ class EventExportImportService
             $this->importJournees($data['kp_journee']);
 
             // Import competitions
-            $competitionCodes = $this->importCompetitions($data['kp_competition']);
+            $competitions = $this->importCompetitions($data['kp_competition']);
 
             // Import competition teams
-            $teamIds = $this->importCompetitionTeams($data['kp_competition_equipe'], $competitionCodes);
+            $teamIds = $this->importCompetitionTeams($data['kp_competition_equipe'], $competitions);
 
             // Import team init
             $this->importCompetitionTeamInit($data['kp_competition_equipe_init'], $teamIds);
@@ -581,11 +581,13 @@ class EventExportImportService
     }
 
     /**
-     * Import competitions and return competition codes
+     * Import competitions and return their (code, season) pairs
+     *
+     * @return list<array{code: string, season: string}>
      */
     private function importCompetitions(array $competitions): array
     {
-        $codes = [];
+        $imported = [];
 
         foreach ($competitions as $c) {
             $sql = "INSERT INTO kp_competition (
@@ -700,22 +702,25 @@ class EventExportImportService
                 'ranking_structure_type' => $c['ranking_structure_type'] ?? 'team',
             ]);
 
-            $codes[] = $c['Code'];
+            $imported[$c['Code'] . '|' . $c['Code_saison']] = ['code' => $c['Code'], 'season' => $c['Code_saison']];
         }
 
-        return array_unique($codes);
+        return array_values($imported);
     }
 
     /**
      * Import competition teams and return team IDs
+     *
+     * @param list<array{code: string, season: string}> $competitions the imported (code, season) pairs
      */
-    private function importCompetitionTeams(array $teams, array $competitionCodes): array
+    private function importCompetitionTeams(array $teams, array $competitions): array
     {
-        // Delete existing teams for these competitions
-        if (!empty($competitionCodes)) {
-            $placeholders = implode(',', array_fill(0, count($competitionCodes), '?'));
-            $sql = "DELETE FROM kp_competition_equipe WHERE Code_compet IN ($placeholders)";
-            $this->connection->executeStatement($sql, $competitionCodes);
+        // Delete existing teams of these competitions only: the same code in another season is not part of the import
+        foreach ($competitions as $competition) {
+            $this->connection->executeStatement(
+                'DELETE FROM kp_competition_equipe WHERE Code_compet = ? AND Code_saison = ?',
+                [$competition['code'], $competition['season']]
+            );
         }
 
         $teamIds = [];
