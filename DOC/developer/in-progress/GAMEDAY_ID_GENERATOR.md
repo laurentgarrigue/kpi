@@ -1,8 +1,8 @@
 # Identifiants de journée (`kp_journee.Id`) — diagnostic et correctif proposé
 
 > **Statut** : **correctif § 3.1 livré** (2026-12-19, branche `fix/gameday-id-generator`) : `GamedayIdGenerator` est
-> l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Reste en attente des
-> décisions du propriétaire** : renumérotation du bloc haut (§ 5, D2/D3), D1, D4, D5. Aucune donnée n'est modifiée.
+> l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Option B écrite, pas encore
+> jouée en prod** : migration `Version20261219110000` (§ 5.2). **Reste** : les redirections (§ 5.1), puis D1, D4, D5.
 >
 > **Origine** : relevé fait pendant l'étude `EVENT_OPTIONAL_FEASIBILITY.md` § 3.1
 > (branche `claude/event-optional-feasibility`, pas encore fusionnée), complété par les chiffres de prod fournis par le propriétaire.
@@ -265,6 +265,29 @@ lue par :
 **Conclusion** : B reste réalisable (≈ 400 lignes à réécrire), mais il y a **trois points d'entrée publics** à traduire
 (`.ics`, `gameday=` d'app3/api2, `upload_ics.php`) au lieu d'un seul. Le trafic est récent et concentré sur 2027 :
 **plus B est faite tôt, moins il y a de liens à conserver**. D3 : redirection **oui pour `.ics` et `gameday=`**.
+
+### 5.2 Migration de l'option B (écrite le 2026-12-19, répétée sur une copie de la base dev)
+
+`sources/api2/migrations/Version20261219110000.php` crée `kp_journee_renumber` puis appelle
+`App\Gameday\GamedayRenumberer::renumberFrom(1809654885)`. Tests : `GamedayRenumberTest` (renumérotation, correspondance,
+rejeu sans effet, aucun orphelin).
+
+**Répétition sur la copie de prod de la base dev** (base temporaire, supprimée ensuite) : 63 journées renumérotées
+`1809654885…949 → 10212…10274` dans l'ordre des Id, plus aucune journée ≥ 1809654885, 67 matchs, 4 équipes-journées, 1
+rattachement d'événement, 4 désignations, 4 mandats (`10206,1809654897` → `10206,10224`) et 2 `Id_dupli` suivis, aucun
+orphelin avec les vraies clés étrangères ; N3A, N3C et NPOH 2027 ont retrouvé un ordre cohérent ; 2ᵉ passage : « already
+at the latest version ».
+
+Choix et limites :
+- Seuil **codé en dur** (`FIRST_BLOCK_ID`) : fait de prod établi par R3, pas une règle générale. Les journées ≥ 19000001
+  sous ce seuil (fédérales 2008-2015, dont `1206441760` et `1608587790-96`) ne bougent pas.
+- **7 lignes de `kp_journal` restent sur l'ancien Id** : elles concernent les deux journées supprimées (`1809654907`,
+  `1809654938`), absentes de la correspondance. Historique, sans effet.
+- Non transactionnelle (le DDL valide implicitement), le renuméroteur ouvre sa propre transaction SQL avec
+  `FOREIGN_KEY_CHECKS = 0` ; irréversible (`down()` renvoie vers la restauration de la base).
+- **Les redirections ne sont pas faites** : la table `kp_journee_renumber` les permet (§ 5.1), mais ni la route
+  `/gameday/{ancien}.ics` ni la traduction de `gameday=` ne sont codées. À livrer **avec** la migration en prod, sinon les
+  196 abonnements `.ics` et les liens app3 du bloc tombent en 404 ou en liste vide.
 
 Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<…>.php`) :
 

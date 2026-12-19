@@ -26,16 +26,23 @@ class GamedayIdGenerator
      */
     public function next(): int
     {
-        $maxLocalId = $this->connection->fetchOne(
-            'SELECT MAX(Id) FROM kp_journee WHERE Id >= ? AND Id < ?',
-            [self::FIRST_LOCAL_ID, self::FIRST_FEDERAL_ID]
-        );
-        $nextId = $maxLocalId === null || $maxLocalId === false ? self::FIRST_LOCAL_ID : (int) $maxLocalId + 1;
+        $nextId = $this->highestLocalId() + 1;
 
         if ($nextId >= self::FIRST_FEDERAL_ID) {
             throw new \RuntimeException('Plage locale des identifiants de journée pleine : impossible de créer une journée.');
         }
 
         return $nextId;
+    }
+
+    /** Plus grand Id de la plage locale, ou FIRST_LOCAL_ID - 1 quand elle est vide. */
+    public function highestLocalId(): int
+    {
+        $maxLocalId = $this->connection->fetchOne(
+            'SELECT MAX(Id) FROM kp_journee WHERE Id >= ? AND Id < ?',
+            [self::FIRST_LOCAL_ID, self::FIRST_FEDERAL_ID]
+        );
+
+        return $maxLocalId === null || $maxLocalId === false ? self::FIRST_LOCAL_ID - 1 : (int) $maxLocalId;
     }
 }
