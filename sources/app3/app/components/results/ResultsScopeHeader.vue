@@ -22,7 +22,7 @@ const logoUrl = computed(() => (props.logo ? joinURL(legacyBaseUrl, 'img', props
     <img v-if="logoUrl" :src="logoUrl" alt="" class="size-16 self-center rounded bg-white object-contain p-1">
     <div class="min-w-0 flex-[1_1_20rem]">
       <p v-if="kind === 'event'" class="mb-2.5 inline-flex items-center gap-1.5 rounded bg-sky/16 py-1 pr-2.5 pl-2 text-[0.8125rem] font-bold tracking-[0.08em] text-sky uppercase" data-testid="scope-kind">
-        <EventIcon class="size-4" />{{ $t('results.eventKind') }}
+        <EventPictogram class="size-4" />{{ $t('results.eventKind') }}
       </p>
       <h1 class="text-[2.5rem] leading-none text-white md:text-[3.5rem]">{{ title }}</h1>
       <p v-if="subtitle" class="mt-2 text-[1.0625rem] text-white/85">{{ subtitle }}</p>

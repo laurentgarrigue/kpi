@@ -10,6 +10,9 @@ withDefaults(defineProps<Props>(), {
 const { t } = useI18n()
 const workContext = useWorkContextStore()
 
+// An event context carries the event pictogram (EVI-10).
+const isEvent = computed(() => workContext.selectionType === 'event')
+
 const scopeLabel = computed(() => {
   switch (workContext.selectionType) {
     case 'all':
@@ -45,7 +48,7 @@ const scopeLabel = computed(() => {
       <div v-if="workContext.hasValidContext" class="flex items-center gap-2">
         <UIcon name="i-heroicons-funnel" class="w-5 h-5 text-primary-600 shrink-0" />
         <span class="text-sm text-header-900 dark:text-header-300">{{ t('context.scope') }}:</span>
-        <span class="font-semibold text-header-900 dark:text-header-50">{{ scopeLabel }}</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-header-900 dark:text-header-50"><EventPictogram v-if="isEvent" class="w-4 h-4 text-primary-600" />{{ scopeLabel }}</span>
         <span class="text-sm text-header-600 dark:text-header-300">({{ t('context.competitions_count', { count: workContext.competitionCount }) }})</span>
       </div>
       <div v-else class="flex items-center gap-2 text-sm text-warning-600">
@@ -70,7 +73,7 @@ const scopeLabel = computed(() => {
     </span>
     <span v-if="workContext.hasValidContext" class="inline-flex items-center gap-1.5">
       <UIcon name="i-heroicons-funnel" class="w-4 h-4 text-primary-600 shrink-0" />
-      <span class="font-medium text-header-900 dark:text-header-50">{{ scopeLabel }}</span>
+      <span class="inline-flex items-center gap-1 font-medium text-header-900 dark:text-header-50"><EventPictogram v-if="isEvent" class="w-4 h-4 text-primary-600" />{{ scopeLabel }}</span>
       <span class="text-sm text-header-600 dark:text-header-300">({{ workContext.competitionCount }})</span>
     </span>
     <span v-else class="inline-flex items-center gap-1 text-sm text-warning-600">

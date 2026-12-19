@@ -101,7 +101,7 @@ useSeoMeta({
                   <span class="font-display text-[1.375rem] leading-tight text-navy tabular-nums dark:text-ink">{{ shortEventDates(item.start, item.end, language) }}</span>
                   <span>
                     <b class="block font-semibold group-hover:underline">
-                      <EventIcon class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" />{{ item.libelle }}
+                      <EventPictogram class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" />{{ item.libelle }}
                       <span v-if="item === next" class="ml-2 inline-block rounded bg-kpi-blue-700 px-1.5 align-[2px] text-xs font-bold text-white dark:bg-kpi-blue-900">{{ $t('events.next') }}</span>
                     </b>
                     <small class="text-sm text-muted">{{ item.place }}</small>

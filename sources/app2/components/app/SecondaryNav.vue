@@ -15,7 +15,7 @@
             to="/?openSelector=1"
             class="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 text-center max-w-xs lg:max-w-md hover:text-blue-600 cursor-pointer"
           >
-            <EventIcon v-if="followsEvent" class="h-4 w-4" /><span class="truncate">{{ eventInfo }}</span>
+            <EventPictogram v-if="followsEvent" class="h-4 w-4" /><span class="truncate">{{ eventInfo }}</span>
           </NuxtLink>
           <slot name="center" />
         </template>

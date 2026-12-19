@@ -30,7 +30,7 @@ const sections = computed(() => [
             <span class="font-display text-xl leading-tight text-kpi-blue-700 tabular-nums">{{ shortEventDates(fixture.start, fixture.end, language) }}</span>
             <span>
               <b class="block font-semibold group-hover:underline">
-                <EventIcon v-if="fixture.kind === 'event'" class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" />{{ fixtureTitle(fixture, locale) }}
+                <EventPictogram v-if="fixture.kind === 'event'" class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" />{{ fixtureTitle(fixture, locale) }}
               </b>
               <small class="text-[0.8125rem] text-muted">{{ fixturePlace(fixture) }}</small>
             </span>
