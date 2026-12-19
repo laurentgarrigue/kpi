@@ -23,6 +23,17 @@
     "has_games": true,
     "round": 1,
     "final": false,
+    "display": "championship",
+    "tabs": [
+      "info",
+      "games",
+      "pitches",
+      "progress",
+      "ranking",
+      "stats"
+    ],
+    "default_tab": "games",
+    "live": true,
     "siblings": [
       {
         "code": "RCH",

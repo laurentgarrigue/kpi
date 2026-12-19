@@ -76,7 +76,8 @@ const sections = [
   { value: 3, label: () => t('groups.sections.3') },
   { value: 4, label: () => t('groups.sections.4') },
   { value: 5, label: () => t('groups.sections.5') },
-  { value: 100, label: () => t('groups.sections.100') }
+  { value: 100, label: () => t('groups.sections.100') },
+  { value: 999, label: () => t('groups.sections.999') }
 ]
 
 const niveaux = ['REG', 'NAT', 'INT']
@@ -121,12 +122,8 @@ const groupsBySection = computed<GroupsBySection[]>(() => {
     map.get(g.section)!.groups.push(g)
   }
 
-  // Sort by section: 1, 2, 3, 4, 5, 100
-  return Array.from(map.values()).sort((a, b) => {
-    if (a.section === 100) return 1
-    if (b.section === 100) return -1
-    return a.section - b.section
-  })
+  // Sort by section: 1, 2, 3, 4, 5, 100 (Divers), 999 (Privé, always last)
+  return Array.from(map.values()).sort((a, b) => a.section - b.section)
 })
 
 const totalGroups = computed(() => {

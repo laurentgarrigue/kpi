@@ -29,7 +29,7 @@ API2_CONTAINER_NAME = $(APPLICATION_NAME)_api2
 WORKER_CONTAINER_NAME = $(APPLICATION_NAME)_event_cache_worker
 NODE_CONTAINER_NAME = $(APPLICATION_NAME)_node_app2
 NODE3_CONTAINER_NAME = kpi_node_app3
-# Serveur SSR du site public en préprod/prod (beta.${KPI_DOMAIN_NAME}), cf. DOC/specs/public/SITE_PLATFORM.md
+# Serveur SSR du site public en préprod/prod (www.${KPI_DOMAIN_NAME} depuis la phase 5), cf. DOC/specs/public/SITE_PLATFORM.md
 APP3_CONTAINER_NAME = $(APPLICATION_NAME)_app3
 NODE4_CONTAINER_NAME = kpi_node_app4
 DB_CONTAINER_NAME = $(APPLICATION_NAME)_db
@@ -66,12 +66,12 @@ api2_composer_install api2_composer_update api2_composer_require api2_cache_clea
 api2_restart api2_logs api2_logs_errors mercure_generate_secret pdf_tokens_sync gotenberg_logs nginx_static_reload \
 api2_test api2_test_unit api2_test_integration api2_test_fixtures api2_phpstan api2_coverage app2_test app2_coverage app3_coverage app4_coverage ci_scripts_test test db_migrate \
 dev dev_status dev_logs dev_down dev_certs app2_logs app4_logs \
-api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_card_suspensions_sync \
+api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_match_medals_groups api2_medal_cards_fallback api2_medal_cards_prerender api2_medal_cards_purge api2_card_suspensions_sync \
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
 media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore sync_from_prod \
-docker_networks_create docker_networks_list docker_networks_clean favicons_generate \
+docker_networks_create docker_networks_list docker_networks_clean favicons_generate event_icon_sync \
 wt_new wt_list wt_sync wt_rm pr_push pr_create pr_web pr_status pr_checks pr_close pr_merge \
 last_merge_sha preprod_rollback release release_tag feature version \
 hooks
@@ -323,8 +323,8 @@ dev_status: ## Affiche l'état et les URLs de l'environnement de développement
 		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(NODE_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
 	@printf '  %-22s %-34s ' "app4 admin (Nuxt)" "https://$(NODE4_DOMAIN_NAME)/admin2/"; \
 		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(NODE4_DOMAIN_NAME)/admin2/" 2>/dev/null || echo "KO"
-	@printf '  %-22s %-34s ' "app3 site public (Nuxt)" "https://beta.$(KPI_DOMAIN_NAME)/"; \
-		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://beta.$(KPI_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
+	@printf '  %-22s %-34s ' "app3 site public (Nuxt)" "https://$(KPI_DOMAIN_NAME)/"; \
+		curl -sk -o /dev/null -w '%{http_code}\n' --max-time 8 "https://$(KPI_DOMAIN_NAME)/" 2>/dev/null || echo "KO"
 	@echo
 	@echo "  Logs : make api2_logs | make app2_logs | make app4_logs | make dev_logs"
 	@echo "  (200/401 = OK. Les serveurs Nuxt mettent ~15 s à démarrer.)"
@@ -505,7 +505,7 @@ app2_npm_add_dev: ## Ajoute un package npm de dev à app2 (usage: make app2_npm_
 
 
 ## APP3 - NUXT SSR (site public, beta) — cf. sources/app3/README.md
-app3_dev: ## Suit les logs du serveur Nuxt de dev (app3, https://beta.$(KPI_DOMAIN_NAME)) - démarré par docker_dev_up
+app3_dev: ## Suit les logs du serveur Nuxt de dev (app3, https://$(KPI_DOMAIN_NAME)) - démarré par docker_dev_up
 	@$(MAKE) --no-print-directory app3_logs
 
 app3_dev_restart: ## Redémarre le serveur Nuxt de dev (app3) ; en préprod/prod, c'est app3_restart
@@ -812,6 +812,9 @@ pdf_tokens_sync: ## Recopie dans api2 les jetons de charte, polices et logos d'a
 		|| { echo "Échec : conteneur $(APPLICATION_NAME)_api2 introuvable ou console en erreur"; exit 1; }
 	@echo "Relire puis commiter sources/api2/assets/pdf/ (le test ChartTokensTest échoue tant qu'ils diffèrent)."
 
+event_icon_sync: ## Recopie le pictogramme de l'événement de kpi-layer dans app2, app4, le kit de marque et les PDF (FEATURE_EVENT_PICTOGRAM.md § 3)
+	node scripts/ci/event-icon-copies.mjs --sync
+
 gotenberg_logs: ## Logs du conteneur Gotenberg (rendu PDF). Options: lines=200
 	docker logs -f --tail $(or $(lines),50) $(APPLICATION_NAME)_gotenberg
 
@@ -922,8 +925,22 @@ api2_match_medals_compute: ## Calcule les médailles de match d'une saison avec 
 	@[ -n "$(season)" ] || { echo "⛔ Usage : make api2_match_medals_compute season=<AAAA> (une saison à la fois)"; exit 1; }
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:compute --season=$(season)
 
+api2_match_medals_groups: ## Calcule les médailles de groupe d'une saison, groupes terminés seulement (make api2_match_medals_groups season=2027)
+	@[ -n "$(season)" ] || { echo "⛔ Usage : make api2_match_medals_groups season=<AAAA>"; exit 1; }
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:groups --season=$(season)
+
 api2_match_medals_sync: ## Met à jour les médailles des matchs validés nouveaux ou modifiés (ce que fait le cron)
 	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:match-medals:sync
+
+# Cartes images du partage des médailles (DOC/specs/public/FEATURE_MEDAL_SHARING.md § 11.3 à 11.5).
+api2_medal_cards_fallback: ## Rend les images de repli des médailles publiées (au déploiement et après une modification du catalogue)
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:fallback
+
+api2_medal_cards_prerender: ## Pré-rend les cartes ★★★ (sans argument : ce que fait le cron ; make api2_medal_cards_prerender season=AAAA [since=AAAA-MM-JJ] pour la révélation)
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:prerender $(if $(season),--season=$(season)) $(if $(since),--since=$(since))
+
+api2_medal_cards_purge: ## Supprime les cartes non lues depuis 90 jours (ce que fait le cron) ; token=<jeton> : toutes les cartes d'une attribution
+	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:medal-cards:purge $(if $(token),--token=$(token))
 
 # Cumuls de cartons et suspensions (DOC/specs/FEATURE_CARD_SUSPENSIONS.md S13) : ce que fait le cron toutes les 10 min,
 # sur la saison active. silent=1 enregistre sans e-mail ni rapport (mise en service sur une saison en cours).
@@ -1047,7 +1064,7 @@ test: app2_test app3_test app4_test api2_test ci_scripts_test ## TOUS les tests 
 	@echo "✅ Tous les tests sont passés"
 
 ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; binaires nginx et php locaux)
-	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs
+	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs
 
 ## ACCÈS SHELLS
 db_bash: ## Ouvre un shell dans le container MySQL
@@ -1130,7 +1147,7 @@ media_restore: ## Restaure À CÔTÉ du stockage (usage: make media_restore snap
 # PROD_SYNC_SSH=<hôte ssh> dans docker/.env. Détail en tête de scripts/sync-from-prod.sh.
 sync_from_prod: ## Base + médias depuis la prod (préprod ou dev). Options : yes=1 dump=<fichier> db=0 media=0 migrations=0
 	@SYNC_YES="$(yes)" SYNC_DUMP="$(dump)" SYNC_DB="$(or $(db),1)" SYNC_MEDIA="$(or $(media),1)" \
-		SYNC_MIGRATIONS="$(or $(migrations),1)" scripts/sync-from-prod.sh
+		SYNC_MIGRATIONS="$(or $(migrations),1)" bash scripts/sync-from-prod.sh
 
 wordpress_backup: ## Crée une sauvegarde du dossier WordPress
 	@echo "Création d'une sauvegarde de WordPress..."
@@ -1317,14 +1334,14 @@ version: ## Affiche les versions actuelles de chaque brique + le dernier tag de 
 	@echo
 	@echo "Versions servies (ce que voient les utilisateurs) :"
 	@echo "  app2  → pied de page de l'accueil"
-	@echo "  app3  → <meta name=\"app-version\"> du site public beta (rien d'affiché)"
+	@echo "  app3  → <meta name=\"app-version\"> du site public (rien d'affiché)"
 	@echo "  app4  → page de login + pied de page (layouts/admin.vue)"
 	@echo "  api2  → /api2/doc, champ info.version"
 	@echo "  (app2/app4 exposent aussi <meta name=\"app-version\"> dans leur index.html, lu ci-dessous)"
 	@echo
 	@echo "Versions DÉPLOYÉES (lu en direct) :"
-	@for env in "préprod|https://preprod.kayak-polo.info|https://app.preprod.kayak-polo.info|https://beta.preprod.kayak-polo.info" \
-	           "prod   |https://kayak-polo.info|https://app.kayak-polo.info|https://beta.kayak-polo.info"; do \
+	@for env in "préprod|https://preprod.kayak-polo.info|https://app.preprod.kayak-polo.info|https://preprod.kayak-polo.info" \
+	           "prod   |https://kayak-polo.info|https://app.kayak-polo.info|https://www.kayak-polo.info"; do \
 		name="$${env%%|*}"; rest="$${env#*|}"; url="$${rest%%|*}"; rest="$${rest#*|}"; app2url="$${rest%%|*}"; app3url="$${rest#*|}"; \
 		semver='[0-9]+\.[0-9]+\.[0-9]+'; \
 		api2=$$(curl -fsS --max-time 8 "$$url/api2/doc.json" 2>/dev/null \

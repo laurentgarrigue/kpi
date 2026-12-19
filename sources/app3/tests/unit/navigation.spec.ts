@@ -3,8 +3,10 @@ import {
   EDITORIAL_MENU_ID,
   MAIN_MENU,
   findMenuLink,
+  currentMenuLink,
   isActiveLink,
   isMenuGroup,
+  LATEST_MEDALS_LINK_ID,
   MEDALS_LINK_ID,
   withoutLink,
   resolveMenu,
@@ -32,7 +34,7 @@ describe('MAIN_MENU', () => {
       'news',
       'calendar',
       'events',
-      'competitions(competitions-list,history,medals)',
+      'competitions(competitions-list,history,medals,medals-latest)',
       'teams-clubs',
       'live',
     ])
@@ -40,7 +42,7 @@ describe('MAIN_MENU', () => {
 
   it('NAV-10: only delivered pages are internal links (phase 4: NEWS-08, every entry is delivered)', () => {
     const links = resolveMenu(MAIN_MENU, context('fr')).flatMap(item => (isMenuGroup(item) ? item.children : [item]))
-    expect(links.filter(link => link.kind === 'internal').map(link => link.id)).toEqual(['home', 'news', 'calendar', 'events', 'competitions-list', 'history', 'medals', 'teams-clubs'])
+    expect(links.filter(link => link.kind === 'internal').map(link => link.id)).toEqual(['home', 'news', 'calendar', 'events', 'competitions-list', 'history', 'medals', 'medals-latest', 'teams-clubs'])
     expect(links.filter(link => link.kind === 'legacy').map(link => link.id)).toEqual([])
     expect(links.filter(link => link.kind === 'app2').map(link => link.id)).toEqual(['live'])
   })
@@ -84,6 +86,16 @@ describe('resolveMenu', () => {
       { id: 'empty', children: [{ id: 'orphan', to: '/orphan', ready: false }] },
     ]
     expect(resolveMenu(menu, context('fr')).map(item => item.id)).toEqual(['home'])
+  })
+})
+
+describe('currentMenuLink', () => {
+  it('LATEST-06: the most specific link of the menu is the current one', () => {
+    const links = ['/', '/medals', '/medals/latest', '/competitions']
+    expect(currentMenuLink(links, '/medals/latest')).toBe('/medals/latest')
+    expect(currentMenuLink(links, '/medals')).toBe('/medals')
+    expect(currentMenuLink(links, '/medals/share/s68Srkwk')).toBe('/medals')
+    expect(currentMenuLink(links, '/search')).toBeNull()
   })
 })
 
@@ -131,6 +143,13 @@ describe('withoutLink', () => {
     const menu = withoutLink(MAIN_MENU, MEDALS_LINK_ID)
     expect(findMenuLink(menu, MEDALS_LINK_ID)).toBeUndefined()
     expect(findMenuLink(menu, 'history')).toBeDefined()
+  })
+
+  it('LATEST-06: « Dernières médailles » follows « Médailles et statistiques », without a third level', () => {
+    const competitions = MAIN_MENU.find(item => item.id === 'competitions') as { children: { id: string, to?: string }[] }
+    const ids = competitions.children.map(child => child.id)
+    expect(ids.slice(ids.indexOf(MEDALS_LINK_ID))).toEqual([MEDALS_LINK_ID, LATEST_MEDALS_LINK_ID])
+    expect(findMenuLink(withoutLink(MAIN_MENU, LATEST_MEDALS_LINK_ID), LATEST_MEDALS_LINK_ID)).toBeUndefined()
   })
 })
 

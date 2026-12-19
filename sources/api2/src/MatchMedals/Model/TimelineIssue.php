@@ -13,4 +13,6 @@ enum TimelineIssue: string
     case PeriodStart = 'period_start';
     /** Rule 8: two goals of a period at the same second. */
     case SameInstant = 'same_instant';
+    case Compressed = 'compressed';
+    case UntimedCompetition = 'untimed_competition';
 }

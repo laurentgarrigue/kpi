@@ -129,6 +129,28 @@ final class DesignationService
     }
 
     /**
+     * Rôles que l'utilisateur peut désigner sur ce périmètre, dans l'ordre du catalogue (DES-15) : mêmes règles qu'à la
+     * création (profil, délégué CNA du périmètre, compétitions du mandat). Sert à n'afficher « Désigner » qu'à bon escient.
+     *
+     * @return list<string>
+     */
+    public function designableRoles(User $user, string $season, ScopeType $scopeType, string $scopeId): array
+    {
+        try {
+            $this->assertInPerimeter($user, $season, $scopeType, $scopeId);
+        } catch (DesignationRejected) {
+            return [];
+        }
+        $isDelegate = $this->isScopeDelegate($user, $season, $scopeType, $scopeId);
+        $profile = $user->getEffectiveNiveau();
+
+        return array_values(array_filter(
+            RoleCatalog::codes(),
+            static fn (string $role): bool => RoleCatalog::get($role)->allowsScope($scopeType) && DesignationRules::canDesignate($role, $profile, $isDelegate),
+        ));
+    }
+
+    /**
      * L'utilisateur est-il le délégué CNA effectif du périmètre visé (D27, DES-07) ? Sur une journée, la
      * délégation peut être héritée (D9) ; sur un événement ou une compétition, elle doit y être posée.
      */

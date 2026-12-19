@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "body": {
+    "code": "RDV",
+    "season": "2999",
+    "group": {
+      "code": "TSTDIV",
+      "libelle": "Groupe Divers",
+      "libelle_en": "Misc group"
+    },
+    "libelle": "Rencontre Divers",
+    "soustitre": null,
+    "soustitre2": null,
+    "display_title": "Rencontre Divers",
+    "type": "CHPT",
+    "status": "ATT",
+    "level": "NAT",
+    "banner": null,
+    "logo": null,
+    "web": null,
+    "qualified": 0,
+    "eliminated": 0,
+    "has_games": false,
+    "round": 1,
+    "final": false,
+    "display": "misc",
+    "tabs": [
+      "info"
+    ],
+    "default_tab": "info",
+    "live": false,
+    "siblings": [
+      {
+        "code": "RDV",
+        "display_title": "Rencontre Divers",
+        "soustitre2": null
+      },
+      {
+        "code": "RDX",
+        "display_title": "Rencontre Libre",
+        "soustitre2": null
+      }
+    ],
+    "events": [
+      {
+        "id": 79,
+        "libelle": "Finales Multi-groupes",
+        "place": "Rivecity",
+        "start": "2999-06-01",
+        "end": "2999-07-10",
+        "logo": null,
+        "share": 0.5
+      }
+    ]
+  }
+}

@@ -50,7 +50,7 @@ final class DesignationCoverageTest extends ApiTestCase
         self::assertSame(['JOURNEE', 9813], $this->holder($this->gamedayCell($matrix, 'NDES', 9802, 'DELEGUE_CNA')));
     }
 
-    public function testSui04AnOfficialOfTheClubOfAnEngagedTeamIsGreenButWarnedAndOneWithoutEmailIsOrange(): void
+    public function testSui04OfficialsOfTheClubOfAnEngagedTeamOrWithoutEmailAreGreenButWarned(): void
     {
         $this->designate(['role' => 'JUGE_ARBITRE', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9813]);
         $matrix = $this->matrix();
@@ -58,7 +58,7 @@ final class DesignationCoverageTest extends ApiTestCase
         $delegate = $this->gamedayCell($matrix, 'NDES', 9801, 'DELEGUE_CNA');
         self::assertSame(['green', ['same_club']], [$delegate['status'], $delegate['holders'][0]['warnings']]);
         $judge = $this->gamedayCell($matrix, 'NDES', 9801, 'JUGE_ARBITRE');
-        self::assertSame(['orange', ['no_email']], [$judge['status'], $judge['holders'][0]['warnings']]);
+        self::assertSame(['green', ['no_email']], [$judge['status'], $judge['holders'][0]['warnings']]);
     }
 
     public function testSui05OnlyGapsKeepsTheLinesWithARedCell(): void
@@ -73,7 +73,7 @@ final class DesignationCoverageTest extends ApiTestCase
 
         self::assertSame([], $this->matrix('&level=national&onlyGaps=1')['competitions']);
         self::assertSame('green', $this->gamedayCell($this->matrix(), 'NDES', 9801, 'R1')['status']);
-        self::assertSame('orange', $this->gamedayCell($this->matrix(), 'NDES', 9801, 'JUGE_ARBITRE')['status']); // sans email
+        self::assertSame('green', $this->gamedayCell($this->matrix(), 'NDES', 9801, 'JUGE_ARBITRE')['status']); // sans email : alerte seulement
     }
 
     public function testSui06TheSummaryCountsDesignationsAndCoveredGamedaysByPersonAndClub(): void

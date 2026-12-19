@@ -1,13 +1,14 @@
 # app3 — site public kayak-polo.info
 
-Nuxt 4 en rendu serveur (SSR), servi sur `beta.*` jusqu'à la bascule de `www`.
+Nuxt 4 en rendu serveur (SSR), routeur par défaut du domaine principal (`www` en prod, `preprod.*`, `kpi.localhost` en dev) ;
+Apache ne reçoit que sa liste de chemins ([SITE_REDIRECTS.md](../../DOC/specs/public/SITE_REDIRECTS.md) § 3).
 Specs : [DOC/specs/public/](../../DOC/specs/public/README.md) · principes : [CLEAN_CODE.md](../../DOC/developer/guides/CLEAN_CODE.md).
 
 ## Démarrer
 
 ```bash
 make app3_npm_ci          # dépendances (conteneur temporaire ; 1er démarrage)
-make dev                  # tout l'environnement ; app3 sur https://beta.kpi.localhost
+make dev                  # tout l'environnement ; app3 sur https://kpi.localhost
 make app3_logs
 ```
 

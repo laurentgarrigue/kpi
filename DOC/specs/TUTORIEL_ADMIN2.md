@@ -11,7 +11,7 @@ consultable à volonté.
 - `composables/useGuidedTour.ts` : moteur (start / autostart / versioning / navigation
   / filtrage par profil). Nommé `useGuidedTour` et **pas** `useTour` : @nuxt/ui expose
   son propre `useTour` qui masquait le nôtre en build de prod.
-- `pages/help.vue` : doc statique (différences app1/app2, nouveautés, navigation).
+- `pages/help.vue` : doc statique (repères pour les utilisateurs de l'ancienne administration, fermée ; fonctions clés ; navigation).
 - Ancres `data-tour="..."` posées sur les éléments réels.
 - Versioning : localStorage `kpi_admin_tour_<id>_version`.
 
@@ -45,7 +45,7 @@ Tous les tours (accueil + pages) sont listés ensemble sur `/help`, filtrés par
 profil via `useAvailableTours()`.
 
 ## Tour MVP "welcome" (version 1)
-1. anchor `''` — accueil : bienvenue + rappel app1 vs app2.
+1. anchor `''` — accueil : bienvenue et rappel du menu « Aide et tutoriels ».
 2. anchor `mandate` (route `/`) — le choix du mandat (expliqué depuis le user-menu ;
    note : la vraie page de choix est `/select-mandate`, hors tour).
 3. anchor `work-context` (route `/`) — contexte de travail : saison + périmètre
@@ -80,6 +80,33 @@ bulle. Les textes sont donc rédigés pour rester justes dans ce cas (« lorsque
 équipes sont à égalité, un bouton apparaît ici »). Décision assumée : pas de saut
 d'étape conditionnel, pour garder le moteur simple.
 
+## Tour "designations" (version 1) — profils ≤ 3 uniquement
+Auto-déclenché à la 1re arrivée sur `/designations` (les profils 1 à 3 ouvrent la page).
+
+1. anchor `''` — principe de la page et couleurs des cases (rouge = requis non pourvu, vert = pourvu dès la première
+   désignation, neutre = facultatif non pourvu ; plus d'orange).
+2. anchor `designations-tabs` — onglets Couverture, Récapitulatif et Relevé des faits
+   (les deux derniers pour les profils 1 et 2).
+3. anchor `designations-display` — menu « Affichage » (manques seulement, colonnes)
+   et sélecteur de compétitions.
+4. anchor `designations-gameday-table` — bouton « Désigner » d'une case, héritage
+   (italique + origine), rôles à plusieurs titulaires (resp. contrôle matériel,
+   resp. tables de marque, arbitres non-joueurs, jury d'appel), corbeille.
+5. anchor `designations-copy-rc` — bouton « Copier les RC » (profils 1 et 2).
+6. anchor `''` — outro : mandats, pool arbitres, rejouable depuis l'aide.
+
+**Cibles conditionnelles.** `designations-gameday-table` n'existe qu'avec un contexte
+contenant des journées (ancre sur la **1re** compétition seulement) ;
+`designations-copy-rc` n'existe qu'en profil 1 ou 2. Textes rédigés pour rester justes
+quand driver.js centre la bulle.
+
+Critères d'acceptation (`tests/unit/tourSteps.spec.ts`) :
+- **TUT-DES-01** — le tour s'auto-déclenche sur `/designations` et n'est proposé qu'aux
+  profils 1 à 3 (liste de `/help` comprise).
+- **TUT-DES-02** — ses étapes ciblent, dans l'ordre : intro, onglets, Affichage, tableau
+  des journées, copie des RC, outro.
+- **TUT-DES-03** — libellé, titres et textes existent en français et en anglais.
+
 ## Ancres à poser (data-tour)
 | anchor          | fichier                                   | élément                        |
 |-----------------|-------------------------------------------|--------------------------------|
@@ -91,11 +118,16 @@ d'étape conditionnel, pour garder le moteur simple.
 | context-summary | components/admin/WorkContextSummary.vue   | barre compacte (bouton Modifier)|
 | ties-justification | pages/rankings/index.vue               | conteneur du bouton « Égalités » |
 | phase-consolidation | pages/rankings/index.vue              | `<label>` de la 1re phase type C |
+| designations-tabs | pages/designations/index.vue            | onglets (`role="tablist"`)     |
+| designations-display | pages/designations/index.vue         | menu « Affichage »             |
+| designations-gameday-table | pages/designations/index.vue   | tableau des journées de la 1re compétition |
+| designations-copy-rc | pages/designations/index.vue         | bouton « Copier les RC »       |
 
 ## Déclenchement
 - `pages/index.vue` `onMounted` → `useGuidedTour('welcome').maybeAutoStart()`.
 - Tours de page → `useGuidedTour('<id>').maybeAutoStart()` dans le `onMounted` de
-  la page, après chargement des données (ex. `pages/rankings/index.vue`).
+  la page, après chargement des données (ex. `pages/rankings/index.vue`,
+  `pages/designations/index.vue`).
 - Règle : version vue absente → tour complet ; version vue < courante → proposer
   seulement les étapes `isNew` ; sinon rien.
 - Entrée manuelle : **uniquement depuis `/help`**, où tous les tutoriels sont

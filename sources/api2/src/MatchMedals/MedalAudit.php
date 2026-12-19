@@ -61,6 +61,48 @@ final class MedalAudit
      *
      * @return array{total: int, games: list<array<string, mixed>>}
      */
+    /**
+     * Reliability of the entry, competition by competition (§ 13.12, MED-111): the least reliable first.
+     *
+     * @param list<string> $listed  competitions declared without a real clock in the current thresholds
+     * @param list<string> $applied the same list in the copy of the season
+     *
+     * @return list<array{code: string, label: string, games: int, reliable: int, unreliable_percent: int, issues: array<string, int>, listed: bool, applied: bool}>
+     */
+    public function reliabilityByCompetition(string $season, array $listed, array $applied): array
+    {
+        $competitions = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT j.Code_competition code, MAX(c.Libelle) label, i.timeline_issue issue, COUNT(*) n
+            FROM kp_match_insight i
+            INNER JOIN kp_match m ON (m.Id = i.match_id)
+            INNER JOIN kp_journee j ON (j.Id = m.Id_journee)
+            LEFT JOIN kp_competition c ON (c.Code = j.Code_competition AND c.Code_saison = j.Code_saison)
+            WHERE i.season = ? AND i.is_eligible = 1
+            GROUP BY j.Code_competition, i.timeline_issue',
+            [$season],
+        ) as $row) {
+            $code = (string) $row['code'];
+            $competitions[$code] ??= ['code' => $code, 'label' => (string) ($row['label'] ?? $code), 'games' => 0, 'reliable' => 0, 'issues' => []];
+            $competitions[$code]['games'] += (int) $row['n'];
+            if ($row['issue'] === null) {
+                $competitions[$code]['reliable'] += (int) $row['n'];
+            } else {
+                $competitions[$code]['issues'][(string) $row['issue']] = (int) $row['n'];
+            }
+        }
+        $rows = array_map(static fn (array $c): array => [
+            ...array_slice($c, 0, 4),
+            'unreliable_percent' => (int) round(100 * ($c['games'] - $c['reliable']) / $c['games']),
+            'issues' => $c['issues'],
+            'listed' => in_array($c['code'], $listed, true),
+            'applied' => in_array($c['code'], $applied, true),
+        ], array_values($competitions));
+        usort($rows, static fn (array $a, array $b): int => [$b['unreliable_percent'], $b['games'], $a['code']] <=> [$a['unreliable_percent'], $a['games'], $b['code']]);
+
+        return $rows;
+    }
+
     private function games(string $condition, array $params): array
     {
         $where = "WHERE i.season = ? AND $condition";

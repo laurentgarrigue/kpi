@@ -51,7 +51,8 @@
       }
     ],
     "summary": {
-      "undesignated_games": 2
+      "undesignated_games": 2,
+      "sport_spirit": false
     },
     "games_count": 4,
     "reliable_games_count": 3,

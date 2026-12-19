@@ -2,7 +2,7 @@
 
 namespace App\MatchMedals\Stats;
 
-/** Médailles des joueurs · Player Medals. */
+/** Médailles des joueurs · Player Medals: the most points first, then the most medals, then the most different (§ 13.21). */
 final class MedalsPlayersStat extends AbstractMedalStat
 {
     public function code(): string
@@ -12,7 +12,7 @@ final class MedalsPlayersStat extends AbstractMedalStat
 
     public function columns(): array
     {
-        return [['key' => 'total', 'type' => 'integer']];
+        return self::TALLY_COLUMNS;
     }
 
     public function compute(MedalStatQuery $q): array
@@ -23,11 +23,10 @@ final class MedalsPlayersStat extends AbstractMedalStat
                 continue;
             }
             $key = $m['team_id'].'-'.$m['matric'];
-            $players[$key] ??= [...$q->data->player($m['team_id'], (int) $m['matric']), 'team' => $q->data->team($m['team_id']), 'medals' => [], 'total' => 0];
+            $players[$key] ??= [...$q->data->player($m['team_id'], (int) $m['matric']), 'team' => $q->data->team($m['team_id']), 'medals' => []];
             $players[$key]['medals'][$m['code']] = ($players[$key]['medals'][$m['code']] ?? 0) + 1;
-            ++$players[$key]['total'];
         }
 
-        return ['rows' => self::ranked(array_values($players), 'total', self::name(...), $q->limit)];
+        return ['rows' => self::rankedTallies($q, array_values($players), self::name(...))];
     }
 }

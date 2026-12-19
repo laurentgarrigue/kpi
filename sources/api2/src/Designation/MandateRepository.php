@@ -148,11 +148,29 @@ final class MandateRepository
             'SELECT id FROM kp_user_mandat WHERE user_code = ? AND designation_saison = ? AND designation_role = ?',
             array_values($key),
         );
+        $id = $id === false ? $this->manualMandateOf($matric, $season, $profile) : $id;
         if ($id === false) {
             $this->connection->insert('kp_user_mandat', $key + $values);
         } else {
-            $this->connection->update('kp_user_mandat', $values, ['id' => $id]);
+            $this->connection->update('kp_user_mandat', $key + $values, ['id' => $id]);
         }
+    }
+
+    /**
+     * Mandat saisi à la main du compte, de même profil et limité à cette seule saison (MAN-13) : la Désignation le reprend
+     * (il devient généré) au lieu d'en créer un second. Un mandat ouvert sur d'autres saisons ou sur toutes (filtre vide)
+     * n'est pas repris, pour ne pas le restreindre.
+     */
+    private function manualMandateOf(int $matric, string $season, int $profile): int|false
+    {
+        $id = $this->connection->fetchOne(
+            "SELECT id FROM kp_user_mandat
+             WHERE user_code = ? AND designation_role IS NULL AND niveau = ? AND filtre_saison = ?
+             ORDER BY id LIMIT 1",
+            [(string) $matric, $profile, MandatePerimeter::seasonFilter($season)],
+        );
+
+        return $id === false ? false : (int) $id;
     }
 
     public function deleteGeneratedMandate(int $matric, string $season, string $role): void

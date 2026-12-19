@@ -19,6 +19,10 @@ export const FIXTURE_PATHS = [
   '/event/79/competitions',
   '/event/79/games',
   '/competition/2999/NOPE',
+  // PUBLIC_DISPLAY_RULES.md: a « Divers » group and meeting (info tab only, no live).
+  '/group/2999/TSTDIV/competitions',
+  '/competition/2999/RDV',
+  '/competition/2999/RDV/info',
   ...COMPETITIONS.flatMap(code => [`/competition/2999/${code}`, ...TABS.map(tab => `/competition/2999/${code}/${tab}`)]),
   // Phase 3 (API_PUBLIC_TRANSVERSE.md): requests of the calendar, history, team, club and search pages tested.
   '/calendar?start=2999-04-01&end=2999-05-05',
@@ -83,6 +87,21 @@ export const FIXTURE_PATHS = [
   '/team/161',
   '/team/161/medals?season=2998',
   '/team/161/roster/2998/MED',
+  // Medal sharing (FEATURE_MEDAL_SHARING.md § 11.2), on the same computation of season 2998. Tokens are derived from
+  // the secret of the test environment: stable from one capture to the next. The season has no stars yet (a single
+  // computed season): the tests that need rare medals set them on these bodies.
+  '/medals/catalog?surface=app3',
+  '/medals/latest',
+  '/medals/latest?season=2998',
+  '/medals/latest?season=2998&scope=referee',
+  '/medals/latest?season=2998&min_stars=3',
+  '/medals/latest?min_stars=4&limit=1',
+  '/medals/shares/s68Srkwk',
+  '/medals/shares/jgfr6Bj1',
+  '/medals/shares/rJHsuT2J',
+  // Team powerplay of Medal Oscar in game 9461, won once (its shield on the team sheet opens the window)
+  '/medals/shares/CEd1TC80',
+  '/medals/shares/zzzzzzzz',
 ]
 
 /** File name of a request: `/competition/2999/RCH/stats/scorers?limit=20` → `competition_2999_RCH_stats_scorers_limit=20.json`. */

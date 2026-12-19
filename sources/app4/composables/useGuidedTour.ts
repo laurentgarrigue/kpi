@@ -45,14 +45,14 @@ export const useGuidedTour = (tourId: string = 'welcome') => {
    * Le profil courant a-t-il accès à ce tour ? `maxProfile` absent = tous profils.
    * Rappel : plus le numéro est petit, plus les droits sont élevés.
    *
-   * Exige aussi une authentification complète : pas de tour avant login, et pas de
-   * tour tant qu'un utilisateur multi-mandats n'a pas choisi son mandat actif
-   * (sinon le tour peut se lancer sur `/select-mandate` ou juste avant redirection).
+   * Exige aussi une authentification complète : pas de tour avant login, ni sur
+   * `/select-mandate`. Ne pas tester `activeMandate` : « profil de base » = mandat
+   * nul alors que l'utilisateur a bien choisi.
    */
   const isAllowed = computed(() => {
     if (!tour) return false
     if (!authStore.isAuthenticated) return false
-    if (authStore.hasMandates && !authStore.activeMandate) return false
+    if (router.currentRoute.value.path === '/select-mandate') return false
     return tour.maxProfile === undefined || authStore.profile <= tour.maxProfile
   })
 
@@ -89,15 +89,23 @@ export const useGuidedTour = (tourId: string = 'welcome') => {
    * celles marquées `isNew` (re-déclenchement pour utilisateurs déjà venus).
    */
   async function startTour(onlyNew = false): Promise<void> {
-    if (!import.meta.client || !tour || tourRunning || !isAllowed.value) return
-
-    const { driver } = await import('driver.js')
-    await import('driver.js/dist/driver.css')
+    if (!import.meta.client || !tour) return
+    if (tourRunning || !isAllowed.value) return
 
     const steps = onlyNew ? tour.steps.filter(s => s.isNew) : tour.steps
     if (steps.length === 0) return
 
     tourRunning = true
+    try {
+      await runTour(tour, steps)
+    } catch {
+      tourRunning = false
+    }
+  }
+
+  async function runTour(tour: Tour, steps: TourStep[]): Promise<void> {
+    const { driver } = await import('driver.js')
+    await import('driver.js/dist/driver.css')
 
     const driverObj = driver({
       showProgress: true,

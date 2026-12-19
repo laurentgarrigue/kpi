@@ -3,6 +3,10 @@
 **Phase** : 3 — **Statut** : ✅ Validée (09/10/2026) — 🚀 Livrée (beta) — **Routes** : `/calendar[?month=YYYY-MM][&section=][&group=]` (+ `/en`)
 — **Remplace** : `kpcalendrier.php`, `json-events.php`, `upload_ics.php` — **Entrée de menu** : `calendar`
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Objectif
 
 Voir d'un coup d'œil quand et où se déroulent les compétitions (France et international), rejoindre leurs

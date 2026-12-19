@@ -4,7 +4,15 @@
     "kind": "medals_players",
     "columns": [
       {
+        "key": "points",
+        "type": "integer"
+      },
+      {
         "key": "total",
+        "type": "integer"
+      },
+      {
+        "key": "distinct",
         "type": "integer"
       }
     ],
@@ -25,7 +33,9 @@
           "opener": 1,
           "hat_trick": 1
         },
-        "total": 3
+        "points": 3,
+        "total": 3,
+        "distinct": 3
       },
       {
         "rank": 2,
@@ -41,7 +51,9 @@
         "medals": {
           "golden_goal": 1
         },
-        "total": 1
+        "points": 1,
+        "total": 1,
+        "distinct": 1
       },
       {
         "rank": 2,
@@ -57,10 +69,14 @@
         "medals": {
           "opener": 1
         },
-        "total": 1
+        "points": 1,
+        "total": 1,
+        "distinct": 1
       }
     ],
-    "summary": {},
+    "summary": {
+      "sport_spirit": false
+    },
     "games_count": 4,
     "reliable_games_count": 3,
     "needs_reliable_timeline": true

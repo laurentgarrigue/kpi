@@ -86,8 +86,8 @@
 | | M/S (si non validé ; ajout limité aux joueurs de la feuille de présence) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | | Copier vers matchs de la journée | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | | Copier vers compétition | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Scrutineering** (contrôle équipement, depuis la page Équipes) | C/M, réinitialiser une équipe | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| | Vue d'ensemble de l'événement | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Scrutineering** (contrôle équipement, depuis la page Équipes) | C/M, réinitialiser une équipe | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| | Vue d'ensemble de l'événement | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **Documents** | C (accès à la page) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | | C (section Contrôle) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | | C (section Événement) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -100,11 +100,12 @@
 | | Attribuer le profil 10 (utilisateur ou mandat) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Désignations** ([FEATURE_DESIGNATIONS.md](FEATURE_DESIGNATIONS.md)) | C (suivi : matrice de couverture) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | C (récapitulatif, relevé des faits) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| | M (désigner, retirer) | ✅ | ✅ | ❌ | ❌ | ✅ délégué CNA du périmètre : représentant des compétiteurs et jury d'appel | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | M (désigner, retirer) | ✅ | ✅ | ✅ sauf RC et bureau CNA (DES-06) | ❌ | ✅ délégué CNA du périmètre seulement : représentant des compétiteurs et jury d'appel (pas le juge arbitre, profil 5 aussi) | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Désigner un RC : génère un mandat de **profil 3** (Responsable de compétition, D8) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Compétitions affichées (matrice, filtres Sections et Compétitions) : celles du contexte de travail actif seulement (SUI-09) | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Corriger le club figé, copier les RC d'une saison | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | | Lire les Désignations d'un périmètre (bloc Désignations) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| | Mandat généré : RC → 3 ; représentant CNA et juge arbitre → 5 (un seul mandat par saison et par profil, MAN-14) ; R1 → 6 ; responsable d'équipe → 7 ; resp. contrôle matériel → 10 (Contrôle équipement) ; resp. tables de marque, arbitres non-joueurs, jury → aucun | — | — | — | — | — | — | — | — | — | — |
 | **Groupes** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Événements** | C/M/S | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Journal** | C | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -124,7 +125,7 @@ publiés, listes et grilles de matchs publiés, QR codes) sont accessibles sans 
 | Feuille de présence (FR/EN, photos, par catégorie) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹ | ✅ | ❌ | ✅ ² |
 | Feuille de présence U21, feuille visa | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Feuille de présence avec dates de naissance | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Feuille de contrôle (scrutineering) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ ² |
+| Feuille de contrôle (scrutineering) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ ² |
 | Pool arbitres | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Liste des matchs (admin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³ | ✅ | ✅ | ❌ |
 | Feuille de marque PDF | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³ | ✅ | ✅ | ❌ |

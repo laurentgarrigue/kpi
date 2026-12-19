@@ -31,6 +31,8 @@ export interface AnalyticsEvent {
   category: string
   action: string
   name?: string
+  /** A number Matomo sums and averages; only sent with a name (Matomo's position). */
+  value?: number
 }
 
 export interface MatomoTracker {
@@ -109,11 +111,15 @@ export function withLandingCampaign(href: string, landing: string): string {
 
 /** The event declared by `data-analytics-*` attributes, or null when they are incomplete. */
 export function analyticsEventOf(dataset: Record<string, string | undefined>): AnalyticsEvent | null {
-  const { analyticsCategory: category, analyticsAction: action, analyticsName: name } = dataset
+  const { analyticsCategory: category, analyticsAction: action, analyticsName: name, analyticsValue } = dataset
   if (!category || !action) {
     return null
   }
-  return name ? { category, action, name } : { category, action }
+  if (!name) {
+    return { category, action }
+  }
+  const value = Number(analyticsValue)
+  return analyticsValue && Number.isFinite(value) ? { category, action, name, value } : { category, action, name }
 }
 
 export function createMatomoTracker(push: (command: MatomoCommand) => void, page: MatomoPage): MatomoTracker {
@@ -154,8 +160,9 @@ export function createMatomoTracker(push: (command: MatomoCommand) => void, page
       push(['setDocumentTitle', page.title()])
       push(['trackSiteSearch', keyword, category ?? false, count])
     }),
-    event: ({ category, action, name }) => {
-      push(name ? ['trackEvent', category, action, name] : ['trackEvent', category, action])
+    event: ({ category, action, name, value }) => {
+      const command: MatomoCommand = name ? ['trackEvent', category, action, name] : ['trackEvent', category, action]
+      push(name && value !== undefined ? [...command, value] : command)
     },
   }
 }

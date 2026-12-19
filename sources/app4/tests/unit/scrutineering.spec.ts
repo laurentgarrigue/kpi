@@ -15,8 +15,8 @@ const player = (id: number, cap: string, paddles = 0): ScrutineeringPlayer => ({
 })
 
 describe('rights', () => {
-  it('ADM-SCR-02: profiles 1–2 and the profile 10 manage the scrutineering', () => {
-    expect([1, 2, 3, 7, 9, 10].map(canManageScrutineering)).toEqual([true, true, false, false, false, true])
+  it('ADM-SCR-02: profiles 1–2, 5 (delegate, referee manager) and the profile 10 manage the scrutineering', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 9, 10].map(canManageScrutineering)).toEqual([true, true, false, false, true, false, false, false, true])
     expect(isScrutineerProfile(10)).toBe(true)
     expect(isScrutineerProfile(2)).toBe(false)
   })

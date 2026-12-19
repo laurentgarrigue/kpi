@@ -2,6 +2,7 @@
 
 namespace App\Pdf\Games;
 
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -57,7 +58,7 @@ class GamesRepository
             $where[] = "m.Publication = 'O' AND j.Publication = 'O' AND c.Statut != 'ATT'";
         }
         if ($query->visibility === GamesVisibility::Public) {
-            $where[] = "c.Publication = 'O'";
+            $where[] = SqlFilters::PUBLIC_COMPETITION;
         }
 
         return $this->connection->fetchAllAssociative(

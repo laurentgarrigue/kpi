@@ -355,6 +355,29 @@
     "Incomplete": "Timeline medals unavailable (incomplete sheet): only the medals about the score are awarded.",
     "NoTeamMedal": "No team medal",
     "Referees": "Referee medals (for both):",
-    "Times": "{label}, {n} times"
+    "Times": "{label}, {n} times",
+    "Stars": "{n} star out of 5, earned in {rate} % of the possible cases | {n} stars out of 5, earned in {rate} % of the possible cases",
+    "SportSpirit": "Sportsmanship",
+    "ShareLabel": "{label} — share",
+    "Share": {
+      "Title": "Medal",
+      "Choose": "Which medal to share?",
+      "Close": "Close",
+      "Format": "Image format",
+      "square": "Square",
+      "story": "Story",
+      "Share": "Share",
+      "Download": "Download the image",
+      "CopyLink": "Copy the link",
+      "Copied": "Link copied",
+      "Unavailable": "This medal cannot be shared for now.",
+      "On": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    }
   }
 }

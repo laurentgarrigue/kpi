@@ -9,6 +9,7 @@ import { competitionIcsUrl, gamedayIcsUrl } from '~/utils/page-links'
 /**
  * « Info » tab (CMP-08, CMP-23): dates and place first when every gameday shares them, officials as a grid, teams by
  * pool with their logos, schema; aside, the podium of a finished competition and the calendar subscription (CAL-06).
+ * Slot `linked`: content linked to the competition, raised above the officials (CMP-27).
  * `subscriptionUrl` replaces the competition calendar, e.g. by the event's one (EVT-10).
  */
 const props = defineProps<{
@@ -45,6 +46,8 @@ const officials = (gameday: Gameday) => OFFICIALS.filter(official => gameday.off
     </section>
 
     <div class="space-y-9">
+      <!-- Linked article (CMP-27): under the header, or after the « Ajouter à mon agenda » link of a single gameday. -->
+      <slot v-if="!single" name="linked" />
       <p v-if="info.gamedays.length === 0">{{ $t('results.info.noGamedays') }}</p>
       <section v-if="single" aria-labelledby="officials-title" data-testid="gameday">
         <template v-if="officials(single).length">
@@ -58,7 +61,8 @@ const officials = (gameday: Gameday) => OFFICIALS.filter(official => gameday.off
         </template>
         <a v-if="groups[0]!.gamedays.length === 1" :href="gamedayIcsUrl(api2BaseUrl, single.id)" class="mt-3 inline-block text-sm underline" data-testid="gameday-ics">{{ $t('calendar.addGameday') }}</a>
       </section>
-      <section v-else-if="groups.length" aria-labelledby="gamedays-title">
+      <slot v-if="single" name="linked" />
+      <section v-if="!single && groups.length" aria-labelledby="gamedays-title">
         <h2 id="gamedays-title" class="mb-3 text-[1.75rem] leading-tight text-kpi-blue-700">{{ $t('results.info.gamedays') }}</h2>
         <ul class="grid gap-4 md:grid-cols-2">
           <li v-for="group in groups" :key="group.gamedays[0]!.id" class="rounded-lg border border-line p-4" data-testid="gameday">

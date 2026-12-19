@@ -137,6 +137,24 @@ final class AdminDesignationsController extends AbstractController
         return $this->json(['exists' => $mail !== false, 'hasEmail' => is_string($mail) && $mail !== '']);
     }
 
+    /** Rôles que l'utilisateur connecté peut désigner sur un périmètre (DES-15) : le bouton « Désigner » n'est proposé que pour eux. */
+    #[Route('/designable', name: 'admin_designations_designable', methods: ['GET'])]
+    #[OA\Get(path: '/admin/designations/designable', summary: "Rôles que l'utilisateur connecté peut désigner sur un périmètre")]
+    public function designable(Request $request): JsonResponse
+    {
+        $season = (string) $request->query->get('season', '');
+        $scopeType = ScopeType::tryFrom((string) $request->query->get('scopeType', ''));
+        $scopeId = (string) $request->query->get('scopeId', '');
+        if ($season === '' || $scopeType === null || $scopeId === '') {
+            return $this->error(DesignationRejected::INVALID, Response::HTTP_BAD_REQUEST);
+        }
+        if (!$this->canRead()) {
+            return $this->error(DesignationRejected::FORBIDDEN, Response::HTTP_FORBIDDEN);
+        }
+
+        return $this->json(['roles' => $this->service->designableRoles($this->currentUser(), $season, $scopeType, $scopeId)]);
+    }
+
     /** Désignations effectives d'une journée, héritage compris (bloc « Désignations » d'app4, ticket 08). */
     #[Route('/effective', name: 'admin_designations_effective', methods: ['GET'])]
     #[OA\Get(path: '/admin/designations/effective', summary: "Titulaires effectifs de chaque rôle d'une journée, avec leur provenance")]

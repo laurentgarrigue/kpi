@@ -4,6 +4,10 @@
 recherche) — **Remplace** : `json-events.php`, `upload_ics.php`, requêtes de `kphistorique.php`,
 `kpequipes.php`, `searchEquipes.php`, `kpclubs.php`, `json-clubs.php`, `searchClubs.php`, `kplogos.php`
 
+
+> **Règles d'affichage public** (profils Divers, MULTI, CP, CHPT, Privé ; onglets ; « Suivre en direct ») :
+> [PUBLIC_DISPLAY_RULES.md](PUBLIC_DISPLAY_RULES.md), qui l'emporte en cas d'écart.
+
 ## 1. Principes
 
 Mêmes règles que la phase 2 ([API_PUBLIC_RESULTS.md](API_PUBLIC_RESULTS.md) § 4–5) :
@@ -107,10 +111,16 @@ d'api2). `Fixture` est l'un de :
 - `{ kind: "group", season, code, libelle, libelle_en, place, department, logo, start, end }` : journées publiées
   (hors pauses) de compétitions publiées **rattachées à aucun événement retenu pour le scope**, fusionnées par
   saison, groupe (`kp_groupe`, obligatoire), dates et lieu ; `logo` = `logo/{LogoLink}` d'une compétition du
-  groupe au logo actif, sinon `null`. En scope `app`, groupes des sections publiques seulement (hors « Divers »,
-  comme `/groups/{season}`).
+  groupe au logo actif, sinon `null`. Scope `site` : compétitions de type **CP** seulement (tournois à phases),
+  sections publiques seulement. Scope `app` : tous types, sections publiques seulement (hors « Divers », comme `/groups/{season}`) ;
+- `{ kind: "competition", season, code, group, libelle, misc, place, department, logo, start, end }` (scope `site`
+  seulement) : les mêmes journées pour les compétitions **d'un autre type que CP** (championnats CHPT) et
+  pour **toutes celles de la section « Divers »** (stages, formations, plénières, même saisies en CP). Fusion par saison, compétition, nom de journée, dates et
+  lieu ; `libelle` = **nom de la journée** (`kp_journee.Nom`, champ du calendrier public), à défaut le titre affiché
+  de la compétition ; `group` = code du groupe ; `misc` = `true` pour la section « Divers » (100 : rendez-vous sans
+  match) ; `logo` = `logo/{LogoLink}` si le logo est actif, sinon `null`.
 
-`upcoming` : fin ≥ `today`, début croissant (à égalité : événement d'abord) ; `recent` : fin < `today`, fin
+`upcoming` : fin ≥ `today`, début croissant (à égalité : événement d'abord, puis groupes, puis compétitions) ; `recent` : fin < `today`, fin
 décroissante ; **9 au plus** chacune. Un rendez-vous sans fin prend son début pour fin. `scope` inconnu → 404.
 `Cache-Control: public`, 300 s.
 

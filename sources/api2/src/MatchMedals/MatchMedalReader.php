@@ -7,6 +7,7 @@ use App\MatchMedals\Catalog\MedalSurface;
 use App\MatchMedals\Stats\MedalScope;
 use App\MatchMedals\Stats\MedalStatsData;
 use App\PublicResults\Scope\ResultsScope;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -24,7 +25,7 @@ final class MatchMedalReader
      */
     public function forGame(int $gameId, MedalSurface $surface): array
     {
-        $empty = ['reliable' => null, 'labels' => [], 'team' => [], 'player' => [], 'referee' => []];
+        $empty = ['reliable' => null, 'sport_spirit' => false, 'labels' => [], 'team' => [], 'player' => [], 'referee' => []];
         $game = $this->connection->fetchAssociative(
             "SELECT j.Code_saison season, j.Code_competition competition FROM kp_match_insight i
             INNER JOIN kp_match m ON (m.Id = i.match_id) INNER JOIN kp_journee j ON (j.Id = m.Id_journee)
@@ -34,36 +35,50 @@ final class MatchMedalReader
         if ($game === false) {
             return $empty;
         }
-        $data = new MedalStatsData($this->connection, new MedalScope($game['season'], [$game['competition']]), $this->catalog->thresholdsOf($game['season']));
+        $thresholds = $this->catalog->thresholdsOf($game['season']);
+        $data = new MedalStatsData($this->connection, new MedalScope($game['season'], [$game['competition']]), $thresholds);
         if (!isset($data->games()[$gameId])) {
             return $empty;
         }
+        $rarest = $this->rarestFirst($game['season'], $this->catalog->visibleCodes($surface));
         $visible = $this->catalog->visibleCodes($surface);
         $medals = array_values(array_filter($data->medals(), static fn (array $m): bool => $m['match_id'] === $gameId && in_array($m['code'], $visible, true)));
         $team = [];
         foreach (array_filter($medals, static fn (array $m): bool => $m['scope'] === 'team') as $m) {
             $key = $m['code'].$m['side'];
-            $team[$key] ??= ['code' => $m['code'], 'side' => $m['side'], 'count' => 0, 'events' => []];
+            $team[$key] ??= ['code' => $m['code'], 'side' => $m['side'], 'count' => 0, 'events' => [], 'share_tokens' => []];
             ++$team[$key]['count'];
+            $team[$key]['share_tokens'][] = $m['share_token'];
             if ($m['event_id'] !== null) {
                 $team[$key]['events'][] = ['event_id' => $m['event_id'], 'seconds' => $m['seconds']];
             }
         }
-        $referee = array_values(array_unique(array_column(array_filter($medals, static fn (array $m): bool => $m['scope'] === 'referee'), 'code')));
+        $referee = [];
+        foreach (array_filter($medals, static fn (array $m): bool => $m['scope'] === 'referee') as $m) {
+            $referee[$m['code']]['code'] = $m['code'];
+            $referee[$m['code']]['share_tokens'][] = $m['share_token'];
+        }
+
+        $players = array_values(array_filter($medals, static fn (array $m): bool => $m['scope'] === 'player' && $m['team_id'] !== null));
+        usort($players, static fn (array $a, array $b): int => $rarest($a['code'], $b['code']));
+        $team = array_values($team);
+        usort($team, static fn (array $a, array $b): int => $rarest($a['code'], $b['code'], $b['count'] <=> $a['count']));
 
         return [
             'reliable' => $data->games()[$gameId]['timeline_reliable'],
+            'sport_spirit' => MedalCatalog::isSportSpirit([$game['competition']], $thresholds),
             'labels' => array_values(array_intersect($data->labels($gameId), $visible)),
-            'team' => array_values($team),
-            'player' => array_values(array_map(static fn (array $m): array => [
+            'team' => $team,
+            'player' => array_map(static fn (array $m): array => [
                 'code' => $m['code'],
                 'side' => $m['side'],
                 ...$data->player((int) $m['team_id'], (int) $m['matric']),
                 'event_id' => $m['event_id'],
                 'seconds' => $m['seconds'],
-            ], array_filter($medals, static fn (array $m): bool => $m['scope'] === 'player' && $m['team_id'] !== null))),
-            // common to both referees of the game (§ 9.1)
-            'referee' => array_map(static fn (string $code): array => ['code' => $code], $referee),
+                'share_token' => $m['share_token'],
+            ], $players),
+            // common to both referees of the game (§ 9.1); one attribution, so one token, per referee
+            'referee' => array_values($referee),
         ];
     }
 
@@ -93,7 +108,7 @@ final class MatchMedalReader
     {
         $competitions = $this->connection->fetchFirstColumn(
             "SELECT DISTINCT ce.Code_compet FROM kp_competition_equipe ce INNER JOIN kp_competition c ON (c.Code = ce.Code_compet AND c.Code_saison = ce.Code_saison)
-            WHERE ce.Numero = ? AND ce.Code_saison = ? AND c.Publication = 'O'",
+            WHERE ce.Numero = ? AND ce.Code_saison = ? AND " . SqlFilters::PUBLIC_COMPETITION,
             [$teamNumber, $season],
         );
         $data = new MedalStatsData($this->connection, new MedalScope($season, $competitions), $this->catalog->thresholdsOf($season));
@@ -108,10 +123,15 @@ final class MatchMedalReader
             }
             $byCode[$m['code']] ??= ['code' => $m['code'], 'count' => 0, 'games' => []];
             ++$byCode[$m['code']]['count'];
-            $byCode[$m['code']]['games'][$m['match_id']] = ['side' => $m['side'], ...$data->gameSummary($m['match_id'])];
+            $byCode[$m['code']]['games'][$m['match_id']] ??= ['side' => $m['side'], ...$data->gameSummary($m['match_id']), 'share_tokens' => []];
+            $byCode[$m['code']]['games'][$m['match_id']]['share_tokens'][] = $m['share_token'];
         }
-        $order = array_flip($visible);
-        uasort($byCode, static fn (array $a, array $b): int => [$b['count'], $order[$a['code']]] <=> [$a['count'], $order[$b['code']]]);
+        foreach ($this->groupMedals($season, $teamNumber, null, $surface) as $code) {
+            $byCode[$code] ??= ['code' => $code, 'count' => 0, 'games' => []];
+            ++$byCode[$code]['count'];
+        }
+        $rarest = $this->rarestFirst($season, [...$visible, ...$this->catalog->visibleCodes($surface, 'group')]);
+        uasort($byCode, static fn (array $a, array $b): int => $rarest($a['code'], $b['code'], $b['count'] <=> $a['count']));
 
         return array_values(array_map(static fn (array $c): array => [...$c, 'games' => array_values($c['games'])], $byCode));
     }
@@ -132,7 +152,7 @@ final class MatchMedalReader
         $journees = $this->connection->fetchAllAssociative(
             "SELECT j.Id, j.Code_saison season, j.Code_competition competition FROM kp_journee j
             INNER JOIN kp_competition c ON (c.Code = j.Code_competition AND c.Code_saison = j.Code_saison) {$scope->join()}
-            WHERE j.Publication = 'O' AND c.Publication = 'O' AND {$scope->condition()}",
+            WHERE j.Publication = 'O' AND " . SqlFilters::PUBLIC_COMPETITION . " AND {$scope->condition()}",
             $scope->parameters(),
         );
         $matchIds = $journees === [] ? [] : array_map('intval', $this->connection->fetchFirstColumn(
@@ -147,6 +167,7 @@ final class MatchMedalReader
         $visible = $this->catalog->visibleCodes($surface, 'medal');
         $teamVersion = $this->codesWithATeamVersion();
         $team = [];
+        $teamGames = [];
         $players = [];
         foreach ($competitionsBySeason as $season => $competitions) {
             $data = new MedalStatsData($this->connection, new MedalScope((string) $season, array_values($competitions)), $this->catalog->thresholdsOf((string) $season));
@@ -158,24 +179,93 @@ final class MatchMedalReader
                 }
                 if ($m['scope'] === 'team' || !in_array($m['code'], $teamVersion, true)) {
                     $team[$m['code']] = ($team[$m['code']] ?? 0) + 1;
+                    $teamGames[$m['code']] = self::withGame($teamGames[$m['code']] ?? [], $m, $data);
                 }
                 if ($m['scope'] === 'player' && $m['matric'] !== null) {
                     $key = (string) $m['matric'];
-                    $players[$key] ??= [...$data->player((int) $m['team_id'], (int) $m['matric']), 'medals' => []];
+                    $players[$key] ??= [...$data->player((int) $m['team_id'], (int) $m['matric']), 'medals' => [], 'games' => []];
                     $players[$key]['medals'][$m['code']] = ($players[$key]['medals'][$m['code']] ?? 0) + 1;
+                    $players[$key]['games'][$m['code']] = self::withGame($players[$key]['games'][$m['code']] ?? [], $m, $data);
                 }
             }
         }
-        $order = array_flip($visible);
-        $ranked = static function (array $counts) use ($order): array {
-            uksort($counts, static fn (string $a, string $b): int => [$counts[$b], $order[$a]] <=> [$counts[$a], $order[$b]]);
+        $groups = $this->connection->fetchAllAssociative(
+            "SELECT DISTINCT c.Code_saison season, c.Code_ref code FROM kp_journee j
+            INNER JOIN kp_competition c ON (c.Code = j.Code_competition AND c.Code_saison = j.Code_saison) WHERE j.Id IN (?)",
+            [array_column($journees, 'Id') ?: [0]],
+            [ArrayParameterType::INTEGER],
+        );
+        foreach ($groups as $group) {
+            foreach ($this->groupMedals((string) $group['season'], (int) $number, (string) $group['code'], $surface) as $code) {
+                $team[$code] = ($team[$code] ?? 0) + 1;
+            }
+        }
+        $season = array_key_first($competitionsBySeason);
+        $rarest = $this->rarestFirst($season === null ? null : (string) $season, [...$visible, ...$this->catalog->visibleCodes($surface, 'group')]);
+        // each counter lists its games, each with the tokens of its attributions (FEATURE_MEDAL_SHARING.md § 5.1)
+        $ranked = static function (array $counts, array $games) use ($rarest): array {
+            uksort($counts, static fn (string $a, string $b): int => $rarest($a, $b, $counts[$b] <=> $counts[$a]));
 
-            return array_map(static fn (string $code, int $count): array => ['code' => $code, 'count' => $count], array_keys($counts), $counts);
+            return array_map(
+                static fn (string $code, int $count): array => ['code' => $code, 'count' => $count, 'games' => array_values($games[$code] ?? [])],
+                array_keys($counts),
+                $counts,
+            );
         };
-        $players = array_map(static fn (array $p): array => [...$p, 'medals' => $ranked($p['medals'])], array_values($players));
+        $players = array_map(
+            static fn (array $p): array => [...array_diff_key($p, ['games' => true]), 'medals' => $ranked($p['medals'], $p['games'])],
+            array_values($players),
+        );
         usort($players, static fn (array $a, array $b): int => [$a['number'] ?? PHP_INT_MAX, $a['last_name'], $a['first_name']] <=> [$b['number'] ?? PHP_INT_MAX, $b['last_name'], $b['first_name']]);
+        $sportSpirit = $competitionsBySeason !== [];
+        foreach ($competitionsBySeason as $s => $competitions) {
+            $sportSpirit = $sportSpirit && MedalCatalog::isSportSpirit(array_values($competitions), $this->catalog->thresholdsOf((string) $s));
+        }
 
-        return ['team' => $ranked($team), 'players' => $players];
+        return ['sport_spirit' => $sportSpirit, 'team' => $ranked($team, $teamGames), 'players' => $players];
+    }
+
+    /**
+     * One more attribution in the games of a counter: the game's summary, once, and the attribution's token.
+     *
+     * @param array<int, array<string, mixed>> $games
+     * @param array<string, mixed>             $medal
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function withGame(array $games, array $medal, MedalStatsData $data): array
+    {
+        $games[$medal['match_id']] ??= [...$data->gameSummary($medal['match_id']), 'share_tokens' => []];
+        $games[$medal['match_id']]['share_tokens'][] = $medal['share_token'];
+
+        return $games;
+    }
+
+    /**
+     * Comparator putting the rarest medals first (§ 13.6, MED-97): more stars first (none last), then the tie-break given
+     * (usually the count), then the catalogue order.
+     *
+     * @param list<string> $order visible codes in catalogue order
+     *
+     * @return \Closure(string, string, int=): int
+     */
+    private function rarestFirst(?string $season, array $order): \Closure
+    {
+        $stars = array_map(static fn (array $s): int => (int) $s['stars'], $this->catalog->starsOf($season));
+        $position = array_flip($order);
+
+        return static fn (string $a, string $b, int $tie = 0): int => (($stars[$b] ?? 0) <=> ($stars[$a] ?? 0)) ?: $tie ?: (($position[$a] ?? PHP_INT_MAX) <=> ($position[$b] ?? PHP_INT_MAX));
+    }
+
+    /** @return list<string> group medals of a team number over a season (one group, or all), visible on the surface (§ 13.5) */
+    private function groupMedals(string $season, int $teamNumber, ?string $group, MedalSurface $surface): array
+    {
+        $codes = $this->connection->fetchFirstColumn(
+            'SELECT code FROM kp_group_medal WHERE season = ? AND team_number = ? AND (? IS NULL OR group_code = ?) ORDER BY code',
+            [$season, $teamNumber, $group, $group],
+        );
+
+        return array_values(array_intersect($codes, $this->catalog->visibleCodes($surface, 'group')));
     }
 
     /** @return list<string> codes of the medals that also exist for a team: their player version is not added to the team's count */

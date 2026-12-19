@@ -17,11 +17,6 @@
     "scrollTop": "Retour en haut",
     "scrollBottom": "Aller en bas"
   },
-  "beta": {
-    "message": "Version bêta du nouveau site kayak-polo.info.",
-    "legacyPrefix": "Le site actuel reste disponible :",
-    "legacyLink": "accéder au site actuel"
-  },
   "nav": {
     "menu": "Menu",
     "home": "Accueil",
@@ -34,7 +29,8 @@
     "live": "En direct",
     "events": "Événements",
     "editorial": "Le kayak-polo",
-    "medals": "Médailles et statistiques"
+    "medals": "Médailles et statistiques",
+    "medals-latest": "Dernières médailles"
   },
   "footer": {
     "kayakPolo": "Kayak-polo",
@@ -44,7 +40,6 @@
     "facebook": "Page Facebook officielle",
     "liveApp": "Suivre un événement en direct",
     "links": "Liens",
-    "legacySite": "Site actuel",
     "admin": "Administration",
     "copyright": "© {year} FFCK — Commission Nationale d'Activité Kayak-Polo",
     "version": "Version {version}"
@@ -65,21 +60,25 @@
     },
     "programme": "Au programme :",
     "seeProgramme": "Voir le programme",
+    "seeInfo": "Voir les infos",
     "addToCalendar": "Ajouter à mon agenda",
     "gamesAndResults": "Matchs et résultats",
     "news": "Actualités",
     "agenda": "Agenda",
     "after": "Ensuite",
     "latestResults": "Derniers résultats",
-    "fullCalendar": "Calendrier complet"
+    "fullCalendar": "Calendrier complet",
+    "weekendMedals": "Médailles du week-end",
+    "allMedals": "Toutes les médailles"
   },
   "error": {
     "notFoundTitle": "Page introuvable",
     "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
     "genericTitle": "Une erreur est survenue",
     "genericText": "Merci de réessayer dans quelques instants.",
-    "backHome": "Retour à l'accueil",
-    "legacySite": "Accéder au site actuel"
+    "goneTitle": "Page supprimée",
+    "goneText": "Cette page n'existe plus : ses fonctions sont désormais dans l'administration de KPI.",
+    "backHome": "Retour à l'accueil"
   },
   "header": {
     "admin": "Administration",
@@ -126,6 +125,7 @@
     "eliminated": "Relégué ou éliminé",
     "partOfEvent": "{scope} fait partie de l'événement",
     "seeEvent": "Voir l'événement",
+    "eventKind": "Événement",
     "alsoInEvents": "Également dans :",
     "eventLinkTitle": "Événement : {event}",
     "events": "Joué pendant :",
@@ -274,7 +274,14 @@
     "allPitches": "Tous les terrains",
     "pitches": "Terrains",
     "podiumLater": "Le classement sera publié à la fin de la compétition.",
-    "fullRankingCount": "Classement complet ({n} équipes)"
+    "fullRankingCount": "Classement complet ({n} équipes)",
+    "statSections": {
+      "players": "Joueurs",
+      "teams": "Équipes",
+      "games": "Matchs",
+      "referees": "Arbitres",
+      "other": "Autres"
+    }
   },
   "stats": {
     "scorers": {
@@ -539,7 +546,8 @@
     "galleryPrevious": "Image précédente",
     "galleryNext": "Image suivante",
     "galleryClose": "Fermer la visionneuse",
-    "linkedNews": "Actualités"
+    "linkedNews": "Actualités",
+    "linkedArticle": "Article lié | Articles liés"
   },
   "content": {
     "toc": "Sur cette page",
@@ -629,7 +637,21 @@
       "principal": "Principal",
       "secondary": "Secondaire",
       "knockouts": "Couperets",
-      "overtimes": "Prolongations"
+      "overtimes": "Prolongations",
+      "collection": "Collection",
+      "goals": "Buts",
+      "seconds": "Délai",
+      "exclusions": "Exclusions subies",
+      "killed": "Sans encaisser",
+      "percent": "%",
+      "deficit": "Écart remonté",
+      "cards": "Cartons",
+      "per_game": "Cartons par match",
+      "slices": "Répartition",
+      "recorded": "Motif précisé",
+      "points": "Points",
+      "medals": "Médailles",
+      "distinct": "Différentes"
     },
     "page": {
       "title": "Médailles et statistiques",
@@ -650,19 +672,22 @@
         "T": "équipe",
         "P": "joueur",
         "R": "arbitre",
-        "game": "match"
+        "game": "match",
+        "group": "groupe"
       },
       "where": "Visible : {places}",
       "app2": "feuille de match (résultats en direct)",
       "app3": "bilans des équipes et onglet Stats",
-      "empty": "Aucune médaille publiée pour le moment."
+      "empty": "Aucune médaille publiée pour le moment.",
+      "sportSpiritTitle": "Compétitions « Esprit sportif »"
     },
     "team": {
       "title": "Médailles de match",
       "intro": "Distinctions gagnées match après match par l’équipe et ses joueurs, sur les matchs validés de la saison.",
       "games": "{n} match | {n} match | {n} matchs",
       "against": "{phase} · contre {opponent}",
-      "seasons": "Saisons des médailles"
+      "seasons": "Saisons des médailles",
+      "none": "Aucune médaille de match en {season}."
     },
     "family": {
       "elan": "Élan",
@@ -675,6 +700,96 @@
       "arbitrage": "Arbitrage",
       "match": "Match",
       "analyse": "Analyse"
+    },
+    "stars": "{n} étoile sur 5, obtenue dans {rate} % des cas possibles | {n} étoiles sur 5, obtenue dans {rate} % des cas possibles",
+    "sportSpirit": "Esprit sportif",
+    "subject": {
+      "team": "Équipe",
+      "game": "Match",
+      "slice": "Tranche de jeu",
+      "referee": "Arbitre",
+      "pair": "Binôme"
+    },
+    "firstGoalSummary": "Délai moyen avant le premier but : {average} ; médian : {median}.",
+    "period": {
+      "M1": "1re mi-temps",
+      "M2": "2e mi-temps",
+      "P": "Prolongation"
+    },
+    "periodN": "Prolongation {n}",
+    "reason": {
+      "r_pad": "Pagaie",
+      "r_kt": "Éperonnage / Poussée",
+      "r_ht": "Accrochage",
+      "r_p": "Possession",
+      "r_o": "Obstruction",
+      "r_un": "Antijeu / Non sportif",
+      "r_rep": "Remplacement",
+      "r_ct": "Contestation",
+      "unknown": "Autre / Non précisé",
+      "none": "Sans motif"
+    },
+    "reasonsRecorded": "Motif précisé pour {percent} % des {cards} cartons.",
+    "cardsAverage": "{average} cartons par match en moyenne sur ces matchs.",
+    "cardsContext": "Le nombre de cartons dépend d'abord des équipes et des matchs arbitrés : ce n'est pas une note de l'arbitre. La liste suit le nombre de matchs arbitrés.",
+    "pairsNote": "« — » : moins de {n} matchs arbitrés ensemble, trop peu pour une moyenne de cartons.",
+    "showCommon": "Afficher aussi les médailles courantes (★)",
+    "legend": "Voir les noms des médailles",
+    "pointsHelp": "Une médaille vaut son nombre d’étoiles (1 point sans étoiles)",
+    "pointsShort": "pts",
+    "latest": {
+      "weekend": "Week-end des {dates}",
+      "week": "Semaine du {dates}"
+    }
+  },
+  "medalShare": {
+    "gameSheet": "Feuille de match",
+    "competition": "Compétition : {competition}",
+    "event": "Événement",
+    "team": "Fiche équipe : {team}",
+    "howMedals": "Comment sont attribuées les médailles ?",
+    "allLatest": "Toutes les dernières médailles",
+    "installApp": "Suivre les résultats en direct avec l’application",
+    "game": "Match",
+    "goneTitle": "Cette médaille n’est plus attribuée",
+    "gone": "Le match a pu être dévalidé ou la feuille de match corrigée, ou cette médaille n’est plus publiée.",
+    "open": "Partager",
+    "shieldLabel": "{label} — partager",
+    "dialog": {
+      "title": "Médaille",
+      "close": "Fermer",
+      "format": "Format de l’image",
+      "square": "Carré",
+      "story": "Story",
+      "share": "Partager",
+      "download": "Télécharger l’image",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "unavailable": "Cette médaille ne peut pas être partagée pour l’instant.",
+      "on": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    },
+    "latest": {
+      "title": "Dernières médailles",
+      "intro": "Les médailles de match attribuées chaque week-end, de la plus rare à la plus courante.",
+      "description": "Les médailles de match attribuées chaque week-end en kayak-polo",
+      "filters": "Filtrer les médailles",
+      "scope": {
+        "all": "Tout",
+        "player": "Joueurs",
+        "team": "Équipes",
+        "referee": "Arbitres"
+      },
+      "rareOnly": "Rares seulement (★★★ et plus)",
+      "competition": "Compétition",
+      "older": "Médailles plus anciennes",
+      "empty": "Aucune médaille pour l’instant.",
+      "seeLatest": "Voir les dernières médailles"
     }
   }
 }

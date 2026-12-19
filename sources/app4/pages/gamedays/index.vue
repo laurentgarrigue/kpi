@@ -2,6 +2,7 @@
 import type { Gameday, GamedayFormData, GamedayBulkCalendarData } from '~/types/gamedays'
 import type { PaginatedResponse } from '~/types'
 import { canShowSchemaView, gamedaysViewQuery, parseGamedaysView, type GamedaysView } from '~/utils/gamedaysView'
+import { officialsSummary, registrationManagersLabel } from '~/utils/gamedayOfficials'
 
 definePageMeta({
   layout: 'admin',
@@ -136,6 +137,21 @@ const showCPColumns = computed(() => {
   const comp = gamedays.value.find(g => g.codeCompetition === workContext.pageCompetitionCodeAll)
   return comp?.competitionTypeClt === 'CP'
 })
+
+// ─── Form: competition choices and phase rule ───
+// Season: always the work context one. Competition: the one selected in the page filter, otherwise
+// those matching the Event / Group filter (all the context ones when there is no filter).
+const competitionLocked = computed(() => !!workContext.pageCompetitionCodeAll)
+const formCompetitionCodes = computed<string[]>(() => {
+  if (workContext.pageCompetitionCodeAll) return [workContext.pageCompetitionCodeAll]
+  const codes = workContext.pageFilteredCompetitionCodes ?? workContext.competitionCodes
+  const current = formData.value.codeCompetition
+  return current && !codes.includes(current) ? [...codes, current] : codes
+})
+// Phase is optional for the championships (type CHPT): a gameday is just a round of the league
+const phaseRequired = computed(() =>
+  workContext.competitions.find(c => c.code === formData.value.codeCompetition)?.codeTypeclt !== 'CHPT',
+)
 
 // ─── Default form data ───
 function getDefaultFormData(): GamedayFormData {
@@ -417,8 +433,8 @@ const openAddModal = () => {
   if (workContext.pageCompetitionCodeAll) {
     formData.value.codeCompetition = workContext.pageCompetitionCodeAll
   }
-  else if (workContext.competitionCodes.length === 1) {
-    formData.value.codeCompetition = workContext.competitionCodes[0] || ''
+  else if (formCompetitionCodes.value.length === 1) {
+    formData.value.codeCompetition = formCompetitionCodes.value[0] || ''
   }
   formError.value = ''
   formModalOpen.value = true
@@ -461,8 +477,8 @@ const openEditModal = (gameday: Gameday) => {
 const submitForm = async () => {
   formError.value = ''
 
-  if (!formData.value.codeCompetition || !formData.value.codeSaison || !formData.value.phase) {
-    formError.value = 'Compétition, saison et phase sont obligatoires.'
+  if (!formData.value.codeCompetition || !formData.value.codeSaison || (phaseRequired.value && !formData.value.phase)) {
+    formError.value = t(phaseRequired.value ? 'gamedays.form_required' : 'gamedays.form_required_no_phase')
     return
   }
 
@@ -631,16 +647,6 @@ const sortOptions = computed(() => [
   { value: 'number', label: t('gamedays.sort.number') },
   { value: 'level', label: t('gamedays.sort.level') },
 ])
-
-// ─── Officials summary ───
-const getOfficialsSummary = (g: Gameday): string => {
-  const parts: string[] = []
-  if (g.responsableInsc) parts.push(`RC: ${g.responsableInsc}`)
-  if (g.responsableR1) parts.push(`R1: ${g.responsableR1}`)
-  if (g.delegue) parts.push(`Del: ${g.delegue}`)
-  if (g.chefArbitre) parts.push(`Ref: ${g.chefArbitre}`)
-  return parts.length > 0 ? parts.join(', ') : '-'
-}
 
 // ─── Officials Modal (Feature 2) : bloc Désignations de la journée ───
 const openOfficialsModal = (g: Gameday) => {
@@ -1132,10 +1138,10 @@ const instancesPrintOpen = ref(false)
               <td v-if="showOfficials" class="px-2 py-2 text-sm text-header-900 dark:text-header-50 max-w-48" @click.stop>
                 <button
                   class="text-left hover:text-primary-600 dark:hover:text-primary-300 truncate max-w-full"
-                  :title="getOfficialsSummary(g)"
+                  :title="officialsSummary(g)"
                   @click="openOfficialsModal(g)"
                 >
-                  {{ getOfficialsSummary(g) }}
+                  {{ officialsSummary(g) }}
                 </button>
               </td>
               <!-- Delete -->
@@ -1208,8 +1214,8 @@ const instancesPrintOpen = ref(false)
             <span>{{ g.type === 'C' ? t('gamedays.field.type_c') : t('gamedays.field.type_e') }}</span>
             <span v-if="g.matchCount > 0">{{ g.matchCount }} {{ t('gamedays.field.matches').toLowerCase() }}</span>
           </div>
-          <button v-if="g.responsableInsc" class="text-sm text-header-900 dark:text-header-50 hover:text-primary-600 dark:hover:text-primary-300" @click.stop="openOfficialsModal(g)">
-            RC: {{ g.responsableInsc }}
+          <button v-if="registrationManagersLabel(g)" class="text-sm text-header-900 dark:text-header-50 hover:text-primary-600 dark:hover:text-primary-300" @click.stop="openOfficialsModal(g)">
+            RC: {{ registrationManagersLabel(g) }}
           </button>
         </div>
 
@@ -1263,23 +1269,24 @@ const instancesPrintOpen = ref(false)
           {{ formError }}
         </div>
 
-        <!-- Season + Competition -->
+        <!-- Season (work context, not editable) + Competition (header filter, or one of the filtered ones) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.season') }} *</label>
             <input
               v-model="formData.codeSaison"
               type="text"
-              :readonly="authStore.profile > 2"
-              class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50"
-              :class="authStore.profile > 2 ? 'bg-header-200 dark:bg-header-700' : ''"
+              readonly
+              class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-header-200 dark:bg-header-700 text-header-900 dark:text-header-50"
             >
           </div>
           <div>
             <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.competition') }} *</label>
             <AdminCompetitionGroupedSelect
               v-model="formData.codeCompetition"
-              :disabled="authStore.profile > 2 && !!editingGameday"
+              :codes="formCompetitionCodes"
+              :show-national-option="false"
+              :disabled="competitionLocked"
             />
           </div>
         </div>
@@ -1287,12 +1294,12 @@ const instancesPrintOpen = ref(false)
         <!-- Phase + Type -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.phase') }} *</label>
+            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.phase') }}{{ phaseRequired ? ' *' : '' }}</label>
             <input
               v-model="formData.phase"
               type="text"
               maxlength="30"
-              required
+              :required="phaseRequired"
               class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500"
               list="phase-suggestions"
             >
@@ -1342,49 +1349,8 @@ const instancesPrintOpen = ref(false)
           </div>
         </div>
 
-        <!-- Dates -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.date_debut') }}</label>
-            <input v-model="formData.dateDebut" type="date" class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50">
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.date_fin') }}</label>
-            <input v-model="formData.dateFin" type="date" class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50">
-          </div>
-        </div>
-
-        <!-- Calendar public fields (highlighted) -->
-        <div class="p-4 bg-success-50 dark:bg-success-900 rounded-lg border border-success-200 space-y-4">
-          <h3 class="text-sm font-semibold text-success-800 dark:text-success-200">{{ t('gamedays.calendar_public') }}</h3>
-          <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.nom') }}</label>
-            <input v-model="formData.nom" type="text" maxlength="80" class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50">
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.lieu') }}</label>
-              <AdminTextAutocomplete
-                :model-value="formData.lieu"
-                api-url="/admin/gamedays/autocomplete/communes"
-                label-field="label"
-                detail-field="detail"
-                :placeholder="t('gamedays.field.lieu')"
-                :maxlength="40"
-                @update:model-value="formData.lieu = $event"
-                @select="(item: any) => { if (item.departement) formData.departement = item.departement }"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.departement') }}</label>
-              <input v-model="formData.departement" type="text" maxlength="3" class="w-24 px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 uppercase">
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('gamedays.field.plan_eau') }}</label>
-            <input v-model="formData.planEau" type="text" maxlength="80" class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50">
-          </div>
-        </div>
+        <!-- Calendar public fields (highlighted): name, dates, place, water body -->
+        <AdminGamedayCalendarFields v-model="formData" />
 
         <!-- Organisateur -->
         <div>
@@ -1573,7 +1539,7 @@ const instancesPrintOpen = ref(false)
           :label="`${officialsGameday.codeCompetition} - ${officialsGameday.phase}`"
           @changed="loadGamedays"
         />
-        <p v-else class="text-sm">{{ getOfficialsSummary(officialsGameday) || '—' }}</p>
+        <p v-else class="text-sm">{{ officialsSummary(officialsGameday) || '—' }}</p>
 
         <!-- Actions -->
         <div class="flex justify-between pt-4 border-t">

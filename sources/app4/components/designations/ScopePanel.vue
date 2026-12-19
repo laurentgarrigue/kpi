@@ -12,7 +12,6 @@ const emit = defineEmits<{ changed: [] }>()
 const { t, locale } = useI18n()
 const api = useApi()
 const toast = useToast()
-const authStore = useAuthStore()
 
 const roles = ref<Record<string, RoleDefinition>>({})
 const cells = ref<Record<string, CoverageCell>>({})
@@ -22,7 +21,8 @@ const target = ref<DesignationTarget | null>(null)
 const national = ref<boolean | undefined>(undefined)
 const removing = ref<CoverageHolder | null>(null)
 const kind = computed(() => rowKindOf(props.scopeType)!)
-const canWrite = computed(() => authStore.profile <= 5)
+/** Rôles que l'utilisateur peut désigner ou retirer sur ce périmètre (DES-15), calculés par api2. */
+const designable = ref<string[]>([])
 
 const load = async () => {
   loading.value = true
@@ -30,6 +30,7 @@ const load = async () => {
     if (Object.keys(roles.value).length === 0) {
       roles.value = await api.get<Record<string, RoleDefinition>>('/admin/designations/roles')
     }
+    designable.value = (await api.get<{ roles: string[] }>('/admin/designations/designable', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })).roles
     if (props.scopeType === 'JOURNEE') {
       const effective = await api.get<{ gameday?: { national: boolean }, roles: Record<string, CoverageCell> }>('/admin/designations/effective', { gameday: String(props.scopeId) })
       cells.value = effective.roles
@@ -43,8 +44,8 @@ const load = async () => {
   }
 }
 
-const openAdd = (role: string) => {
-  target.value = { role, label: props.label, scopeType: props.scopeType, scopeIds: [String(props.scopeId)], national: national.value }
+const openAdd = (role: string, nextOrder: number) => {
+  target.value = { role, label: props.label, scopeType: props.scopeType, scopeIds: [String(props.scopeId)], national: national.value, nextOrder }
 }
 
 const saved = async () => {
@@ -82,8 +83,9 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
             <DesignationsCellHolders
               :cell="cell"
               :kind="kind"
-              :can-add="canWrite && canAddHolder(cell, kind, roles[role])"
-              @add="openAdd(String(role))"
+              :can-add="designable.includes(String(role)) && canAddHolder(cell, kind, roles[role])"
+              :readonly="!designable.includes(String(role))"
+              @add="openAdd(String(role), $event)"
               @remove="removing = $event"
             />
           </td>

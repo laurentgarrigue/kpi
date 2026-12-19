@@ -54,10 +54,14 @@ services:
         restart: unless-stopped
         labels:
             - "traefik.enable=true"
-            # Les exclusions !PathPrefix sont VOLONTAIRES : sans elles, ce routeur (Host seul)
-            # récupère /api2 et /admin2 dès que leur conteneur disparaît, et Apache répond un
-            # 404 trompeur au lieu d'une erreur franche. cf. §8quater de FRANKENPHP_MIGRATION_ANALYSIS.md
-            - "traefik.http.routers.kpipreprod.rule=Host(`${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)"
+            # Bascule de www (SITE_REDIRECTS.md § 3) : Apache ne reçoit plus qu'une LISTE EXPLICITE de chemins
+            # (PDF publics, frame_*.php, ressources, scripts de données, admin legacy, WordPress jusqu'à la phase 6) ;
+            # tout le reste va au site public (app3), dont les anciennes pages kp*.php, redirigées par son middleware.
+            # Sur les deux hôtes : app2 appelle /api et /img du domaine nu en cross-origin (pas de redirection possible).
+            # /api2 et /admin2 ne sont pas dans la liste : leurs routeurs (priorité 100 et plus) restent seuls à les servir.
+            # Retour arrière : restaurer la règle précédente (Host seul, !PathPrefix /api2 /admin2) et retirer la priorité.
+            - "traefik.http.routers.kpipreprod.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/Pdf`) || PathPrefix(`/kpqr.php`) || PathPrefix(`/frame_`) || PathPrefix(`/FeuilleMatchVierge.pdf`) || PathPrefix(`/favicon.ico`) || PathPrefix(`/api/`) || PathPrefix(`/img/`) || PathPrefix(`/media/`) || PathPrefix(`/css/`) || PathPrefix(`/fonts/`) || PathPrefix(`/js/`) || PathPrefix(`/images/`) || PathPrefix(`/third_party/`) || PathPrefix(`/vendor/`) || PathPrefix(`/node_modules/`) || PathPrefix(`/doc/`) || PathPrefix(`/DOC/`) || PathPrefix(`/json-`) || PathPrefix(`/searchClubs.php`) || PathPrefix(`/searchEquipes.php`) || PathPrefix(`/ajax_search_equipe.php`) || PathPrefix(`/api_players.php`) || PathPrefix(`/api_stats.php`) || PathPrefix(`/upload_ics.php`) || PathPrefix(`/admin/`) || PathPrefix(`/Login.php`) || PathPrefix(`/AdminChoice.php`) || PathPrefix(`/wordpress/`) || PathPrefix(`/wp-login.php`) || PathPrefix(`/wp-admin`) || PathPrefix(`/wp-json`) || PathPrefix(`/xmlrpc.php`) || PathPrefix(`/wp-cron.php`))"
+            - "traefik.http.routers.kpipreprod.priority=60"
             - "traefik.http.routers.kpipreprod.entrypoints=websecure"
             - "traefik.http.routers.kpipreprod.tls=true"
             - "traefik.http.routers.kpipreprod.tls.certresolver=myresolver"
@@ -81,7 +85,7 @@ services:
             # d'env, pas de littéral dans services.yaml (cf. le commentaire là-bas).
             - LEGACY_DOCUMENT_ROOT=/var/www/html
             # Adresse du site public (app3) pour les liens des fichiers ICS (API_PUBLIC_TRANSVERSE.md § 3.2).
-            - PUBLIC_SITE_URL=https://beta.${KPI_DOMAIN_NAME}
+            - PUBLIC_SITE_URL=https://${KPI_DOMAIN_NAME}
             - APP2_URL=https://app.${KPI_DOMAIN_NAME}
             # Rendu PDF (DOC/specs/PDF_GOTENBERG.md) : Gotenberg de la stack, liens signés partagés avec le legacy.
             - GOTENBERG_URL=http://${APPLICATION_NAME}_gotenberg:3000
@@ -319,6 +323,7 @@ services:
         volumes:
             - ../sources/app2:/srv/app2:ro
             - ../sources/app4:/srv/app4:ro
+            - ../sources/app3:/srv/app3:ro
             - ./config/nginx-static-prod.conf:/etc/nginx/conf.d/default.conf:ro
             - ${HOST_NGINX_LOG_PATH}:/var/log/nginx/
             - /etc/timezone:/etc/timezone:ro
@@ -352,9 +357,19 @@ services:
             - "traefik.http.middlewares.strip-admin2_preprod.stripprefix.prefixes=/admin2"
             - "traefik.http.routers.nginx_app4_preprod.priority=100"
             - "traefik.http.routers.nginx_app4_preprod.service=nginx_static_preprod"
+            # Fichiers de build d'app3 (/_nuxt/*, hachés donc immuables) servis par nginx, hors du processus Node
+            # (APP3_LOAD_BOTS_STUDY.md § 4.1). Le préfixe évite la collision avec le /_nuxt de l'admin (app4).
+            - "traefik.http.routers.nginx_app3_static_preprod.rule=Host(`${KPI_DOMAIN_NAME}`) && PathPrefix(`/_nuxt/`)"
+            - "traefik.http.routers.nginx_app3_static_preprod.priority=80"
+            - "traefik.http.routers.nginx_app3_static_preprod.entrypoints=websecure"
+            - "traefik.http.routers.nginx_app3_static_preprod.tls=true"
+            - "traefik.http.routers.nginx_app3_static_preprod.tls.certresolver=myresolver"
+            - "traefik.http.routers.nginx_app3_static_preprod.middlewares=app3-static-prefix_preprod"
+            - "traefik.http.middlewares.app3-static-prefix_preprod.addprefix.prefix=/app3-static"
+            - "traefik.http.routers.nginx_app3_static_preprod.service=nginx_static_preprod"
 
 
-    # Site public (app3, Nuxt SSR) servi sur beta.${KPI_DOMAIN_NAME} jusqu'à la bascule de www.
+    # Site public (app3, Nuxt SSR), servi sur ${KPI_DOMAIN_NAME} depuis la bascule (phase 5, SITE_REDIRECTS.md).
     # Exécute la sortie de `make app3_generate_<env>` (montée en lecture seule). Routeur DÉDIÉ :
     # aucun routeur existant n'est modifié (DOC/specs/public/SITE_PLATFORM.md § 5).
     app3:
@@ -374,7 +389,8 @@ services:
             - NODE_ENV=production
             - PORT=3000
             - TZ=Europe/Paris
-            - NUXT_PUBLIC_I18N_BASE_URL=https://beta.${KPI_DOMAIN_NAME}
+            - NUXT_PUBLIC_I18N_BASE_URL=https://${KPI_DOMAIN_NAME}
+            # La préprod n'est jamais indexée : robots.txt et X-Robots-Tag restent bloquants.
             - NUXT_PUBLIC_BETA=true
             - NUXT_API2_INTERNAL_URL=http://${APPLICATION_NAME}_api2
             - NUXT_PUBLIC_API2_BASE_URL=https://${KPI_DOMAIN_NAME}/api2
@@ -400,10 +416,41 @@ services:
         restart: unless-stopped
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.app3_preprod.rule=Host(`beta.${KPI_DOMAIN_NAME}`)"
+            # Bascule de www (SITE_REDIRECTS.md § 3, § 7) : le site public est le routeur par défaut de ${KPI_DOMAIN_NAME},
+            # sous la liste explicite d'Apache (priorité 60). L'ancien hôte beta.* redirige vers le site (RDR-22, décision du 07/12/2026).
+            - "traefik.http.routers.app3_preprod.rule=Host(`${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`)"
+            - "traefik.http.routers.app3_preprod.priority=10"
             - "traefik.http.routers.app3_preprod.entrypoints=websecure"
             - "traefik.http.routers.app3_preprod.tls=true"
             - "traefik.http.routers.app3_preprod.tls.certresolver=myresolver"
+            - "traefik.http.routers.app3_preprod.service=app3_preprod"
+            # Robot automatisé écarté avant Node (APP3_LOAD_BOTS_STUDY.md § 2.4, § 7.2) : un navigateur macOS figé sur Chrome 145
+            # (68 % des requêtes, 88 % du temps de service, ~25 payloads préchargés par page, IP tournantes). Réponse immédiate
+            # de Traefik (noop@internal : 418), sans toucher Node. Signature EXACTE (les robots Meta, au même Chrome 145, ont
+            # un suffixe et ne sont pas touchés). Priorité 11 : sous la liste Apache (60), au-dessus du routeur app3 (10).
+            - "traefik.http.routers.app3_preprod_robot.rule=Host(`${KPI_DOMAIN_NAME}`) && !PathPrefix(`/api2`) && !PathPrefix(`/admin2`) && HeaderRegexp(`User-Agent`, `^Mozilla/5.0 .Macintosh; Intel Mac OS X 10_15_7. AppleWebKit/537.36 .KHTML, like Gecko. Chrome/145.0.0.0 Safari/537.36$$`)"
+            - "traefik.http.routers.app3_preprod_robot.priority=11"
+            - "traefik.http.routers.app3_preprod_robot.entrypoints=websecure"
+            - "traefik.http.routers.app3_preprod_robot.tls=true"
+            - "traefik.http.routers.app3_preprod_robot.tls.certresolver=myresolver"
+            - "traefik.http.routers.app3_preprod_robot.service=noop@internal"
+            # Fichiers publics d'app3 rangés sous /img et /fonts, qui restent à Apache : au-dessus de sa liste.
+            - "traefik.http.routers.app3_preprod_assets.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/img/brand/`) || PathPrefix(`/fonts/raleway/`) || PathPrefix(`/fonts/agency-fb/`))"
+            - "traefik.http.routers.app3_preprod_assets.priority=70"
+            - "traefik.http.routers.app3_preprod_assets.entrypoints=websecure"
+            - "traefik.http.routers.app3_preprod_assets.tls=true"
+            - "traefik.http.routers.app3_preprod_assets.tls.certresolver=myresolver"
+            - "traefik.http.routers.app3_preprod_assets.service=app3_preprod"
+            # Ancien site bêta → site de préprod, tous chemins, chemin et requête conservés (RDR-22).
+            - "traefik.http.routers.app3_preprod_beta.rule=Host(`beta.${KPI_DOMAIN_NAME}`)"
+            - "traefik.http.routers.app3_preprod_beta.entrypoints=websecure"
+            - "traefik.http.routers.app3_preprod_beta.tls=true"
+            - "traefik.http.routers.app3_preprod_beta.tls.certresolver=myresolver"
+            - "traefik.http.routers.app3_preprod_beta.middlewares=preprod-beta-to-site"
+            - "traefik.http.routers.app3_preprod_beta.service=app3_preprod"
+            - "traefik.http.middlewares.preprod-beta-to-site.redirectregex.regex=^https://[^/]+/(.*)"
+            - "traefik.http.middlewares.preprod-beta-to-site.redirectregex.replacement=https://${KPI_DOMAIN_NAME}/$${1}"
+            - "traefik.http.middlewares.preprod-beta-to-site.redirectregex.permanent=true"
             - "traefik.http.services.app3_preprod.loadbalancer.server.port=3000"
 
 networks:

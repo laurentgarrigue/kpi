@@ -72,6 +72,7 @@ const writeFixtures = (root, app) => {
 const sandboxConf = (confFile, port, workDir) => readFileSync(join(CONFIG_DIR, confFile), 'utf8')
   .replace(/listen 80 default_server;/g, `listen 127.0.0.1:${port} default_server;`)
   .replace(/listen 80;/g, `listen 127.0.0.1:${port};`)
+  .replace(/alias \/srv\/(app\d)\/\.output\/public\//g, (_, app) => `alias ${join(workDir, app)}/`)
   .replace(/root \/srv\/(app\d)\/\.output\/public;/g, (_, app) => `root ${join(workDir, app)};`)
   .replace(/(access|error)_log \/var\/log\/nginx\/\S+;/g, (_, kind) => `${kind}_log ${join(workDir, `${kind}.log`)};`)
 
@@ -79,6 +80,8 @@ const startNginx = async (confFile) => {
   const workDir = mkdtempSync(join(tmpdir(), 'nginx-static-'))
   chmodSync(workDir, 0o755)
   for (const { app } of SERVERS) writeFixtures(join(workDir, app), app)
+  mkdirSync(join(workDir, 'app3', '_nuxt'), { recursive: true })
+  writeFileSync(join(workDir, 'app3', '_nuxt', 'entry.abc123.js'), 'export {}')
   const port = await freePort()
   const runAsRoot = process.getuid?.() === 0 ? 'user root;' : ''
   writeFileSync(join(workDir, 'nginx.conf'), `${runAsRoot}
@@ -204,6 +207,18 @@ for (const { confFile, html, asset } of CASES) {
         const responses = await Promise.all(['/', '/games/123', '/sw.js', '/_nuxt/v1/entry.js', '/.env', '/_nuxt/v0/gone.js'].map(get))
         assert.deepEqual(responses.map((response) => response.status), [200, 200, 200, 200, 403, 404])
         responses.forEach(assertSecurityHeaders)
+      })
+    }
+
+    if (confFile === 'nginx-static-prod.conf') {
+      test('PLT-09 app3 : /_nuxt/* du site public servi par nginx sous /app3-static, en cache long, absent en 404', async () => {
+        const found = await request(nginx.port, 'kpi.test', '/app3-static/_nuxt/entry.abc123.js')
+        assert.equal(found.status, 200)
+        assert.equal(found.body, 'export {}')
+        assertCacheControl(found, asset)
+        assertSecurityHeaders(found)
+        const missing = await request(nginx.port, 'kpi.test', '/app3-static/_nuxt/gone.js')
+        assert.equal(missing.status, 404)
       })
     }
   })

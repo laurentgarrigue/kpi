@@ -23,6 +23,17 @@
     "has_games": true,
     "round": null,
     "final": false,
+    "display": "phased",
+    "tabs": [
+      "info",
+      "games",
+      "pitches",
+      "progress",
+      "ranking",
+      "stats"
+    ],
+    "default_tab": "games",
+    "live": true,
     "siblings": [
       {
         "code": "MED",

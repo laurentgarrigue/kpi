@@ -129,6 +129,9 @@ Page d'administration des groupes de compétitions. Les groupes organisent la hi
 | 4 | Tournoi | Tournament |
 | 5 | Continental | Continental |
 | 100 | Divers | Miscellaneous |
+| 999 | Privé (jamais public) | Private (never public) |
+
+La section Privé (999) est toujours affichée en dernier.
 
 ### 4.3 Comportement du formulaire
 

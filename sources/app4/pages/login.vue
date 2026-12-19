@@ -200,12 +200,6 @@ const handleSubmit = async () => {
             {{ t('login.request_access') }}
           </NuxtLink>
         </div>
-
-        <!-- Beta notice -->
-        <div class="mt-6 p-3 bg-warning-50 dark:bg-warning-950 border border-warning-200 dark:border-warning-800 rounded text-sm text-warning-700 dark:text-warning-300">
-          <strong>{{ t('login.beta_title') }}</strong>
-          {{ t('login.beta_message') }}
-        </div>
       </div>
 
       <!-- App version -->

@@ -12,7 +12,7 @@ use Doctrine\DBAL\Connection;
 final class PublicCompetitionRepository
 {
     private const HEADER_SELECT = "SELECT c.Code, c.Code_saison, c.Code_ref, g.Libelle group_libelle,
-        g.Libelle_en group_libelle_en, c.Libelle, c.Soustitre, c.Soustitre2, c.Titre_actif, c.Code_typeclt,
+        g.Libelle_en group_libelle_en, g.section group_section, c.Libelle, c.Soustitre, c.Soustitre2, c.Titre_actif, c.Code_typeclt,
         c.Statut, c.Code_niveau, c.BandeauLink, c.Bandeau_actif, c.LogoLink, c.Logo_actif, c.Web,
         c.Qualifies, c.Elimines, c.Code_tour,
         EXISTS (
@@ -22,7 +22,7 @@ final class PublicCompetitionRepository
         ) has_games
         FROM kp_competition c
         LEFT JOIN kp_groupe g ON (g.Groupe = c.Code_ref)
-        WHERE c.Publication = 'O'";
+        WHERE " . SqlFilters::PUBLIC_COMPETITION;
 
     /** Étape puis ordre défini : les zones d'une étape se suivent, avant les finales (retour du 27/10/2026). */
     private const GROUP_ORDER = 'c.Code_tour, c.GroupOrder, c.Code';
@@ -44,7 +44,7 @@ final class PublicCompetitionRepository
         return array_map('strval', $this->connection->fetchFirstColumn(
             "SELECT s.Code FROM kp_saison s
             WHERE s.Code > '1900'
-            AND EXISTS (SELECT 1 FROM kp_competition c WHERE c.Code_saison = s.Code AND c.Publication = 'O')
+            AND EXISTS (SELECT 1 FROM kp_competition c WHERE c.Code_saison = s.Code AND " . SqlFilters::PUBLIC_COMPETITION . ")
             ORDER BY s.Code DESC"
         ));
     }
@@ -106,7 +106,7 @@ final class PublicCompetitionRepository
             FROM kp_competition c
             INNER JOIN kp_journee j ON (j.Code_competition = c.Code AND j.Code_saison = c.Code_saison)
             LEFT JOIN kp_evenement_journee ej ON (ej.Id_journee = j.Id AND ej.Id_evenement = ?)
-            WHERE c.Publication = \'O\' AND ' . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . '
+            WHERE ' . SqlFilters::PUBLISHED_GAMEDAYS . ' AND ' . SqlFilters::NO_BREAKS . '
             AND EXISTS (
                 SELECT 1 FROM kp_journee ji INNER JOIN kp_evenement_journee eji ON (eji.Id_journee = ji.Id)
                 WHERE eji.Id_evenement = ? AND ji.Code_competition = c.Code AND ji.Code_saison = c.Code_saison
@@ -120,7 +120,7 @@ final class PublicCompetitionRepository
     public function findEvent(int $eventId): ?array
     {
         $row = $this->connection->fetchAssociative(
-            "SELECT Id, Libelle, Lieu, logo, Date_debut, Date_fin FROM kp_evenement WHERE Id = ? AND Publication = 'O'",
+            "SELECT Id, Libelle, Lieu, logo, Date_debut, Date_fin, app FROM kp_evenement WHERE Id = ? AND Publication = 'O'",
             [$eventId],
         );
 

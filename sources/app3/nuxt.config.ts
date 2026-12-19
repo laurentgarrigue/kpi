@@ -1,6 +1,8 @@
-// app3 — public website (DOC/specs/public/). Server-side rendered, deployed on beta.* until the switch-over.
+// app3 — public website (DOC/specs/public/). Server-side rendered, default router of the main host (www in prod).
 import { version } from './package.json'
 import { DEFAULT_LOCALE, LOCALES } from './shared/locales'
+import { LINK_PREFETCH_ON } from './shared/link-prefetch'
+import { PAGE_CACHE_STORAGE } from './shared/page-cache'
 
 // Cache durations set by each page spec, stale-while-revalidate.
 // Home page and competitions list: 5 minutes (PAGE_HOME.md § 3, PAGE_COMPETITIONS.md § 3).
@@ -63,6 +65,16 @@ export default defineNuxtConfig({
     fallback: 'light',
   },
 
+  // The pages cached by the route rules below live in memory, bounded (SITE_PLATFORM.md § 4.1, PLT-08).
+  nitro: {
+    storage: { cache: PAGE_CACHE_STORAGE },
+  },
+
+  // Links prefetch their page on hover / focus, not as soon as they are visible (SITE_PLATFORM.md § 8, PLT-09).
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: LINK_PREFETCH_ON } },
+  },
+
   // Cache per page, as set by each page spec.
   routeRules: {
     ...Object.fromEntries(['', '/en'].flatMap(prefix => [
@@ -94,6 +106,9 @@ export default defineNuxtConfig({
       ...cachedPage(`${prefix}/news/*`, NEWS_CACHE),
       // A form carries an anti-bot token issued at display time, and receives the POST of its answers.
       [`${prefix}/forms/**`, NO_CACHE],
+      // Medal sharing (FEATURE_MEDAL_SHARING.md § 7, § 9): api2 computes the medals every 10 minutes.
+      ...cachedPage(`${prefix}/medals/latest`, SLOW_CACHE),
+      ...cachedPage(`${prefix}/medals/share/*`, SLOW_CACHE),
     ])),
   },
 
@@ -102,7 +117,7 @@ export default defineNuxtConfig({
     defaultLocale: DEFAULT_LOCALE,
     // Canonical site URL, used for canonical/hreflang links and robots.txt.
     // Runtime override: NUXT_PUBLIC_I18N_BASE_URL (SITE_PLATFORM.md § 3).
-    baseUrl: 'https://beta.kpi.localhost',
+    baseUrl: 'https://kpi.localhost',
     locales: [...LOCALES],
     detectBrowserLanguage: false,
   },

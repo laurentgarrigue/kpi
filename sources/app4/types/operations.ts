@@ -57,7 +57,7 @@ export interface OperationsCompetition {
   libelle: string
   typeClassement: string | null
   statut: string
-  /** Section id (1..5, 100 = Divers), as in groups.sections.* */
+  /** Section id (1..5, 100 = Divers, 999 = Privé), as in groups.sections.* */
   section: number
 }
 
@@ -242,6 +242,13 @@ export interface OperationResult {
   message: string
   details?: string[]
   data?: unknown
+}
+
+// Gameday of an event file whose id already designates another gameday in the database (import refused, 409)
+export interface EventImportConflict {
+  id: number
+  database: { competition: string, season: string }
+  file: { competition: string, season: string }
 }
 
 // Event for export dropdown

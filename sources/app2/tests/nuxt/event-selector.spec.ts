@@ -128,4 +128,23 @@ describe('EventSelector', () => {
     expect(wrapper.text()).toContain('N1H - Nationale 1 Hommes')
     expect(usePreferenceStore().preferences.lastSeason).toBe('2025')
   })
+
+  it('EVI-08: the events mode button carries the event pictogram, the competitions one does not', async () => {
+    const wrapper = await mountSelector()
+    await button(wrapper, t('Event.SelectEvent')).trigger('click')
+    await flushPromises()
+    const icon = button(wrapper, t('Event.StdEvents')).find('[data-event-icon]')
+    expect(icon.exists()).toBe(true)
+    expect(icon.attributes('aria-hidden')).toBe('true')
+    expect(button(wrapper, t('Event.Competitions')).find('[data-event-icon]').exists()).toBe(false)
+  })
+
+  it('EVI-07: the followed event is labelled with the pictogram, the followed group is not', async () => {
+    await setPreferences({ lastEvent: { id: 42, libelle: 'Open de Paris', place: 'Vaires-sur-Marne', year: SEASON } })
+    expect((await mountSelector()).find('[data-event-icon]').exists()).toBe(true)
+    await db.current.preferences.clear()
+    resetStores()
+    await setPreferences({ lastGroup: { code: 'N1H', libelle: 'Nationale 1 Hommes' }, lastSeason: '2025', eventMode: 'group' })
+    expect((await mountSelector()).find('[data-event-icon]').exists()).toBe(false)
+  })
 })

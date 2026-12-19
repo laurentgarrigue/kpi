@@ -62,7 +62,7 @@ final class FairPlayRules
     /** @return list<self> par saison de début croissante */
     private static function versions(): array
     {
-        return [self::version1()];
+        return [self::version1(), self::version2()];
     }
 
     /** Barème historique des statistiques (repris du legacy) : le rouge et le noir pèsent autant. */
@@ -73,6 +73,17 @@ final class FairPlayRules
             CardColor::Yellow->value => 2,
             CardColor::Red->value => 4,
             CardColor::Black->value => 4,
+        ]);
+    }
+
+    /** From the 2027 season the black card weighs 8 points (FEATURE_CARTON_NOIR.md § 6.2). */
+    private static function version2(): self
+    {
+        return new self(2, '2027', [
+            CardColor::Green->value => 1,
+            CardColor::Yellow->value => 2,
+            CardColor::Red->value => 4,
+            CardColor::Black->value => 8,
         ]);
     }
 }

@@ -71,14 +71,16 @@
       <!-- Referee medals, common to both referees of the game (FEATURE_MATCH_MEDALS.md § 9.1) -->
       <div v-if="refereeMedals.length" class="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
         <small class="text-gray-500">{{ t('Medals.Referees') }}</small>
-        <MedalPill v-for="item in refereeMedals" :key="item.code" :item="item" />
+        <MedalPill v-for="medal in refereeMedals" :key="medal.item.code" :item="medal.item" :shareable="medal.tokens.length > 0" @share="sharing = shareTarget(medal.item.code, medal.tokens.map(token => ({ token })))" />
       </div>
+      <MedalShareDialog :target="sharing" @close="sharing = null" />
     </div>
 
     <GameMedals
       v-if="matchData.medals && medalCatalog.size"
       :game="matchData.medals"
       :catalog="medalCatalog"
+      :sport-spirit-explanation="sportSpiritExplanation"
       :team-a-label="matchData.team_a.label"
       :team-b-label="matchData.team_b.label"
     />
@@ -255,6 +257,8 @@ import GameEventIcon from '~/components/GameEventIcon.vue'
 import GameTimelineBar from '~/components/GameTimelineBar.vue'
 import GameMedals from '~/components/GameMedals.vue'
 import MedalPill from '~/components/MedalPill.vue'
+import MedalShareDialog from '~/components/MedalShareDialog.vue'
+import { shareTarget } from '~/utils/medalShareChoices'
 
 const { t, te, locale } = useI18n()
 
@@ -269,10 +273,15 @@ const props = defineProps({
   error: { type: String, default: null },
   gameId: { type: [Number, String], required: true },
   // Medals, labels and statistics published on app2, by code (FEATURE_MATCH_MEDALS.md § 6.4)
-  medalCatalog: { type: Map, default: () => new Map() }
+  medalCatalog: { type: Map, default: () => new Map() },
+  // Badge « Esprit sportif » of the game (§ 13.4)
+  sportSpiritExplanation: { type: String, default: '' }
 })
 
-const refereeMedals = computed(() => (props.matchData?.medals?.referee ?? []).flatMap(medal => props.medalCatalog.get(medal.code) ?? []))
+// One attribution per referee: the window first asks which one to share (FEATURE_MEDAL_SHARING.md § 5.1)
+const refereeMedals = computed(() => (props.matchData?.medals?.referee ?? [])
+  .flatMap(medal => props.medalCatalog.get(medal.code) ? [{ item: props.medalCatalog.get(medal.code), tokens: medal.share_tokens ?? [] }] : []))
+const sharing = ref(null)
 
 defineEmits(['refresh'])
 

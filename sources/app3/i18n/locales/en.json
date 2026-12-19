@@ -17,11 +17,6 @@
     "scrollTop": "Back to top",
     "scrollBottom": "Go to bottom"
   },
-  "beta": {
-    "message": "Beta version of the new kayak-polo.info website.",
-    "legacyPrefix": "The current website is still available:",
-    "legacyLink": "go to the current website"
-  },
   "nav": {
     "menu": "Menu",
     "home": "Home",
@@ -34,7 +29,8 @@
     "live": "Live",
     "events": "Events",
     "editorial": "Kayak polo",
-    "medals": "Medals and statistics"
+    "medals": "Medals and statistics",
+    "medals-latest": "Latest medals"
   },
   "footer": {
     "kayakPolo": "Canoe polo",
@@ -44,7 +40,6 @@
     "facebook": "Official Facebook page",
     "liveApp": "Follow an event live",
     "links": "Links",
-    "legacySite": "Current website",
     "admin": "Administration",
     "copyright": "© {year} FFCK — French Canoe Polo National Commission",
     "version": "Version {version}"
@@ -65,21 +60,25 @@
     },
     "programme": "On the programme:",
     "seeProgramme": "See the programme",
+    "seeInfo": "See the details",
     "addToCalendar": "Add to my calendar",
     "gamesAndResults": "Games and results",
     "news": "News",
     "agenda": "Agenda",
     "after": "Next",
     "latestResults": "Latest results",
-    "fullCalendar": "Full calendar"
+    "fullCalendar": "Full calendar",
+    "weekendMedals": "Medals of the weekend",
+    "allMedals": "All the medals"
   },
   "error": {
     "notFoundTitle": "Page not found",
     "notFoundText": "The requested page does not exist or has moved.",
     "genericTitle": "An error occurred",
     "genericText": "Please try again in a few moments.",
-    "backHome": "Back to the home page",
-    "legacySite": "Go to the current website"
+    "goneTitle": "Page removed",
+    "goneText": "This page no longer exists: its features are now in the KPI administration.",
+    "backHome": "Back to the home page"
   },
   "header": {
     "admin": "Administration",
@@ -126,6 +125,7 @@
     "eliminated": "Relegated or eliminated",
     "partOfEvent": "{scope} is part of the event",
     "seeEvent": "See the event",
+    "eventKind": "Event",
     "alsoInEvents": "Also in:",
     "eventLinkTitle": "Event: {event}",
     "events": "Played during:",
@@ -274,7 +274,14 @@
     "allPitches": "All pitches",
     "pitches": "Pitches",
     "podiumLater": "The ranking will be published at the end of the competition.",
-    "fullRankingCount": "Full ranking ({n} teams)"
+    "fullRankingCount": "Full ranking ({n} teams)",
+    "statSections": {
+      "players": "Players",
+      "teams": "Teams",
+      "games": "Games",
+      "referees": "Referees",
+      "other": "Other"
+    }
   },
   "stats": {
     "scorers": {
@@ -539,7 +546,8 @@
     "galleryPrevious": "Previous image",
     "galleryNext": "Next image",
     "galleryClose": "Close the viewer",
-    "linkedNews": "News"
+    "linkedNews": "News",
+    "linkedArticle": "Linked article | Linked articles"
   },
   "content": {
     "toc": "On this page",
@@ -629,7 +637,21 @@
       "principal": "First",
       "secondary": "Second",
       "knockouts": "Knockouts",
-      "overtimes": "Overtimes"
+      "overtimes": "Overtimes",
+      "collection": "Collection",
+      "goals": "Goals",
+      "seconds": "Time",
+      "exclusions": "Exclusions",
+      "killed": "Without conceding",
+      "percent": "%",
+      "deficit": "Deficit overturned",
+      "cards": "Cards",
+      "per_game": "Cards per game",
+      "slices": "Spread",
+      "recorded": "Precise reason",
+      "points": "Points",
+      "medals": "Medals",
+      "distinct": "Different"
     },
     "page": {
       "title": "Medals and statistics",
@@ -650,19 +672,22 @@
         "T": "team",
         "P": "player",
         "R": "referee",
-        "game": "game"
+        "game": "game",
+        "group": "group"
       },
       "where": "Shown: {places}",
       "app2": "score sheet (live results)",
       "app3": "team records and Stats tab",
-      "empty": "No medal published yet."
+      "empty": "No medal published yet.",
+      "sportSpiritTitle": "« Sportsmanship » competitions"
     },
     "team": {
       "title": "Game medals",
       "intro": "Awards won game after game by the team and its players, over the validated games of the season.",
       "games": "{n} game | {n} game | {n} games",
       "against": "{phase} · against {opponent}",
-      "seasons": "Seasons of the medals"
+      "seasons": "Seasons of the medals",
+      "none": "No game medal in {season}."
     },
     "family": {
       "elan": "Momentum",
@@ -675,6 +700,96 @@
       "arbitrage": "Officiating",
       "match": "Game",
       "analyse": "Analysis"
+    },
+    "stars": "{n} star out of 5, earned in {rate} % of the possible cases | {n} stars out of 5, earned in {rate} % of the possible cases",
+    "sportSpirit": "Sportsmanship",
+    "subject": {
+      "team": "Team",
+      "game": "Game",
+      "slice": "Slice of play",
+      "referee": "Referee",
+      "pair": "Referee pair"
+    },
+    "firstGoalSummary": "Average time before the first goal: {average}; median: {median}.",
+    "period": {
+      "M1": "1st half",
+      "M2": "2nd half",
+      "P": "Overtime"
+    },
+    "periodN": "Overtime {n}",
+    "reason": {
+      "r_pad": "Paddle",
+      "r_kt": "Tackle",
+      "r_ht": "Hand Tackle / Holding",
+      "r_p": "Possession",
+      "r_o": "Obstruction",
+      "r_un": "Unsporting / protest",
+      "r_rep": "Substitution",
+      "r_ct": "Dissent",
+      "unknown": "Other / Unspecified",
+      "none": "No reason"
+    },
+    "reasonsRecorded": "Precise reason for {percent} % of the {cards} cards.",
+    "cardsAverage": "{average} cards per game on average in these games.",
+    "cardsContext": "The number of cards depends first on the teams and the games officiated: it is not a mark of the referee. The list follows the number of games officiated.",
+    "pairsNote": "“—”: fewer than {n} games officiated together, too few for an average of cards.",
+    "showCommon": "Also show the common medals (★)",
+    "legend": "Show the names of the medals",
+    "pointsHelp": "A medal is worth its number of stars (1 point without stars)",
+    "pointsShort": "pts",
+    "latest": {
+      "weekend": "Weekend of {dates}",
+      "week": "Week of {dates}"
+    }
+  },
+  "medalShare": {
+    "gameSheet": "Game sheet",
+    "competition": "Competition: {competition}",
+    "event": "Event",
+    "team": "Team page: {team}",
+    "howMedals": "How are the medals awarded?",
+    "allLatest": "All the latest medals",
+    "installApp": "Follow the results live with the app",
+    "game": "Game",
+    "goneTitle": "This medal is no longer awarded",
+    "gone": "The game may have been unvalidated or its sheet corrected, or this medal is no longer published.",
+    "open": "Share",
+    "shieldLabel": "{label} — share",
+    "dialog": {
+      "title": "Medal",
+      "close": "Close",
+      "format": "Image format",
+      "square": "Square",
+      "story": "Story",
+      "share": "Share",
+      "download": "Download the image",
+      "copyLink": "Copy the link",
+      "copied": "Link copied",
+      "unavailable": "This medal cannot be shared for now.",
+      "on": {
+        "facebook": "Facebook",
+        "x": "X",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail"
+      }
+    },
+    "latest": {
+      "title": "Latest medals",
+      "intro": "The game medals awarded every weekend, from the rarest to the most common.",
+      "description": "The game medals awarded every weekend in canoe polo",
+      "filters": "Filter the medals",
+      "scope": {
+        "all": "All",
+        "player": "Players",
+        "team": "Teams",
+        "referee": "Referees"
+      },
+      "rareOnly": "Rare only (★★★ and more)",
+      "competition": "Competition",
+      "older": "Older medals",
+      "empty": "No medal yet.",
+      "seeLatest": "See the latest medals"
     }
   }
 }

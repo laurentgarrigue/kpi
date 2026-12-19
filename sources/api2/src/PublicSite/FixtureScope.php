@@ -4,7 +4,8 @@ namespace App\PublicSite;
 
 /**
  * Public des rendez-vous de l'accueil (API_PUBLIC_TRANSVERSE.md § 3.7) : le site (app3) retient les événements
- * publiés, app2 ceux qu'il sait ouvrir (`app = 'O'`) et les groupes de ses sections publiques.
+ * publiés, les groupes des compétitions CP (hors « Divers ») et les journées des autres ; app2 les événements qu'il sait ouvrir
+ * (`app = 'O'`) et les groupes de ses sections publiques.
  */
 enum FixtureScope: string
 {
@@ -20,12 +21,12 @@ enum FixtureScope: string
         };
     }
 
-    /** Section maximale (exclue) des groupes retenus, `null` sans limite. */
-    public function maxSection(): ?int
+    /**
+     * Le site présente par groupe les seules compétitions CP (tournois à phases) hors « Divers », et par journée
+     * les autres (championnats, « Divers » de tout type) ; app2 présente tout par groupe, sections publiques seulement.
+     */
+    public function listsGamedaysByCompetition(): bool
     {
-        return match ($this) {
-            self::Site => null,
-            self::App => GroupSections::PUBLIC_MAX,
-        };
+        return $this === self::Site;
     }
 }

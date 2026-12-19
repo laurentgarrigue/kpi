@@ -1,6 +1,8 @@
 # Plan de communication Facebook / Instagram — nouveautés KPI, saison 2027
 
-**Créé le** : 21 octobre 2026 — **Révisé le** : 16 novembre 2026 (v5 : tournoi « La nuit du kayak-polo » à Moreuil les 23-24 janvier ;
+**Créé le** : 21 octobre 2026 — **Révisé le** : 15 décembre 2026 (v7 : médailles recalées sur le programme 2027 publié — vagues datées, Coupe
+d'Europe de Saint-Omer, tournois de mai, liste « esprit sportif » à compléter ; v6 : médailles — fiabilité de la saisie, recalcul, publication groupée,
+réglages par saison, statistiques à placer, administration au profil 1 ; v5 : tournoi « La nuit du kayak-polo » à Moreuil les 23-24 janvier ;
 v4 : médailles de match révélées après la J1, J1 fixée aux 13-14 mars, tournoi de Corbeil-Essonnes) — **Statut** : 📝 Proposition à valider
 **Déclencheur** : les **plénières kayak-polo des 21 et 22 novembre 2026**
 **Temps forts** : formation arbitre national (16-17 janvier 2027), **1re journée de championnat de France
@@ -27,10 +29,20 @@ v4 : médailles de match révélées après la J1, J1 fixée aux 13-14 mars, tou
 | **Bascule d'app3** (phase 5, `www.kayak-polo.info`) | **lundi 7 décembre 2026** | ✅ Date fixée |
 | **Formation arbitre national** | **samedi 16 – dimanche 17 janvier 2027** | ✅ Confirmé |
 | **Tournoi « La nuit du kayak-polo », Moreuil (80)** | **samedi 23 – dimanche 24 janvier 2027** | ✅ Confirmé : tournoi de référence de janvier |
-| Tournoi de Corbeil-Essonnes | mi-janvier 2027 (peut tomber le week-end de la formation) | **Date toujours inconnue** (16/11) : le plan ne dépend pas de lui |
-| Tournoi de fin février | 27-28 février 2027 par hypothèse | **Existence et date inconnues** (16/11) ; sans lui, les rappels S8 et S9 restent, sans la couverture du tournoi |
+| Tournoi Pierre Bretenoux, Corbeil-Essonnes (91) | **samedi 9 – dimanche 10 janvier 2027** | ✅ Publié au calendrier 2027 (une semaine avant la formation) |
+| Tournoi de fin février | — | **Absent du calendrier 2027 publié** : les rappels S8 et S9 restent, sans la couverture du tournoi |
 | **1re journée de championnat de France (J1)** | **samedi 13 – dimanche 14 mars 2027** | ✅ Confirmé |
 | **Révélation des médailles de match** (vague 1) | **semaine du 15 mars 2027**, dès que les matchs de la J1 sont validés ; Reel le jeudi 18 mars | Proposé (§ 3.4) |
+| 1re journée U15 et U18 (championnats N15A, N18A) | samedi 20 – dimanche 21 mars 2027 | ✅ Publié |
+| 1re journée de Nationale 3 (N3A à N3D) | samedi 27 – dimanche 28 mars 2027 | ✅ Publié |
+| J2 N1H et N2, 1re journée N1 Dames et N2 Dames | samedi 10 – dimanche 11 avril 2027 | ✅ Publié |
+| **Coupe d'Europe I (PEU), Saint-Omer (62)** : hommes, dames, U21 | **samedi 1er – dimanche 2 mai 2027** | ✅ Publié : premier rendez-vous international en France |
+| J3 N1H et N2, N1 Dames, J2 N2 Dames | samedi 8 – dimanche 9 mai 2027 | ✅ Publié |
+| **Tournoi international du Pas-de-Calais** (D1, D2, U18) + J3 de N3 | **samedi 22 – dimanche 23 mai 2027** | ✅ Publié |
+| **Breizh Cup, Acigné (35)** + date de réserve (« SOS ») N1H, N2, N1 Dames | **samedi 29 – dimanche 30 mai 2027** | ✅ Publié |
+| J3 U15 et U18 · N1 Dames · J4 N1H et N2, J3 N2 Dames | 5-6, 12-13 et 19-20 juin 2027 | ✅ Publié |
+| **Finales nationales** : finales N3, U15, U18, play-offs hommes et dames | **vendredi 9 – dimanche 11 juillet 2027** | ✅ Publié |
+| Challenge international d'Avranches · 3 rivières cup | 28-29 août · 4-5 septembre 2027 | ✅ Publié |
 | Entrée en vigueur du règlement 2027-2030 | 1er janvier 2027 par hypothèse | Les tournois de préparation l'appliquent-ils ? |
 | Renommage des codes des compétitions régionales (`REGxx`, `T-Rxx`) en prod | Un jour sans compétition, avant la saison régionale ; régions prévenues aux plénières | Date à arrêter |
 | **Championnats d'Europe, Thury-Harcourt** | **mercredi 22 – dimanche 26 septembre 2027** | ✅ Confirmé |
@@ -153,28 +165,86 @@ dans app4, ou par la tâche planifiée toutes les 10 minutes). Rien ne garantit 
 à la J1 ; on attend donc que ses matchs soient validés pour publier la vague 1, et la révélation montre les
 **premières médailles réelles de la saison 2027**, obtenues sur cette journée : des joueurs, des équipes et des
 arbitres que le public connaît, plutôt qu'une démonstration. La fonctionnalité est déployée en production **sans aucune médaille publiée**
-(C30) ; l'équipe vérifie les calculs dans l'admin sur les tournois de janvier et de février.
+(C30) ; l'équipe vérifie les calculs dans l'admin sur les tournois de janvier (Corbeil-Essonnes les 9-10, Moreuil
+les 23-24), seuls rendez-vous avant la J1 au calendrier publié.
 
-**Principe** : peu de médailles au départ (6), puis de **nouvelles médailles « débloquées » au fil de la saison**, en
-commençant par les **plus rares (moins de 0,2 médaille par match)** : elles ont plus de valeur, et chaque vague
-donne une raison de revenir. Les médailles fréquentes (premier but, triplé, but de la victoire) arrivent en dernier,
-juste avant les Europe.
+**Principe** (revu le 11/12/2026 selon les **étoiles de rareté**, [étude § 8.1](MATCH_MEDALS_CALIBRATION_STUDY.md)) :
+chaque médaille porte de 1 à 5 étoiles selon sa rareté. **Aucune médaille ★ n'est publiée** (trop fréquentes :
+premier but, but de la victoire, triplé, fair-play de match). La révélation montre les **★★★ et ★★★★**, assez rares
+pour valoir quelque chose et assez fréquentes pour avoir des exemples réels dès la J1 ; les **★★★★★** sont annoncées
+« **à débloquer** », sans titulaire au départ ; les **★★** arrivent à la J2 ; les **médailles de groupe** et la
+**collection** à la fin des groupes et de la saison. Chaque vague donne une raison de revenir.
 
-**Fréquences mesurées** sur la saison 2026 (base de dev, 1 866 matchs éligibles dont 1 489 à timeline fiable),
-en médailles par match éligible ; pour une journée d'environ 100 matchs, multiplier par 100 :
+**Volumes attendus** (compétitions nationales 2024–2026, seuils 2027), en médailles pour une journée d'environ 100
+matchs :
 
-| Vague | Date proposée | Médailles publiées (app2 + app3) | Médailles / match | Pourquoi |
+| Vague | Date proposée | Médailles publiées (app2 + app3) | Étoiles · médailles par journée de 100 matchs | Pourquoi |
 |---|---|---|---|---|
-| **1 — Révélation** | **Semaine du 15 mars**, après validation des matchs de la J1 | Supériorité · Powerplay (É, J) · Cage inviolée · Clean Sheet (É) · Entrée express · Fast Start (J) · Triplé consécutif · Natural Hat-trick (J) · Infériorité · Shorthanded (É, J) · But en or · Golden Goal (É, J) + classements **Médailles des joueurs** et **Médailles des équipes** | 0,18 · 0,12 · 0,10 · 0,06 · 0,05 · 0,02 | Six familles différentes (élan, supériorité, défense, finition, endurance), toutes rares ; ~50 médailles sur une journée de 100 matchs : de quoi illustrer chaque médaille par un exemple réel de la J1, assez peu pour compter |
-| **2 — Le suspense** | J2 (avril, date à confirmer) | Réplique · Bounce Back (É, J) · Quadruplé · Four-goal Haul (J) · Dernières secondes · Late Winner (É, J) · Remontée · Comeback (É) · Égalisation salvatrice · Lifeline (É, J) | 0,13 · 0,19 · 0,02 · < 0,01 · < 0,01 | Les médailles du « money time » : des histoires de fin de match à raconter |
-| **3 — Les arbitres** | Mai-juin (une journée nationale) | Match couperet · Knockout · Prolongation · Extra Time · But en or · Golden Goal · Suspense · Thriller (arbitres) + étiquette **Suspense · Thriller** + Résistance · Penalty Kill · Prolongation · Marathon · Retour au score (équipes) + statistique **Médailles des arbitres** et **Matchs arbitrés** (app3) | 0,11 · 0,02 · 0,02 · < 0,01 · — · 0,01 · 0,03 · < 0,01 · < 0,01 | Valoriser l'engagement des arbitres ; jamais de classement par cartons (spec § 3.5) |
-| **4 — Grand public, en anglais** | Début septembre, avant les Europe | Premier but · Opener · But de la victoire · Game Winner · Triplé · Hat-trick · Série · Scoring Run · De bout en bout · Wire to Wire · Large victoire · Big Win · Match fluide · Smooth Game (arbitres) · Fair-play (app3) + statistiques **Supériorité %** et **Premier but gagnant** (app3) | 0,80 · 0,73 · 0,55 · 0,37 · 0,35 · 0,30 · 0,64 · 1,6 | Les médailles fréquentes, faciles à comprendre pour un public international qui découvre KPI aux Europe |
-| Non publiées | — | But de la délivrance · Tiebreaker (se confond avec *But de la victoire*), Calme plat · Dead Calm (aucun cas en 2026), Chassé-croisé, Festival, Partie d'échecs, statistiques d'arbitrage autres que les deux ci-dessus | 0,11 · 0 · … | Restent dans l'admin ; à réévaluer pour la saison 2028 |
+| **1 — Révélation** | **Semaine du 15 mars**, après validation des matchs de la J1 | Cage inviolée · Clean Sheet (É) · Triplé consécutif · Natural Hat-trick (J) · Infériorité · Shorthanded (É, J) · Entrée express · Fast Start (J) · Dernières secondes · Late Winner (É, J) · Prolongation · Extra Time (É) · Résistance · Penalty Kill (É) + étiquette **Suspense · Thriller** + classements **Médailles des joueurs** et **Médailles des équipes** | ★★★–★★★★ · 11 · 6 · 5 · 3 · 3 · 2 · 1 · 6 matchs | Environ 30 médailles réelles sur la J1 : de quoi illustrer chacune par un exemple, assez peu pour qu'elles comptent |
+| **1 bis — Légendaires « à débloquer »** | Même semaine | But en or · Golden Goal · Quadruplé consécutif · Natural Four-goal Haul · Remontée · Comeback · Retour au score · Fightback · Égalisation salvatrice · Lifeline · Marathon : visibles avec leurs ★★★★★, sans titulaire | ★★★★★ · environ 4 au total, souvent 0 | Le premier titulaire de la saison devient une actualité à part entière |
+| **2 — Les temps forts** | **Lundi 12 avril**, après la J2 N1H / N2 et la 1re journée des dames (10-11 avril) | Série · Scoring Run (5 buts, paliers 7 et 9) · Réplique · Bounce Back (15 s) · Supériorité · Powerplay · De bout en bout · Wire to Wire · Quadruplé et Quintuplé (paliers 2 et 3 de *Buteur*) · Large victoire · Big Win (hors compétitions « esprit sportif ») · **Jeu collectif · Team Play** (5 buteurs) | ★★ (paliers ★★★) · 24 · 16 · 22 · 37 · 20 · 31 · 22 | Les médailles fréquentes mais pas banales ; *Jeu collectif* mis en avant chez les jeunes ; le **badge « Esprit sportif »** apparaît sur les compétitions jeunes (championnats et finales U15, U18, N21, CF15, UNSS) et N2D (pas de *Large victoire* ni de gros totaux de buts) : un message à part entière |
+| **3 — Les arbitres** | **Lundi 24 mai**, après le tournoi international du Pas-de-Calais (22-23 mai), avant la Breizh Cup | Match couperet · Knockout · Prolongation · Extra Time · But en or · Golden Goal · Suspense · Thriller (arbitres) + statistiques **Médailles des arbitres** et **Matchs arbitrés** (app3) | à mesurer dans l'admin (Match fluide probablement ★, non publiée) | Valoriser l'engagement des arbitres ; jamais de classement par cartons (spec § 3.5). Le championnat ne se joue qu'en poules (aucun match couperet ni prolongation) : ces médailles viennent des **tournois**, d'où une publication entre les deux tournois de mai |
+| **4 — Fin des groupes et de saison** | **Lundi 12 juillet**, après les finales nationales (9-11 juillet) : groupes du championnat terminés ; puis au fil des tournois d'été et des Europe | **Médailles de groupe** (Fair-play du groupe, …) et **collection** (« 9 / 24 ») ; avant le calcul, cocher dans l'admin les **groupes concernés** (onglet Saisons) | une par groupe | Bilans de saison, valeur d'esprit sportif |
+| Non publiées en 2027 | — | Premier but · Opener, But de la victoire · Game Winner, Triplé · Hat-trick seul, Fair-play de match, But de la délivrance · Tiebreaker, Calme plat · Dead Calm, Chassé-croisé, Festival, Partie d'échecs, statistiques non placées (voir plus bas) | ★ (ou confusion, ou trop peu de cas) | Restent calculées dans l'admin |
 
-Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
+Mesure des compétitions nationales 2024–2026, seuils 2027 arrêtés, étoiles, paliers, liste « esprit sportif » et
+*Jeu collectif* : [MATCH_MEDALS_CALIBRATION_STUDY.md](MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
 plus tardive. L'ordre exact des vagues 2 à 4 peut suivre l'actualité (ex. publier *But en or* arbitre le week-end
 d'un match décidé en prolongation). Écart avec la spec : le « premier lot public » de la spec (§ 4) est remplacé par
 ce calendrier de publication (C31).
+
+**Fiabilité de la saisie** (règles du 15/12/2026, spec § 13.12 et § 13.20) : une partie des feuilles est remplie
+après coup, avec un chrono fictif. Deux motifs écartent désormais ces matchs des médailles chronologiques :
+**chrono irréaliste** (au moins 4 moments de jeu espacés de moins de 20 s en moyenne dans une période) et
+**compétition sans chrono réel** (déclarée dans l'admin). Une liste **Compétitions exclues de toute médaille**
+écarte en plus les amicaux, démonstrations et tests. Conséquences pour les vagues :
+- *Entrée express* (vague 1) était la plus faussée : 27 de ses 78 attributions venaient de matchs au chrono
+  comprimé. Les volumes du tableau ci-dessus viennent de l'étude de calibration, **mesurée avant ces règles** : ils
+  sont à remesurer (C33), et *Entrée express* peut glisser en vague 2 si elle devient trop rare pour illustrer la J1.
+- **Avant chaque vague**, une étape de plus : lire le rapport « Fiabilité de la saisie par compétition » (carte de
+  la saison, onglet Saisons), déclarer les compétitions sans chrono réel ou exclues, **recalculer la saison**, puis
+  publier.
+
+**Classements** (spec § 13.21) : *Médailles des équipes* et *Médailles des joueurs* sont classées aux **points**
+(chaque médaille vaut ses étoiles), puis au nombre de médailles et au nombre de médailles différentes. Les blasons
+seuls, du plus rare au plus courant, le nom de chaque médaille au clic sur un joueur. Message possible : « une
+★★★★★ vaut cinq ★ ».
+
+**Calendrier 2027 et médailles** (programme publié, révisé le 15/12/2026) : un rendez-vous presque chaque week-end
+de mars à juin. Les « Médailles de la journée » suivent les journées, les vagues tombent un lundi, avec le Reel
+« Nouvelle médaille débloquée » le jeudi suivant.
+
+| Week-end | Compétitions | Médailles : geste et publication |
+|---|---|---|
+| 9-10 et 23-24 janv. | Tournois de Corbeil-Essonnes et de Moreuil | Recette dans l'admin (C33), **rien de public** |
+| **13-14 mars** | **J1 N1H et N2** (hommes seulement) | Révélation (vague 1) la semaine du 15 mars : les exemples réels sont tous masculins, de N1 et N2 |
+| 20-21 mars | J1 U15 et U18 | « Médailles de la journée » jeunes, **badge « Esprit sportif »** expliqué (S12) |
+| 27-28 mars | J1 N3 (A à D) | « Médailles de la journée » N3 : les clubs de tous les niveaux |
+| 10-11 avril | J2 N1H et N2, 1re journée N1 Dames et N2 Dames | **Vague 2** le lundi 12 avril ; premières médailles féminines ; N2 Dames est « esprit sportif » |
+| 17-18 et 24-25 avril | J2 U15, U18, J2 N3 | Médailles de la journée |
+| **1-2 mai** | **Coupe d'Europe I, Saint-Omer** (hommes, dames, U21) | **Répétition en anglais** du dispositif des Europe : « Medals of the day » **EN**, avec l'accord de l'organisateur ; contrôle des traductions (C36) et de la fiabilité de la saisie d'une compétition internationale |
+| 8-9 mai | J3 N1H et N2, N1 Dames, J2 N2 Dames | Médailles de la journée |
+| **22-23 mai** | **Tournoi international du Pas-de-Calais** + J3 N3 | Premiers matchs couperets et prolongations de la saison en France : **vague 3 (arbitres)** le lundi 24 mai |
+| **29-30 mai** | **Breizh Cup** + date de réserve N1H, N2, N1 Dames | « À vous de les décrocher ce week-end » : les médailles d'arbitres en jeu sur un tournoi |
+| 5-6, 12-13, 19-20 juin | J3 jeunes, N1 Dames, J4 N1H et N2 | Médailles de la journée ; les groupes du championnat se terminent |
+| **9-11 juillet** | **Finales nationales** | « Medals of the finals » ; **vague 4** le lundi 12 juillet : médailles de groupe et collection, bilans de saison |
+| 28-29 août, 4-5 sept. | Avranches, 3 rivières cup | Médailles des tournois, **EN** (tournois internationaux) |
+| **22-26 sept.** | **Championnats d'Europe, Thury-Harcourt** | « Medals of the day » **EN** chaque jour |
+
+Les tournois sont souvent saisis après coup : leur rapport « Fiabilité de la saisie » est à lire avant d'en montrer
+une médaille chronologique (sinon : déclarer la compétition sans chrono réel, et ne montrer que les médailles du
+score).
+
+**Liste « esprit sportif »** : elle contenait N15 et N18, qui ne sont que les **finales** U15 et U18, mais pas les
+championnats **N15A** et **N18A** (90 et 72 matchs en 2026, l'essentiel des matchs jeunes). ✅ Ajoutés aux seuils par
+défaut le 15/12/2026 ; à confirmer avec les codes réels de 2027, puis recalculer la saison (C33). Vérifier aussi en
+prod qu'aucune liste n'a été enregistrée dans l'admin : elle l'emporterait sur la valeur par défaut.
+
+**Statistiques non placées** (à décider) : seules *Médailles des joueurs*, *Médailles des équipes* (vague 1),
+*Médailles des arbitres* et *Matchs arbitrés* (vague 3) ont une vague. Les autres, rendues plus lisibles depuis
+(spec § 13.15 à § 13.18), restent hors 2027 tant qu'elles ne sont pas placées. Proposition : *Minutes des buts*
+(graphique par période) et *Premier but gagnant* en vague 2, *Discipline* et *Matchs à revoir* en vague 4 (bilans) ;
+les statistiques d'arbitrage autres que les deux de la vague 3 restent hors 2027 (pas de classement d'arbitres).
 
 **Messages** : « Chaque match a son histoire. Désormais, il a ses médailles. » / « Every game tells a story. Now it
 has medals. » ; à chaque vague, « Nouvelle médaille débloquée » avec le blason, l'explication et un exemple réel.
@@ -294,7 +364,7 @@ Moreuil, une seule couverture, celle de Moreuil.
 | Semaine | Lundi / mardi | Jeudi | Samedi |
 |---|---|---|---|
 | **S11** 15-21 mars — **révélation** | **Lundi** : matchs de la J1 validés ? publication de la vague 1 dans l'admin dès qu'ils le sont (C34), contrôle sur app2 et app3, choix des exemples réels · **mardi** 🅸🅵 🖼 Bilan de la J1 en chiffres, merci aux organisateurs et aux juges arbitres · 🅸 ⭕ teaser « Jeudi, la J1 n'aura pas tout dit 👀 » | 🅸🅵 🎬 **Reel de révélation** « Chaque match a son histoire. Désormais, il a ses médailles » : les blasons, puis les **vraies médailles de la J1** (feuille de match app2, joueurs et équipes tagués avec leur accord), lien `/medals` | 🅸🅵 🖼 « Les médailles de la J1 » (une diapositive par médaille, un exemple réel chacune) · 🅸 ⭕ « Trouve tes médailles » : page équipe d'app2 |
-| **S12** 22-28 mars | 🅸🅵 🖼 « Les 6 médailles expliquées » (page `/medals`) | 🅵 Appel aux retours (sondage ou formulaire) | **Réserve** : inscriptions en ligne et HelloAsso **si** validées (C11) ; sinon 🅸 ⭕ quiz « Quelle médaille arrive ensuite ? » |
+| **S12** 22-28 mars | 🅸🅵 🖼 « Les 6 médailles expliquées » (page `/medals`) · 🅸🅵 🖼 « Médailles de la journée » des U15 et U18 (J1 du 20-21 mars) avec le **badge « Esprit sportif »** expliqué : on récompense le jeu, pas l'écart | 🅵 Appel aux retours (sondage ou formulaire) | **Réserve** : inscriptions en ligne et HelloAsso **si** validées (C11) ; sinon 🅸 ⭕ quiz « Quelle médaille arrive ensuite ? » |
 
 Si les matchs de la J1 ne sont pas validés le mercredi 17 mars, le Reel glisse au jeudi suivant (S12) et S12
 reprend le bilan ; on ne publie jamais la vague 1 sur une journée à moitié validée.
@@ -306,9 +376,9 @@ contrôle équipement), le comité d'organisation parle **de l'événement** ; c
 
 | Période | Thème | Publications types |
 |---|---|---|
-| **6a — fin mars à juin** | Le championnat en cours, les médailles qui se débloquent, et l'Europe en ligne de mire | 🅸🅵 résultats des journées (liens app2) ; 🅸🅵 🖼 « Les médailles de la journée » après chaque journée nationale ; 🅸🅵 🎬 **vague 2** (J2, avril) puis **vague 3** (arbitres, mai-juin) : un Reel « Nouvelle médaille débloquée » le samedi de la publication, un carrousel d'explication le mardi suivant ; 🅵 vague 3 relayée auprès des arbitres (message direct) ; 🅸🅵 🖼 **EN** « All levels » : un club par nation qualifiée (tagué) ; 🅸🅵 🖼 palmarès européen dans l'historique du site ; 🅵 **EN** contrôle équipement, à l'attention des fédérations et des arbitres internationaux |
-| **6b — juillet-août** | J-80 à J-30 : préparer son voyage numérique | 🅸🅵 🎬 **EN** « Install KPI before Thury-Harcourt » ; 🅸🅵 programme publié : **EN** page de la compétition, abonnement ICS ; 🅸🅵 🖼 présentation des équipes engagées (compositions publiques) ; 🅸🅵 🖼 **EN** « Every game tells a story » : les médailles de la saison française, pour le public international ; 🅵 **EN** guide des arbitres internationaux pour le contrôle équipement |
-| **6c — 1er au 21 septembre** | J-21 à J-1 : compte à rebours | 🅸🅵 compte à rebours hebdomadaire puis quotidien ; 🅸🅵 🎬 **EN** **vague 4** : toutes les médailles « grand public » publiées avant les Europe ; 🅸🅵 🎬 **EN** la frise du match ; 🅵 affiches QR code FR/EN pour le site ; 🅸 ⭕ coulisses : préparation de la table de marque et des écrans |
+| **6a — fin mars à juin** | Le championnat en cours, les médailles qui se débloquent, et l'Europe en ligne de mire | 🅸🅵 résultats des journées (liens app2) ; 🅸🅵 🖼 « Les médailles de la journée » après chaque journée nationale ; 🅸🅵 🎬 **vague 2** (lundi 12 avril) puis **vague 3** (arbitres, lundi 24 mai) : un Reel « Nouvelle médaille débloquée » le jeudi qui suit la publication, un carrousel d'explication le mardi suivant ; 🅸🅵 **EN** « Medals of the day » à la **Coupe d'Europe de Saint-Omer** (1-2 mai), répétition des Europe ; 🅸🅵 « À vous de les décrocher » avant la Breizh Cup (29-30 mai) ; 🅵 vague 3 relayée auprès des arbitres (message direct) ; 🅸🅵 🖼 **EN** « All levels » : un club par nation qualifiée (tagué) ; 🅸🅵 🖼 palmarès européen dans l'historique du site ; 🅵 **EN** contrôle équipement, à l'attention des fédérations et des arbitres internationaux |
+| **6b — juillet-août** | J-80 à J-30 : préparer son voyage numérique | 🅸🅵 « Medals of the finals » aux finales nationales (9-11 juillet) ; 🅸🅵 🎬 **vague 4** (lundi 12 juillet) : médailles de groupe et collection, bilans de la saison nationale ; 🅸🅵 🎬 **EN** « Install KPI before Thury-Harcourt » ; 🅸🅵 programme publié : **EN** page de la compétition, abonnement ICS ; 🅸🅵 🖼 présentation des équipes engagées (compositions publiques) ; 🅸🅵 🖼 **EN** « Every game tells a story » : les médailles de la saison française, pour le public international ; 🅵 **EN** guide des arbitres internationaux pour le contrôle équipement |
+| **6c — 1er au 21 septembre** | J-21 à J-1 : compte à rebours | 🅸🅵 compte à rebours hebdomadaire puis quotidien ; 🅸🅵 🎬 **EN** rappel des médailles avant les Europe (toutes publiées depuis la vague 4) ; 🅸🅵 🎬 **EN** la frise du match ; 🅵 affiches QR code FR/EN pour le site ; 🅸 ⭕ coulisses : préparation de la table de marque et des écrans |
 | **Europe — 22 au 26 septembre** | Le direct | 🅸 ⭕ stories en continu (scores, frise, médailles du jour, QR code au bord du bassin) ; 🅸🅵 résultats du jour et liens app2 ; 🅸🅵 **EN** « Medals of the day » (joueurs et arbitres, tagués avec l'accord du comité d'organisation) ; 🅸🅵 coulisses du contrôle équipement par les arbitres internationaux (avec leur accord) ; podiums |
 | **Après — 27 sept. au 10 oct.** | Bilan | 🅸🅵 🖼 Les Europe en chiffres dans KPI (visiteurs, pays, matchs, médailles) ; merci aux bénévoles, arbitres, comité d'organisation ; palmarès 2027 dans l'historique |
 
@@ -388,13 +458,13 @@ publication ou la présentation concernée doit être déplacée ou supprimée.
 
 | # | Chantier | Idéale | Impérative | Bloque |
 |---|---|---|---|---|
-| C30 | **Déployer les médailles en prod sans rien publier** : vider les surfaces du catalogue initial (aucune médaille, étiquette ni statistique publiée), masquer l'entrée de menu `/medals` d'app3 et le lien d'app2 tant que rien n'est publié ; calculer les saisons passées et 2027 | 18 déc. | **29 janv.** (avant le tournoi de fin février) | Tout le reste |
+| C30 | **Déployer les médailles en prod sans rien publier** : vider les surfaces du catalogue initial (aucune médaille, étiquette ni statistique publiée), masquer l'entrée de menu `/medals` d'app3 et le lien d'app2 tant que rien n'est publié (case d'en-tête « tout décocher » du catalogue, colonnes app2 et app3) ; calculer les saisons passées et 2027 **après le déploiement** des règles v5 (`make api2_match_medals_compute season=AAAA` par saison : recalcul obligatoire) | 18 déc. | **8 janv.** (avant le tournoi de Corbeil-Essonnes, 9-10 janv.) | Tout le reste |
 | C31 | **Aligner la spec** (§ 4 « Premier lot public ») sur le calendrier de vagues du § 3.4 | 4 déc. | 8 janv. | C30 |
 | C32 | **Interface sans médaille** : vérifier qu'app2 (feuille de match, page équipe) et app3 (onglet Stats, fiche équipe, `/medals`) n'affichent ni bloc vide ni indice tant que rien n'est publié ; le ballon comme symbole du but peut rester | 18 déc. | 29 janv. | Secret |
-| C33 | **Recette sur données réelles** : médailles calculées sur le tournoi de Moreuil (23-24 janvier), puis sur ceux de Corbeil-Essonnes et de fin février s'ils ont lieu, contrôlées dans l'admin ; fréquences de la vague 1 remesurées sur la prod (seuil < 0,2 / match) | Après chaque tournoi | **4 mars** | C34 |
-| C34 | **Publication de la vague 1** dans l'admin (profil 1) dès que tous les matchs de la J1 sont validés, contrôle juste après sur app2 et app3 ; vagues suivantes : même geste, après validation de la journée choisie | Répétée sur la préprod le 4 mars ; publiée le lundi 15 mars | **Mercredi 17 mars** (sinon Reel décalé d'une semaine) | Révélation |
-| C35 | **Contenus médailles** : Reel de révélation (FR) monté à l'avance, ses plans « exemples réels » remplacés par les captures de la J1 le mardi 16 mars ; carrousel « Les 6 médailles expliquées », gabarit « Les médailles de la journée », gabarit « Nouvelle médaille débloquée », version **EN** pour la vague 4 et les Europe | 26 févr. | Gabarits le **11 mars**, Reel final le **17 mars** ; 30 juin (EN) | Phase 5, 6 |
-| C36 | **Traductions EN** des noms et explications des médailles relues (vocabulaire du kayak-polo international) | 30 avril | 30 juin | Vague 4, Europe |
+| C33 | **Recette sur données réelles** : médailles calculées sur les tournois de Corbeil-Essonnes (9-10 janvier) et de Moreuil (23-24 janvier), contrôlées dans l'admin ; liste « esprit sportif » (N15A et N18A ajoutés le 15/12/2026) vérifiée avec les codes réels de 2027 et sans liste enregistrée dans l'admin qui la masquerait ; fréquences de la vague 1 remesurées sur la prod (seuil < 0,2 / match) ; rapport « Fiabilité de la saisie » lu, compétitions sans chrono réel ou exclues déclarées, saison recalculée ; **réglages de la saison 2027** vérifiés pour chaque vague : étoiles (crayon de la colonne ★), médailles retirées en « Esprit sportif », groupes concernés avant la vague 4 | Après chaque tournoi | **4 mars** | C34 |
+| C34 | **Publication de la vague 1** dans l'admin (profil 1) dès que tous les matchs de la J1 sont validés, contrôle juste après sur app2 et app3 ; publication groupée : filtrer le catalogue sur les médailles de la vague, puis case d'en-tête app2 / app3 (avec confirmation) ; vagues suivantes : même geste, après validation de la journée choisie | Répétée sur la préprod le 4 mars ; publiée le lundi 15 mars | **Mercredi 17 mars** (sinon Reel décalé d'une semaine) | Révélation |
+| C35 | **Contenus médailles** : Reel de révélation (FR) monté à l'avance, ses plans « exemples réels » remplacés par les captures de la J1 le mardi 16 mars ; carrousel « Les 6 médailles expliquées », gabarit « Les médailles de la journée », gabarit « Nouvelle médaille débloquée », version **EN** (« Medals of the day ») pour la Coupe d'Europe de Saint-Omer, la vague 4 et les Europe | 26 févr. | Gabarits le **11 mars**, Reel final le **17 mars** ; **EN le 28 avril** (Saint-Omer) | Phase 5, 6 |
+| C36 | **Traductions EN** des noms et explications des médailles relues (vocabulaire du kayak-polo international) | 9 avril | **23 avril** (avant la Coupe d'Europe de Saint-Omer, 1-2 mai) | Saint-Omer, vague 4, Europe |
 
 ### 7.6 Championnats d'Europe (22-26 septembre 2027)
 
@@ -428,8 +498,9 @@ Novembre : C0 plan + C13 listing (13-15 nov.) ─► C26 support + C27 kit (19 n
            C13 ─► C14/C15 carton noir + chrono (18 déc. → 8 janv.) ─► C28 kit formateurs ─► 🎤 formation (16-17 janv.)
            C2 design + C3 livraisons (30 nov.) ─► C5 redirections ─► C6 bascule (7 déc. → 8 janv.) ─► lancement S1
            C9 décision copie de compo (15 nov.) ─► livraison (29 janv.) ─► pas à pas S6
-Hiver :    C30 médailles en prod, non publiées (29 janv.) ─► C33 recette sur les tournois (4 mars) ─► J1 (13-14 mars) validée ─► C34 vague 1 ─► 🏅 révélation (18 mars)
-Printemps : C40 coordination (31 mars) + C44 décision direct (31 mars) ─► C42 traductions (30 juin) ─► phase 6b
+Hiver :    C30 médailles en prod, non publiées (8 janv.) ─► C33 recette Corbeil + Moreuil, liste esprit sportif (4 mars) ─► J1 (13-14 mars) validée ─► C34 vague 1 ─► 🏅 révélation (18 mars)
+Printemps : vague 2 (12 avril) ─► C36 traductions EN (23 avril) ─► 🇪🇺 Saint-Omer EN (1-2 mai) ─► vague 3 arbitres (24 mai) ─► vague 4 (12 juillet)
+           C40 coordination (31 mars) + C44 décision direct (31 mars) ─► C42 traductions (30 juin) ─► phase 6b
 Été :      C44 répétition (31 juillet) + C45 charge (31 août) + C41 compétition paramétrée (1er sept.) ─► 🏆 Europe
 ```
 
@@ -466,7 +537,7 @@ production** ; sinon, permuter avec une publication « Tous les niveaux » ou de
 | Scoring app4 / Mercure (en production depuis le 18/11/2026) insuffisamment éprouvé pour les Europe | Décision au 31 mars (C44) : garder la console de scoring ou revenir à la feuille de marque legacy ; répétition sur une compétition nationale en juin |
 | Pic de fréquentation aux Europe | Test de charge (C45), gel des déploiements (C46), équipe technique d'astreinte |
 | Formulaires / HelloAsso non validés | Aucune publication (C11) |
-| Les médailles fuitent avant la révélation (capture d'admin, bloc vide visible, page `/medals` indexée) | Rien de publié avant la validation de la J1 (C30), interface vérifiée sans médaille (C32), page d'admin réservée aux profils 1-2 ; en cas de fuite, assumer un teaser plutôt que démentir |
+| Les médailles fuitent avant la révélation (capture d'admin, bloc vide visible, page `/medals` indexée) | Rien de publié avant la validation de la J1 (C30), interface vérifiée sans médaille (C32), page d'admin réservée au **profil 1** (depuis le 15/12/2026 ; toute formation ou relais qui prévoyait un accès du profil 2 est à revoir) ; en cas de fuite, assumer un teaser plutôt que démentir |
 | Timelines peu fiables à la J1 (temps non saisis) : peu de médailles « chronologiques » | Consigne « temps de chaque but et carton » à la formation et dans la check-list table de marque (S9) ; vague 1 mêlée à deux médailles sans timeline (*Cage inviolée*, *But en or*) |
 | Matchs de la J1 validés tardivement (pas de saisie ni de validation en direct) | Révélation décalée d'une semaine (C34) : le Reel attend les vraies médailles ; jamais de vague publiée sur une journée à moitié validée |
 | Une médaille mal attribuée, contestée publiquement | Recette sur les tournois (C33) ; retrait d'une médaille depuis l'admin, sans déploiement ; réponse type « elle se calcule depuis la feuille de marque, signalez-nous l'erreur » |

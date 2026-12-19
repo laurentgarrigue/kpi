@@ -12,9 +12,8 @@ const buildId = `v${Date.now()}`
 const api2BaseUrl = process.env.API2_BASE_URL ?? 'https://kpi.localhost/api2'
 const legacyBaseUrl = process.env.LEGACY_BASE_URL ?? 'https://kpi.localhost'
 const app2BaseUrl = process.env.APP2_BASE_URL ?? 'https://app.kpi.localhost'
-// Public website (app3), for the editorial previews: beta.* of the legacy host until the switch-over
-// (https://kpi.localhost → https://beta.kpi.localhost, https://www.kayak-polo.info → https://beta.kayak-polo.info).
-const publicSiteUrl = process.env.PUBLIC_SITE_URL ?? legacyBaseUrl.replace('://www.', '://').replace('://', '://beta.')
+// Public website (app3): the main host since the switch-over of www (SITE_REDIRECTS.md), in dev too.
+const publicSiteUrl = process.env.PUBLIC_SITE_URL ?? legacyBaseUrl
 
 // Matomo, cookie-free: off unless both are set (FEATURE_ANALYTICS.md § 4).
 const matomoUrl = process.env.MATOMO_URL ?? ''
@@ -78,7 +77,9 @@ export default defineNuxtConfig({
   // chunk hash). easytimer.js is UMD/CJS and used by the Scoring console.
   vite: {
     optimizeDeps: {
-      include: ['easytimer.js']
+      // driver.js est importé dynamiquement (useGuidedTour) : sans pré-bundle, Vite le découvre
+      // au lancement du tour, recharge la page et le tutoriel avorte.
+      include: ['easytimer.js', 'driver.js']
     }
   },
 
@@ -196,6 +197,8 @@ export default defineNuxtConfig({
 
   icon: {
     provider: 'iconify',
+    // KPI's own pictograms, `kpi:<file>` (event: FEATURE_EVENT_PICTOGRAM.md, copy of kpi-layer's, make event_icon_sync)
+    customCollections: [{ prefix: 'kpi', dir: './assets/icons' }],
     clientBundle: {
       scan: true,
       includeCustomCollections: true,

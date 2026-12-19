@@ -13,6 +13,7 @@ final readonly class GameRecord
     /**
      * @param list<GameEvent> $events in recording order (date_insert, Id)
      * @param list<Referee>   $referees designated referees only (licence number > 0)
+     * @param string          $competition code of its competition (« Esprit sportif » list, § 13.4)
      */
     public function __construct(
         public int $id,
@@ -25,6 +26,7 @@ final readonly class GameRecord
         public bool $hasTwoTeams,
         public array $events,
         public array $referees,
+        public string $competition = '',
     ) {
     }
 }

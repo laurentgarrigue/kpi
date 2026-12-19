@@ -17,6 +17,15 @@ final class GroupSections
     /** Sections publiées sur les pages publiques (« Divers » exclu). */
     public const PUBLIC_MAX = 100;
 
+    /** Section « Divers » : stages, formations, plénières (PUBLIC_DISPLAY_RULES.md § 3). */
+    public const MISC = 100;
+
+    /**
+     * Section « Privé » (modèles, bacs à sable, sauvegardes) : ses compétitions ne sont jamais publiques, même
+     * publiées (PUBLIC_DISPLAY_RULES.md § 4.5).
+     */
+    public const PRIVATE = 999;
+
     /**
      * Regroupe des groupes triés par section en `[{ section, label, groups }]` (format de /groups/{season}).
      *

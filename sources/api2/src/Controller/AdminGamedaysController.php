@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\ClubRanking\OrganiserClubResolver;
 use App\Designation\GamedayDesignations;
+use App\Gameday\GamedayCreator;
+use App\Designation\GamedayRoleLabels;
 
 use App\Entity\User;
 use App\Trait\AdminLoggableTrait;
@@ -32,9 +34,14 @@ class AdminGamedaysController extends AbstractController
     use CompetitionLockTrait;
     use DateValidationTrait;
 
+    /** Rôle recopié dans Responsable_insc ({@see \App\Designation\RoleCatalog}). */
+    private const REGISTRATION_MANAGER_ROLE = 'RC';
+
     public function __construct(
         private readonly Connection $connection,
         private readonly GamedayDesignations $gamedayDesignations,
+        private readonly GamedayRoleLabels $roleLabels,
+        private readonly GamedayCreator $gamedayCreator,
     ) {
     }
 
@@ -172,8 +179,11 @@ class AdminGamedaysController extends AbstractController
         // Check user authorization per gameday
         $allowedJournees = $user?->getAllowedJournees();
 
+        $registrationManagers = $this->roleLabels->of(self::REGISTRATION_MANAGER_ROLE, array_map(static fn (array $row): array => [
+            'id' => (int) $row['Id'], 'season' => (string) $row['Code_saison'], 'competition' => (string) $row['Code_competition'],
+        ], $rows));
         $organisers = new OrganiserClubResolver(array_column($this->connection->fetchAllAssociative('SELECT Code, Libelle FROM kp_club'), 'Libelle', 'Code'));
-        $items = array_map(function ($row) use ($allowedJournees, $organisers) {
+        $items = array_map(function ($row) use ($allowedJournees, $organisers, $registrationManagers) {
             $authorized = $allowedJournees === null || in_array((int) $row['Id'], $allowedJournees);
 
             return [
@@ -197,6 +207,8 @@ class AdminGamedaysController extends AbstractController
                 // même identification du club que le classement national des clubs (code, sinon libellé)
                 'clubOrganisateur' => ['code' => $organisers->code($row['Code_organisateur'], $row['Organisateur']), 'label' => $organisers->label($row['Code_organisateur'], $row['Organisateur'])],
                 'responsableInsc' => $row['Responsable_insc'],
+                // tous les RC effectifs (GDY-OFF-01) ; la colonne legacy n'en recopie que le premier
+                'responsablesInsc' => $registrationManagers[(int) $row['Id']] ?? (($row['Responsable_insc'] ?? '') === '' ? [] : [$row['Responsable_insc']]),
                 'responsableR1' => $row['Responsable_R1'],
                 'delegue' => $row['Delegue'],
                 'chefArbitre' => $row['ChefArbitre'],
@@ -298,32 +310,33 @@ class AdminGamedaysController extends AbstractController
         $season = trim($data['codeSaison'] ?? '');
         $phase = trim($data['phase'] ?? '');
 
-        if (empty($competition) || empty($season) || empty($phase)) {
-            return $this->json(['message' => 'Competition, season and phase are required'], Response::HTTP_BAD_REQUEST);
+        if (empty($competition) || empty($season)) {
+            return $this->json(['message' => 'Competition and season are required'], Response::HTTP_BAD_REQUEST);
         }
 
         // Verify competition exists
-        $exists = $this->connection->prepare(
-            "SELECT COUNT(*) FROM kp_competition WHERE Code = ? AND Code_saison = ?"
+        $typeClt = $this->connection->prepare(
+            "SELECT Code_typeclt FROM kp_competition WHERE Code = ? AND Code_saison = ?"
         )->executeQuery([$competition, $season])->fetchOne();
 
-        if (!$exists) {
+        if ($typeClt === false) {
             return $this->json(['message' => 'Competition not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        // The phase is optional for a championship (CHPT): its gamedays are the rounds of one league
+        if ($phase === '' && $typeClt !== 'CHPT') {
+            return $this->json(['message' => 'Phase is required'], Response::HTTP_BAD_REQUEST);
         }
 
         if ($this->isCompetitionReadOnly($competition, $season)) {
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        // Get next ID for journee (max + 1, with upper limit to avoid conflicts with existing federal IDs > 19000000)
-        $nextId = (int) $this->connection->executeQuery("SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001")->fetchOne();
-
-        // Build insert data
+        // Build insert data (the id is given at the insertion)
         $insertData = [
-            'Id' => $nextId,
             'Code_competition' => $competition,
             'Code_saison' => $season,
-            'Phase' => $phase,
+            'Phase' => $phase, // '' when absent, like the legacy: a NULL phase escapes the `Phase != 'Break'` filters
             'Niveau' => (int) ($data['niveau'] ?? 1),
             'Etape' => (int) ($data['etape'] ?? 1),
             'Nbequipes' => (int) ($data['nbEquipes'] ?? 1),
@@ -351,7 +364,9 @@ class AdminGamedaysController extends AbstractController
             'Code_uti' => $user?->getUserIdentifier(),
         ];
 
-        $this->connection->insert('kp_journee', $insertData);
+        $nextId = $this->gamedayCreator->insertWithNextId(
+            fn (int $id) => $this->connection->insert('kp_journee', ['Id' => $id] + $insertData)
+        );
         // une nouvelle phase hérite des Désignations de sa compétition (FEATURE_DESIGNATIONS.md D9, DES-10)
         $this->gamedayDesignations->afterGamedayChange($nextId);
 
@@ -655,19 +670,17 @@ class AdminGamedaysController extends AbstractController
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        // Get next ID for journee (max + 1, with upper limit to avoid conflicts with existing federal IDs > 19000000)
-        $nextId = (int) $this->connection->executeQuery("SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001")->fetchOne();
-
         $this->connection->beginTransaction();
         try {
             // Copy gameday
             $insertData = $source;
-            $insertData['Id'] = $nextId;
             $insertData['Id_dupli'] = $id;
             $insertData['Publication'] = 'N';
             $insertData['Code_uti'] = $user?->getUserIdentifier();
 
-            $this->connection->insert('kp_journee', $insertData);
+            $nextId = $this->gamedayCreator->insertWithNextId(
+                fn (int $newId) => $this->connection->insert('kp_journee', ['Id' => $newId] + $insertData)
+            );
             // la copie hérite des Désignations de sa compétition (FEATURE_DESIGNATIONS.md D9)
             $this->gamedayDesignations->afterGamedayChange($nextId);
 

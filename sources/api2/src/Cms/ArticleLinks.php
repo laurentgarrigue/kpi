@@ -3,6 +3,7 @@
 namespace App\Cms;
 
 use App\PublicResults\CompetitionRules;
+use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -56,7 +57,8 @@ final class ArticleLinks
             return null;
         }
         $row = $this->connection->fetchAssociative(
-            "SELECT Libelle, Soustitre, Titre_actif FROM kp_competition WHERE Code_saison = ? AND Code = ? AND Publication = 'O'",
+            'SELECT c.Libelle, c.Soustitre, c.Titre_actif FROM kp_competition c WHERE c.Code_saison = ? AND c.Code = ? AND '
+            . SqlFilters::PUBLIC_COMPETITION,
             [$match[1], $match[2]],
         );
 

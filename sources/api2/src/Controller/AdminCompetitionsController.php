@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\PublicSite\GroupSections;
 use App\Trait\AdminLoggableTrait;
 use App\Trait\CompetitionLockTrait;
 use Doctrine\DBAL\Connection;
@@ -41,6 +42,7 @@ class AdminCompetitionsController extends AbstractController
         4 => 'Tournoi',
         5 => 'Continental',
         100 => 'Divers',
+        GroupSections::PRIVATE => 'Privé',
     ];
 
     public function __construct(

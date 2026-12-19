@@ -48,7 +48,7 @@ final class JournalCategories
     private const RULES = [
         self::SCORING => ['Scoring %', 'Incrustation %'],
         self::PDF => ['PDF %'],
-        self::CONNEXION => ['Connexion%', 'Révocation appareil', 'Lien Google%', 'Reset mot de passe'],
+        self::CONNEXION => ['Connexion%', 'Reprise de session', 'Révocation appareil', 'Lien Google%', 'Reset mot de passe'],
         self::PRESENCE => [
             '%titulaire%',
             'Copie compo%',

@@ -40,5 +40,7 @@ useHead(() => {
     :subscription-url="subscriptionUrl"
     :podium="ranking?.rows.filter(row => row.medal) ?? []"
     :ranking-href="rankingHref"
-  />
+  >
+    <template #linked><slot name="linked" /></template>
+  </ResultsInfo>
 </template>

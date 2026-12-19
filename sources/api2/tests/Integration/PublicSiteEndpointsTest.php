@@ -151,6 +151,17 @@ final class PublicSiteEndpointsTest extends ApiTestCase
         }
     }
 
+    public function testAff05AMultiCompetitionIsNeverARendezVous(): void
+    {
+        self::mockTime('2999-04-02 08:00:00 Europe/Paris');
+        self::assertSame([], $this->getJson('/calendar?start=2999-10-01&end=2999-10-31'), 'journée 9282 de RMU');
+        self::assertNotContains('competition:RMU', self::fixtureKeys($this->getJson('/fixtures/site')['upcoming']));
+        foreach (['/competition/2999/RMU/calendar.ics', '/gameday/9282.ics'] as $uri) {
+            $this->client->request('GET', $uri);
+            self::assertSame(404, $this->client->getResponse()->getStatusCode(), $uri);
+        }
+    }
+
     // ------------------------------------------------------------------ historique
 
     public function testApi03HistoryListsGroupsHavingFinishedFinalsBySection(): void
@@ -345,38 +356,50 @@ final class PublicSiteEndpointsTest extends ApiTestCase
 
     // ------------------------------------------------------------------ /fixtures
 
-    public function testApi10SiteFixturesMixPublishedEventsAndGroupsOutsideEventsSplitOnToday(): void
+    public function testApi10SiteFixturesMixPublishedEventsCpGroupsAndChptGamedaysOutsideEventsSplitOnToday(): void
     {
+        $this->hideChampionshipModeGamedays();
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/site');
 
         self::assertSame('2999-04-02', $fixtures['today']);
         // Événements publiés (9002/9004 non publiés exclus) ; 9221 et 9261 n'apparaissent que par leur événement 79.
-        self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'group:TSTDIV'], self::fixtureKeys($fixtures['upcoming']));
-        // RDV et RDX, mêmes dates et lieu : un seul rendez-vous, avec le seul logo actif.
+        // TSTDIV (section « Divers ») : un rendez-vous par journée, au nom de la journée, avec le logo de sa compétition,
+        // y compris RDX saisie en CP (une formation n'est jamais présentée par groupe).
+        self::assertSame(['event:77', 'event:9003', 'event:79', 'event:9001', 'competition:RDV', 'competition:RDX'], self::fixtureKeys($fixtures['upcoming']));
         self::assertSame(
-            ['kind' => 'group', 'season' => '2999', 'code' => 'TSTDIV', 'libelle' => 'Groupe Divers', 'libelle_en' => 'Misc group',
-                'place' => 'Lacville', 'department' => '33', 'logo' => 'logo/logo-rdx.png', 'start' => '2999-08-01', 'end' => '2999-08-01'],
-            $fixtures['upcoming'][4],
+            [
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDV', 'group' => 'TSTDIV', 'libelle' => 'Rencontre estivale', 'misc' => true,
+                    'place' => 'Lacville', 'department' => '33', 'logo' => null, 'start' => '2999-08-01', 'end' => '2999-08-01'],
+                ['kind' => 'competition', 'season' => '2999', 'code' => 'RDX', 'group' => 'TSTDIV', 'libelle' => 'Rencontre libre', 'misc' => true,
+                    'place' => 'Lacville', 'department' => '33', 'logo' => 'logo/logo-rdx.png', 'start' => '2999-08-01', 'end' => '2999-08-01'],
+            ],
+            array_slice($fixtures['upcoming'], 4),
         );
         self::assertSame(
-            ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02'],
+            ['kind' => 'event', 'id' => 77, 'libelle' => 'Tournoi Résultats', 'place' => 'Rivecity', 'logo' => 'logo/resultats.png', 'start' => '2999-04-01', 'end' => '2999-04-02', 'live' => true],
             $fixtures['upcoming'][0],
         );
-        // 9201 appartient à l'événement 78, non publié : elle compte comme hors événement. Fin décroissante.
-        // TSTMED (2998-05-02) : fixtures des médailles de match, la plus ancienne.
-        self::assertSame(['group:TSTRES', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
-        self::assertSame(['2999', '2999-03-02', '2998', '2998-05-11'], [
-            $fixtures['recent'][0]['season'], $fixtures['recent'][0]['end'], $fixtures['recent'][2]['season'], $fixtures['recent'][2]['end'],
-        ]);
+        // AFF-12 : 9003 n'est pas ouvert dans l'application (app = 'N') : pas de « Suivre en direct ».
+        self::assertFalse($fixtures['upcoming'][1]['live']);
+        // 9201 (RCH, CHPT) appartient à l'événement 78, non publié : elle compte comme hors événement, au nom de la
+        // journée, vers sa compétition ; RCP 2998 et MED sont des CP : par leur groupe. Fin décroissante.
+        self::assertSame(['competition:RCH', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
+        self::assertSame(
+            ['kind' => 'competition', 'season' => '2999', 'code' => 'RCH', 'group' => 'TSTRES', 'libelle' => 'RCH J1', 'misc' => false,
+                'place' => 'Lacville', 'department' => '33', 'logo' => null, 'start' => '2999-03-01', 'end' => '2999-03-02'],
+            $fixtures['recent'][0],
+        );
+        self::assertSame(['2998', '2998-05-11'], [$fixtures['recent'][2]['season'], $fixtures['recent'][2]['end']]);
     }
 
     public function testApi10AppFixturesUseApp2EventsAndPublicSectionsOnly(): void
     {
+        $this->hideChampionshipModeGamedays();
         self::mockTime('2999-04-02 08:00:00 Europe/Paris');
         $fixtures = $this->getJson('/fixtures/app');
 
-        // app = 'O' : 9002 (non publié) entre, 9003 sort ; groupe « Divers » (section 100) exclu.
+        // app = 'O' : 9002 (non publié) entre, 9003 sort ; rendez-vous « Divers » (section 100) exclus.
         self::assertSame(['event:77', 'event:9002', 'event:79', 'event:9001'], self::fixtureKeys($fixtures['upcoming']));
         // 9201 appartient à l'événement 78, activé pour app2 : elle n'apparaît que par lui.
         self::assertSame(['event:78', 'event:42', 'group:TSTRES', 'group:TSTMED'], self::fixtureKeys($fixtures['recent']));
@@ -388,9 +411,18 @@ final class PublicSiteEndpointsTest extends ApiTestCase
     }
 
     /**
+     * Les journées 9101–9108 (jeu « événements », mode 'champ', sans phase) sont des rendez-vous CHPT hors événement :
+     * on les dépublie le temps du test pour ne pas saturer FIXTURES_LIMIT avec un scénario qui n'est pas le sien.
+     */
+    private function hideChampionshipModeGamedays(): void
+    {
+        $this->beginWrites()->executeStatement("UPDATE kp_journee SET Publication = 'N' WHERE Id BETWEEN 9101 AND 9108");
+    }
+
+    /**
      * @param list<array<string, mixed>> $fixtures
      *
-     * @return list<string> « event:{id} » ou « group:{code} »
+     * @return list<string> « event:{id} », « group:{code} » ou « competition:{code} »
      */
     private static function fixtureKeys(array $fixtures): array
     {

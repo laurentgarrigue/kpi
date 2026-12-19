@@ -65,6 +65,15 @@ final class AdminGroupsTest extends ApiTestCase
         self::assertSame('Groupe neuf', $db->fetchOne('SELECT Libelle FROM kp_groupe WHERE id = ?', [$created['id']]));
     }
 
+    public function testAff11APrivateGroupCanBeCreatedInTheSection999(): void
+    {
+        $this->beginWrites();
+
+        $created = $this->requestAs('TADMIN', 'POST', '/admin/groups', self::group(['section' => 999]), 201);
+
+        self::assertSame('Privé', $created['sectionName']);
+    }
+
     public function testUpdateOfAnUnknownGroupIsNotFound(): void
     {
         $this->requestAs('TADMIN', 'PUT', '/admin/groups/999999', self::group(), 404);

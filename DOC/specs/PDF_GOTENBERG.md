@@ -292,7 +292,7 @@ liste dans le détail), événement, journée, matchs, et les autres paramètres
 | Rôle | SUPER_ADMIN | ADMIN | DIVISION | COMPETITION | DELEGATE | ORGANIZER | TEAM | VIEWER | SCORER | SCRUTINEER |
 
 Rôles hérités utilisés ci-dessous : `ROLE_ADMIN` = 1–2 · `ROLE_ORGANIZER` = 1–6 · `ROLE_VIEWER` = 1–8 ·
-`ROLE_SCORER` = 1–9 · `ROLE_PRESENCE_VIEWER` = 1–8 + 10 · `ROLE_SCRUTINEER` = 1, 2, 10.
+`ROLE_SCORER` = 1–9 · `ROLE_PRESENCE_VIEWER` = 1–8 + 10 · `ROLE_SCRUTINEER` = 1, 2, 5, 10.
 Les profils 1–2 ne sont jamais limités par le périmètre ([DROITS_PAR_PROFIL.md](DROITS_PAR_PROFIL.md), bypass).
 
 ### 7.1 Méthode
@@ -313,7 +313,7 @@ référence : **le contrôle se fait dans api2**, l'affichage des liens dans app
 | `presence` + `view=category&category=U21` | FeuillePresenceU21 | Documents, section Contrôle (1–6) | `ROLE_ORGANIZER` + périmètre |
 | `presence` + `view=birthyear` | FeuillePresenceNaissance | Documents, section Contrôle (1–2) | `ROLE_ADMIN` |
 | `presence` + `visa=1` | FeuillePresenceVisa | Équipes (1–2) ; Documents, section Équipes (1–6, 8) ; Présence équipe (tous) | `ROLE_ORGANIZER` + périmètre (I2) |
-| `scrutineering-control` | FeuilleControle, …EN | Équipes, menu global (1–2) et par équipe (1, 2, 10) ; Scrutineering (1, 2, 10) ; Présence équipe (tous) | `ROLE_SCRUTINEER` (+ périmètre pour le profil 10) (cf. I1) |
+| `scrutineering-control` | FeuilleControle, …EN | Équipes, menu global (1, 2, 5) et par équipe (1, 2, 5, 10) ; Scrutineering (1, 2, 5, 10) ; Présence équipe (tous) | `ROLE_SCRUTINEER` (+ périmètre pour le profil 10) (cf. I1) |
 | `referees-pool` | FeuillePoolArbitres | Pool arbitres (menu 1–2, API `ROLE_ADMIN`) | `ROLE_ADMIN` |
 | `instances` | FeuilleInstances (feuille jury) | Journées, fenêtre « Officiels » (1–8) | `ROLE_VIEWER` + périmètre (journée) |
 
@@ -550,9 +550,9 @@ par le même script que les jetons.
   **Dès la beta** : l'URL est construite à partir du paramètre api2 existant `PUBLIC_SITE_URL` (aujourd'hui
   `https://beta.${KPI_DOMAIN_NAME}`, domaine principal après la bascule), jamais codée en dur. Chaque document déclare
   le chemin de sa page app3 (`PdfContent::$publicPath`) une fois celle-ci livrée ; sans chemin, pas de QR code.
-  Les QR codes imprimés pendant la beta pointent vers `beta.*`, qui **n'est pas maintenu après la bascule** (décision du
-  20/11/2026, [SITE_REDIRECTS.md § 7](public/SITE_REDIRECTS.md)) : ces exemplaires cesseront de fonctionner ; `PUBLIC_SITE_URL`
-  passe au domaine principal le jour de la bascule.
+  Les QR codes imprimés pendant la beta pointent vers `beta.*`, **redirigé (301/308) vers `www`** après la bascule, chemin
+  conservé (décision du 07/12/2026, RDR-22, [SITE_REDIRECTS.md § 7](public/SITE_REDIRECTS.md)) : ces exemplaires restent
+  valables ; `PUBLIC_SITE_URL` passe au domaine principal le jour de la bascule.
 - Mêmes conventions visuelles que les composants app3 équivalents : un tableau de classement PDF reprend
   colonnes, ordre et codes couleur du classement de [PAGE_COMPETITION.md](public/PAGE_COMPETITION.md) ; une liste
   de matchs reprend la présentation du calendrier / des résultats.

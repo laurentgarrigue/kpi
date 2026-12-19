@@ -142,7 +142,7 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
   it('LAY-06: /en is served in English with hreflang alternates and a canonical URL', async () => {
     const html = await $fetch<string>('/en')
     expect(html).toMatch(/<html[^>]*lang="en-GB"/)
-    expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="https:\/\/beta\.kpi\.localhost\/en"/)
+    expect(html).toMatch(/<link[^>]*rel="canonical"[^>]*href="https:\/\/kpi\.localhost\/en"/)
     expect(html).toMatch(/hreflang="fr/)
     expect(html).toMatch(/hreflang="x-default"/)
   })
@@ -288,13 +288,68 @@ describe('platform and results pages (SITE_PLATFORM.md, phase 2 specs)', async (
     expect(await location('/?p=101')).toEqual([301, '/news/finale-resultats'])
   })
 
+  it('RDR-01, RDR-05: legacy pages redirect (301) to app3, with the active season of api2 when Saison is absent', async () => {
+    expect(await location('/kpclassement.php?lang=en&Saison=2025&Compet=N1H&Css=')).toEqual([301, '/en/competitions/2025/N1H/ranking'])
+    expect(await location('/kpmatchs.php?Compet=RCH')).toEqual([301, '/competitions/2999/RCH/games'])
+  })
+
+  it('RDR-07: following the 301 gives the page directly, no second redirect', async () => {
+    const [, target] = await location('/kpmatchs.php?Compet=RCH')
+    expect((await fetch(target!, { redirect: 'manual', headers: { Accept: 'text/html' } })).status).toBe(200)
+  })
+
+  it('RDR-09: a legacy page embedded in an iframe goes to its frame_*.php twin', async () => {
+    const response = await fetch('/kpmatchs.php?Saison=2025&Group=CE&Compet=*&Css=', { redirect: 'manual', headers: { 'Sec-Fetch-Dest': 'iframe' } })
+    expect([response.status, response.headers.get('location')]).toEqual([301, '/frame_matchs.php?Saison=2025&Group=CE&Compet=*&Css='])
+  })
+
+  it('RDR-20: legacy tools answer 410 inside the site template', async () => {
+    const response = await fetch('/feuillemarque.php', { headers: { Accept: 'text/html' } })
+    expect(response.status).toBe(410)
+    expect(await response.text()).toContain('Page supprimée')
+  })
+
+  it('RDR-08: POST is never redirected', async () => {
+    const response = await fetch('/kpcalendrier.php', { method: 'POST', redirect: 'manual' })
+    expect(response.status).not.toBe(301)
+  })
+
   it('CNT-07: sitemap.xml lists the application pages and the published content', async () => {
     const response = await fetch('/sitemap.xml')
     expect(response.headers.get('content-type')).toContain('application/xml')
     const xml = await response.text()
-    expect(xml).toContain('<loc>https://beta.kpi.localhost/news/finale-resultats</loc>')
-    expect(xml).toContain('<loc>https://beta.kpi.localhost/le-kayak-polo/arbitrage</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/news/finale-resultats</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/le-kayak-polo/arbitrage</loc>')
     expect(xml).not.toContain('brouillon')
+  })
+
+  it('SHARE-09: /m/{token} answers 301 to the share page, marked for the campaign; an unknown token is a 404', async () => {
+    const scanned = await fetch('/m/s68Srkwk?q=app2', { redirect: 'manual' })
+    expect(scanned.status).toBe(301)
+    expect(scanned.headers.get('location')).toBe('/medals/share/s68Srkwk?mtm_campaign=medailles&mtm_medium=qr&mtm_source=carte&mtm_content=powerplay&mtm_keyword=app2')
+    const typed = await fetch('/m/s68Srkwk', { redirect: 'manual' })
+    expect(typed.headers.get('location')).toBe('/medals/share/s68Srkwk?mtm_campaign=medailles&mtm_medium=carte&mtm_source=adresse&mtm_content=powerplay')
+    expect((await fetch('/m/zzzzzzzz', { redirect: 'manual' })).status).toBe(404)
+  })
+
+  it('SHARE-10: the share page is rendered by the server with its preview, and not indexed', async () => {
+    const response = await fetch('/medals/share/s68Srkwk')
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain(`<meta property="og:image" content="${api2Url}/medals/cards/s68Srkwk/og.jpg?lang=fr&from=app3">`)
+    expect(html).toContain('<meta property="og:title" content="Supériorité — Ana M.">')
+    expect(html).toContain('<meta property="og:image:alt" content="Supériorité — Ana M., Médailles Test, 1 mai 2998">')
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image">')
+    // In beta (this build), the beta rule; « noindex, follow » once live (tests/unit/robots.spec.ts).
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
+    expect((await fetch('/medals/share/zzzzzzzz', { headers: { Accept: 'text/html' } })).status).toBe(404)
+  })
+
+  it('§ 13: the sitemap lists the latest medals once some are published, never a share page', async () => {
+    const xml = await (await fetch('/sitemap.xml')).text()
+    expect(xml).toContain('<loc>https://kpi.localhost/medals/latest</loc>')
+    expect(xml).toContain('<loc>https://kpi.localhost/en/medals/latest</loc>')
+    expect(xml).not.toContain('/medals/share/')
   })
 
   const postForm = (path: string, fields: Record<string, string | string[]>) => {

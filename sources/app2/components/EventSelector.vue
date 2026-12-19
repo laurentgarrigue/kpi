@@ -15,8 +15,8 @@
         alt=""
       >
       <div class="min-w-0 flex-1">
-        <p class="text-xs font-semibold uppercase tracking-wide text-gray-600">
-          {{ followedEvent ? t('Home.FollowedEvent') : t('Home.FollowedGroup') }}
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-600">
+          <EventPictogram v-if="followedEvent" class="h-4 w-4 text-blue-700" />{{ followedEvent ? t('Home.FollowedEvent') : t('Home.FollowedGroup') }}
         </p>
         <h2 class="text-xl font-bold text-gray-900 lg:text-2xl">
           {{ followedEvent ? followedEvent.libelle : `${preferenceStore.preferences.lastGroup.code} - ${getGroupLabel(preferenceStore.preferences.lastGroup)}` }}
@@ -56,10 +56,10 @@
         </button>
         <button
           type="button"
-          :class="['px-4 py-1 text-sm font-medium rounded-r-md border border-gray-200 cursor-pointer', eventMode === 'std' ? 'bg-blue-600 text-white' : 'bg-surface text-gray-900 hover:bg-gray-100']"
+          :class="['inline-flex items-center gap-1.5 px-4 py-1 text-sm font-medium rounded-r-md border border-gray-200 cursor-pointer', eventMode === 'std' ? 'bg-blue-600 text-white' : 'bg-surface text-gray-900 hover:bg-gray-100']"
           @click="changeEventMode('std')"
         >
-          {{ t('Event.StdEvents') }}
+          <EventPictogram class="h-4 w-4" />{{ t('Event.StdEvents') }}
         </button>
       </div>
       <div v-if="eventMode === 'std'" class="mb-4 text-sm text-gray-600 italic">

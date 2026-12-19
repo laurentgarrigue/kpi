@@ -118,7 +118,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
   it('NEWS-05: sharing falls back to plain links of the networks, without third-party script', async () => {
     const share = (await mountRoute('/news/finale-resultats')).find('[data-testid="news-share"]')
     expect(share.findAll('a').map(link => link.attributes('data-share'))).toEqual(['facebook', 'x', 'whatsapp', 'email'])
-    expect(share.find('[data-share="facebook"]').attributes('href')).toBe('https://www.facebook.com/sharer/sharer.php?u=https:%2F%2Fbeta.kpi.localhost%2Fnews%2Ffinale-resultats')
+    expect(share.find('[data-share="facebook"]').attributes('href')).toBe('https://www.facebook.com/sharer/sharer.php?u=https:%2F%2Fkpi.localhost%2Fnews%2Ffinale-resultats')
     expect(share.find('script').exists()).toBe(false)
   })
 
@@ -127,7 +127,7 @@ describe('article (PAGE_NEWS.md § 2.2)', () => {
     vi.stubGlobal('navigator', { ...navigator, share })
     const wrapper = await mountRoute('/news/finale-resultats')
     await wrapper.find('[data-testid="news-share"] summary').trigger('click')
-    expect(share).toHaveBeenCalledWith({ url: 'https://beta.kpi.localhost/news/finale-resultats', title: 'Finale des résultats' })
+    expect(share).toHaveBeenCalledWith({ url: 'https://kpi.localhost/news/finale-resultats', title: 'Finale des résultats' })
     vi.unstubAllGlobals()
   })
 

@@ -142,6 +142,30 @@ final class DesignationRepository
     }
 
     /**
+     * Événements de chaque journée (kp_evenement_journee).
+     *
+     * @param list<int> $gamedayIds
+     *
+     * @return array<int, list<int>> journées sans événement absentes
+     */
+    public function eventIdsOfGamedays(array $gamedayIds): array
+    {
+        if ($gamedayIds === []) {
+            return [];
+        }
+        $rows = $this->connection->fetchAllAssociative(
+            sprintf('SELECT Id_journee, Id_evenement FROM kp_evenement_journee WHERE Id_journee IN (%s)', implode(',', array_fill(0, count($gamedayIds), '?'))),
+            $gamedayIds,
+        );
+        $eventIds = [];
+        foreach ($rows as $row) {
+            $eventIds[(int) $row['Id_journee']][] = (int) $row['Id_evenement'];
+        }
+
+        return $eventIds;
+    }
+
+    /**
      * Journées couvertes par un périmètre (D9) : une journée, les journées d'une compétition ou d'un événement dans la
      * saison. Niveau et équipe ne couvrent aucune journée pour la recopie legacy.
      *

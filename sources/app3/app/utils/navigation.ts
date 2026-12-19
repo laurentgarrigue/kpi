@@ -24,6 +24,9 @@ export interface MenuGroup {
 export type MenuItem = MenuLink | MenuGroup
 
 export const MEDALS_LINK_ID = 'medals'
+export const LATEST_MEDALS_LINK_ID = 'medals-latest'
+/** Hidden together when nothing is published (MED-MENU, LATEST-06). */
+export const MEDAL_LINK_IDS = [MEDALS_LINK_ID, LATEST_MEDALS_LINK_ID] as const
 
 export const MAIN_MENU: readonly MenuItem[] = [
   { id: 'home', to: '/', ready: true },
@@ -37,6 +40,8 @@ export const MAIN_MENU: readonly MenuItem[] = [
       { id: 'history', to: '/history', legacyPath: '/kphistorique.php', ready: true },
       // Explanation of the match medals and timeline statistics (FEATURE_MATCH_MEDALS.md § 8): no legacy page.
       { id: MEDALS_LINK_ID, to: '/medals', ready: true },
+      // Latest medals (FEATURE_MEDAL_SHARING.md § 9, Q-S1): next to the explanations, no third level.
+      { id: LATEST_MEDALS_LINK_ID, to: '/medals/latest', ready: true },
     ],
   },
   // One « Clubs and teams » page: the map, the clubs and the teams (PAGE_CLUBS.md § 2.1).
@@ -166,6 +171,16 @@ export function isActiveLink(to: string | undefined, currentPath: string): boole
     return currentPath === '/'
   }
   return currentPath === to || currentPath.startsWith(`${to}/`)
+}
+
+/**
+ * The menu link of the current page: the most specific one when several match (`/medals/latest` is not also
+ * « Médailles », LATEST-06); `null` when none does.
+ */
+export function currentMenuLink(links: readonly string[], currentPath: string): string | null {
+  return links
+    .filter(to => isActiveLink(to, currentPath))
+    .reduce<string | null>((best, to) => (best === null || to.length > best.length ? to : best), null)
 }
 
 /** Removes the language prefix of a non-default locale (`/en/news` → `/news`). */

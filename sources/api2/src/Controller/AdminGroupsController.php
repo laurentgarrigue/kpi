@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\PublicSite\GroupSections;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -31,9 +32,10 @@ class AdminGroupsController extends AbstractController
         4 => 'Tournoi',
         5 => 'Continental',
         100 => 'Divers',
+        GroupSections::PRIVATE => 'Privé',
     ];
 
-    private const VALID_SECTIONS = [1, 2, 3, 4, 5, 100];
+    private const VALID_SECTIONS = [1, 2, 3, 4, 5, 100, GroupSections::PRIVATE];
     private const VALID_NIVEAUX = ['REG', 'NAT', 'INT'];
 
     public function __construct(

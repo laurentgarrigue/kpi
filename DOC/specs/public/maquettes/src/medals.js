@@ -275,7 +275,7 @@ const SCRIPTS = {
   313: { cards: [['B', 'J', 'M1', 380], ['B', 'V', 'M2', 520]] },
   304: { cards: [['B', 'D', 'M1', 200]] },
 };
-const MOTIFS = ['Pagaie', 'Éperonnage', 'Poussée / accrochage', 'Possession', 'Obstruction', 'Antijeu', null];
+const MOTIFS = ['Pagaie', 'Éperonnage / poussée', 'Accrochage', 'Possession', 'Obstruction', 'Antijeu', null];
 
 function buildCompetition(games, scorers) {
   const roster = {};

@@ -6,7 +6,9 @@ use App\Http\UnicodeJsonResponse;
 use App\PublicResults\PublicResultsService;
 use App\PublicResults\ResultsFormat;
 use App\PublicResults\Scope\GroupScope;
+use App\PublicResults\SqlFilters;
 use App\PublicSite\GroupSections;
+use App\PublicSite\PublicDisplayRules;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -79,7 +81,7 @@ class GroupController extends AbstractController
             AND EXISTS (
                 SELECT 1 FROM kp_competition c
                 WHERE c.Code_ref = g.Groupe
-                AND c.Publication = 'O'
+                AND " . SqlFilters::PUBLIC_COMPETITION . "
                 AND c.Code_saison = ?
             )
             ORDER BY g.section, g.ordre";
@@ -146,6 +148,9 @@ class GroupController extends AbstractController
     )]
     public function getGroupGames(string $season, string $groupCode): JsonResponse
     {
+        if (!$this->isInApp($groupCode)) {
+            return $this->notFound();
+        }
         return new UnicodeJsonResponse(
             $this->results->games(new GroupScope($season, $groupCode), ResultsFormat::Group)
         );
@@ -199,6 +204,9 @@ class GroupController extends AbstractController
     )]
     public function getGroupCharts(string $season, string $groupCode): JsonResponse
     {
+        if (!$this->isInApp($groupCode)) {
+            return $this->notFound();
+        }
         return new UnicodeJsonResponse(
             $this->results->charts(new GroupScope($season, $groupCode), ResultsFormat::Group)
         );
@@ -270,6 +278,9 @@ class GroupController extends AbstractController
     )]
     public function getGroupTeamStats(string $season, string $groupCode, int $teamId): JsonResponse
     {
+        if (!$this->isInApp($groupCode)) {
+            return $this->notFound();
+        }
         $conn = $this->entityManager->getConnection();
 
         // Resolve Code_club + Numero for the given team entry
@@ -289,7 +300,7 @@ class GroupController extends AbstractController
             INNER JOIN kp_competition c ON (ce.Code_compet = c.Code AND ce.Code_saison = c.Code_saison)
             WHERE c.Code_ref = ?
             AND c.Code_saison = ?
-            AND c.Publication = 'O'
+            AND " . SqlFilters::PUBLIC_COMPETITION . "
             AND ce.Code_club = ?
             AND ce.Numero = ?
             ORDER BY c.GroupOrder, c.Code
@@ -400,6 +411,9 @@ class GroupController extends AbstractController
     )]
     public function getGroupTeams(string $season, string $groupCode): JsonResponse
     {
+        if (!$this->isInApp($groupCode)) {
+            return $this->notFound();
+        }
         $conn = $this->entityManager->getConnection();
 
         $sql = "SELECT ce.Id team_id, ce.Libelle label, ce.Code_club club,
@@ -409,7 +423,7 @@ class GroupController extends AbstractController
             INNER JOIN kp_competition c ON (ce.Code_compet = c.Code AND ce.Code_saison = c.Code_saison)
             WHERE c.Code_ref = ?
             AND c.Code_saison = ?
-            AND c.Publication = 'O'
+            AND " . SqlFilters::PUBLIC_COMPETITION . "
             ORDER BY c.Soustitre2, ce.Libelle";
 
         $stmt = $conn->prepare($sql);
@@ -421,5 +435,21 @@ class GroupController extends AbstractController
         $response = new JsonResponse($teams);
         $response->setEncodingOptions($response->getEncodingOptions() | JSON_UNESCAPED_UNICODE);
         return $response;
+    }
+
+    /**
+     * L'application bord de terrain n'ouvre que les groupes des sections publiques, même par URL directe
+     * (PUBLIC_DISPLAY_RULES.md AFF-10). Un groupe inconnu garde sa réponse vide habituelle.
+     */
+    private function isInApp(string $groupCode): bool
+    {
+        $section = $this->entityManager->getConnection()->fetchOne('SELECT section FROM kp_groupe WHERE Groupe = ?', [$groupCode]);
+
+        return $section === false || PublicDisplayRules::isInApp((int) $section);
+    }
+
+    private function notFound(): JsonResponse
+    {
+        return new UnicodeJsonResponse(['error' => 'not_found'], 404);
     }
 }

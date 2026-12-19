@@ -122,3 +122,23 @@ describe('events list (PAGE_EVENT_GROUP.md § 2.2)', () => {
     expect(shortEventDates('2026-06-30', '2026-07-02', 'fr').replace(/\s/g, ' ')).toBe('30 juin – 2 juil.')
   })
 })
+
+describe('invalid legacy dates (0000-00-00)', () => {
+  it('keeps the real case of event 137: valid start, end 0000-00-00', () => {
+    expect(dateTile('2022-05-01', '0000-00-00', 'en')).toEqual({ days: '1', month: 'May' })
+    expect(formatEventDates('2022-05-01', '0000-00-00', 'en-GB')).toBe('1 May 2022')
+  })
+
+  it('treats an invalid date as missing instead of throwing', () => {
+    expect(dateTile('0000-00-00', '0000-00-00', 'fr')).toBeNull()
+    expect(formatEventDates('0000-00-00', '0000-00-00', 'fr-FR')).toBe('')
+    expect(shortEventDates('0000-00-00', '0000-00-00', 'fr')).toBe('')
+  })
+
+  it('falls back on the other bound when only one is invalid', () => {
+    expect(dateTile('0000-00-00', '2026-07-05', 'fr')).toEqual({ days: '5', month: 'juil.' })
+    expect(dateTile('2026-07-03', '0000-00-00', 'fr')).toEqual({ days: '3', month: 'juil.' })
+    expect(formatEventDates('2026-06-12', '0000-00-00', 'fr-FR')).toBe('12 juin 2026')
+    expect(shortEventDates('0000-00-00', '2026-07-04', 'fr')).toBe('4 juil.')
+  })
+})

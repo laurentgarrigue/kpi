@@ -10,12 +10,16 @@ use Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * HTML → PDF through Gotenberg's Chromium route (PDF_GOTENBERG.md § 3 and § 4). Gotenberg runs in its own container on
- * the internal network of the stack; every resource of the page is sent with it, Chromium has no network (§ 9).
+ * HTML → PDF through Gotenberg's Chromium route (PDF_GOTENBERG.md § 3 and § 4), and HTML → JPEG for the medal cards
+ * (FEATURE_MEDAL_SHARING.md § 11.3). Gotenberg runs in its own container on the internal network of the stack; every
+ * resource of the page is sent with it, Chromium has no network (§ 9).
  */
 class GotenbergClient
 {
     private const ROUTE = '/forms/chromium/convert/html';
+    private const SCREENSHOT_ROUTE = '/forms/chromium/screenshot/html';
+    /** JPEG quality of the cards (≈ 125 KB for a square card). */
+    private const JPEG_QUALITY = '88';
 
     /** A4, in inches: the unit every Gotenberg 8 version accepts. */
     private const A4_SHORT_SIDE = '8.27';
@@ -52,9 +56,6 @@ class GotenbergClient
             ['files' => new DataPart($html, 'index.html', 'text/html')],
             ['files' => new DataPart($footer, 'footer.html', 'text/html')],
         ];
-        foreach ($files as $name => $content) {
-            $fields[] = ['files' => new DataPart($content, $name)];
-        }
         foreach ([
             'paperWidth' => $landscape ? self::A4_LONG_SIDE : self::A4_SHORT_SIDE,
             'paperHeight' => $landscape ? self::A4_SHORT_SIDE : self::A4_LONG_SIDE,
@@ -66,20 +67,52 @@ class GotenbergClient
         ] as $name => $value) {
             $fields[] = [$name => $value];
         }
+
+        return $this->send(self::ROUTE, $fields, $files, self::TIMEOUT_SECONDS);
+    }
+
+    /**
+     * JPEG of the page at the exact size given (the page is clipped to it).
+     *
+     * @param array<string, string> $files other files of the page (fonts, images, stylesheets), by name
+     *
+     * @throws PdfRenderingFailed
+     */
+    public function screenshot(string $html, array $files, int $width, int $height, float $timeoutSeconds): string
+    {
+        $fields = [['files' => new DataPart($html, 'index.html', 'text/html')]];
+        foreach (['width' => (string) $width, 'height' => (string) $height, 'clip' => 'true', 'format' => 'jpeg', 'quality' => self::JPEG_QUALITY] as $name => $value) {
+            $fields[] = [$name => $value];
+        }
+
+        return $this->send(self::SCREENSHOT_ROUTE, $fields, $files, $timeoutSeconds);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $fields
+     * @param array<string, string>      $files
+     *
+     * @throws PdfRenderingFailed
+     */
+    private function send(string $route, array $fields, array $files, float $timeoutSeconds): string
+    {
+        foreach ($files as $name => $content) {
+            $fields[] = ['files' => new DataPart($content, $name)];
+        }
         $form = new FormDataPart($fields);
 
         $options = [
             'headers' => $form->getPreparedHeaders()->toArray(),
             'body' => $form->bodyToIterable(),
-            'timeout' => self::TIMEOUT_SECONDS,
-            'max_duration' => self::TIMEOUT_SECONDS,
+            'timeout' => $timeoutSeconds,
+            'max_duration' => $timeoutSeconds,
         ];
         if ($this->user !== null && $this->user !== '') {
             $options['auth_basic'] = [$this->user, (string) $this->password];
         }
 
         try {
-            $response = $this->httpClient->request('POST', rtrim($this->baseUrl, '/') . self::ROUTE, $options);
+            $response = $this->httpClient->request('POST', rtrim($this->baseUrl, '/') . $route, $options);
             if ($response->getStatusCode() !== 200) {
                 throw PdfRenderingFailed::unavailable();
             }

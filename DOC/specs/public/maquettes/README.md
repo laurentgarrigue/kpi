@@ -10,11 +10,11 @@ Les maquettes s'appuient sur de vraies réponses d'api2 (base de dev), capturée
 ## Voir les maquettes
 
 ```bash
-make dev                                         # app3 sur https://beta.kpi.localhost
+make dev                                         # app3 sur https://kpi.localhost
 python3 DOC/specs/public/maquettes/src/build.py  # génère sources/app3/public/maquettes/ (ignoré par git)
 ```
 
-Puis ouvrir https://beta.kpi.localhost/maquettes/index.html. Les polices sont servies par app3 et les logos
+Puis ouvrir https://kpi.localhost/maquettes/index.html. Les polices sont servies par app3 et les logos
 par `kpi.localhost` : un fichier ouvert directement depuis le disque s'affiche sans elles.
 
 Chaque page a une barre de démonstration en bas à gauche : retour à l'index, thème sombre, et des simulations

@@ -45,12 +45,18 @@ final class MandatePerimeter
         sort($clubs);
 
         return [
-            'filtre_saison' => self::pipe([$this->season]),
+            'filtre_saison' => self::seasonFilter($this->season),
             'filtre_competition' => self::pipe($this->allCompetitions()),
             'filtre_journee' => implode(',', $gamedayIds),
             'limitation_equipe_club' => $clubs === [] ? null : implode(',', $clubs),
             'id_evenement' => '',
         ];
+    }
+
+    /** Filtre de saison d'un mandat limité à cette seule saison (`|2026|`). */
+    public static function seasonFilter(string $season): string
+    {
+        return self::pipe([$season]);
     }
 
     /** @return list<string> */

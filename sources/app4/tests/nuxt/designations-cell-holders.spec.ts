@@ -33,9 +33,11 @@ describe('CellHolders', () => {
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
-  it('flags a holder with warnings', async () => {
-    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('orange', [holder('JOURNEE', ['no_email'])]), kind: 'gameday', canAdd: false } })
-    expect(wrapper.html()).toContain(t('designations.warning.no_email'))
+  it('flags a holder with warnings, with a visible icon and a tooltip, the cell staying green', async () => {
+    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('green', [holder('JOURNEE', ['no_email'])]), kind: 'gameday', canAdd: false } })
+    const warning = wrapper.find(`[title="${t('designations.warning.no_email')}"]`)
+    expect(warning.exists()).toBe(true)
+    expect(warning.classes()).toContain('w-5')
   })
 
   it('offers to add a holder, with a distinct label for a missing required role', async () => {
@@ -46,5 +48,13 @@ describe('CellHolders', () => {
     expect(wrapper.emitted('add')).toHaveLength(1)
     const optional = await mountSuspended(CellHolders, { props: { cell: cell('empty'), kind: 'gameday', canAdd: true } })
     expect(optional.find('button').attributes('aria-label')).toBe(t('designations.add.button'))
+  })
+
+  it('shows the order before each holder and proposes the next one when adding', async () => {
+    const ranked = (order: number, name: string): CoverageHolder => ({ ...holder('JOURNEE'), designationId: order, name, order })
+    const wrapper = await mountSuspended(CellHolders, { props: { cell: cell('green', [ranked(1, 'A Anne'), ranked(2, 'B Bob')]), kind: 'gameday', canAdd: true } })
+    expect(wrapper.text()).toMatch(/1\.\s*A Anne[\s\S]*2\.\s*B Bob/)
+    await wrapper.findAll('button').at(-1)!.trigger('click')
+    expect(wrapper.emitted('add')?.[0]).toEqual([3])
   })
 })

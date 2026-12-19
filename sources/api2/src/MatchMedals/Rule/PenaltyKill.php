@@ -7,12 +7,14 @@ use App\MatchMedals\Model\Award;
 use App\MatchMedals\Model\DataLevel;
 use App\MatchMedals\Model\Exclusion;
 
-/** Résistance · Penalty Kill: goes through N exclusions or more without conceding during them. */
+/** Résistance · Penalty Kill: goes through N exclusions or more without conceding during them; tiers § 13.2. */
 final class PenaltyKill implements MedalRule
 {
+    public const TIERS = ['penalty_kill', 'penalty_kill_2'];
+
     public function code(): string
     {
-        return 'penalty_kill';
+        return self::TIERS[0];
     }
 
     public function dataLevel(): DataLevel
@@ -22,13 +24,19 @@ final class PenaltyKill implements MedalRule
 
     public function award(MatchTimeline $game): array
     {
-        $sides = array_filter(MatchTimeline::SIDES, static function (string $side) use ($game): bool {
+        $required = array_combine(self::TIERS, [$game->thresholds->penaltyKillExclusions, $game->thresholds->penaltyKillExclusions2]);
+        $awards = [];
+        foreach (MatchTimeline::SIDES as $side) {
             $exclusions = $game->exclusions($side);
+            if (array_filter($exclusions, static fn (Exclusion $x): bool => !$x->isKilled) !== []) {
+                continue;
+            }
+            $tier = Tiers::highest($game, array_map(static fn (int $n): bool => count($exclusions) >= $n, $required));
+            if ($tier !== null) {
+                $awards[] = Award::team($tier, $side);
+            }
+        }
 
-            return count($exclusions) >= $game->thresholds->penaltyKillExclusions
-                && array_filter($exclusions, static fn (Exclusion $x): bool => !$x->isKilled) === [];
-        });
-
-        return array_map(fn (string $s): Award => Award::team($this->code(), $s), array_values($sides));
+        return $awards;
     }
 }

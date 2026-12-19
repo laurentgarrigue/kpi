@@ -27,6 +27,15 @@ final class StaffScrutineeringTest extends ApiTestCase
         self::assertCount(5, $this->requestAs('TSCRUT', 'GET', '/staff/teams?event=80'));
     }
 
+    public function testAdmScr02TheProfileFiveReachesTheRoutesOfItsCompetitions(): void
+    {
+        // représentant CNA ou juge arbitre (profil 5), limité à SCA/SCB en 2997
+        $this->connection->executeStatement("UPDATE kp_user SET Niveau = 5 WHERE Code = 'TDIV'");
+
+        self::assertNotEmpty($this->requestAs('TDIV', 'GET', '/staff/teams?season=2997&competition=SCA'));
+        $this->requestAs('TDIV', 'GET', '/staff/teams?season=2997&competition=SCC', expectedStatus: 403);
+    }
+
     public function testAdmScr03TheApp2TokenIsNoLongerAccepted(): void
     {
         $this->client->request('GET', '/staff/teams?event=80', server: ['HTTP_X_AUTH_TOKEN' => 'app2-token']);

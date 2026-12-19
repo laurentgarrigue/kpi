@@ -32,8 +32,17 @@ export function normalizeTime(time: string | null): string {
   return match ? `${match[1]!.padStart(2, '0')}:${match[2]}` : UNKNOWN_TIME
 }
 
+/** MySQL placeholder api2 returns for a game without a date: not a date, `new Date()` of it is invalid. */
+const UNKNOWN_DATE = '0000-00-00'
+
+/** The date of a game, `null` when it has none (empty or `0000-00-00`). */
+function knownDate(game: ResultsGame): string | null {
+  return game.g_date && game.g_date !== UNKNOWN_DATE ? game.g_date : null
+}
+
 function gameKey(game: ResultsGame): string | null {
-  return game.g_date ? `${game.g_date}T${normalizeTime(game.g_time)}` : null
+  const date = knownDate(game)
+  return date ? `${date}T${normalizeTime(game.g_time)}` : null
 }
 
 function pitchOrder(a: string | null, b: string | null): number {
@@ -54,7 +63,7 @@ export interface GamesOfDate {
 export function groupGamesByDate(games: readonly ResultsGame[]): GamesOfDate[] {
   const groups = new Map<string, ResultsGame[]>()
   for (const game of sortGames(games)) {
-    const date = game.g_date ?? ''
+    const date = knownDate(game) ?? ''
     groups.set(date, [...(groups.get(date) ?? []), game])
   }
   return [...groups].map(([date, gamesOfDate]) => ({ date, games: gamesOfDate }))
@@ -82,7 +91,7 @@ export function filterGames(games: readonly ResultsGame[], filters: GameFilters,
 
 /** Distinct dates with games, in order. */
 export function gameDates(games: readonly ResultsGame[]): string[] {
-  return [...new Set(games.map(game => game.g_date).filter((date): date is string => Boolean(date)))].sort()
+  return [...new Set(games.map(knownDate).filter((date): date is string => date !== null))].sort()
 }
 
 export interface GamedayOption {
@@ -97,11 +106,13 @@ export interface GamedayOption {
 export function gamedayOptions(games: readonly ResultsGame[]): GamedayOption[] {
   const options = new Map<number, GamedayOption>()
   for (const game of sortGames(games)) {
+    const date = knownDate(game)
     const option = options.get(game.d_id)
     if (option) {
-      option.end = game.g_date ?? option.end
+      option.start ??= date
+      option.end = date ?? option.end
     } else {
-      options.set(game.d_id, { id: game.d_id, label: game.d_label, place: game.d_place, start: game.g_date, end: game.g_date })
+      options.set(game.d_id, { id: game.d_id, label: game.d_label, place: game.d_place, start: date, end: date })
     }
   }
   return [...options.values()]

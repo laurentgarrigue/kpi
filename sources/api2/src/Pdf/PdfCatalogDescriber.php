@@ -41,7 +41,7 @@ final class PdfCatalogDescriber implements RuleCatalogDescriber
                 ),
                 RuleSection::lines('Rôles et profils', [
                     'ROLE_SUPER_ADMIN = profil 1 · ROLE_ADMIN = 1–2 · ROLE_ORGANIZER = 1–6 · ROLE_VIEWER = 1–8 · ROLE_SCORER = 1–9.',
-                    'ROLE_PRESENCE_VIEWER = 1–8 et 10 · ROLE_SCRUTINEER = 1, 2 et 10 (PDF_GOTENBERG.md § 7).',
+                    'ROLE_PRESENCE_VIEWER = 1–8 et 10 · ROLE_SCRUTINEER = 1, 2, 5 et 10 (PDF_GOTENBERG.md § 7).',
                 ]),
             ],
         );

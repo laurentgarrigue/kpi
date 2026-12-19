@@ -42,7 +42,9 @@
         "total": 1
       }
     ],
-    "summary": {},
+    "summary": {
+      "sport_spirit": false
+    },
     "games_count": 4,
     "reliable_games_count": 3,
     "needs_reliable_timeline": false

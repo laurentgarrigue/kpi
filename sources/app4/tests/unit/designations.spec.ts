@@ -1,6 +1,6 @@
 // Suivi des Désignations (FEATURE_DESIGNATIONS.md § 4, SUI-01 à SUI-06) : règles d'affichage pures.
 import { describe, expect, it } from 'vitest'
-import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isInherited, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
+import { canAddHolder, canEditRole, contextCompetitionCodes, countStatuses, gamedayDates, gamedayRows, holderLabel, isCompetitionEnded, isValidEmail, isInherited, nextHolderOrder, roleLabel, rowKindOf, scopeCells, scopeOfRow, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type RoleDefinition } from '../../utils/designations'
 
 const holder = (origin: CoverageHolder['origin'], club: string | null = 'C001'): CoverageHolder => ({ designationId: 1, matric: 1001, name: 'DUPONT Jean', club, origin, warnings: [] })
 const cell = (status: CoverageCell['status'], holders: CoverageHolder[] = []): CoverageCell => ({ requirement: 'required', status, holders })
@@ -34,7 +34,6 @@ describe('libellés des rôles (DES-12)', () => {
 describe('suivi des désignations', () => {
   it('SUI-01, SUI-04 : chaque état a sa couleur', () => {
     expect(statusClasses('red')).toContain('bg-red-100')
-    expect(statusClasses('orange')).toContain('bg-orange-100')
     expect(statusClasses('green')).toContain('bg-green-100')
   })
 
@@ -68,17 +67,25 @@ describe('suivi des désignations', () => {
     expect(holderLabel(holder('JOURNEE', 'CD081'))).toBe('DUPONT Jean (CD081)')
   })
 
-  it('compte les cases rouges et orange', () => {
+  it('valide un email comme api2 (domaine avec point, 100 caractères au plus)', () => {
+    expect(isValidEmail('anne.durand@club.fr')).toBe(true)
+    expect(isValidEmail(' anne@club.fr ')).toBe(true)
+    for (const invalid of ['pas-un-email', 'a@b', '@club.fr', 'a b@club.fr', 'a@club..fr', `${'a'.repeat(95)}@club.fr`]) {
+      expect(isValidEmail(invalid), invalid).toBe(false)
+    }
+  })
+
+  it('compte les cases rouges et les cases à titulaire sans email', () => {
     const matrix: CoverageMatrix = {
       season: '2998',
       gamedayRoles: ['R1'],
       competitions: [{
         code: 'NDES', label: 'N', type: 'CHPT', statut: 'ON', national: true, cells: { RC: cell('red') },
-        gamedays: [{ id: 1, label: 'J1', place: '', organiser: { code: '', label: '' }, start: null, end: null, eventIds: [], cells: { R1: cell('orange'), JURY_APPEL: cell('empty') } }],
+        gamedays: [{ id: 1, label: 'J1', place: '', organiser: { code: '', label: '' }, start: null, end: null, eventIds: [], cells: { R1: { ...cell('green'), holders: [{ ...holder('JOURNEE'), warnings: ['no_email'] }] }, JURY_APPEL: cell('empty') } }],
         teams: [{ id: 2, label: 'E', club: null, cells: { RESP_EQUIPE: cell('red') } }],
       }],
     }
-    expect(countStatuses(matrix)).toEqual({ red: 2, orange: 1 })
+    expect(countStatuses(matrix)).toEqual({ red: 2, noEmail: 1 })
   })
 
   it('date une journée', () => {
@@ -186,5 +193,18 @@ describe('compétitions du contexte actif (SUI-09)', () => {
 
   it('SUI-09 : contexte vide, aucune compétition', () => {
     expect(contextCompetitionCodes(['N1H'], [])).toEqual([])
+  })
+})
+
+describe('rang de la prochaine Désignation', () => {
+  const ranked = (origin: CoverageHolder['origin'], order: number): CoverageHolder => ({ ...holder(origin), order })
+
+  it('propose 1 pour une case sans titulaire propre', () => {
+    expect(nextHolderOrder(cell('empty'), 'competition')).toBe(1)
+    expect(nextHolderOrder(cell('green', [ranked('NIVEAU', 4)]), 'competition')).toBe(1)
+  })
+
+  it('propose le rang du dernier titulaire propre + 1, sans tenir compte des hérités', () => {
+    expect(nextHolderOrder(cell('green', [ranked('COMPETITION', 1), ranked('COMPETITION', 3), ranked('NIVEAU', 9)]), 'competition')).toBe(4)
   })
 })

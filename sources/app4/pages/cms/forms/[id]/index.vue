@@ -25,6 +25,15 @@ const emptyForm = (): FormDefinition => ({
 })
 const form = ref<FormDefinition>(emptyForm())
 const errors = ref<Record<string, string>>({})
+// The attachments are picked by name (CmsLinkTargetPicker, which speaks in refs): the event number and « season/code ».
+const eventRef = computed({
+  get: () => (form.value.event_id === null ? '' : String(form.value.event_id)),
+  set: (ref: string) => { form.value.event_id = ref === '' ? null : Number(ref) },
+})
+const competitionRef = computed({
+  get: () => form.value.competition ?? '',
+  set: (ref: string) => { form.value.competition = ref === '' ? null : ref },
+})
 const saving = ref(false)
 const loading = ref(true)
 const deleteOpen = ref(false)
@@ -105,8 +114,8 @@ onMounted(async () => {
           <UFormField :label="t('cms.fields.slug')" :error="error('slug')"><UInput v-model="form.slug" class="w-full" :placeholder="slugify(form.title_fr)" /></UFormField>
           <UFormField :label="t('cms.status_label')"><USelect v-model="form.status" :items="statusItems" class="w-full" /></UFormField>
           <UFormField :label="t('cms.forms.intro')" class="md:col-span-2"><CmsRichEditor v-model="form.intro_fr" /></UFormField>
-          <UFormField :label="t('cms.forms.event_id')" :help="t('cms.forms.attach_help')" :error="error('event_id')"><UInputNumber v-model="form.event_id" class="w-full" :min="1" /></UFormField>
-          <UFormField :label="t('cms.forms.competition')" :error="error('competition')"><UInput :model-value="form.competition ?? ''" class="w-full" placeholder="2026/N1H" @update:model-value="form.competition = String($event) || null" /></UFormField>
+          <UFormField :label="t('cms.forms.event_id')" :help="t('cms.forms.attach_help')" :error="error('event_id')"><CmsLinkTargetPicker v-model="eventRef" kind="event" /></UFormField>
+          <UFormField :label="t('cms.forms.competition')" :error="error('competition')"><CmsLinkTargetPicker v-model="competitionRef" kind="competition" /></UFormField>
         </section>
 
         <section class="space-y-3 rounded-lg bg-white dark:bg-header-900 p-4 shadow" data-testid="form-fields">

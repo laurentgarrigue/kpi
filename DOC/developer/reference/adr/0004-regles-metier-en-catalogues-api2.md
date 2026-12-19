@@ -13,6 +13,7 @@ Catalogues existants au 2026-11-22 :
 | Contrôle équipement | `src/Scrutineering/EquipmentRules.php` | États des contrôles et bornes |
 | Documents PDF | `src/Pdf/PdfCatalog.php` | Documents, rôle minimal, options, accès public |
 | Affichage des compétitions | `src/PublicResults/CompetitionRules.php`, `src/PublicSite/PublicSiteRules.php` | Règles d'affichage public reprises du legacy |
+| Affichage public par profil | `src/PublicSite/PublicDisplayRules.php` ([PUBLIC_DISPLAY_RULES.md](../../../specs/public/PUBLIC_DISPLAY_RULES.md)) | Profil d'une compétition (Privé, Divers, MULTI, CP, CHPT), onglets, direct, rendez-vous, application (ajouté le 2026-12-06) |
 | Éditorial et formulaires | `src/Cms/CmsRules.php`, `src/Forms/FormRules.php` | Règles du CMS et des formulaires d'inscription |
 | Journal | `src/Journal/JournalCategories.php` | Familles d'actions du journal d'activité |
 | Cumuls de cartons | `src/Discipline/SuspensionCatalog.php` ([FEATURE_CARD_SUSPENSIONS.md](../../../specs/FEATURE_CARD_SUSPENSIONS.md)) | Seuils de cartons et suspensions de l'art. 50, versionnés par saison (ajouté le 2026-11-25) |

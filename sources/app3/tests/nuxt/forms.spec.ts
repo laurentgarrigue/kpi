@@ -127,4 +127,24 @@ describe('linked content (NEWS-09, FRM-10)', () => {
     expect((await mountRoute('/clubs?club=C001')).find('[data-testid="linked-news"] h2').text()).toBe('Actualités')
     expect((await mountRoute('/competitions/2999/RCP/games')).find('[data-testid="linked-news"]').exists()).toBe(false)
   })
+
+  it('CMP-27: the Info tab raises the linked article as « Article lié », once; other tabs keep it at the bottom', async () => {
+    const info = await mountRoute('/competitions/2999/RCH/info')
+    const linked = info.findAll('[data-testid="linked-news"]')
+    expect(linked).toHaveLength(1)
+    expect(linked[0]!.find('h2').text()).toBe('Article lié')
+    expect(linked[0]!.element.compareDocumentPosition(info.find('[data-testid="gameday"]').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect((await mountRoute('/competitions/2999/RCH/games')).find('[data-testid="linked-news"] h2').text()).toBe('Actualités')
+  })
+
+  it('CMP-27: with a single gameday, the linked article comes after its « Ajouter à mon agenda » link', async () => {
+    const { api2Fixture } = await import('../fixtures/api2')
+    const info = api2Fixture('/competition/2999/RCH/info').body as { gamedays: unknown[] }
+    api2.mockImplementation(async (path: string) => (path === '/competition/2999/RCH/info'
+      ? { ...info, gamedays: info.gamedays.slice(0, 1) }
+      : fakeApi2(path)))
+    const wrapper = await mountRoute('/competitions/2999/RCH/info')
+    const gamedayIcs = wrapper.find('[data-testid="gameday-ics"]').element
+    expect(gamedayIcs.compareDocumentPosition(wrapper.find('[data-testid="linked-news"]').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

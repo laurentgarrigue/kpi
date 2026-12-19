@@ -199,6 +199,43 @@ final class AuthRefreshSessionTest extends ApiTestCase
         self::assertSame(404, $this->client->getResponse()->getStatusCode());
     }
 
+    // ------------------------------------------------------- Journal : reprise de session
+
+    public function testReturningAfterTheWindowIsJournalledOnce(): void
+    {
+        $this->postLogin('TADMIN', self::PASSWORD, ip: '198.51.100.30');
+        $this->connection->executeStatement("UPDATE kp_journal SET Dates = NOW() - INTERVAL 13 HOUR WHERE Users = 'TADMIN'");
+
+        $this->refreshSessionWithLastCookie();
+        $this->refreshSessionWithLastCookie();
+
+        self::assertSame(1, $this->countJournal('Reprise de session'), 'une seule ligne tant que la fenêtre de 12 h court');
+    }
+
+    public function testRefreshRightAfterLoginIsNotJournalled(): void
+    {
+        $this->postLogin('TADMIN', self::PASSWORD, ip: '198.51.100.31');
+
+        $this->refreshSessionWithLastCookie();
+
+        self::assertSame(0, $this->countJournal('Reprise de session'));
+    }
+
+    private function refreshSessionWithLastCookie(): void
+    {
+        $this->sendCookies(['kpi_refresh' => $this->refreshCookieValue()]);
+        $this->client->request('POST', '/auth/refresh-session');
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+    }
+
+    private function countJournal(string $action): int
+    {
+        return (int) $this->connection->fetchOne(
+            "SELECT COUNT(*) FROM kp_journal WHERE Users = 'TADMIN' AND Actions = ?",
+            [$action],
+        );
+    }
+
     // ------------------------------------------------------- Helpers
 
     private function postLogin(string $username, string $password, string $ip, string $userAgent = 'Mozilla/5.0'): void

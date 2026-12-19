@@ -306,8 +306,8 @@ function formatEventLabel(event: { id: number; libelle: string; dateDebut: strin
                   @change="onSelectionTypeChange('event')"
                 >
                 <div class="flex-1">
-                  <label for="type-event" class="block text-sm font-medium text-header-600 dark:text-header-300 cursor-pointer">
-                    {{ t('context.type_event') }}
+                  <label for="type-event" class="flex items-center gap-1.5 text-sm font-medium text-header-600 dark:text-header-300 cursor-pointer">
+                    <EventPictogram class="w-4 h-4" />{{ t('context.type_event') }}
                   </label>
                   <select
                     v-if="workContext.selectionType === 'event'"

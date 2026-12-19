@@ -6,6 +6,8 @@ import type { EquipmentParameter, ScrutineeringContext, ScrutineeringPlayer, Scr
 /** Profile 10 "Contrôle équipement": scrutineering and presence sheets of every team of its competitions. */
 export const SCRUTINEER_PROFILE = 10
 const ADMIN_MAX_PROFILE = 2
+/** Profile 5 (CNA representative, referee manager) also manages the scrutineering (ADM-SCR-02, 2026-12-11). */
+const DELEGATE_PROFILE = 5
 const TEAMS_VIEW_MAX_PROFILE = 8
 const TEAM_PRESENCE_WRITE_MAX_PROFILE = 7
 
@@ -19,9 +21,9 @@ export function isScrutineerProfile(profile: number): boolean {
   return profile === SCRUTINEER_PROFILE
 }
 
-/** Scrutineering screens: profiles 1–2 and the profile 10 (ADM-SCR-02). */
+/** Scrutineering screens: profiles 1–2, 5 and the profile 10 (ADM-SCR-02). */
 export function canManageScrutineering(profile: number): boolean {
-  return profile <= ADMIN_MAX_PROFILE || isScrutineerProfile(profile)
+  return profile <= ADMIN_MAX_PROFILE || profile === DELEGATE_PROFILE || isScrutineerProfile(profile)
 }
 
 /** Teams page (read only for the profile 10, its entry to the scrutineering) (ADM-SCR-01). */

@@ -37,7 +37,7 @@ final class OpenerWinsStat extends AbstractMedalStat
         $rows = array_map(static fn (array $t): array => [...$t, 'percent' => self::percent($t['won'], $t['opened'])], array_values($teams));
 
         return [
-            'rows' => self::ranked($rows, 'opened', static fn (array $r): string => (string) $r['team']['label'], $q->limit),
+            'rows' => self::ranked($rows, 'percent', static fn (array $r): string => (string) $r['team']['label'], $q->limit, ['opened']),
             'summary' => ['won' => $won, 'decided' => $decided, 'percent' => self::percent($won, $decided)],
         ];
     }

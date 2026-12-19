@@ -48,6 +48,13 @@ reference (`grep -rn FILE_NAME` across the repo: code comments, workflows, Makef
 
 See [DOC/README.md](DOC/README.md) for the complete index.
 
+## Owner decisions
+
+- **Ask for confirmation before applying a decision that raises a doubt or contradicts an earlier one**: when an
+  answer or a decision of the owner conflicts with what a validated spec, the charter, an ADR or earlier work already
+  settled (or when it is unclear which one wins), say which earlier decision it contradicts and ask which to keep,
+  instead of silently applying either (requested by the owner on 2026-12-16).
+
 ## Git conventions
 
 - **Branch names are explicit**: name every new branch after its subject (`claude/test-coverage-baseline`,
@@ -280,14 +287,17 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   - Prod: `make app2_generate_production` (uses temporary Docker container, works without permanent Node.js setup)
   - After build: `make docker_dev_restart`, `make docker_preprod_restart`, or `make docker_prod_restart` to restart Nginx
 
-### App3 (public website, beta) + kpi-layer
+### App3 (public website) + kpi-layer
 - **What**: Nuxt 4 **SSR** public website replacing WordPress and the `kp*.php` pages, built phase by phase
   ([PUBLIC_SITE_REDESIGN_STRATEGY.md](DOC/developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)).
   **Spec first**: [DOC/specs/public/](DOC/specs/public/README.md). App README: [sources/app3/README.md](sources/app3/README.md).
-- **Served on `beta.${KPI_DOMAIN_NAME}` only** (dev `beta.kpi.localhost`, preprod `beta.preprod.kayak-polo.info`,
-  prod `beta.kayak-polo.info`), not indexed while `NUXT_PUBLIC_BETA=true`. It must not impact legacy, app2, app4
-  or api2 until the switch-over: dedicated Traefik router, read-only public api2 endpoints, menu entries fall
-  back to the legacy pages until their app3 page is delivered (`ready` flag in `app/utils/navigation.ts`).
+- **Served on `www` from the switch-over (phase 5, Monday 2026-12-07)**: prod `www.kayak-polo.info`, preprod
+  `preprod.kayak-polo.info`, dev `kpi.localhost` (same routing as preprod: legacy admin on `/admin/`, WordPress on
+  `/wordpress/`; `beta.kpi.localhost` redirects). Apache only receives an **explicit list of paths**
+  (PDF, `frame_*.php`, `/img`, `/api`, legacy admin, WordPress until phase 6); old `kp*.php` URLs are 301-redirected
+  by app3's `server/middleware/legacy-paths.ts`, legacy tools answer 410, `beta.*` is gone. Routing table and
+  rollback: [SITE_REDIRECTS.md](DOC/specs/public/SITE_REDIRECTS.md) § 3. Menu entries fall back to the legacy
+  pages until their app3 page is delivered (`ready` flag in `app/utils/navigation.ts`).
 - **kpi-layer** (`sources/kpi-layer/`): shared Nuxt layer (FFCK charter tokens, fonts, `useApi2`). Consumed by
   app3 only until phase 6 — do not wire app2/app4 to it before then.
 - **Commands**: `make app3_logs`, `make app3_test`, `make app3_lint`, `make app3_generate_preprod|production`
@@ -295,8 +305,8 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
 - **Tests**: Vitest projects `unit`, `nuxt`, `e2e` (`npm test` in `sources/app3`), named after the spec criteria.
 - **Status**: phases 1–4 delivered in production on `beta.*` (results, calendar/ICS, history, teams, clubs, search,
   news, editorial pages and menu, home blocks, registration forms). Content is edited in app4 **Admin › Éditorial**
-  (api2 `src/Cms/`, `src/Forms/`; user guide [PUBLIC_SITE_EDITORIAL.md](DOC/user/PUBLIC_SITE_EDITORIAL.md)). Next:
-  phase 5 (switch `www` to app3). Rollout checklist: [PUBLIC_SITE_ROLLOUT_CHECKLIST.md](DOC/developer/in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md).
+  (api2 `src/Cms/`, `src/Forms/`; user guide [PUBLIC_SITE_EDITORIAL.md](DOC/user/PUBLIC_SITE_EDITORIAL.md)). Phase 5
+  (switch `www` to app3) is coded; it goes live with the prod release of Monday 2026-12-07. Rollout checklist: [PUBLIC_SITE_ROLLOUT_CHECKLIST.md](DOC/developer/in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md).
 - The former `app3` match-sheet prototype was removed; its code is kept at git tag **`archive/app3-matchsheet`**.
 
 ### API2 (Modern REST API - Symfony 7.4 LTS + API Platform 4.3)
@@ -394,8 +404,8 @@ Main services (dev):
 | `event-cache-worker` | `${APPLICATION_NAME}_event_cache_worker` | CLI daemon regenerating live cache JSON |
 | `gotenberg` | `${APPLICATION_NAME}_gotenberg` | HTML → PDF rendering for api2 (Chromium, no network), internal only - see [PDF_GOTENBERG.md](DOC/specs/PDF_GOTENBERG.md) |
 | `db` / `dbwp` | | MariaDB 11.5 (main + WordPress) |
-| `node_app2` … `node_app4` | | Nuxt dev servers (`node_app3` = public website on `beta.kpi.localhost`) |
-| `app3` (preprod/prod) | `${APPLICATION_NAME}_app3` | Node SSR server of the public website, `beta.${KPI_DOMAIN_NAME}` |
+| `node_app2` … `node_app4` | | Nuxt dev servers (`node_app3` = public website, default router of `kpi.localhost`) |
+| `app3` (preprod/prod) | `${APPLICATION_NAME}_app3` | Node SSR server of the public website, `www.${KPI_DOMAIN_NAME}` since phase 5 (preprod: `${KPI_DOMAIN_NAME}`) |
 | `nginx_static` | `${APPLICATION_NAME}_nginx_static` | Static serving of the generated Nuxt output of app2 (`app.*`) and app4 (`/admin2`), no restart needed after a build |
 
 **Two web servers coexist**: Apache serves everything legacy, FrankenPHP serves `/api2` only.
@@ -425,7 +435,7 @@ Traefik terminates TLS and routes between them. See the API2 section above for w
   see [PAGE_SCRUTINEERING.md](DOC/specs/PAGE_SCRUTINEERING.md))
 - **Profile 10 "Contrôle équipement"** is a specialised profile outside the linear hierarchy (`ROLE_SCRUTINEER`):
   scrutineering + team presence sheets of every team, nothing else; assigned by profiles 1–2 only
-- App3 is the new public website, served on `beta.*` until the switch-over (spec-first, TDD)
+- App3 is the public website, default router of the main host in every environment (spec-first, TDD)
 - **Live scoring refactoring** (in progress): canonical match state in `scoring_live_*` + outbox →
   Mercure, a single app4 Scoring console replacing FeuilleMarque V2/V3, and one parameterized
   overlay page replacing the ~20 legacy ones.

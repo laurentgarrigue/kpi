@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { FAMILY_CLASSES, type MedalItem } from '~/utils/medals'
+import { FAMILY_CLASSES, type MedalVisual } from '~/utils/medals'
 
 /**
  * Medal shield (FEATURE_MATCH_MEDALS.md § 7.3, MED-62): the pictogram in a plain « écu français moderne » of its
  * family colour, with the « KPI » watermark top left and the counter as a pastille. 56 px by default, 40 px in
- * tables, 88 px on the explanations page.
+ * tables, 88 px on the explanations page. Its rarity stars stand above it, wherever it is shown (§ 13.10).
  */
-const props = withDefaults(defineProps<{ item: MedalItem, size?: number, count?: number }>(), { size: 56, count: 1 })
+const props = withDefaults(defineProps<{ item: MedalVisual, size?: number, count?: number }>(), { size: 56, count: 1 })
 const family = computed(() => FAMILY_CLASSES[props.item.family])
 const counterSize = computed(() => `${Math.max(11, Math.round(props.size * 0.24))}px`)
 </script>
 
 <template>
-  <span
-    class="relative inline-grid shrink-0 place-items-center align-middle"
-    :class="family.text"
-    :style="{ width: `${size}px`, height: `${size * 1.15}px` }"
-    :data-medal="item.code"
-    data-testid="medal-shield"
-  >
+  <span class="inline-flex shrink-0 flex-col items-center gap-0.5 align-middle" :class="family.text" :data-medal="item.code" data-testid="medal-shield">
+    <MedalStars :item="item" :size="size" />
+    <span
+      class="relative inline-grid shrink-0 place-items-center"
+      :style="{ width: `${size}px`, height: `${size * 1.15}px` }"
+      data-testid="medal-shield-body"
+    >
     <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 40 46" aria-hidden="true">
       <path d="M2 2.5h36v22C38 35 30 41 20 44.5 10 41 2 35 2 24.5z" fill="currentColor" />
       <path d="M2 2.5h36v8.5H2z" fill="#fff" fill-opacity=".16" />
@@ -33,5 +33,6 @@ const counterSize = computed(() => `${Math.max(11, Math.round(props.size * 0.24)
       data-testid="medal-shield-count"
       aria-hidden="true"
     >×{{ count }}</span>
+    </span>
   </span>
 </template>

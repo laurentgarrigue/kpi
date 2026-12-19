@@ -1,27 +1,29 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { useRuntimeConfig } from '#imports'
 import DefaultLayout from '~/layouts/default.vue'
-import SiteBetaBanner from '~/components/site/SiteBetaBanner.vue'
 import SiteFooter from '~/components/site/SiteFooter.vue'
 import SiteHeader from '~/components/site/SiteHeader.vue'
 import SiteScrollArrows from '~/components/site/SiteScrollArrows.vue'
 import SiteColorMode from '~/components/site/SiteColorMode.vue'
 
 describe('default layout (SITE_LAYOUT.md)', () => {
-  it('LAY-01: renders skip link, beta banner, header, nav, main#content and footer in order', async () => {
+  it('LAY-01: renders skip link, header, nav, main#content and footer in order', async () => {
     const wrapper = await mountSuspended(DefaultLayout, { slots: { default: () => 'page' } })
-    const landmarks = wrapper.findAll('a[href="#content"], [data-testid="beta-banner"], header, nav[aria-label], main, footer')
-      .map(element => element.element.tagName.toLowerCase() + (element.attributes('data-testid') ? '#banner' : ''))
-    expect(landmarks.filter(tag => tag !== 'nav')).toEqual(['a', 'div#banner', 'header', 'main', 'footer'])
+    const landmarks = wrapper.findAll('a[href="#content"], header, nav[aria-label], main, footer')
+      .map(element => element.element.tagName.toLowerCase())
+    expect(landmarks.filter(tag => tag !== 'nav')).toEqual(['a', 'header', 'main', 'footer'])
     expect(wrapper.find('main').attributes('id')).toBe('content')
     expect(wrapper.find('nav[aria-label="Navigation principale"]').exists()).toBe(true)
   })
 })
 
 describe('beta banner', () => {
-  it('LAY-02: is shown in beta and links to the legacy website', async () => {
-    const wrapper = await mountSuspended(SiteBetaBanner)
-    expect(wrapper.find('[data-testid="beta-banner"] a').attributes('href')).toBe('https://kpi.localhost')
+  it('LAY-02: is not rendered, even in beta (the preprod keeps NUXT_PUBLIC_BETA for non-indexing only)', async () => {
+    expect(useRuntimeConfig().public.beta).toBe(true)
+    const wrapper = await mountSuspended(DefaultLayout, { slots: { default: () => 'page' } })
+    expect(wrapper.find('[data-testid="beta-banner"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('bêta')
   })
 })
 
@@ -57,15 +59,15 @@ describe('site header', () => {
 })
 
 describe('site footer', () => {
-  it('LAY-04: contains the Facebook, app2, legacy and administration links and the year, and no partner', async () => {
+  it('LAY-04: contains the Facebook, app2 and administration links and the year, no partner and no link to the former site', async () => {
     const wrapper = await mountSuspended(SiteFooter)
     const hrefs = wrapper.findAll('a').map(link => link.attributes('href'))
     expect(hrefs).toEqual(expect.arrayContaining([
       'https://www.facebook.com/ffckkp/',
       'https://app.kpi.localhost',
-      'https://kpi.localhost',
       'https://kpi.localhost/admin2/',
     ]))
+    expect(hrefs).not.toContain('https://kpi.localhost')
     expect(hrefs).not.toContain('https://www.facebook.com/KIPsport')
     expect(wrapper.find('img[src="/img/kip-sport.png"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="copyright"]').text()).toContain(String(new Date().getFullYear()))

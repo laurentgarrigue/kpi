@@ -84,6 +84,8 @@ const SECTIONS: Section[] = [
   { id: 4, labelKey: 'groups.sections.4' },
   { id: 5, labelKey: 'groups.sections.5' },
   { id: 100, labelKey: 'groups.sections.100' },
+  // Section « Privé » : modèles et bacs à sable, jamais affichés en public (PUBLIC_DISPLAY_RULES.md § 5.1).
+  { id: 999, labelKey: 'groups.sections.999' },
 ]
 
 export const useWorkContextStore = defineStore('workContext', {

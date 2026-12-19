@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "gamedays": [
+      {
+        "id": 9261,
+        "name": "Rencontre amicale",
+        "phase": "Journée 1",
+        "start": "2999-07-10",
+        "end": "2999-07-11",
+        "place": "Lacville",
+        "department": null,
+        "organizer": null,
+        "officials": {
+          "rc": null,
+          "r1": null,
+          "delegate": null,
+          "chief_referee": null
+        }
+      },
+      {
+        "id": 9262,
+        "name": "Rencontre estivale",
+        "phase": "Journée 2",
+        "start": "2999-08-01",
+        "end": "2999-08-01",
+        "place": "Lacville",
+        "department": "33",
+        "organizer": null,
+        "officials": {
+          "rc": null,
+          "r1": null,
+          "delegate": null,
+          "chief_referee": null
+        }
+      }
+    ],
+    "teams_by_pool": [],
+    "schema": null
+  }
+}

@@ -7,7 +7,7 @@ const baseUrl = process.env.BASE_URL ?? ''
 const apiBaseUrl = process.env.API_BASE_URL ?? 'https://kpi.localhost/api'
 const backendBaseUrl = process.env.BACKEND_BASE_URL ?? 'https://kpi.localhost'
 // Public website (app3): explanation page of the match medals (FEATURE_MATCH_MEDALS.md § 8).
-const publicSiteUrl = process.env.PUBLIC_SITE_URL ?? 'https://beta.kpi.localhost'
+const publicSiteUrl = process.env.PUBLIC_SITE_URL ?? 'https://kpi.localhost'
 
 // Matomo, cookie-free: off unless both are set (FEATURE_ANALYTICS.md § 4).
 const matomoUrl = process.env.MATOMO_URL ?? ''
@@ -74,7 +74,9 @@ export default defineNuxtConfig({
       // Include heroicons in client bundle (embedded, no CDN)
       scan: true,
       includeCustomCollections: true
-    }
+    },
+    // KPI's own pictograms, `kpi:<file>` (event: FEATURE_EVENT_PICTOGRAM.md, copy of kpi-layer's, make event_icon_sync)
+    customCollections: [{ prefix: 'kpi', dir: './assets/icons' }]
   },
   // Contrat : DOC/specs/PWA_AUTO_UPDATE.md §2 et §4 (même choix qu'app4).
   //  - `registerType: 'prompt'` : le nouveau service worker **attend** le clic sur le bandeau

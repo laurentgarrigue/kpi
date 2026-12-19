@@ -9,7 +9,7 @@ export type MedalFamily = 'elan' | 'reaction' | 'endurance' | 'superiorite' | 'f
 
 export interface MedalItem {
   code: string
-  type: 'medal' | 'label' | 'stat'
+  type: 'medal' | 'label' | 'stat' | 'group'
   /** T team, P player, R referee. */
   scopes: string[]
   family: MedalFamily
@@ -22,11 +22,25 @@ export interface MedalItem {
   /** Inner markup of the 24 × 24 pictogram, in `currentColor`. */
   icon_svg: string
   surfaces?: ('app2' | 'app3')[]
+  /** Rarity of the season (§ 13.6): 1 to 5 stars and the share of the possible awards, in %; null without a measure. */
+  stars?: number | null
+  rate?: number | null
+  /** Not awarded in the « Esprit sportif » competitions (§ 13.4). */
+  sport_spirit_withheld?: boolean
+}
+
+/** « Esprit sportif » competitions of the season and the generated explanation of their badge (§ 13.4). */
+export interface SportSpirit {
+  competitions: string[]
+  withheld: string[]
+  explanation_fr: string
+  explanation_en: string
 }
 
 export interface MedalCatalog {
   season: string | null
   seasons: string[]
+  sport_spirit?: SportSpirit
   items: MedalItem[]
 }
 
@@ -37,6 +51,7 @@ export interface MedalName {
 }
 
 const ENGLISH = 'en'
+const MAX_STARS = 5
 
 /** Family colour (pictogram, counter) and tinted disc; literal classes so that Tailwind generates them. */
 export const FAMILY_CLASSES: Record<MedalFamily, { text: string, disc: string }> = {
@@ -52,7 +67,7 @@ export const FAMILY_CLASSES: Record<MedalFamily, { text: string, disc: string }>
   analyse: { text: 'text-fam-analyse', disc: 'bg-fam-analyse/15 ring-fam-analyse/35' },
 }
 
-export function medalName(item: MedalItem, locale: string): MedalName {
+export function medalName(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): MedalName {
   if (locale === ENGLISH) {
     return { main: item.name_en, english: null }
   }
@@ -60,13 +75,22 @@ export function medalName(item: MedalItem, locale: string): MedalName {
 }
 
 /** « Supériorité · Powerplay » in French, « Powerplay » in English: for labels and accessible names. */
-export function medalLabel(item: MedalItem, locale: string): string {
+export function medalLabel(item: Pick<MedalItem, 'name_fr' | 'name_en'>, locale: string): string {
   const { main, english } = medalName(item, locale)
   return english ? `${main} · ${english}` : main
 }
 
-export function medalExplanation(item: MedalItem, locale: string): string {
+export function medalExplanation(item: Pick<MedalItem, 'explanation_fr' | 'explanation_en'>, locale: string): string {
   return locale === ENGLISH ? item.explanation_en : item.explanation_fr
+}
+
+/** « ★★★ » (MED-97); nothing without a measure. */
+export function starsText(stars: number | null | undefined): string {
+  return stars ? '★'.repeat(Math.min(stars, MAX_STARS)) : ''
+}
+
+export function sportSpiritExplanation(sportSpirit: SportSpirit | undefined, locale: string): string {
+  return (locale === ENGLISH ? sportSpirit?.explanation_en : sportSpirit?.explanation_fr) ?? ''
 }
 
 /** @returns families in the order of their first element in the catalogue */

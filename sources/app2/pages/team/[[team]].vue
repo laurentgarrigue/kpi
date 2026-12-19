@@ -271,10 +271,12 @@
                 <h4 id="team-medals-title" class="font-bold">{{ t('Team.Medals') }}</h4>
                 <a :href="explanationsUrl" target="_blank" rel="noopener" class="text-on-bar-muted underline">{{ t('Medals.How') }}</a>
               </div>
+              <MedalSportSpiritBadge v-if="teamMedals?.sport_spirit" :explanation="sportSpiritExplanation(medalSportSpirit, locale)" class="px-3 pt-3 text-center" />
               <div class="flex flex-wrap justify-center gap-x-2 gap-y-4 px-3 py-4">
-                <MedalPill v-for="medal in teamMedalItems" :key="medal.item.code" :item="medal.item" :count="medal.count" stacked />
+                <MedalPill v-for="medal in teamMedalItems" :key="medal.item.code" :item="medal.item" :count="medal.count" stacked :shareable="medal.choices.length > 0" @share="sharingTeamMedal = shareTarget(medal.item.code, medal.choices)" />
               </div>
             </div>
+            <MedalShareDialog :target="sharingTeamMedal" @close="sharingTeamMedal = null" />
           </section>
 
           <!-- Event mode -->
@@ -319,6 +321,7 @@ import { usePreferenceStore } from '~/stores/preferenceStore'
 import { useApi } from '~/composables/useApi'
 import GameList from '~/components/GameList.vue'
 import TeamName from '~/components/TeamName.vue'
+import { gameChoices, shareTarget } from '~/utils/medalShareChoices'
 import RankingMark from '~/components/RankingMark.vue'
 import TeamPlayerStats from '~/components/TeamPlayerStats.vue'
 
@@ -359,7 +362,7 @@ const showFilters = ref(false)
 const stats = ref(null)
 const groupStatsData = ref(null)
 // Medals of the team and of its players over the perimeter of the page (FEATURE_MATCH_MEDALS.md § 9.1)
-const { catalog: medalCatalog, load: loadMedalCatalog } = useMedalCatalog()
+const { catalog: medalCatalog, sportSpirit: medalSportSpirit, load: loadMedalCatalog } = useMedalCatalog()
 const teamMedals = ref(null)
 const competitionMedals = ref({})
 
@@ -425,7 +428,9 @@ const fetchJson = async (path) => {
 const hasStatistics = computed(() => teamStats.value.length > 0 || groupStats.value.length > 0 || teamMedalItems.value.length > 0)
 
 const teamMedalItems = computed(() => (teamMedals.value?.team ?? [])
-  .flatMap(medal => medalCatalog.value.get(medal.code) ? [{ item: medalCatalog.value.get(medal.code), count: medal.count }] : []))
+  .flatMap(medal => medalCatalog.value.get(medal.code) ? [{ item: medalCatalog.value.get(medal.code), count: medal.count, choices: gameChoices(medal.games ?? [], locale.value) }] : []))
+// A team medal opens the list of its games, each shareable (FEATURE_MEDAL_SHARING.md § 5.1)
+const sharingTeamMedal = ref(null)
 
 // Fetch team statistics
 const fetchStats = async (teamId) => {

@@ -24,6 +24,9 @@ describe('canGetAdminPdf (PDF_GOTENBERG.md § 7, PDF-FRONT-04)', () => {
     expect(canGetAdminPdf(10, 'teams-groups')).toBe(false)
     expect(canGetAdminPdf(10, 'presence', 'visa')).toBe(false)
     expect(canGetAdminPdf(3, 'scrutineering-control')).toBe(false)
+    // le profil 5 (représentant CNA, juge arbitre) imprime la feuille de contrôle, pas le profil 6
+    expect(canGetAdminPdf(5, 'scrutineering-control')).toBe(true)
+    expect(canGetAdminPdf(6, 'scrutineering-control')).toBe(false)
   })
 
   it('checks the options adding data (I2)', () => {

@@ -182,9 +182,9 @@ if [ "$DO_DB" = 1 ]; then
     ls -1 docker/backups/sync/"${DB_NAME}"_avant-sync_*.sql.gz | sort | head -n -3 | xargs -r rm -f
   fi
 
-  read -r cs coll < <(mysql_q -N -e "SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='$DB_NAME'") || true
-  log "Recréation de $DB_NAME (${cs:-utf8mb4} / ${coll:-utf8mb4_unicode_ci}) et import du dump..."
-  mysql_q -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; CREATE DATABASE \`$DB_NAME\` CHARACTER SET ${cs:-utf8mb4} COLLATE ${coll:-utf8mb4_unicode_ci}"
+  # Défaut de la base : toujours utf8mb4 (le recopier de la base actuelle perpétuait l'ancien latin1 historique).
+  log "Recréation de $DB_NAME (utf8mb4 / utf8mb4_unicode_ci) et import du dump..."
+  mysql_q -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
   zcat "$DUMP" | sed -E 's/DEFINER=`[^`]*`@`[^`]*`//g' | mysql_in "$DB_NAME" \
     || die "Import en échec. Base précédente : zcat $safety | docker exec -i -e MYSQL_PWD=<DB_ROOT_PASSWORD> $DB_CONTAINER mariadb -uroot $DB_NAME"
   ok "Base importée ($(mysql_q -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB_NAME'") tables)."

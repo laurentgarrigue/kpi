@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import IndexPage from '~/pages/index.vue'
-import type { EventFixture, GroupFixture, HomeFixtures } from '~/utils/fixtures'
+import type { CompetitionFixture, EventFixture, GroupFixture, HomeFixtures } from '~/utils/fixtures'
 import type { HomeBlock } from '~/utils/home'
 import { api2Fixture } from '../fixtures/api2'
 
@@ -9,11 +9,14 @@ const { api2 } = vi.hoisted(() => ({ api2: vi.fn() }))
 mockNuxtImport('useApi2', () => () => api2)
 
 const event = (id: number, start: string, end: string = start, logo: string | null = null): EventFixture => ({
-  kind: 'event', id, libelle: `Event ${id}`, place: 'Paris', logo, start, end,
+  kind: 'event', id, libelle: `Event ${id}`, place: 'Paris', logo, start, end, live: true,
 })
 const group = (code: string, start: string, end: string = start): GroupFixture => ({
   kind: 'group', season: '2026', code, libelle: `Groupe ${code}`, libelle_en: `Group ${code}`,
   place: 'Lacville', department: '33', logo: null, start, end,
+})
+const meeting = (code: string, start: string, end: string = start, misc = true): CompetitionFixture => ({
+  kind: 'competition', season: '2027', code, group: 'DIV', libelle: `Formation ${code}`, misc, place: 'Lille', department: '59', logo: null, start, end,
 })
 
 // api2 `GET /fixtures/site`: already split on its « today » (15 June 2026), sorted and capped (API_PUBLIC_TRANSVERSE.md § 3.7).
@@ -82,6 +85,27 @@ describe('home page (PAGE_HOME.md § 2 bis)', () => {
     expect(after.find('a').text()).toMatch(/20\s?–\s?21 juin/)
   })
 
+  it('HOME-09b: an ongoing « Divers » competition is titled by itself and leads to its Infos page, with no live link', async () => {
+    const wrapper = await mountHome(async () => ({ ...fixtures, upcoming: [meeting('FORM', '2026-06-14', '2026-06-16'), meeting('PLEN', '2026-07-04')] }))
+    const next = wrapper.find('[data-testid="home-next"]')
+    expect(next.find('h2').text()).toBe('Formation FORM')
+    expect(next.find('[data-testid="live-cta"]').exists()).toBe(false)
+    expect(next.find('[data-testid="home-next-ics"]').exists()).toBe(false)
+    const link = next.find('[data-testid="home-next-link"]')
+    expect(link.attributes('href')).toBe('/competitions/2027/FORM/info')
+    expect(link.text()).toBe('Voir les infos')
+    const after = wrapper.find('[data-testid="upcoming-fixtures"]')
+    expect(cardLinks(after)).toEqual(['/competitions/2027/PLEN/info'])
+    expect(after.find('a').text()).toContain('Lille (59)')
+  })
+
+  it('HOME-09: an ongoing CHPT gameday leads to the games of its competition and is followed live by its group', async () => {
+    const wrapper = await mountHome(async () => ({ ...fixtures, upcoming: [meeting('N1H', '2026-06-14', '2026-06-16', false)] }))
+    const next = wrapper.find('[data-testid="home-next"]')
+    expect(next.find('[data-testid="live-cta"]').attributes('href')).toBe('https://app.kpi.localhost/group/2027/DIV')
+    expect(next.find('[data-testid="home-next-link"]').attributes('href')).toBe('/competitions/2027/N1H')
+  })
+
   it('HOME-03: shows the finished fixtures of api2, most recent first', async () => {
     const wrapper = await mountHome(async () => fixtures)
     expect(cardLinks(wrapper.find('[data-testid="recent-fixtures"]'))).toEqual(['/groups/2026/N2H', '/events/10'])
@@ -101,6 +125,13 @@ describe('home page (PAGE_HOME.md § 2 bis)', () => {
     })
     expect(wrapper.findAll('[data-testid="fixtures-unavailable"]')).toHaveLength(1)
     expect(wrapper.find('[data-testid="upcoming-fixtures"]').exists()).toBe(false)
+  })
+
+  it('EVI-05: in the agenda, only the event rows carry the pictogram', async () => {
+    const wrapper = await mountHome(async () => fixtures)
+    const [groupRow, eventRow] = wrapper.findAll('[data-testid="recent-fixtures"] li')
+    expect(groupRow!.find('[data-event-icon]').exists()).toBe(false)
+    expect(eventRow!.find('[data-event-icon]').exists()).toBe(true)
   })
 })
 
