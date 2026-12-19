@@ -4,6 +4,7 @@ import type { PenaltyClock } from '~/composables/usePenalties'
 import { shortcutKeyLabel, type ShortcutAction } from '~/utils/scoringShortcuts'
 import type { DisplayKind, DisplayOptions } from '~/utils/scoringDisplayOptions'
 import { closureWarnings, type ClosureWarning } from '~/utils/scoringClosure'
+import { renumberedGameId } from '~/utils/renumberedGame'
 import { isPenaltyExpired } from '~/utils/scoringPenalties'
 import { remainingMs, runningDriftMs } from '~/utils/overlayClock'
 import { CLOCK_KEYS_ATTRIBUTE, clockKeysActive, digitsOnly, isEditableTarget, isNonDigitCharacter, keyboardFrameShown, keyboardKeysActive, keyboardState, type KeyboardState } from '~/utils/scoringKeyboard'
@@ -23,7 +24,8 @@ const scoringStore = useScoringStore()
 // Build the api client here (setup context) and hand it to the store: most scoring
 // actions fire from callbacks (clock tick, shortcut, penalty expiry) where the store
 // cannot build one itself — useApi() calls useI18n(), which requires setup.
-scoringStore.setApi(useApi())
+const api = useApi()
+scoringStore.setApi(api)
 
 const matchId = computed(() => parseInt(route.params.id as string))
 
@@ -869,6 +871,12 @@ const applyServerClocks = async () => {
 
 onMounted(async () => {
   if (!canView.value) return
+  // A game sheet printed before the id renumbering carries the old id (QR code and the number underneath).
+  const renumbered = await renumberedGameId(id => api.get<{ id: number | null }>(`/admin/games/${id}/current`), matchId.value)
+  if (renumbered !== null) {
+    await navigateTo({ path: `/games/${renumbered}/scoring`, replace: true })
+    return
+  }
   try {
     await scoringStore.load(matchId.value)
     await loadEmptyCompositions()
