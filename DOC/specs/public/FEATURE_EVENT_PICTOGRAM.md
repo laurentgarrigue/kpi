@@ -42,19 +42,21 @@ groupe** (PAGE_EVENT_GROUP.md § 2.0) : la couleur seule ne suffit pas.
 </svg>
 ```
 
-Le contour vient d'Heroicons (licence MIT, mention dans le fichier). Tailles d'usage : 14 à 24 px dans les
-interfaces, jusqu'à 260 px en filigrane de visuel. En dessous de 14 px le pictogramme n'est pas utilisé.
+Le contour vient d'Heroicons (licence MIT, mention dans le fichier). Tailles d'usage : 18 à 24 px dans les
+interfaces, jusqu'à 260 px en filigrane de visuel. En dessous de 18 px le pictogramme n'est pas utilisé
+(minimum relevé de 14 à 18 px le 2026-12-19 : le pictogramme était trop petit pour être reconnu, toutes les tailles
+d'interface ont pris environ 4 px).
 
 ### 2.2 app3 (site public)
 
 | Endroit | Composant | Rendu |
 |---|---|---|
-| En-tête de la vue événement | `ResultsScopeHeader` (`kind="event"`) | Étiquette « Événement » (pictogramme 16 px + mot, couleur `sky` sur fond `sky` à 16 %) **au-dessus** du titre. Le bandeau d'un **groupe** n'a pas d'étiquette à pictogramme. |
-| Encart de l'événement d'une compétition ou d'un groupe | `ResultsEventBanner` | Pictogramme 18 px **avant** « Voir l'événement » (la flèche reste après) ; pastille ronde `sky` avec le pictogramme 15 px sur le coin de la vignette de dates. |
-| Liens d'événement dans un texte | classe `kpi-event-link` (encart, calendrier `CalendarWeeks`) | Pictogramme 14–15 px avant le libellé, dans la pastille marine. |
-| Recherche | `SearchCombobox` et page de résultats | Les résultats de la catégorie **événements** portent le pictogramme 20 px dans une vignette marine ; compétitions, équipes, clubs inchangés. |
-| Agenda de l'accueil | `HomeAgenda` | Une ligne `kind === 'event'` porte le pictogramme 16 px avant son titre ; lignes `group` et `competition` inchangées. |
-| Liste des événements `/events` | page `events/index` | Pictogramme 16 px avant le nom de chaque événement. |
+| En-tête de la vue événement | `ResultsScopeHeader` (`kind="event"`) | Étiquette « Événement » (pictogramme 20 px + mot, couleur `sky` sur fond `sky` à 16 %) **au-dessus** du titre. Le bandeau d'un **groupe** n'a pas d'étiquette à pictogramme. |
+| Encart de l'événement d'une compétition ou d'un groupe | `ResultsEventBanner` | Pictogramme 22 px **avant** « Voir l'événement » (la flèche reste après) ; pastille ronde `sky` de 30 px avec le pictogramme 18 px sur le coin de la vignette de dates. |
+| Liens d'événement dans un texte | classe `kpi-event-link` (encart, calendrier `CalendarWeeks`) | Pictogramme 18 px avant le libellé, dans la pastille marine. |
+| Recherche | `SearchCombobox` et page de résultats | Les résultats de la catégorie **événements** portent le pictogramme 22 px dans une vignette marine ; compétitions, équipes, clubs inchangés. |
+| Agenda de l'accueil | `HomeAgenda` | Une ligne `kind === 'event'` porte le pictogramme 20 px avant son titre ; lignes `group` et `competition` inchangées. |
+| Liste des événements `/events` | page `events/index` | Pictogramme 20 px avant le nom de chaque événement. |
 
 « Suivre en direct » (`ResultsLiveButton`) ne change pas : rouge, smartphone.
 
@@ -62,9 +64,9 @@ interfaces, jusqu'à 260 px en filigrane de visuel. En dessous de 14 px le picto
 
 | Endroit | Composant | Rendu |
 |---|---|---|
-| Choix de ce que l'on suit | `EventSelector` | Le bouton du mode **événement** (`std`) porte le pictogramme 17 px ; le mode groupe n'a pas de pictogramme. |
-| Libellé « Événement suivi » | `EventSelector` | Pictogramme avant le libellé quand un événement est suivi. |
-| Rappel de ce que l'on suit | `SecondaryNav` (`eventInfo`) | Pictogramme 16 px avant le libellé quand c'est un **événement** (`prefs.lastEvent`), aucun quand c'est un groupe (`prefs.lastGroup`). |
+| Choix de ce que l'on suit | `EventSelector` | Le bouton du mode **événement** (`std`) porte le pictogramme 20 px ; le mode groupe n'a pas de pictogramme. |
+| Libellé « Événement suivi » | `EventSelector` | Pictogramme 20 px avant le libellé quand un événement est suivi. |
+| Rappel de ce que l'on suit | `SecondaryNav` (`eventInfo`) | Pictogramme 20 px avant le libellé quand c'est un **événement** (`prefs.lastEvent`), aucun quand c'est un groupe (`prefs.lastGroup`). |
 
 Aucune entrée de navigation n'est ajoutée (la barre d'onglets du bas des maquettes est une illustration, hors
 périmètre).
@@ -74,10 +76,10 @@ périmètre).
 | Endroit | Composant | Rendu |
 |---|---|---|
 | Menu Administration › Référentiels | `components/admin/Header.vue` | Entrée « Événements » : `kpi:event` au lieu de `heroicons:calendar-days`. |
-| Bandeau de contexte de travail | `ContextBadge` | Quand `selectionType === 'event'`, pictogramme 16 px avant le libellé de l'événement. Les autres types de contexte (groupe, section, sélection, tout) sont inchangés. |
-| Choix du contexte de travail | `WorkContextSelector`, `WorkContextSummary` | Le bouton radio « Événement » et le résumé d'un contexte événement portent le pictogramme ; les groupes non. La liste déroulante `EventGroupSelect` reste textuelle : une `<option>` native ne peut pas contenir d'icône. |
-| Liste des événements | `pages/events/index.vue` | Pictogramme 16 px avant le libellé de chaque événement. |
-| Association journées ↔ événement | `pages/events/[id]/gamedays.vue` | Pictogramme dans le titre de la page (l'icône `trophy`, qui désigne les compétitions, reste sur les compétitions). |
+| Bandeau de contexte de travail | `ContextBadge` | Quand `selectionType === 'event'`, pictogramme 20 px avant le libellé de l'événement. Les autres types de contexte (groupe, section, sélection, tout) sont inchangés. |
+| Choix du contexte de travail | `WorkContextSelector`, `WorkContextSummary` | Le bouton radio « Événement » et le résumé d'un contexte événement portent le pictogramme 20 px ; les groupes non. La liste déroulante `EventGroupSelect` reste textuelle : une `<option>` native ne peut pas contenir d'icône. |
+| Liste des événements | `pages/events/index.vue` | Pictogramme 20 px avant le libellé de chaque événement. |
+| Association journées ↔ événement | `pages/events/[id]/gamedays.vue` | Pictogramme 20 px dans le titre de la page (l'icône `trophy`, qui désigne les compétitions, reste sur les compétitions). |
 
 ### 2.5 PDF (api2 + Gotenberg)
 
@@ -122,7 +124,7 @@ déjà ce qui est un événement.
   « Event » précède le nom.
 - Contraste ≥ 3:1 (élément graphique) : marine `#20265b` sur blanc, `sky` `#69b9e6` sur marine, et en thème sombre
   (DARK_MODE.md) la couleur du texte.
-- Les tailles minimales du § 2.1 (14 px) sont respectées ; les cibles cliquables gardent leurs dimensions actuelles.
+- Les tailles minimales du § 2.1 (18 px) sont respectées ; les cibles cliquables gardent leurs dimensions actuelles.
 
 ## 5. Critères d'acceptation
 
@@ -155,7 +157,7 @@ déjà ce qui est un événement.
 - **EVI-12** — Étant donné un PDF de portée événement, quand il est rendu, alors son en-tête montre le pictogramme
   devant le nom de l'événement ; un PDF de portée compétition, journée ou matchs ne le montre pas.
 - **EVI-13** — Étant donné n'importe quel usage du pictogramme à côté d'un texte, quand on lit l'arbre
-  d'accessibilité, alors l'icône est masquée (`aria-hidden="true"`) ; aucun usage n'est en dessous de 14 px.
+  d'accessibilité, alors l'icône est masquée (`aria-hidden="true"`) ; aucun usage n'est en dessous de 18 px, dans app2, app3 et app4.
 - **EVI-14** — Étant donné le bouton « Suivre en direct », quand il s'affiche, alors il est inchangé (rouge,
   smartphone, sans pictogramme d'événement).
 

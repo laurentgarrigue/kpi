@@ -101,7 +101,7 @@ onMounted(() => {
             <NuxtLink :to="localePath(hit.to)" class="group grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line py-2.5">
               <span>
                 <b class="font-semibold group-hover:underline">
-                  <template v-if="hit.event"><EventPictogram class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" /><span class="sr-only">{{ $t('results.eventKind') }} </span></template>{{ hit.label }}
+                  <template v-if="hit.event"><EventPictogram class="mr-1.5 size-5.5 align-[-5px] text-navy dark:text-sky" /><span class="sr-only">{{ $t('results.eventKind') }} </span></template>{{ hit.label }}
                 </b>
                 <small v-if="hit.detail" class="block text-[0.8125rem] text-muted">{{ hit.detail }}</small>
               </span>

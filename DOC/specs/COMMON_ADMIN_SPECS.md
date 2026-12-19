@@ -581,6 +581,23 @@ Le composant `AdminWorkContextSummary` supporte un prop `compact` (défaut `fals
 - **Mode normal** (`compact=false`) : barre pleine largeur avec fond bleu, utilisé si le composant est utilisé seul
 - **Mode compact** (`compact=true`) : badges inline sans wrapper, utilisé dans `AdminPageHeader` sur la ligne du titre
 
+### 3.9 Boutons bascule (AdminToggleButton)
+
+`components/admin/ToggleButton.vue` affiche un état activé / désactivé par une icône cliquable (publication,
+application mobile, verrou…). Prop `inactiveTone` :
+- `neutral` (défaut) : état désactivé dans la couleur du texte de l'en-tête (`header-600` / `header-300`).
+- `muted` : état désactivé estompé (`header-400` / `header-500`, opacité 60 %), pour une bascule dont les deux
+  icônes ont la même forme (seul le remplissage change) et seraient sinon confondues.
+
+**Liste des événements, colonne « App »** (tableau et cartes) : activée = smartphone plein **vert** (`success`, même
+code que « Publié ») ; désactivée = smartphone en contour, ton `muted`.
+
+- **TGL-01** — Étant donné un `AdminToggleButton` `inactiveTone="muted"` désactivé, quand il s'affiche, alors son
+  bouton porte les classes estompées et non la couleur active ; activé, il porte la couleur active et pas
+  l'opacité réduite.
+- **TGL-02** — Étant donné la liste des événements, quand un événement a l'app activée et un autre non, alors la
+  bascule « App » du premier est verte et pleine, celle du second en contour estompé.
+
 ---
 
 ## 4. Endpoints API2 Communs
