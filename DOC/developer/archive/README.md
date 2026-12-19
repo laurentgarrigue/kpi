@@ -81,6 +81,7 @@ par app3 (site public, cf. [PUBLIC_SITE_REDESIGN_STRATEGY.md](../in-progress/PUB
 - [CI_CD_STRATEGY.md](ci-cd/CI_CD_STRATEGY.md) - Plan d'action (phases 0 à 8 livrées), cité par les workflows
 - [CI_CD_EXECUTION_NOTES.md](ci-cd/CI_CD_EXECUTION_NOTES.md) - Journal d'exécution
 - [GIT_WORKFLOW_SIMPLIFICATION.md](ci-cd/GIT_WORKFLOW_SIMPLIFICATION.md) - Simplification du workflow (lots 1-3)
+- [BUMP_APP_ROLLOUT_CHECKLIST.md](ci-cd/BUMP_APP_ROLLOUT_CHECKLIST.md) - Bump de version poussé par une GitHub App, CI sans clic (✅ déc. 2026)
 
 Pour l'usage courant : [guides/GIT_WORKFLOW.md](../guides/GIT_WORKFLOW.md) et
 [infrastructure/DEPLOYMENT_RUNBOOK.md](../infrastructure/DEPLOYMENT_RUNBOOK.md).
