@@ -13,6 +13,12 @@ function ExportEvt () {
 	jq("#formOperations").submit()
 }
 
+function ImportEvt () {
+	jq("#ParamCmd").val(jq('#evenementImport').val())
+	jq("#Cmd").val('ImportEvt')
+	jq("#formOperations").submit()
+}
+
 function changeAuthSaison () {
 	document.forms['formOperations'].elements['Cmd'].value = 'ChangeAuthSaison'
 	document.forms['formOperations'].elements['ParamCmd'].value = ''

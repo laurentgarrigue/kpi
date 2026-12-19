@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Gameday\GamedayCreator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -13,8 +12,7 @@ use Doctrine\DBAL\Connection;
 class SeasonOperationsService
 {
     public function __construct(
-        private readonly Connection $connection,
-        private readonly GamedayCreator $gamedayCreator,
+        private readonly Connection $connection
     ) {
     }
 
@@ -403,6 +401,8 @@ class SeasonOperationsService
 
                 foreach ($journees as $journee) {
                     $oldIdJournee = $journee['Id'];
+                    $newIdJournee = $this->getNextJourneeId();
+
                     $newDateDebut = $this->adjustDateSameWeekday($journee['Date_debut'], $yearOffset);
                     $newDateFin = $this->adjustDateSameWeekday($journee['Date_fin'], $yearOffset);
 
@@ -425,8 +425,8 @@ class SeasonOperationsService
                     )";
 
                     $stmt = $this->connection->prepare($sql);
-                    $newIdJournee = $this->gamedayCreator->insertWithNextId(fn (int $newId) => $stmt->executeStatement([
-                        $newId,
+                    $stmt->executeStatement([
+                        $newIdJournee,
                         $code,
                         $targetCode,
                         $newDateDebut,
@@ -460,7 +460,7 @@ class SeasonOperationsService
                         null, // Id_dupli
                         'O',
                         'O'
-                    ]));
+                    ]);
 
                     $journeesCopied++;
 
@@ -544,6 +544,17 @@ class SeasonOperationsService
             $this->connection->rollBack();
             throw $e;
         }
+    }
+
+    /**
+     * Get next journee ID
+     */
+    private function getNextJourneeId(): int
+    {
+        $sql = "SELECT MAX(Id) + 1 FROM kp_journee";
+        $stmt = $this->connection->prepare($sql);
+        $result = $stmt->executeQuery();
+        return (int) $result->fetchOne() ?: 1;
     }
 
     /**

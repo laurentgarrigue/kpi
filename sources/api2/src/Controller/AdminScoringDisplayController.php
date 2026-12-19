@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Gameday\GamedayOrder;
 use App\Service\ScoringProgramService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
@@ -236,7 +235,7 @@ class AdminScoringDisplayController extends AbstractController
                  FROM kp_evenement_journee ej
                  INNER JOIN kp_journee j ON j.Id = ej.Id_journee
                  WHERE ej.Id_evenement = ?
-                 ORDER BY ' . GamedayOrder::byDate() . ' LIMIT 1',
+                 ORDER BY j.Id LIMIT 1',
                 [$idEvent]
             );
             if ($row === false) {

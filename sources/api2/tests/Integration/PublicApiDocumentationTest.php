@@ -67,7 +67,6 @@ final class PublicApiDocumentationTest extends ApiTestCase
             '/calendar/groups',
             '/competition/{season}/{code}/calendar.ics',
             '/gameday/{id}.ics',
-            '/gameday/{id}/current',
             '/event/{id}/calendar.ics',
             '/history',
             '/history/{group}',

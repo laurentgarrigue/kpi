@@ -111,7 +111,7 @@ describe('ARCH-02 à ARCH-04 — comportement de la garde', { skip: !phpAvailabl
 
   before(async () => {
     // Fixture : un script archivé, et un script qui l'inclut comme le fait l'admin legacy
-    // (admin/v2/* → live/create_cache_match.php).
+    // (admin/v2/* → live/create_cache_match.php, admin/GestionOperations.php → connector/replace_evenement.php).
     fixtureDir = mkdtempSync(join(tmpdir(), 'kpi-archived-'))
     writeFileSync(join(fixtureDir, 'archived.php'), `<?php\nrequire_once '${guardPath}'; archivedEndpointGuard(__FILE__);\necho 'executed';\n`)
     writeFileSync(join(fixtureDir, 'includer.php'), "<?php\ninclude __DIR__ . '/archived.php';\n")

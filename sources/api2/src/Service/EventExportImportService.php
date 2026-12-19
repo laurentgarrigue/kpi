@@ -3,7 +3,6 @@
 namespace App\Service;
 
 use App\AgeCategory\CompositionAgeCategories;
-use App\Exception\EventImportConflictException;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -325,7 +324,6 @@ class EventExportImportService
     {
         // Validate import data structure
         $this->validateImportData($eventId, $data);
-        $this->assertNoGamedayIdConflict($eventId, $data['kp_journee']);
 
         $this->connection->beginTransaction();
 
@@ -342,10 +340,10 @@ class EventExportImportService
             $this->importJournees($data['kp_journee']);
 
             // Import competitions
-            $competitions = $this->importCompetitions($data['kp_competition']);
+            $competitionCodes = $this->importCompetitions($data['kp_competition']);
 
             // Import competition teams
-            $teamIds = $this->importCompetitionTeams($data['kp_competition_equipe'], $competitions);
+            $teamIds = $this->importCompetitionTeams($data['kp_competition_equipe'], $competitionCodes);
 
             // Import team init
             $this->importCompetitionTeamInit($data['kp_competition_equipe_init'], $teamIds);
@@ -382,50 +380,6 @@ class EventExportImportService
         } catch (\Exception $e) {
             $this->connection->rollBack();
             throw new \Exception('Event import failed: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * A gameday id of the file that already designates ANOTHER gameday in the database (other competition or season)
-     * would overwrite it: the import is refused before anything is written. A gameday already attached to the
-     * imported event is the event's own (it may have been edited locally): it is never a conflict.
-     *
-     * @param list<array<string, mixed>> $journees
-     *
-     * @throws EventImportConflictException
-     */
-    private function assertNoGamedayIdConflict(int $eventId, array $journees): void
-    {
-        if ($journees === []) {
-            return;
-        }
-
-        $ids = array_map(static fn (array $j): int => (int) $j['Id'], $journees);
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $existing = $this->connection->fetchAllAssociative(
-            "SELECT j.Id, j.Code_competition, j.Code_saison,
-                    EXISTS (SELECT 1 FROM kp_evenement_journee ej WHERE ej.Id_journee = j.Id AND ej.Id_evenement = ?) AS in_event
-             FROM kp_journee j WHERE j.Id IN ($placeholders)",
-            [$eventId, ...$ids]
-        );
-        $inDatabase = array_column($existing, null, 'Id');
-
-        $conflicts = [];
-        foreach ($journees as $journee) {
-            $row = $inDatabase[(int) $journee['Id']] ?? null;
-            $sameGameday = $row !== null && $row['Code_competition'] === $journee['Code_competition'] && $row['Code_saison'] === $journee['Code_saison'];
-            if ($row === null || $sameGameday || (int) $row['in_event'] === 1) {
-                continue;
-            }
-            $conflicts[] = [
-                'id' => (int) $journee['Id'],
-                'database' => ['competition' => (string) $row['Code_competition'], 'season' => (string) $row['Code_saison']],
-                'file' => ['competition' => (string) $journee['Code_competition'], 'season' => (string) $journee['Code_saison']],
-            ];
-        }
-
-        if ($conflicts !== []) {
-            throw new EventImportConflictException($conflicts);
         }
     }
 
@@ -627,13 +581,11 @@ class EventExportImportService
     }
 
     /**
-     * Import competitions and return their (code, season) pairs
-     *
-     * @return list<array{code: string, season: string}>
+     * Import competitions and return competition codes
      */
     private function importCompetitions(array $competitions): array
     {
-        $imported = [];
+        $codes = [];
 
         foreach ($competitions as $c) {
             $sql = "INSERT INTO kp_competition (
@@ -748,25 +700,22 @@ class EventExportImportService
                 'ranking_structure_type' => $c['ranking_structure_type'] ?? 'team',
             ]);
 
-            $imported[$c['Code'] . '|' . $c['Code_saison']] = ['code' => $c['Code'], 'season' => $c['Code_saison']];
+            $codes[] = $c['Code'];
         }
 
-        return array_values($imported);
+        return array_unique($codes);
     }
 
     /**
      * Import competition teams and return team IDs
-     *
-     * @param list<array{code: string, season: string}> $competitions the imported (code, season) pairs
      */
-    private function importCompetitionTeams(array $teams, array $competitions): array
+    private function importCompetitionTeams(array $teams, array $competitionCodes): array
     {
-        // Delete existing teams of these competitions only: the same code in another season is not part of the import
-        foreach ($competitions as $competition) {
-            $this->connection->executeStatement(
-                'DELETE FROM kp_competition_equipe WHERE Code_compet = ? AND Code_saison = ?',
-                [$competition['code'], $competition['season']]
-            );
+        // Delete existing teams for these competitions
+        if (!empty($competitionCodes)) {
+            $placeholders = implode(',', array_fill(0, count($competitionCodes), '?'));
+            $sql = "DELETE FROM kp_competition_equipe WHERE Code_compet IN ($placeholders)";
+            $this->connection->executeStatement($sql, $competitionCodes);
         }
 
         $teamIds = [];

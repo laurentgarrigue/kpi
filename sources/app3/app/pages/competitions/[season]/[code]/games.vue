@@ -10,7 +10,6 @@ const context = usePageLinkContext()
 const { data: games, error, refresh } = await useApiResource<ResultsGame[]>(() => apiPath('games'))
 // Labels of the validated games, published on app3 (FEATURE_MATCH_MEDALS.md § 9.2): never blocks the games list.
 const { data: labels } = await useApiResource<{ labels: Record<string, string[]> }>(() => apiPath('labels'), { notFoundIsError: false })
-await useRenumberedGamedayRedirect(games, () => props.competition.type === 'CHPT')
 const { byCode } = await useMedalCatalog(() => props.competition.season)
 const labelsByGame = computed<Record<string, MedalItem[]>>(() => Object.fromEntries(
   Object.entries(labels.value?.labels ?? {}).map(([game, codes]) => [game, codes.flatMap(code => byCode.value.get(code) ?? [])]),

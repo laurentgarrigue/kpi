@@ -325,6 +325,36 @@
 							</tr>
 						</tbody>
 					</table>
+					<table width="100%">
+						<thead>
+							<tr>
+								<th class="titreForm">
+									Import événement
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<label for="evenementImport">{#Filtre_evenement#}</label>
+									<br>
+									<select name="evenementImport" id="evenementImport">
+										{section name=i loop=$arrayEvenement}
+											{assign var="evt_libelle" value=$arrayEvenement[i].Libelle}
+											<Option Value="{$arrayEvenement[i].Id}" {$arrayEvenement[i].Selection|default:''}>
+											{$arrayEvenement[i].Id} - {$smarty.config.$evt_libelle|default:$evt_libelle}
+											</Option>
+										{/section}
+									</select>
+									<br>
+									<input type="hidden" name="MAX_FILE_SIZE" value="1000000" />
+									<input type="file" id="jsonUpload" name="jsonUpload" accept="text/json" />
+									<br>
+									<input type="button" onclick="ImportEvt();" name="btnImportEvt" value="Importer">
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 				<div class='blocRight'>
 					<table width="100%">

@@ -31,13 +31,12 @@ Leur remplacement éventuel, ou leur abandon, relève de la stratégie Scoring
    Appelé directement en HTTP, il répond `410 Gone` **avant toute inclusion ni accès base**. La garde laisse passer :
    - la **CLI** (`php live/event_worker.php`) ;
    - un script **inclus par un autre** : `live/create_cache_match.php` est inclus par la feuille de marque
-     legacy (`admin/v2/*`, `admin/GestionJournee.php`). `connector/replace_evenement.php` n'est plus inclus par personne : l'import
-     d'événement de `admin/GestionOperations.php` a été fermé le 2026-12-19 (l'import api2 d'app4 le remplace).
+     legacy (`admin/v2/*`, `admin/GestionJournee.php`), `connector/replace_evenement.php` par `admin/GestionOperations.php`.
 
 La seconde couche protège même si le `.htaccess` est ignoré (`AllowOverride None`, autre serveur, copie du dossier).
 
-Les failles du code conservé ont aussi été corrigées, à l'époque où `replace_evenement.php` restait joignable via
-`GestionOperations` (import par l'admin, fermé depuis) :
+Les failles du code conservé sont aussi corrigées, car `replace_evenement.php` reste joignable via
+`GestionOperations` (import par l'admin) :
 - `Replace_Table` utilise des requêtes préparées ;
 - les identifiants de `Delete_Evenement` et de `get_evenement.php` sont des entiers ;
 - `get_evenement.php` vérifie que **chaque** événement demandé est autorisé (avant : seul le dernier l'était).

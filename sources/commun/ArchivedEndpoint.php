@@ -6,7 +6,7 @@
  *
  * À appeler en première instruction : `archivedEndpointGuard(__FILE__);`. Appelé directement en HTTP, le script
  * répond 410 Gone avant toute inclusion ou accès base. La CLI passe, ainsi qu'un script inclus par un autre
- * (feuille de marque legacy → live/create_cache_match.php).
+ * (feuille de marque legacy → live/create_cache_match.php, GestionOperations → connector/replace_evenement.php).
  * Ce fichier ne fait rien au chargement : l'appeler directement en HTTP est sans effet.
  */
 

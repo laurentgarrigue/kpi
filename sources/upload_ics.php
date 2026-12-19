@@ -14,14 +14,6 @@ $Saison = utyGetGet('Saison', $Saison);
 // Export to ics
 if ($journee > 0) {
     $myBdd = new MyBdd();
-
-    // Ancien lien dont la journée a été renumérotée (GAMEDAY_ID_GENERATOR.md § 5) : on sert la journée actuelle
-    $renumbered = $myBdd->pdo->prepare("SELECT new_id FROM kp_journee_renumber WHERE old_id = ?");
-    $renumbered->execute(array($journee));
-    if ($newId = $renumbered->fetchColumn()) {
-        $journee = (int) $newId;
-    }
-
     $sql = "SELECT j.Code_competition, j.Code_saison, j.Id, j.Nom, j.Date_debut, 
         j.Date_fin, j.Lieu, j.Departement, c.Code_typeclt, c.Code_ref 
         FROM kp_journee j, kp_competition c 

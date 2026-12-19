@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Gameday\GamedayCreator;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -37,8 +36,7 @@ class AdminCompetitionCopyController extends AbstractController
     ];
 
     public function __construct(
-        private readonly Connection $connection,
-        private readonly GamedayCreator $gamedayCreator,
+        private readonly Connection $connection
     ) {
     }
 
@@ -435,6 +433,11 @@ class AdminCompetitionCopyController extends AbstractController
             $matchsCreated = 0;
 
             foreach ($journees as $j) {
+                // Get next journee ID
+                $nextJourneeId = (int) $this->connection->executeQuery(
+                    "SELECT COALESCE(MAX(Id), 0) + 1 FROM kp_journee WHERE Id < 19000001"
+                )->fetchOne();
+
                 $jDateDebut = $resolve($dateDebut, $j['Date_debut']);
                 $jDateFin = $resolve($dateFin, $j['Date_fin']);
                 $jNom = $resolve($nom, $j['Nom']);
@@ -458,12 +461,12 @@ class AdminCompetitionCopyController extends AbstractController
                      Responsable_insc, Responsable_R1, Organisateur, Code_organisateur, Delegue)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-                $nextJourneeId = $this->gamedayCreator->insertWithNextId(fn (int $newId) => $this->connection->prepare($insertSql)->executeStatement([
-                    $newId, $destCompetition, $destSeason,
+                $this->connection->prepare($insertSql)->executeStatement([
+                    $nextJourneeId, $destCompetition, $destSeason,
                     $j['Phase'], $j['Niveau'], $j['Etape'], $j['Nbequipes'], $j['Type'],
                     $jDateDebut, $jDateFin, $jNom, $jLibelle, $jLieu, $jPlanEau, $jDepartement,
                     $jRespInsc, $jRespR1, $jOrganisateur, $jCodeOrganisateur, $jDelegue,
-                ]));
+                ]);
                 $journeesCreated++;
 
                 // Copy matches for this journee

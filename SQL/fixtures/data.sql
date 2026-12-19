@@ -115,10 +115,7 @@ INSERT INTO `kp_journee`
   -- journée d'une CHPT en saison INACTIVE → exclue du mode 'champ'
   (9107, 'TSTOL', '2998', '2998-06-10', '2998-06-11', 'Journee Saison Passee', 'JSP', 'Testville', 'O', 'C', 'O'),
   -- journées d'une compétition END : consommées par les tests de lecture seule
-  (9108, 'TSTEN', '2999', '2999-06-01', '2999-06-02', 'Journee Terminee', 'JT', 'Testville', 'O', 'C', 'O'),
-  -- journée « fédérale » (Id >= 19000001, importée du calendrier fédéral) : sert aux tests du générateur d'Id
-  -- de journée (GAMEDAY_ID_GENERATOR.md, GID-1 / GID-5) ; copiée avec TSTOL, elle ne doit pas servir de graine
-  (20085061, 'TSTOL', '2998', '2998-07-05', '2998-07-05', 'Journee Federale', 'JF', 'Testville', 'O', 'C', 'N');
+  (9108, 'TSTEN', '2999', '2999-06-01', '2999-06-02', 'Journee Terminee', 'JT', 'Testville', 'O', 'C', 'O');
 
 
 -- ================================================================ RÉSULTATS PUBLICS (site public, phase 2)

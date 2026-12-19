@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Exception\FileExistsException;
 use App\Service\CompetitionCodeRenameService;
 use App\Service\CompetitionLockService;
-use App\Exception\EventImportConflictException;
 use App\Service\EventExportImportService;
 use App\Service\ImageOperationsService;
 use App\Service\NotificationService;
@@ -943,8 +942,6 @@ class AdminOperationsController extends AbstractController
             $this->eventService->importEvent($id, $data);
             $this->logActionForEvent('Import Evenement', $id);
             return $this->json(['message' => 'Event imported successfully']);
-        } catch (EventImportConflictException $e) {
-            return $this->json(['message' => $e->getMessage(), 'conflicts' => $e->getConflicts()], Response::HTTP_CONFLICT);
         } catch (\Exception $e) {
             return $this->json(['message' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
