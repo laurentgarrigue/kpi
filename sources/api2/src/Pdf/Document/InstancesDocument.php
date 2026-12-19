@@ -92,7 +92,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
     {
         $gameday = $this->gameday($request);
 
-        return $gameday === null ? null : $this->proposedJuryOf($gameday, $this->labels->forLanguage($request->lang), $request->lang);
+        return $gameday === null ? null : $this->proposedJuryOf($gameday, $request->lang);
     }
 
     public function content(PdfRequest $request, PdfTheme $theme, ?array $allowedClubs): ?PdfContent
@@ -107,7 +107,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
 
         $labels = $this->labels->forLanguage($request->lang);
         $person = static fn (string $column): string => CompetitionRules::personName($gameday[$column]) ?? '';
-        $jury = self::requestedJury($request) ?? $this->proposedJuryOf($gameday, $labels, $request->lang);
+        $jury = self::requestedJury($request) ?? $this->proposedJuryOf($gameday, $request->lang);
 
         return new PdfContent(
             template: 'sections.html.twig',
@@ -176,14 +176,13 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
     /**
      * Seats of the jury for the level of the gameday (NAT-08, NAT-09). At the French championships the members are
      * the effective `JURY_APPEL` Designations, in order. Otherwise each seat is named by its Designation (D9), else
-     * the legacy column, then comes the first appeal jury member, his quality as his role (INST-02).
+     * the legacy column (INST-02).
      *
-     * @param array<string, mixed>  $gameday
-     * @param array<string, string> $labels
+     * @param array<string, mixed> $gameday
      *
      * @return list<array{role: string, name: string}>
      */
-    private function proposedJuryOf(array $gameday, array $labels, string $lang): array
+    private function proposedJuryOf(array $gameday, string $lang): array
     {
         $nature = $this->natures->ofGameday((int) $gameday['Id']);
         $level = AppealJuryRules::levelOf($nature?->isFrenchChampionship() === true, $nature?->national === true);
@@ -201,24 +200,16 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
             $designation === null ? $legacy : ($names[$designation->matric] ?? null),
         ) ?? '';
 
-        if ($level === AppealJuryRules::FRENCH_CHAMPIONSHIP) {
-            return array_map(
-                static fn (AppealJurySeat $seat, int $index): array => ['role' => $seat->label($lang), 'name' => $nameOf($members[$index] ?? null)],
-                $seats,
-                array_keys($seats),
-            );
-        }
-
         $jury = [];
-        foreach ($seats as $seat) {
+        foreach ($seats as $index => $seat) {
             $holder = self::SEAT_HOLDERS[$seat->code] ?? null;
-            $jury[] = ['role' => $seat->label($lang), 'name' => $holder === null ? '' : $nameOf($holders($holder[0])[0] ?? null, $gameday[$holder[1]])];
+            $name = match (true) {
+                $level === AppealJuryRules::FRENCH_CHAMPIONSHIP => $nameOf($members[$index] ?? null),
+                $holder === null => '',
+                default => $nameOf($holders($holder[0])[0] ?? null, $gameday[$holder[1]]),
+            };
+            $jury[] = ['role' => $seat->label($lang), 'name' => $name];
         }
-        $member = $members[0] ?? null;
-        $jury[] = [
-            'role' => $member?->quality !== null && $member->quality !== '' ? $member->quality : $labels['instances.jury_member'],
-            'name' => $nameOf($member),
-        ];
 
         return $jury;
     }

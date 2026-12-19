@@ -168,7 +168,7 @@ final class EventNatureRules
             clubRankingItems: [
                 EventNature::InternationalOfficial->value => '7.2.1',
                 EventNature::FrenchChampionship->value => '7.2.2',
-                EventNature::CupFinal->value => '7.2.2',
+                EventNature::CupFinal->value => '7.2.3',
                 EventNature::FinalMulti->value => '7.2.2',
                 EventNature::FinalSingle->value => '7.2.3',
                 EventNature::DayMulti->value => '7.2.4',

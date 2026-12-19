@@ -96,7 +96,7 @@ final class EventNatureRulesTest extends TestCase
             'the other national finals keep the jury of their level (N6, N7)',
         );
         self::assertSame('7.2.1', $rules->clubRankingItem(EventNature::InternationalOfficial));
-        self::assertSame(['7.2.2', '7.2.2', '7.2.2', '7.2.3'], array_map($rules->clubRankingItem(...), [EventNature::FrenchChampionship, EventNature::CupFinal, EventNature::FinalMulti, EventNature::FinalSingle]));
+        self::assertSame(['7.2.2', '7.2.3', '7.2.2', '7.2.3'], array_map($rules->clubRankingItem(...), [EventNature::FrenchChampionship, EventNature::CupFinal, EventNature::FinalMulti, EventNature::FinalSingle]));
         self::assertNull($rules->clubRankingItem(EventNature::InternationalOther));
         self::assertNull($rules->clubRankingItem(EventNature::Other));
     }

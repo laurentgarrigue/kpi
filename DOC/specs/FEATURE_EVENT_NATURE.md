@@ -1,7 +1,7 @@
 # Spécification - Nature des événements
 
 > **Statut** : 🚧 lots 1 à 4 implémentés sur `claude/event-nature` (lot 1 le 2026-12-06, lots 2 à 4 le 2026-12-19) ;
-> deux points à confirmer par le propriétaire (Q4, Q5).
+> Q4 et Q5 tranchées le même jour.
 > **Données** : colonne `kp_evenement.nature` (migration Doctrine). **Règles métier** (ADR-0004), versionnées par
 > saison et décrites dans l'état PDF « Règles métier » ([FEATURE_RULES_CATALOG_PDF.md](FEATURE_RULES_CATALOG_PDF.md)) :
 > `App\Event\EventNatureRules` (nature) et `App\Designation\AppealJuryRules` (jury d'appel, RG 12.2).
@@ -52,7 +52,7 @@ Version 1 (toutes les saisons) :
 |---|---|---|---|
 | `INTERNATIONAL_OFFICIAL` | Compétition internationale officielle (ECA Cup, Championnats d'Europe ou du Monde) | 7.2.1 | selon le niveau (N7) |
 | `FRENCH_CHAMPIONSHIP` | Finale des Championnats de France (playoffs, finales U15, U18…) | 7.2.2 | Championnats de France |
-| `CUP_FINAL` | Finale de Coupe de France (une ou plusieurs divisions) | 7.2.2 | Championnats de France |
+| `CUP_FINAL` | Finale de Coupe de France (une ou plusieurs divisions) | 7.2.3 | Championnats de France |
 | `FINAL_MULTI` | Finale de championnats nationaux (plusieurs divisions ou catégories) | 7.2.2 | selon le niveau (N7) |
 | `FINAL_SINGLE` | Finale de championnat national (une division ou catégorie) | 7.2.3 | selon le niveau (N7) |
 | `DAY_MULTI` | Journée multiple de compétitions nationales | 7.2.4 | selon le niveau (N7) |
@@ -121,14 +121,13 @@ La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et s
 - **NAT-09** — Sinon (autres finales nationales comprises), trois lignes : président de la Commission nationale d'activité (niveau national et
   interrégional) ou régionale de l'activité (niveau régional, N7) ou son représentant, président du jury ; responsable
   de l'organisation ou son représentant, non compétiteur (R1) ; représentant des chefs d'équipe, entraîneurs ou
-  compétiteurs. *Implémenté avec, en plus, la 4ᵉ ligne d'INST-02 (premier `JURY_APPEL`) tant que Q4 n'est pas
-  tranchée.*
+  compétiteurs. Pas de 4ᵉ ligne (Q4) : elle reste libre dans la fenêtre d'impression (INST-04).
 
 **Lot 3 — classement national des clubs (7.2)**
 
 - **NAT-10** — Étant donné un événement organisé (§ 5.7) dont une journée appartient à un événement KPI de nature
   confirmée, alors il prend cette nature ; `INTERNATIONAL_OTHER` et `OTHER` ne rapportent pas de point ;
-  `FRENCH_CHAMPIONSHIP` et `CUP_FINAL` valent 7.2.2. Sans nature confirmée, la règle actuelle s'applique (les alertes « à vérifier » restent).
+  `FRENCH_CHAMPIONSHIP` vaut 7.2.2, `CUP_FINAL` 7.2.3 (Q5). Sans nature confirmée, la règle actuelle s'applique (les alertes « à vérifier » restent).
   Plusieurs natures confirmées dans un même événement organisé : la première dans l'ordre de priorité (NAT-05).
 
 **Lot 4 — relevé des faits (annexe 8)**
@@ -142,13 +141,13 @@ La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et s
 
 ## 6. Questions ouvertes
 
-- ~~Q1~~ — Tranchée le 2026-12-19 : la finale de Coupe de France reçoit le jury des Championnats de France et vaut
-  7.2.2 (N6).
+- ~~Q1~~ — Tranchée le 2026-12-19 : la finale de Coupe de France reçoit le jury des Championnats de France (N6) ; sa
+  rubrique 7.2 est revue par Q5 (7.2.3).
 - ~~Q2~~ — Tranchée le 2026-12-19 : pas de rattachement systématique ; une journée nationale sans événement est
   `DAY_SINGLE` par défaut (N5). Le classement (lot 3) garde son regroupement propre pour elles.
 - ~~Q3~~ — Tranchée le 2026-12-19 : l'événement qui accueille les playoffs (`NPOH`, `NPOF`, `NPOD`) est la finale des
   Championnats de France (N10).
-- **Q4** — *À confirmer.* INST-02 (feuille d'instances validée, #471) ajoute une 4ᵉ ligne (premier `JURY_APPEL`) à
-  tous les niveaux ; NAT-09 n'en prévoit que trois hors Championnats de France. Implémenté : 4ᵉ ligne gardée.
-- **Q5** — *À confirmer.* La finale de Coupe de France vaut 7.2.2 (Q1), mais le texte de l'article 7.2.3 des barèmes
-  2026 et 2027 cite « … ou d'une finale de Coupe de France ». Implémenté : 7.2.2 (une ligne de `EventNatureRules` v1).
+- ~~Q4~~ — Tranchée le 2026-12-19 : hors Championnats de France, le jury proposé n'a que trois lignes ; la 4ᵉ ligne
+  d'INST-02 (premier `JURY_APPEL`) est supprimée.
+- ~~Q5~~ — Tranchée le 2026-12-19 : la finale de Coupe de France est en 7.2.3, comme le texte de l'article 7.2.3 des
+  barèmes 2026 et 2027 (« … ou d'une finale de Coupe de France »).

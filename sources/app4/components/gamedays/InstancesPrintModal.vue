@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * GamedaysInstancesPrintModal — « Imprimer feuille d'instances » de la fenêtre « Officiels » de la page Journées
- * (PDF_GOTENBERG.md § 7.2, INST-05) : les 4 membres du jury d'appel (fonction et nom) sont proposés par api2 d'après
- * les Désignations de la journée (INST-03), modifiables, puis transmis au PDF `instances` (INST-04). Rien n'est
+ * (PDF_GOTENBERG.md § 7.2, INST-05) : les membres du jury d'appel (fonction et nom ; 4 aux Championnats de France,
+ * 3 sinon, la 4ᵉ ligne restant libre) sont proposés par api2 d'après les Désignations de la journée (INST-03),
+ * modifiables, puis transmis au PDF `instances` (INST-04) ; une ligne vide n'est pas imprimée. Rien n'est
  * enregistré.
  */
 import { INSTANCES_JURY_SIZE, INSTANCES_JURY_TEXT_MAX, instancesJuryQuery, type JuryMember } from '~/utils/pdf'

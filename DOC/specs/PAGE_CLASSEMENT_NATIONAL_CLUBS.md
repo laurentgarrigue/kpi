@@ -167,7 +167,7 @@ Proposition de configuration ; la colonne « Interprétation » renvoie aux poin
 
 **Nature confirmée** ([FEATURE_EVENT_NATURE.md](FEATURE_EVENT_NATURE.md) NAT-10) : quand une journée d'un événement
 organisé appartient à un événement KPI dont la nature est confirmée, cette nature choisit la rubrique
-(`EventNatureRules`, finales des Championnats de France et de Coupe de France en 7.2.2) ; un tournoi international non
+(`EventNatureRules` : finale des Championnats de France en 7.2.2, finale de Coupe de France en 7.2.3) ; un tournoi international non
 officiel ou un « autre » événement ne rapporte aucun point. Sans nature confirmée, le regroupement ci-dessus s'applique.
 
 ### 4.3 Implication dans la vie fédérale (7.3) — « points par licencié du club »

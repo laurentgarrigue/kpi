@@ -347,12 +347,11 @@ puis **modifiable** avant l'édition. Critères d'acceptation :
   viennent de `AppealJuryRules` (RG 12.2) selon la nature de la journée ([FEATURE_EVENT_NATURE.md](FEATURE_EVENT_NATURE.md)
   NAT-08/09) : finale des Championnats de France ou de Coupe de France = 4 fonctions nommées depuis les `JURY_APPEL` dans
   l'ordre ; sinon président du jury (Commission nationale ou régionale d'activité), responsable de l'organisation (R1),
-  représentant des chefs d'équipe, entraîneurs ou compétiteurs, puis un 4ᵉ membre. Chaque nom est celui du titulaire effectif
-  (D9) de la Désignation `DELEGUE_CNA`, `R1`, `REP_EQUIPES` de la journée, à défaut la colonne legacy (`Delegue`,
-  `Responsable_R1`, `Rep_athletes`) ; le 4ᵉ est le premier `JURY_APPEL` effectif (sa qualité comme fonction s'il en a
-  une), sinon une ligne « Membre du jury d'appel » sans nom.
+  représentant des chefs d'équipe, entraîneurs ou compétiteurs, sans 4ᵉ ligne (décision du 2026-12-19). Chaque nom
+  est celui du titulaire effectif (D9) de la Désignation `DELEGUE_CNA`, `R1`, `REP_EQUIPES` de la journée, à défaut la
+  colonne legacy (`Delegue`, `Responsable_R1`, `Rep_athletes`).
 - **INST-03** : `GET /admin/pdf/instances/appeal-jury?season&competition&gameday[&lang]` rend cette composition
-  (`{jury: [{role, name} × 4]}`), avec les mêmes droits et le même périmètre que le document (403, 404, 400).
+  (`{jury: [{role, name} × 3 ou 4]}`), avec les mêmes droits et le même périmètre que le document (403, 404, 400).
 - **INST-04** : les paramètres `jury1_role`, `jury1_name` … `jury4_role`, `jury4_name` (texte libre, 80 caractères au
   plus, sans caractère de contrôle ; autre valeur → 400) remplacent la composition proposée : dès que l'un d'eux est
   présent, seules les lignes transmises sont imprimées, dans l'ordre ; une ligne sans fonction ni nom n'est pas

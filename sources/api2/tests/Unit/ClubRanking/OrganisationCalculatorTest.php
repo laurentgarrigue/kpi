@@ -137,7 +137,7 @@ final class OrganisationCalculatorTest extends TestCase
             ->gameday(1, 'NPOH', '2026-07-04', 'Acigné', '3512', eventNatures: ['FRENCH_CHAMPIONSHIP'])
             ->gameday(2, 'N2H', '2026-06-13', 'Thury', '1412', eventNatures: ['CUP_FINAL']);
 
-        self::assertSame(['7.2.2' => ['1412', '3512']], self::awards($fixture));
+        self::assertSame(['7.2.2' => ['3512'], '7.2.3' => ['1412']], self::awards($fixture), 'the cup final is in 7.2.3 like the scale text');
     }
 
     public function testNat10AnUnofficialTournamentOrAnOtherEventEarnsNothing(): void

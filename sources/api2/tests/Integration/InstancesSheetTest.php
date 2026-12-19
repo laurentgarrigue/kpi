@@ -45,7 +45,6 @@ final class InstancesSheetTest extends ApiTestCase
             ['role' => "Président de la Commission régionale de l'activité ou son représentant", 'name' => 'DELEGUE Test'],
             ['role' => "Responsable de l'organisation ou son représentant (non compétiteur)", 'name' => 'ORGA Test'],
             ['role' => "Représentant des chefs d'équipe, entraîneurs ou compétiteurs", 'name' => 'REP Saisi'],
-            ['role' => "Membre du jury d'appel", 'name' => ''],
         ], $jury);
     }
 
@@ -60,12 +59,11 @@ final class InstancesSheetTest extends ApiTestCase
             ['role' => "Président de la Commission nationale d'activité ou son représentant", 'name' => 'DESIGNE Délégué'],
             ['role' => "Responsable de l'organisation ou son représentant (non compétiteur)", 'name' => 'DESIGNE Arbitre'],
             ['role' => "Représentant des chefs d'équipe, entraîneurs ou compétiteurs", 'name' => 'DESIGNE Sansclub'],
-            ['role' => 'Représentant FFCK', 'name' => 'DESIGNE Profilsept'],
-        ], $this->get('TADMIN', self::JURY_9801)['jury']);
+        ], $this->get('TADMIN', self::JURY_9801)['jury'], 'outside the French championships, no fourth line (NAT-09)');
 
         $this->get('TADMIN', '/admin/pdf/instances?season=2998&competition=NDES&gameday=9801');
         self::assertStringContainsString("<th>Représentant des chefs d'équipe, entraîneurs ou compétiteurs</th><td>DESIGNE Sansclub</td>", $this->html());
-        self::assertStringContainsString('<th>Représentant FFCK</th><td>DESIGNE Profilsept</td>', $this->html());
+        self::assertStringNotContainsString('Représentant FFCK', $this->html());
     }
 
     public function testNat08AtTheFrenchChampionshipsTheJuryHasFourMembersFromTheAppealJuryDesignations(): void
@@ -91,6 +89,7 @@ final class InstancesSheetTest extends ApiTestCase
 
         self::assertSame("Président de la Commission nationale d'activité ou son représentant", $jury[0]['role']);
         self::assertSame('DESIGNE Délégué', $jury[0]['name']);
+        self::assertCount(3, $jury);
     }
 
     public function testInst03TheJuryHasTheRightsOfTheDocument(): void
