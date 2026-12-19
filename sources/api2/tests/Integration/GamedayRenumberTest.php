@@ -67,6 +67,7 @@ final class GamedayRenumberTest extends ApiTestCase
         $this->db->insert('kp_card_suspension', [
             'saison' => '2999', 'section' => 1, 'matric' => 1, 'carton_id' => 'RENUM', 'match_id' => 1, 'journee_id' => self::OLD_B,
             'code_competition' => 'TSTREN', 'regle' => 'RENUM', 'regles' => '[]', 'version_regles' => 1, 'decompte' => 1, 'matchs' => 1,
+            'detectee_le' => '2999-01-01 00:00:00',
         ]);
         // 21000000015 contient OLD_A (2100000001) en préfixe : ce n'est pas la même journée.
         $this->db->insert('kp_user_mandat', ['user_code' => 'TVIEW', 'libelle' => 'RENUM', 'niveau' => 8, 'filtre_journee' => '10206,' . self::OLD_B . ',21000000015']);
