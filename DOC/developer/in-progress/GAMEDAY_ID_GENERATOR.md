@@ -1,8 +1,9 @@
 # Identifiants de journée (`kp_journee.Id`) — diagnostic et correctif proposé
 
 > **Statut** : **correctif § 3.1 livré** (2026-12-19, branche `fix/gameday-id-generator`) : `GamedayIdGenerator` est
-> l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Option B écrite, pas encore
-> jouée en prod** : migration `Version20261219110000` (§ 5.2). **Reste** : les redirections (§ 5.1), puis D1, D4, D5.
+> l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Option B écrite avec ses
+> redirections, pas encore jouée en prod** : migration `Version20261219110000` (§ 5.2). **Reste** : la décision de la
+> jouer (D2), puis D1, D4, D5.
 >
 > **Origine** : relevé fait pendant l'étude `EVENT_OPTIONAL_FEASIBILITY.md` § 3.1
 > (branche `claude/event-optional-feasibility`, pas encore fusionnée), complété par les chiffres de prod fournis par le propriétaire.
@@ -255,12 +256,14 @@ la copie**. Chiffres sans les appels d'admin :
 | fichiers `sources/live/cache/` | — | nommés par Id de match | Non |
 | app2 `/event/{id}` | non observé pour le bloc | | Facultatif |
 
-**Mécanisme proposé** : une seule table de correspondance `kp_journee_renumber(old_id, new_id)` (déjà prévue ci-dessous),
-lue par :
-1. une route api2 `GET /gameday/{old}.ics` qui répond **301** vers le nouvel Id ;
-2. la résolution du paramètre `gameday` dans `PublicCompetitionService` (et les endpoints de journée publics) : un ancien
-   Id est traduit **avant** le filtrage, ce qui répare d'un coup app3, `kpdetails.php` (qui passe par app3) et `upload_ics.php`
-   à l'API près, sans toucher aux fronts.
+**Mécanisme livré** : une seule table de correspondance `kp_journee_renumber(old_id, new_id)`, lue par :
+1. api2 `GET /gameday/{old}.ics` : **301** vers `/gameday/{new}.ics` (`PublicSiteController::gamedayIcs`) ;
+2. api2 `GET /gameday/{old}/current` → `{"id": new}` (404 si l'Id n'a jamais été renuméroté) ;
+3. app3 : la page `competitions/{saison}/{code}/games` (championnat) appelle ce endpoint **seulement** quand le
+   `?gameday=` ne correspond à aucun match chargé, puis redirige en **301** en gardant les autres filtres
+   (`useRenumberedGamedayRedirect`). Le filtre est côté client : ce n'est donc pas api2 qui traduit le paramètre.
+   `kpdetails.php?J=` passe déjà par app3 (`gameday=`), il est couvert ;
+4. `upload_ics.php?J=` (legacy) traduit l'Id à la lecture.
 
 **Conclusion** : B reste réalisable (≈ 400 lignes à réécrire), mais il y a **trois points d'entrée publics** à traduire
 (`.ics`, `gameday=` d'app3/api2, `upload_ics.php`) au lieu d'un seul. Le trafic est récent et concentré sur 2027 :
@@ -285,9 +288,9 @@ Choix et limites :
   `1809654938`), absentes de la correspondance. Historique, sans effet.
 - Non transactionnelle (le DDL valide implicitement), le renuméroteur ouvre sa propre transaction SQL avec
   `FOREIGN_KEY_CHECKS = 0` ; irréversible (`down()` renvoie vers la restauration de la base).
-- **Les redirections ne sont pas faites** : la table `kp_journee_renumber` les permet (§ 5.1), mais ni la route
-  `/gameday/{ancien}.ics` ni la traduction de `gameday=` ne sont codées. À livrer **avec** la migration en prod, sinon les
-  196 abonnements `.ics` et les liens app3 du bloc tombent en 404 ou en liste vide.
+- **Redirections livrées** (§ 5.1) : `.ics`, `gameday=` d'app3 (et `kpdetails.php`), `upload_ics.php`. À déployer **avec** la
+  migration. Non couvert : app2 `/event/{id}` (facultatif, non observé dans les logs) ; l'écart `?gameday=` d'une journée
+  non publiée reste vide, comme avant.
 
 Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<…>.php`) :
 
