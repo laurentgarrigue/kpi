@@ -13,6 +13,7 @@ use App\ClubRanking\Data\SeasonData;
 use App\ClubRanking\Data\TeamEntry;
 use App\ClubRanking\Data\TeamPlayer;
 use App\ClubRanking\Model\Scale;
+use App\Gameday\GamedayOrder;
 use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\Connection;
 
@@ -186,7 +187,7 @@ final class SeasonDataLoader
                     (string) ($row['Delegue'] ?? ''), (string) ($row['ChefArbitre'] ?? ''));
             },
             $this->connection->fetchAllAssociative('SELECT j.Id, j.Code_competition, j.Date_debut, j.Date_fin, j.Lieu, j.Code_organisateur, j.Organisateur, j.Delegue, j.ChefArbitre
-             FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison') . ' ORDER BY j.Id', [$season]),
+             FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison') . ' ORDER BY ' . GamedayOrder::byDate(), [$season]),
         );
     }
 

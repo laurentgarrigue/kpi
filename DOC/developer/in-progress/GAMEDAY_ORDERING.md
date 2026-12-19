@@ -1,6 +1,7 @@
 # Journées : ordre d'affichage par date, puis Id — spec
 
-> **Statut** : **spec, v1 (2026-12-19), aucun code.** Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (risque R-a,
+> **Statut** : **livré (2026-12-19)** : deux tris changés (§ 2, lignes 3 et 5), les autres examinés sans effet ; l'inventaire initial
+> surestimait le besoin (§ 2.1). Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (risque R-a,
 > décision D5 du propriétaire : « oui, prépare la spec »).
 >
 > **Règle du dépôt** : spec avant code, tests écrits d'abord d'après les critères ci-dessous.
@@ -23,14 +24,20 @@ journées passent **en dernier**, dans l'ordre de leurs Id.
 
 | # | Fichier | Usage | Tri actuel | Décision proposée |
 |---|---|---|---|---|
-| 1 | `Service/CompetitionSchemaService.php:178` | classements par journée du schéma d'une compétition | `j.Id, Clt_publi…` | **date, Id** |
-| 2 | `Service/CompetitionSchemaService.php:244` | matchs du schéma | `j.Etape ASC, j.Niveau DESC, j.Id ASC` | **à garder** : Id départage deux journées de même étape et niveau ; ajouter `Date_debut` avant |
-| 3 | `ClubRanking/SeasonDataLoader.php:189` | journées d'une saison pour le classement des clubs | `ORDER BY j.Id` | **date, Id** (à vérifier : le calcul dépend-il de l'ordre ?) |
+| 1 | `Service/CompetitionSchemaService.php:178` | classements par journée du schéma d'une compétition | `j.Id, Clt_publi…` | ~~date, Id~~ **sans effet** : le résultat est rangé par Id de journée (`$result[$jId][]`), seul l'ordre des équipes dans une journée compte |
+| 2 | `Service/CompetitionSchemaService.php:244` | matchs du schéma | `j.Etape ASC, j.Niveau DESC, j.Id ASC` | **sans effet** : rangé par Id de journée, comme le 1 |
+| 3 | `ClubRanking/SeasonDataLoader.php:189` | journées d'une saison pour le classement des clubs | `ORDER BY j.Id` | **date, Id — fait** : `OrganisedEvent::describe()` prend la 1ʳᵉ journée du groupe pour sa date de début et son lieu |
 | 4 | `Controller/AdminCompetitionCopyController.php:183, 384` | ordre de copie des journées d'une compétition | `ORDER BY Id` | **à garder** : l'ordre de création est ce qu'on veut conserver ; les Id sont maintenant cohérents |
-| 5 | `Controller/AdminScoringDisplayController.php:238` | première journée d'un événement (`LIMIT 1`) | `ORDER BY j.Id` | **date, Id** |
-| 6 | `Controller/EventController.php:151, 165` | journées d'un événement (`DESC`) | `ORDER BY Id DESC` / `j.Id DESC` | **date DESC, Id DESC** |
+| 5 | `Controller/AdminScoringDisplayController.php:238` | première journée d'un événement (`LIMIT 1`) | `ORDER BY j.Id` | **date, Id — fait** : rattache l'action de journal d'une incrustation à la journée la plus ancienne |
+| 6 | `Controller/EventController.php:151, 165` | une seule ligne (`WHERE … Id = ?`) | `ORDER BY Id DESC` / `j.Id DESC` | **sans effet** : le tri porte sur un seul enregistrement |
 | 7 | legacy `admin/GestionCopieCompetition.php:288` | copie de compétition legacy | `ORDER BY Id` | **à garder** (même raison que 4) |
 | 8 | `Designation/LegacyBackfillService.php:34` | rattrapage des désignations | `ORDER BY Id` | **à garder** (traitement, pas affichage) |
+
+### 2.1 Bilan
+
+Sur les huit lignes, **deux** changent le résultat (3 et 5), trois sont sans effet (1, 2, 6 : tri sur une seule ligne ou résultat
+rangé par Id de journée) et trois restent par Id (4, 7, 8 : tris de traitement). Le helper `App\Gameday\GamedayOrder::byDate()`
+porte la règle (« date, Id ; sans date en dernier »), à réutiliser pour tout nouvel affichage.
 
 Déjà corrects (date puis Id) : `PublicCompetitionRepository.php:179`, `PublicSiteRepository.php:186`,
 `Report/ReportPerimeters.php:31`, `Designation/Facts/FactsCollector.php:43`, `Designation/CoverageRepository.php:41`,
@@ -43,13 +50,13 @@ logique est l'ordre de création, que le générateur unique garantit désormais
 
 | Id | Critère | Test |
 |---|---|---|
-| ORD-1 | Le schéma d'une compétition (`CompetitionSchemaService`, ligne 178) liste les journées par date puis Id, même si l'Id d'une journée plus tardive est plus petit. | Intégration api2 ; rouge aujourd'hui |
-| ORD-2 | Le classement des clubs lit les journées d'une saison par date puis Id. | Intégration api2 (si le résultat en dépend, sinon test de la requête) |
-| ORD-3 | La première journée d'un événement pour l'affichage de scoring est la plus ancienne **par date**, pas par Id. | Intégration api2 ; rouge aujourd'hui |
-| ORD-4 | Les journées d'un événement (`EventController`, `DESC`) sont de la plus récente à la plus ancienne **par date**, puis Id décroissant. | Intégration api2 |
-| ORD-5 | Une journée sans date (`NULL` ou `0000-00-00`) passe **après** les journées datées, dans l'ordre de ses Id, dans tous les tris ci-dessus. | Intégration api2 |
+| ORD-1 | ~~Le schéma d'une compétition liste les journées par date puis Id.~~ **Sans objet** : résultat rangé par Id de journée (§ 2.1). | — |
+| ORD-2 | Le classement des clubs lit les journées d'une saison par date puis Id. | Intégration api2 (`GamedayOrderingTest`) ; **fait : rouge puis vert** |
+| ORD-3 | La première journée d'un événement pour le journal des incrustations est la plus ancienne **par date**, pas par Id. | Intégration api2 (`GamedayOrderingTest`) ; **fait : rouge puis vert** |
+| ORD-4 | ~~Journées d'un événement (`EventController`) par date décroissante.~~ **Sans objet** : une seule ligne (§ 2.1). | — |
+| ORD-5 | Une journée sans date (`NULL` ou `0000-00-00`) passe **après** les journées datées, dans l'ordre de ses Id, dans les deux tris modifiés. | Intégration api2 (`GamedayOrderingTest`) ; **fait** (`NULL` ; la date zéro est couverte par `< '1000-01-01'`) |
 | ORD-6 | Les tris de traitement (copie de compétition, rattrapage) restent par Id : non-régression des tests existants. | Tests existants |
-| ORD-7 | Les fixtures contiennent deux journées d'une même compétition dont l'ordre des Id est l'inverse de l'ordre des dates. | Fixture `SQL/fixtures/data.sql` |
+| ORD-7 | Des journées dont l'ordre des Id est l'inverse de l'ordre des dates. | **Faites dans les tests** (transaction annulée), pas dans `data.sql`, pour ne pas perturber les tests existants |
 
 ## 4. Questions pour le propriétaire
 

@@ -315,5 +315,5 @@ Si B est retenue, exigences de la migration (`sources/api2/migrations/Version<�
 | D1 | L'import du calendrier fédéral (`calendrier.csv`, page legacy *Opérations*) sert-il encore ? | **Conservé.** Il a très peu servi et pas depuis longtemps, mais il sera peut-être ré-étudié courant ou fin 2027. La plage ≥ 19000001 reste donc réservée aux Id fédéraux ; rien n'est supprimé. |
 | D2 | Renuméroter : option A, B ou C (§ 5) ? | **Option B confirmée.** A (générateur) est livrée ; B est écrite (§ 5.2). Reste à la jouer en prod, avec ses redirections, avant que la saison 2027 démarre vraiment. |
 | D3 | Rediriger les anciens liens ? | **`.ics`, `gameday=` d'app3, `kpdetails.php` et `upload_ics.php`** : livré (§ 5.1). **Pas d'app2 `/event/{id}`** : aucun trafic observé, pas de nécessité. |
-| D4 | Traiter l'import d'événement qui écrase une journée de même Id (R-c) et la course à la création (R-d) ? | **Oui, spec préparée** : [GAMEDAY_IMPORT_AND_CREATION_SAFETY.md](GAMEDAY_IMPORT_AND_CREATION_SAFETY.md). |
-| D5 | Trier les journées par date (puis Id) plutôt que par Id (R-a) ? | **Oui, spec préparée** : [GAMEDAY_ORDERING.md](GAMEDAY_ORDERING.md). |
+| D4 | Traiter l'import d'événement qui écrase une journée de même Id (R-c) et la course à la création (R-d) ? | **Oui, livré** : [GAMEDAY_IMPORT_AND_CREATION_SAFETY.md](GAMEDAY_IMPORT_AND_CREATION_SAFETY.md). |
+| D5 | Trier les journées par date (puis Id) plutôt que par Id (R-a) ? | **Oui, livré** : [GAMEDAY_ORDERING.md](GAMEDAY_ORDERING.md) (2 tris changés, les autres sans effet ou conservés). |
