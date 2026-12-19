@@ -27,7 +27,7 @@ final class Version20261219100000 extends AbstractMigration
     {
         $this->addSql(sprintf(
             'ALTER DATABASE %s CHARACTER SET %s COLLATE %s',
-            $this->connection->quoteSingleIdentifier($this->connection->getDatabase()),
+            $this->connection->quoteIdentifier($this->connection->getDatabase()),
             self::CHARSET,
             self::COLLATION,
         ));
@@ -37,7 +37,7 @@ final class Version20261219100000 extends AbstractMigration
     {
         $this->addSql(sprintf(
             'ALTER DATABASE %s CHARACTER SET latin1 COLLATE latin1_swedish_ci',
-            $this->connection->quoteSingleIdentifier($this->connection->getDatabase()),
+            $this->connection->quoteIdentifier($this->connection->getDatabase()),
         ));
     }
 }
