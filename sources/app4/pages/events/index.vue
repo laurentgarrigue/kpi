@@ -11,11 +11,14 @@ definePageMeta({
 const { t, locale } = useI18n()
 const api = useApi()
 const authStore = useAuthStore()
-const workContext = useWorkContextStore()
 // Désignations de l'événement : officiels de toutes ses journées (FEATURE_DESIGNATIONS.md D9, ticket 08)
 const designationsTarget = ref<ScopeModalTarget | null>(null)
+// Saison de l'événement = année civile de sa date de début (la saison commence en janvier) ; le contexte de travail
+// n'est pas chargé sur cette page, et une saison vide fait répondre 400 invalid par api2.
+const seasonOf = (event: Event): string =>
+  (event.dateDebut || new Date().toISOString()).slice(0, 4)
 const openDesignations = (event: Event) => {
-  designationsTarget.value = { season: workContext.season, scopeType: 'EVENEMENT', scopeId: event.id, label: event.libelle }
+  designationsTarget.value = { season: seasonOf(event), scopeType: 'EVENEMENT', scopeId: event.id, label: event.libelle }
 }
 
 // State
