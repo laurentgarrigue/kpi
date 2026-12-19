@@ -39,7 +39,7 @@ Une **nature**, proposée par KPI et confirmée par un profil 1–2, donne une r
 | N7 | Niveau du jury hors Championnats de France | Déduit de la compétition de la journée (2026-12-06) : nationale (`N…`, `CF…`) = jury national et interrégional ; sinon régional. |
 | N8 | Tournoi international | Un tournoi international non officiel est une nature à part ; il ne rapporte pas de points en 7.2.1 (2026-12-06). |
 | N9 | Évolutions du règlement | Une saison peut changer l'ordre de priorité, la proposition (préfixe `CF` de la Coupe de France), les natures qui valent un Championnat de France, la rubrique 7.2 de chaque nature (`EventNatureRules`) ou la composition du jury d'appel (`AppealJuryRules`) : on ajoute une **version qui commence à cette saison**, les saisons antérieures gardent la leur (même modèle que `FairPlayRules`). Le périmètre national et les compétitions finales des catégories restent ceux de l'échelle du classement des clubs de la saison (`kp_club_ranking_category`). La saison d'un événement est la plus récente de ses journées. Demande du 2026-12-06. |
-| N10 | Finale des Championnats de France | Ses compétitions ne la distinguent pas d'une autre finale multiple : KPI ne la propose jamais, il propose `FINAL_MULTI` et un profil 1–2 confirme `FRENCH_CHAMPIONSHIP` (2026-12-19). Voir Q3. |
+| N10 | Finale des Championnats de France | Elle accueille au moins les playoffs (`NPOH`, `NPOF` ou `NPOD`), depuis plusieurs années et au moins jusqu'en 2027 (2026-12-19) : un événement dont une journée est d'une de ces compétitions est proposé `FRENCH_CHAMPIONSHIP`. La liste est `frenchChampionshipCompetitions` de `EventNatureRules`, à changer par une nouvelle version si les playoffs changent de code. |
 
 ## 3. Valeurs
 
@@ -68,11 +68,11 @@ Mêmes règles que le classement des clubs (§ 5.7), sur les journées de l'év�
 
 1. une compétition de la section « International » (`kp_groupe.section = 1` du groupe de la compétition, comme le
    classement ; pas le niveau `INT`, que portent aussi des tournois) → `INTERNATIONAL_OFFICIAL` ;
-2. sinon, les compétitions finales de catégories : toutes de Coupe de France (code de catégorie `CF…`) → `CUP_FINAL` ;
-   sinon deux catégories ou plus → `FINAL_MULTI` ; une seule → `FINAL_SINGLE` (`FRENCH_CHAMPIONSHIP` n'est jamais
-   proposée, N10) ;
-3. sinon, les compétitions nationales (`N…`, `CF…`) : deux catégories ou plus → `DAY_MULTI` ; une → `DAY_SINGLE` ;
-4. sinon `OTHER`. Un événement sans journée n'a pas de proposition.
+2. sinon, une compétition des playoffs (`NPOH`, `NPOF`, `NPOD`) → `FRENCH_CHAMPIONSHIP` (N10) ;
+3. sinon, les compétitions finales de catégories : toutes de Coupe de France (code de catégorie `CF…`) → `CUP_FINAL` ;
+   sinon deux catégories ou plus → `FINAL_MULTI` ; une seule → `FINAL_SINGLE` ;
+4. sinon, les compétitions nationales (`N…`, `CF…`) : deux catégories ou plus → `DAY_MULTI` ; une → `DAY_SINGLE` ;
+5. sinon `OTHER`. Un événement sans journée n'a pas de proposition.
 
 ## 5. Critères d'acceptation
 
@@ -84,8 +84,8 @@ Les tests portent le code du critère dans leur nom.
   priorité ; `GET /admin/events/natures` le rend.
 - **NAT-02** — Étant donné un événement dont une journée est d'une compétition de la section International, alors la nature proposée est
   `INTERNATIONAL_OFFICIAL`.
-- **NAT-03** — Étant donné un événement dont les journées sont les finales de deux catégories, alors `FINAL_MULTI`
-  (jamais `FRENCH_CHAMPIONSHIP`) ; d'une seule, `FINAL_SINGLE` ; de catégories toutes `CF…` (une ou plusieurs),
+- **NAT-03** — Étant donné un événement sans playoffs dont les journées sont les finales de deux catégories, alors
+  `FINAL_MULTI` ; d'une seule, `FINAL_SINGLE` ; de catégories toutes `CF…` (une ou plusieurs),
   `CUP_FINAL` ; de catégories `CF…` et d'autres, `FINAL_MULTI`.
 - **NAT-04** — Étant donné un événement de journées nationales de deux catégories, alors `DAY_MULTI` ; d'une seule,
   `DAY_SINGLE` ; sans compétition nationale, `OTHER` ; sans journée, aucune proposition.
@@ -104,6 +104,8 @@ Les tests portent le code du critère dans leur nom.
 - **NAT-13** — Étant donné une journée rattachée à des événements, alors elle prend la première de leurs natures
   effectives dans l'ordre du § 3 ; sans événement, une journée de compétition nationale ordinaire est `DAY_SINGLE`,
   une journée hors périmètre national `OTHER` (`EventNatureRules::ofGameday`).
+- **NAT-14** — Étant donné un événement dont une journée est d'une compétition des playoffs (`NPOH`, `NPOF` ou `NPOD`),
+  alors la nature proposée est `FRENCH_CHAMPIONSHIP`, sauf compétition de la section International (NAT-02).
 
 **Lot 2 — jury d'appel (après la feuille d'instances modifiable, INST-01 à 05)**
 
@@ -139,5 +141,5 @@ La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et s
   7.2.2 (N6).
 - ~~Q2~~ — Tranchée le 2026-12-19 : pas de rattachement systématique ; une journée nationale sans événement est
   `DAY_SINGLE` par défaut (N5). Le classement (lot 3) garde son regroupement propre pour elles.
-- **Q3** — Un critère sûr permettrait-il de proposer `FRENCH_CHAMPIONSHIP` (par exemple : l'événement accueille la
-  finale d'une catégorie donnée de la saison) ? En attendant, confirmation manuelle (N10).
+- ~~Q3~~ — Tranchée le 2026-12-19 : l'événement qui accueille les playoffs (`NPOH`, `NPOF`, `NPOD`) est la finale des
+  Championnats de France (N10).

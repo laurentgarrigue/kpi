@@ -38,7 +38,7 @@ final class EventNatureTest extends ApiTestCase
 
         $expected = [
             self::INTERNATIONAL => 'INTERNATIONAL_OFFICIAL',
-            self::FINALS => 'FINAL_MULTI',
+            self::FINALS => 'FRENCH_CHAMPIONSHIP',
             self::CUP_FINAL => 'CUP_FINAL',
             self::NATIONAL_DAYS => 'DAY_MULTI',
             self::REGIONAL => 'OTHER',

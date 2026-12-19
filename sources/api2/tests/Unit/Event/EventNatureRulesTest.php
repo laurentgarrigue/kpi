@@ -7,7 +7,7 @@ use App\Event\EventNature;
 use App\Event\EventNatureRules;
 use PHPUnit\Framework\TestCase;
 
-/** Nature des événements : catalogue et proposition (FEATURE_EVENT_NATURE.md § 3, § 4, NAT-01 à NAT-05, NAT-12, NAT-13). */
+/** Nature des événements : catalogue et proposition (FEATURE_EVENT_NATURE.md § 3, § 4, NAT-01 à NAT-05, NAT-12 à NAT-14). */
 final class EventNatureRulesTest extends TestCase
 {
     private const SEASON = '2027';
@@ -38,9 +38,19 @@ final class EventNatureRulesTest extends TestCase
     {
         $rules = self::rules();
 
-        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('NPOD', final: 'N1D')]), 'never FRENCH_CHAMPIONSHIP: confirmed by hand');
-        self::assertSame(EventNature::FinalSingle, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('N2H', division: 'N2H')]));
-        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('CFHF', final: 'CFH')]), 'a cup final among championship finals');
+        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('N2HF', final: 'N2H'), self::national('N2DF', final: 'N2D')]));
+        self::assertSame(EventNature::FinalSingle, $rules->propose([self::national('N2HF', final: 'N2H'), self::national('N3H', division: 'N3H')]));
+        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('N2HF', final: 'N2H'), self::national('CFHF', final: 'CFH')]), 'a cup final among championship finals');
+    }
+
+    public function testNat14AnEventHostingThePlayoffsIsTheFrenchChampionshipsFinal(): void
+    {
+        $rules = self::rules();
+
+        self::assertSame(['NPOH', 'NPOF', 'NPOD'], $rules->frenchChampionshipCompetitions);
+        self::assertSame(EventNature::FrenchChampionship, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('NPOD', final: 'N1D'), self::national('U18HF', final: 'U18H')]));
+        self::assertSame(EventNature::FrenchChampionship, $rules->propose([self::national('NPOF', final: 'N1D')]), 'one playoff is enough');
+        self::assertSame(EventNature::InternationalOfficial, $rules->propose([self::national('NPOH', final: 'N1H'), new EventCompetition('ECA', international: true, national: false)]));
     }
 
     public function testNat03TheCupFinalOfOneOrSeveralDivisions(): void

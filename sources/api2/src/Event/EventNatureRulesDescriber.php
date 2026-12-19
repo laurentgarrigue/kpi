@@ -44,10 +44,10 @@ final class EventNatureRulesDescriber implements RuleCatalogDescriber
                 ),
                 RuleSection::lines('Proposition d\'après les compétitions des journées', [
                     'Une compétition de la section International → ' . EventNature::InternationalOfficial->label('fr') . '.',
+                    'Sinon, une des compétitions ' . implode(', ', $rules->frenchChampionshipCompetitions) . ' (playoffs) → ' . EventNature::FrenchChampionship->label('fr') . '.',
                     'Sinon, compétitions finales de catégories : toutes de code ' . $rules->cupCategoryPrefix . '… → ' . EventNature::CupFinal->label('fr')
                         . ' ; sinon deux ou plus → ' . EventNature::FinalMulti->label('fr')
                         . ' ; une seule → ' . EventNature::FinalSingle->label('fr') . '.',
-                    EventNature::FrenchChampionship->label('fr') . ' : jamais proposée, un profil 1–2 la confirme sur l\'événement.',
                     'Sinon, compétitions nationales : deux catégories ou plus → ' . EventNature::DayMulti->label('fr')
                         . ' ; une → ' . EventNature::DaySingle->label('fr') . '.',
                     'Sinon → ' . EventNature::Other->label('fr') . '. Un événement sans journée n\'a pas de proposition.',

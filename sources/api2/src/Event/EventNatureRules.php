@@ -19,6 +19,8 @@ final class EventNatureRules
      * @param list<EventNature>           $frenchChampionships  natures qui valent un Championnat de France (RG 12.2)
      * @param array<string, string|null>  $clubRankingItems     rubrique 7.2 par code de nature, null = aucun point
      * @param string                      $cupCategoryPrefix    préfixe des codes de catégorie de la Coupe de France
+     * @param list<string>                $frenchChampionshipCompetitions compétitions (playoffs) dont la présence fait
+     *                                                          proposer la finale des Championnats de France
      */
     private function __construct(
         public readonly int $version,
@@ -27,6 +29,7 @@ final class EventNatureRules
         public readonly array $frenchChampionships,
         private readonly array $clubRankingItems,
         public readonly string $cupCategoryPrefix,
+        public readonly array $frenchChampionshipCompetitions,
     ) {
     }
 
@@ -60,6 +63,12 @@ final class EventNatureRules
             }
         }
 
+        foreach ($competitions as $competition) {
+            if (in_array($competition->code, $this->frenchChampionshipCompetitions, true)) {
+                return EventNature::FrenchChampionship;
+            }
+        }
+
         $finals = self::distinct(array_map(static fn (EventCompetition $competition): ?string => $competition->finalCategory, $competitions));
         if ($finals !== []) {
             $cupFinals = array_filter($finals, fn (string $category): bool => str_starts_with($category, $this->cupCategoryPrefix));
@@ -67,8 +76,6 @@ final class EventNatureRules
                 return EventNature::CupFinal;
             }
 
-            // La finale des Championnats de France ne se distingue pas d'une autre finale multiple par ses
-            // compétitions : elle est proposée FINAL_MULTI et un profil 1–2 la confirme (N6).
             return count($finals) > 1 ? EventNature::FinalMulti : EventNature::FinalSingle;
         }
 
@@ -139,7 +146,8 @@ final class EventNatureRules
     /**
      * Règlement 2026 : la finale des Championnats de France et celle de la Coupe de France reçoivent le jury des
      * Championnats de France et valent 7.2.2 ; les autres finales nationales gardent le jury de leur niveau (N6) ;
-     * un tournoi international non officiel ne rapporte pas de point (N8).
+     * un tournoi international non officiel ne rapporte pas de point (N8). La finale des Championnats de France
+     * accueille les playoffs (NPOH, NPOF ou NPOD), au moins jusqu'en 2027 (N10).
      */
     private static function version1(): self
     {
@@ -160,6 +168,7 @@ final class EventNatureRules
                 EventNature::Other->value => null,
             ],
             cupCategoryPrefix: 'CF',
+            frenchChampionshipCompetitions: ['NPOH', 'NPOF', 'NPOD'],
         );
     }
 }
