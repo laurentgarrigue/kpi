@@ -9,6 +9,9 @@ use Doctrine\DBAL\Connection;
  * is computed in SQL (KEYED_MEDALS_SQL), so that the public endpoints join their medals to their token; the token is
  * computed here, once, and kept for ever (INSERT IGNORE on the natural key): a recalculation finds the same keys, a
  * withdrawn attribution keeps its token (its page then says « no longer awarded »).
+ *
+ * The key is converted to ascii_bin, the collation of kp_medal_share.natural_key: left in utf8mb4_unicode_ci the join
+ * ignores the unique index and scans the whole table for every query (prod outage of 2026-12-20).
  */
 final class MedalShareRegistry
 {
@@ -17,10 +20,10 @@ final class MedalShareRegistry
      * number of a player or a referee; rank = order of the attribution among the same medal of the same holder in the
      * game (row order = order of the sheet, rows being rewritten in that order at every computation).
      */
-    public const KEYED_MEDALS_SQL = "SELECT mm.*, CONCAT_WS('-', mm.match_id, mm.code, LEFT(mm.scope, 1),
+    public const KEYED_MEDALS_SQL = "SELECT mm.*, CONVERT(CONCAT_WS('-', mm.match_id, mm.code, LEFT(mm.scope, 1),
             IF(mm.scope = 'team', mm.team_side, mm.person_matric),
             ROW_NUMBER() OVER (PARTITION BY mm.match_id, mm.code, mm.scope, IF(mm.scope = 'team', mm.team_side, mm.person_matric) ORDER BY mm.id)
-        ) natural_key FROM kp_match_medal mm";
+        ) USING ascii) COLLATE ascii_bin natural_key FROM kp_match_medal mm";
 
     private const SCOPES = ['t' => 'team', 'p' => 'player', 'r' => 'referee'];
 
