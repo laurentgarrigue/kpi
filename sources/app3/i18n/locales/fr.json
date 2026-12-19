@@ -125,6 +125,7 @@
     "eliminated": "Relégué ou éliminé",
     "partOfEvent": "{scope} fait partie de l'événement",
     "seeEvent": "Voir l'événement",
+    "eventKind": "Événement",
     "alsoInEvents": "Également dans :",
     "eventLinkTitle": "Événement : {event}",
     "events": "Joué pendant :",

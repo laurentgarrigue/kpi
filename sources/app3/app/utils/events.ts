@@ -1,5 +1,8 @@
 import { legacyImageUrl } from './page-links'
 
+/** Pictogram of the events, « starred ticket » of the kpi collection (FEATURE_EVENT_PICTOGRAM.md § 2.1). */
+export const EVENT_ICON = 'kpi:event'
+
 /** Public event, as returned by api2 `GET /events/{mode}` (PAGE_HOME.md § 3). Dates are `YYYY-MM-DD`. */
 export interface PublicEvent {
   id: number

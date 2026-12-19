@@ -74,7 +74,9 @@ export default defineNuxtConfig({
       // Include heroicons in client bundle (embedded, no CDN)
       scan: true,
       includeCustomCollections: true
-    }
+    },
+    // KPI's own pictograms, `kpi:<file>` (event: FEATURE_EVENT_PICTOGRAM.md, copy of kpi-layer's, make event_icon_sync)
+    customCollections: [{ prefix: 'kpi', dir: './assets/icons' }]
   },
   // Contrat : DOC/specs/PWA_AUTO_UPDATE.md §2 et §4 (même choix qu'app4).
   //  - `registerType: 'prompt'` : le nouveau service worker **attend** le clic sur le bandeau

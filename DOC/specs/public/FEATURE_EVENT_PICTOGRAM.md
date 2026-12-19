@@ -4,7 +4,8 @@
 **Route(s)** : aucune nouvelle — **Remplace** : `heroicons:calendar-days` comme icône des Événements dans app4
 **Maquettes** : canevas [KPI — Pictogramme événement](https://claude.ai/artifact/MFtGkhdkkkZ8jZ8vFcpaPD) (claude.ai,
 19/12/2026 ; piste **B · Billet étoilé** retenue par le porteur du projet le 19/12/2026) —
-**Prolonge** : [PAGE_EVENT_GROUP.md](PAGE_EVENT_GROUP.md) § 2.0 (distinguer événement, groupe et compétition)
+**Prolonge** : [PAGE_EVENT_GROUP.md](PAGE_EVENT_GROUP.md) § 2.0 (distinguer événement, groupe et compétition) ;
+**modifie** EVT-08 : l'étiquette « Événement » revient sur l'en-tête de l'événement (décision du 19/12/2026)
 
 ## 1. Objectif
 
@@ -104,8 +105,9 @@ déjà ce qui est un événement.
 - **Synchronisation** : une cible `make event_icon_sync` recopie la source dans app2, app4 et `public/img/brand/` ;
   un test de `scripts/ci/` (lancé par `make ci_scripts_test`) échoue si une copie diffère de la source. Le test PDF
   existant (`ChartTokensTest`, qui parcourt `PdfAssets::CHARTER_FILES`) couvre la copie d'api2.
-- **Composant** : pas de composant partagé ; chaque usage appelle `<UIcon name="kpi:event" aria-hidden="true" />`.
-  Une constante `EVENT_ICON = 'kpi:event'` par application évite la valeur magique.
+- **Composant** : un composant `EventIcon` par application (`<UIcon :name="EVENT_ICON" aria-hidden="true"
+  data-event-icon />`, taille et couleur par les classes de l'appelant) ; la constante `EVENT_ICON = 'kpi:event'`
+  évite la valeur magique. Les tests repèrent le pictogramme par `[data-event-icon]`.
 
 ## 4. SEO et accessibilité
 

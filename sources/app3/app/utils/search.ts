@@ -31,6 +31,8 @@ export interface SearchHit {
   detail: string | null
   aside?: string
   to: string
+  /** An event: shown with its pictogram and an accessible « Event » (EVI-04). */
+  event?: true
 }
 
 /** The trimmed query when it can be searched, otherwise `null` (no request is sent). */
@@ -67,6 +69,7 @@ export function searchHits(results: SearchResults, category: SearchCategory, lan
         detail: item.place,
         ...(item.start ? { aside: `${shortEventDates(item.start, item.end, language)} ${item.start.slice(0, 4)}` } : {}),
         to: `/events/${item.id}`,
+        event: true,
       }))
     case 'teams':
       return results.teams.map(item => ({ key: `t-${item.number}`, label: item.label, detail: item.club.label, to: `/teams/${item.number}` }))
