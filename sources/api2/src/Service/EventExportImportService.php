@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\AgeCategory\CompositionAgeCategories;
+use App\Exception\EventImportConflictException;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -324,6 +325,7 @@ class EventExportImportService
     {
         // Validate import data structure
         $this->validateImportData($eventId, $data);
+        $this->assertNoGamedayIdConflict($eventId, $data['kp_journee']);
 
         $this->connection->beginTransaction();
 
@@ -380,6 +382,50 @@ class EventExportImportService
         } catch (\Exception $e) {
             $this->connection->rollBack();
             throw new \Exception('Event import failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * A gameday id of the file that already designates ANOTHER gameday in the database (other competition or season)
+     * would overwrite it: the import is refused before anything is written. A gameday already attached to the
+     * imported event is the event's own (it may have been edited locally): it is never a conflict.
+     *
+     * @param list<array<string, mixed>> $journees
+     *
+     * @throws EventImportConflictException
+     */
+    private function assertNoGamedayIdConflict(int $eventId, array $journees): void
+    {
+        if ($journees === []) {
+            return;
+        }
+
+        $ids = array_map(static fn (array $j): int => (int) $j['Id'], $journees);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $existing = $this->connection->fetchAllAssociative(
+            "SELECT j.Id, j.Code_competition, j.Code_saison,
+                    EXISTS (SELECT 1 FROM kp_evenement_journee ej WHERE ej.Id_journee = j.Id AND ej.Id_evenement = ?) AS in_event
+             FROM kp_journee j WHERE j.Id IN ($placeholders)",
+            [$eventId, ...$ids]
+        );
+        $inDatabase = array_column($existing, null, 'Id');
+
+        $conflicts = [];
+        foreach ($journees as $journee) {
+            $row = $inDatabase[(int) $journee['Id']] ?? null;
+            $sameGameday = $row !== null && $row['Code_competition'] === $journee['Code_competition'] && $row['Code_saison'] === $journee['Code_saison'];
+            if ($row === null || $sameGameday || (int) $row['in_event'] === 1) {
+                continue;
+            }
+            $conflicts[] = [
+                'id' => (int) $journee['Id'],
+                'database' => ['competition' => (string) $row['Code_competition'], 'season' => (string) $row['Code_saison']],
+                'file' => ['competition' => (string) $journee['Code_competition'], 'season' => (string) $journee['Code_saison']],
+            ];
+        }
+
+        if ($conflicts !== []) {
+            throw new EventImportConflictException($conflicts);
         }
     }
 

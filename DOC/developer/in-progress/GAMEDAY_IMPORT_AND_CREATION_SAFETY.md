@@ -1,6 +1,6 @@
 # Journées : import d'événement sûr et création sans collision — spec
 
-> **Statut** : **spec v1 (2026-12-19) ; EIS-4 livré** (risque confirmé par le test, corrigé), le reste à coder. Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
+> **Statut** : **spec v1 (2026-12-19) ; EIS-1 à EIS-4 livrés**, reste la fermeture de l'import legacy, EIS-5 (app4) et EIS-6 à EIS-8 (création). Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
 > R-c et R-d ; décision D4 du propriétaire : « oui, prépare la spec »).
 >
 > **Règle du dépôt** : spec avant code, tests écrits d'abord d'après les critères ci-dessous.
@@ -58,9 +58,9 @@ pas la transaction MariaDB).
 
 | Id | Critère | Test |
 |---|---|---|
-| EIS-1 | Importer un fichier dont une journée a l'Id d'une journée **d'une autre compétition ou saison** déjà en base répond **409**, liste le conflit, et **ne modifie rien** (journée, matchs, équipes inchangés). | Intégration api2 ; rouge aujourd'hui (la journée est écrasée) |
-| EIS-2 | **Ré-importer l'export d'un événement déjà en base** (mêmes identités) réussit et met à jour (non-régression). | Intégration api2 ; vert aujourd'hui |
-| EIS-3 | Une journée du fichier absente de la base (Id libre) est créée normalement. | Intégration api2 |
+| EIS-1 | Importer un fichier dont une journée a l'Id d'une journée **d'une autre compétition ou saison** déjà en base répond **409**, liste le conflit, et **ne modifie rien** (journée, matchs, équipes inchangés). | Intégration api2 (`EventImportSafetyTest`, service et endpoint HTTP) ; **fait : rouge puis vert** |
+| EIS-2 | **Ré-importer l'export d'un événement déjà en base** (mêmes identités) réussit et met à jour (non-régression). | Intégration api2 ; **fait** (vert dès l'écriture) |
+| EIS-3 | Une journée du fichier absente de la base (Id libre) est créée normalement. | Intégration api2 ; **fait** |
 | EIS-4 | Importer un événement dont la compétition a le même code qu'une compétition d'**une autre saison** ne supprime **pas** les équipes de l'autre saison. | Intégration api2 (`EventImportSafetyTest`) ; **fait : rouge puis vert** |
 | EIS-5 | Le 409 est rendu par l'écran d'import d'app4 avec la liste des conflits (message lisible, pas une erreur générique). | Test de composant app4 |
 | EIS-6 | `GamedayCreator::create()` attribue `next()`, insère et renvoie l'Id. | Intégration api2 |
