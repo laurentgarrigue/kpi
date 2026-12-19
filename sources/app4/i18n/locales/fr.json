@@ -3557,7 +3557,7 @@
       "entries": "Inscriptions",
       "archived": "{count} inscription(s) purgée(s) (RGPD)",
       "intro": "Introduction",
-      "event_id": "Événement rattaché (n°)",
+      "event_id": "Événement rattaché",
       "competition": "Compétition rattachée",
       "attach_help": "Le formulaire est proposé sur la page de l'événement ou de la compétition.",
       "fields": "Champs",
