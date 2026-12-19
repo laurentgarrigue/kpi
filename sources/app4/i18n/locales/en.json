@@ -3545,7 +3545,7 @@
       "entries": "Registrations",
       "archived": "{count} registration(s) purged (GDPR)",
       "intro": "Introduction",
-      "event_id": "Attached event (number)",
+      "event_id": "Attached event",
       "competition": "Attached competition",
       "attach_help": "The form is offered on the event or competition page.",
       "fields": "Fields",
