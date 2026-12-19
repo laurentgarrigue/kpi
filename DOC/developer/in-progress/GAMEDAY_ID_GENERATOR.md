@@ -26,19 +26,21 @@ Chiffres de prod (propriétaire, 2026-12-19) :
 
 ### 2.1 À quoi sert la plage ≥ 19000001
 
-L'historique git le montre en trois temps :
+L'historique git (complet depuis le 1ᵉʳ commit, `bebc52db`, 2016-01-26) le montre ainsi :
 
-1. **Jusqu'en 2020** (`git show e14b457b^:sources/commun/MyBdd.php`) : `GetNextIdJournee()` renvoyait
-   `MIN(Id) - 1` sur les **Id négatifs**. Les journées créées dans KPI étaient négatives ; les Id positifs étaient
-   réservés aux journées du **calendrier fédéral**.
+1. **Dès 2016**, les pages d'administration (`admin/AdmCompetition.php`, `GestionCalendrier.php`,
+   `GestionCompetition.php`, `GestionCopieCompetition.php`, `GestionParamJournee.php`) avaient chacune leur propre
+   `GetNextIdJournee()` : `max(Id) … Where Id < 19000001`. Le seuil **19000001 réserve la plage haute aux Id
+   fédéraux** ; le commentaire d'api2 le confirme (`AdminGamedaysController.php:333` : « avoid conflicts with
+   existing federal IDs > 19000000 »).
 2. **Import du calendrier fédéral** : `MyBdd::ImportCalendrier()` (`sources/commun/MyBdd.php`, l. 935), lancé depuis
    la page legacy *Opérations* (« Importation Calendrier (calendrier.csv) », profil ≤ 2), insère chaque journée avec
    **l'Id lu dans la 1ʳᵉ colonne du CSV fédéral** (`$id = trim($arrayToken[0])`). D'où des Id comme `20085061`
    (forme vraisemblable « année 2008 + numéro 5061 »).
-3. **Réécriture PDO du 2020-04-01** (`e14b457b`) : le générateur passe à `MAX(Id) + 1 WHERE Id < 19000001`. Le seuil
-   **19000001 réserve la plage haute aux Id fédéraux**. Le commentaire d'api2 le confirme
-   (`AdminGamedaysController.php:333` : « avoid conflicts with existing federal IDs > 19000000 »). Les journées
-   négatives ont été renumérotées vers `1…3000` à une date que le dépôt ne trace pas.
+3. Une variante de `MyBdd::GetNextIdJournee()` renvoyait `MIN(Id) - 1` sur les Id **négatifs** (encore présente avant
+   `e14b457b`) ; aucune journée négative n'est relevée en prod (à confirmer par R1). La réécriture PDO
+   (`e14b457b`, 2020-04-01, puis `744f5e97`) a regroupé les générateurs legacy dans `MyBdd::GetNextIdJournee()`,
+   avec le filtre `< 19000001`, toujours en place.
 
 ### 2.2 D'où viennent les 322 journées hautes : deux sources, une seule fautive
 
