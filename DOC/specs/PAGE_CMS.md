@@ -154,7 +154,7 @@ modifiable par le profil 2, qui garde les contenus, les suppressions et l'attrib
 ## 6. Formulaires
 
 - **Liste** : titre, état (brouillon, ouvert, clos), inscriptions (confirmées / en attente / capacité).
-- **Édition** : identité (titre FR / EN, slug, introduction riche, événement / compétition rattachés), champs
+- **Édition** : identité (titre FR / EN, slug, introduction riche, événement / compétition rattachés, cherchés par nom ou par code comme les liens d'un article), champs
   (type, libellés FR / EN, obligatoire, aide, options, bornes ; ordre monter / descendre), ouverture (dates,
   capacité, liste d'attente, confirmation automatique / manuelle), lien de paiement, e-mails (organisateurs,
   texte de confirmation), liste publique (colonnes publiées parmi les champs non personnels), RGPD (finalité,
