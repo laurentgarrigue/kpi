@@ -61,11 +61,15 @@ final class EventNatureRules
         }
 
         $finals = self::distinct(array_map(static fn (EventCompetition $competition): ?string => $competition->finalCategory, $competitions));
-        if (count($finals) > 1) {
-            return EventNature::FinalMulti;
-        }
-        if (count($finals) === 1) {
-            return str_starts_with($finals[0], $this->cupCategoryPrefix) ? EventNature::CupFinal : EventNature::FinalSingle;
+        if ($finals !== []) {
+            $cupFinals = array_filter($finals, fn (string $category): bool => str_starts_with($category, $this->cupCategoryPrefix));
+            if (count($cupFinals) === count($finals)) {
+                return EventNature::CupFinal;
+            }
+
+            // La finale des Championnats de France ne se distingue pas d'une autre finale multiple par ses
+            // compétitions : elle est proposée FINAL_MULTI et un profil 1–2 la confirme (N6).
+            return count($finals) > 1 ? EventNature::FinalMulti : EventNature::FinalSingle;
         }
 
         $nationals = array_filter($competitions, static fn (EventCompetition $competition): bool => $competition->national);
@@ -76,6 +80,17 @@ final class EventNatureRules
             1 => EventNature::DaySingle,
             default => EventNature::DayMulti,
         };
+    }
+
+    /**
+     * Nature d'une journée (N5) : celle de ses événements, la première dans l'ordre de priorité ; sans événement,
+     * la proposition appliquée à sa seule compétition (journée nationale ordinaire = DAY_SINGLE).
+     *
+     * @param list<EventNature> $eventNatures natures effectives des événements de la journée
+     */
+    public function ofGameday(array $eventNatures, EventCompetition $competition): ?EventNature
+    {
+        return $this->first($eventNatures) ?? $this->propose([$competition]);
     }
 
     /**
@@ -122,8 +137,9 @@ final class EventNatureRules
     }
 
     /**
-     * Règlement 2026 : la finale de Coupe de France vaut un Championnat de France pour le jury d'appel, à confirmer
-     * (FEATURE_EVENT_NATURE.md Q1) ; un tournoi international non officiel ne rapporte pas de point (N8).
+     * Règlement 2026 : la finale des Championnats de France et celle de la Coupe de France reçoivent le jury des
+     * Championnats de France et valent 7.2.2 ; les autres finales nationales gardent le jury de leur niveau (N6) ;
+     * un tournoi international non officiel ne rapporte pas de point (N8).
      */
     private static function version1(): self
     {
@@ -131,12 +147,13 @@ final class EventNatureRules
             version: 1,
             firstSeason: null,
             priority: EventNature::cases(),
-            frenchChampionships: [EventNature::FinalMulti, EventNature::FinalSingle, EventNature::CupFinal],
+            frenchChampionships: [EventNature::FrenchChampionship, EventNature::CupFinal],
             clubRankingItems: [
                 EventNature::InternationalOfficial->value => '7.2.1',
+                EventNature::FrenchChampionship->value => '7.2.2',
+                EventNature::CupFinal->value => '7.2.2',
                 EventNature::FinalMulti->value => '7.2.2',
                 EventNature::FinalSingle->value => '7.2.3',
-                EventNature::CupFinal->value => '7.2.3',
                 EventNature::DayMulti->value => '7.2.4',
                 EventNature::DaySingle->value => '7.2.6',
                 EventNature::InternationalOther->value => null,

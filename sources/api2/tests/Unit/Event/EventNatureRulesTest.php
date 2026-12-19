@@ -7,7 +7,7 @@ use App\Event\EventNature;
 use App\Event\EventNatureRules;
 use PHPUnit\Framework\TestCase;
 
-/** Nature des événements : catalogue et proposition (FEATURE_EVENT_NATURE.md § 3, § 4, NAT-01 à NAT-04, NAT-12). */
+/** Nature des événements : catalogue et proposition (FEATURE_EVENT_NATURE.md § 3, § 4, NAT-01 à NAT-05, NAT-12, NAT-13). */
 final class EventNatureRulesTest extends TestCase
 {
     private const SEASON = '2027';
@@ -15,7 +15,7 @@ final class EventNatureRulesTest extends TestCase
     public function testNat01EveryNatureHasItsLabelsInPriorityOrder(): void
     {
         self::assertSame(
-            ['INTERNATIONAL_OFFICIAL', 'FINAL_MULTI', 'FINAL_SINGLE', 'CUP_FINAL', 'DAY_MULTI', 'DAY_SINGLE', 'INTERNATIONAL_OTHER', 'OTHER'],
+            ['INTERNATIONAL_OFFICIAL', 'FRENCH_CHAMPIONSHIP', 'CUP_FINAL', 'FINAL_MULTI', 'FINAL_SINGLE', 'DAY_MULTI', 'DAY_SINGLE', 'INTERNATIONAL_OTHER', 'OTHER'],
             array_map(static fn (EventNature $nature): string => $nature->value, self::rules()->priority),
         );
         foreach (EventNature::cases() as $nature) {
@@ -38,10 +38,17 @@ final class EventNatureRulesTest extends TestCase
     {
         $rules = self::rules();
 
-        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('NPOD', final: 'N1D')]));
+        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('NPOD', final: 'N1D')]), 'never FRENCH_CHAMPIONSHIP: confirmed by hand');
         self::assertSame(EventNature::FinalSingle, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('N2H', division: 'N2H')]));
+        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('NPOH', final: 'N1H'), self::national('CFHF', final: 'CFH')]), 'a cup final among championship finals');
+    }
+
+    public function testNat03TheCupFinalOfOneOrSeveralDivisions(): void
+    {
+        $rules = self::rules();
+
         self::assertSame(EventNature::CupFinal, $rules->propose([self::national('CFHF', final: 'CFH')]));
-        self::assertSame(EventNature::FinalMulti, $rules->propose([self::national('CFHF', final: 'CFH'), self::national('CFDF', final: 'CFD')]));
+        self::assertSame(EventNature::CupFinal, $rules->propose([self::national('CFHF', final: 'CFH'), self::national('CFDF', final: 'CFD'), self::national('CFU15F', final: 'CFU15')]));
     }
 
     public function testNat04NationalDaysOtherEventsAndEmptyEvents(): void
@@ -58,18 +65,28 @@ final class EventNatureRulesTest extends TestCase
     {
         self::assertSame(EventNature::FinalSingle, self::rules()->first([EventNature::DayMulti, EventNature::FinalSingle, EventNature::Other]));
         self::assertNull(self::rules()->first([]));
+        self::assertSame(EventNature::FrenchChampionship, self::rules()->ofGameday([EventNature::DayMulti, EventNature::FrenchChampionship], self::national('N1H')));
     }
 
-    public function testNat12FinalsAreFrenchChampionshipsAndUnofficialTournamentsEarnNoPoint(): void
+    public function testNat13AGamedayWithoutEventIsASingleNationalDay(): void
+    {
+        $rules = self::rules();
+
+        self::assertSame(EventNature::DaySingle, $rules->ofGameday([], self::national('N2H', division: 'N2H')));
+        self::assertSame(EventNature::Other, $rules->ofGameday([], new EventCompetition('REG', international: false, national: false)));
+    }
+
+    public function testNat12OnlyTheFrenchChampionshipsAndCupFinalsGetTheFrenchJuryAndUnofficialTournamentsEarnNoPoint(): void
     {
         $rules = self::rules();
 
         self::assertSame(
-            [EventNature::FinalMulti, EventNature::FinalSingle, EventNature::CupFinal],
+            [EventNature::FrenchChampionship, EventNature::CupFinal],
             array_values(array_filter(EventNature::cases(), $rules->isFrenchChampionship(...))),
+            'the other national finals keep the jury of their level (N6, N7)',
         );
         self::assertSame('7.2.1', $rules->clubRankingItem(EventNature::InternationalOfficial));
-        self::assertSame('7.2.3', $rules->clubRankingItem(EventNature::CupFinal));
+        self::assertSame(['7.2.2', '7.2.2', '7.2.2', '7.2.3'], array_map($rules->clubRankingItem(...), [EventNature::FrenchChampionship, EventNature::CupFinal, EventNature::FinalMulti, EventNature::FinalSingle]));
         self::assertNull($rules->clubRankingItem(EventNature::InternationalOther));
         self::assertNull($rules->clubRankingItem(EventNature::Other));
     }

@@ -10,9 +10,10 @@ namespace App\Event;
 enum EventNature: string
 {
     case InternationalOfficial = 'INTERNATIONAL_OFFICIAL';
+    case FrenchChampionship = 'FRENCH_CHAMPIONSHIP';
+    case CupFinal = 'CUP_FINAL';
     case FinalMulti = 'FINAL_MULTI';
     case FinalSingle = 'FINAL_SINGLE';
-    case CupFinal = 'CUP_FINAL';
     case DayMulti = 'DAY_MULTI';
     case DaySingle = 'DAY_SINGLE';
     case InternationalOther = 'INTERNATIONAL_OTHER';
@@ -20,9 +21,10 @@ enum EventNature: string
 
     private const LABELS = [
         'INTERNATIONAL_OFFICIAL' => ['fr' => 'Compétition internationale officielle', 'en' => 'Official international competition'],
-        'FINAL_MULTI' => ['fr' => 'Finale de championnats (plusieurs divisions)', 'en' => 'Championship finals (several divisions)'],
-        'FINAL_SINGLE' => ['fr' => 'Finale de championnat (une division)', 'en' => 'Championship final (one division)'],
+        'FRENCH_CHAMPIONSHIP' => ['fr' => 'Finale des Championnats de France', 'en' => 'French Championships final'],
         'CUP_FINAL' => ['fr' => 'Finale de Coupe de France', 'en' => 'French Cup final'],
+        'FINAL_MULTI' => ['fr' => 'Finale de championnats nationaux (plusieurs divisions)', 'en' => 'National championship finals (several divisions)'],
+        'FINAL_SINGLE' => ['fr' => 'Finale de championnat national (une division)', 'en' => 'National championship final (one division)'],
         'DAY_MULTI' => ['fr' => 'Journée multiple nationale', 'en' => 'Multiple national gameday'],
         'DAY_SINGLE' => ['fr' => 'Journée simple nationale', 'en' => 'Single national gameday'],
         'INTERNATIONAL_OTHER' => ['fr' => 'Tournoi international non officiel', 'en' => 'Unofficial international tournament'],

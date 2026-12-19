@@ -25,10 +25,10 @@ final class EventNatureTest extends ApiTestCase
         $natures = $this->requestAs('TADMIN', 'GET', '/admin/events/natures?lang=en');
 
         self::assertSame(
-            ['INTERNATIONAL_OFFICIAL', 'FINAL_MULTI', 'FINAL_SINGLE', 'CUP_FINAL', 'DAY_MULTI', 'DAY_SINGLE', 'INTERNATIONAL_OTHER', 'OTHER'],
+            ['INTERNATIONAL_OFFICIAL', 'FRENCH_CHAMPIONSHIP', 'CUP_FINAL', 'FINAL_MULTI', 'FINAL_SINGLE', 'DAY_MULTI', 'DAY_SINGLE', 'INTERNATIONAL_OTHER', 'OTHER'],
             self::column($natures, 'code'),
         );
-        self::assertSame('French Cup final', $natures[3]['label']);
+        self::assertSame('French Cup final', $natures[2]['label']);
         $this->requestAs('TDIV', 'GET', '/admin/events/natures', expectedStatus: 403);
     }
 
