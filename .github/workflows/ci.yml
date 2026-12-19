@@ -837,10 +837,26 @@ jobs:
           esac
           echo "ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
 
+      # Jeton d'une GitHub App dédiée (droits : contents + pull requests en écriture,
+      # ce dépôt seul). Un push fait avec GITHUB_TOKEN ne déclenche pas la CI sans
+      # clic « Approve and run » ; un push fait avec ce jeton la déclenche seule.
+      # Tant que la variable BUMP_APP_ID n'existe pas (App pas encore créée), on
+      # retombe sur GITHUB_TOKEN : comportement actuel, rien ne casse.
+      # Jamais pour une PR de fork : les forks n'ont pas accès aux secrets.
+      - name: Jeton de l'App de bump
+        id: app-token
+        if: >-
+          vars.BUMP_APP_ID != '' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.BUMP_APP_ID }}
+          private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.branch.outputs.ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Calculer et appliquer les bumps
