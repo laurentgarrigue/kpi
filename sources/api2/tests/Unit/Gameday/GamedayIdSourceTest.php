@@ -23,4 +23,21 @@ final class GamedayIdSourceTest extends TestCase
 
         self::assertSame([], $offenders, 'Utiliser App\Gameday\GamedayIdGenerator::next() pour numéroter une journée.');
     }
+
+    /** EIS-8 : seul le dossier Gameday connaît le générateur ; les autres créent leurs journées par GamedayCreator. */
+    public function testOnlyTheGamedayFolderUsesTheIdGenerator(): void
+    {
+        $offenders = [];
+        $sources = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 3) . '/src'));
+        foreach ($sources as $file) {
+            if ($file->getExtension() !== 'php' || str_contains($file->getPathname(), '/src/Gameday/')) {
+                continue;
+            }
+            if (str_contains((string) file_get_contents($file->getPathname()), 'GamedayIdGenerator')) {
+                $offenders[] = $file->getFilename();
+            }
+        }
+
+        self::assertSame([], $offenders, 'Créer une journée avec App\Gameday\GamedayCreator::insertWithNextId().');
+    }
 }

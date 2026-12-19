@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\ClubRanking\OrganiserClubResolver;
 use App\Designation\GamedayDesignations;
-use App\Gameday\GamedayIdGenerator;
+use App\Gameday\GamedayCreator;
 use App\Designation\GamedayRoleLabels;
 
 use App\Entity\User;
@@ -41,7 +41,7 @@ class AdminGamedaysController extends AbstractController
         private readonly Connection $connection,
         private readonly GamedayDesignations $gamedayDesignations,
         private readonly GamedayRoleLabels $roleLabels,
-        private readonly GamedayIdGenerator $gamedayIds,
+        private readonly GamedayCreator $gamedayCreator,
     ) {
     }
 
@@ -332,11 +332,8 @@ class AdminGamedaysController extends AbstractController
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        $nextId = $this->gamedayIds->next();
-
-        // Build insert data
+        // Build insert data (the id is given at the insertion)
         $insertData = [
-            'Id' => $nextId,
             'Code_competition' => $competition,
             'Code_saison' => $season,
             'Phase' => $phase, // '' when absent, like the legacy: a NULL phase escapes the `Phase != 'Break'` filters
@@ -367,7 +364,9 @@ class AdminGamedaysController extends AbstractController
             'Code_uti' => $user?->getUserIdentifier(),
         ];
 
-        $this->connection->insert('kp_journee', $insertData);
+        $nextId = $this->gamedayCreator->insertWithNextId(
+            fn (int $id) => $this->connection->insert('kp_journee', ['Id' => $id] + $insertData)
+        );
         // une nouvelle phase hérite des Désignations de sa compétition (FEATURE_DESIGNATIONS.md D9, DES-10)
         $this->gamedayDesignations->afterGamedayChange($nextId);
 
@@ -671,18 +670,17 @@ class AdminGamedaysController extends AbstractController
             return $this->json(['message' => 'Competition is locked'], Response::HTTP_FORBIDDEN);
         }
 
-        $nextId = $this->gamedayIds->next();
-
         $this->connection->beginTransaction();
         try {
             // Copy gameday
             $insertData = $source;
-            $insertData['Id'] = $nextId;
             $insertData['Id_dupli'] = $id;
             $insertData['Publication'] = 'N';
             $insertData['Code_uti'] = $user?->getUserIdentifier();
 
-            $this->connection->insert('kp_journee', $insertData);
+            $nextId = $this->gamedayCreator->insertWithNextId(
+                fn (int $newId) => $this->connection->insert('kp_journee', ['Id' => $newId] + $insertData)
+            );
             // la copie hérite des Désignations de sa compétition (FEATURE_DESIGNATIONS.md D9)
             $this->gamedayDesignations->afterGamedayChange($nextId);
 

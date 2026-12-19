@@ -1,6 +1,6 @@
 # Journées : import d'événement sûr et création sans collision — spec
 
-> **Statut** : **spec v1 (2026-12-19) ; EIS-1 à EIS-4 livrés**, import legacy fermé, EIS-5 (app4) livré ; reste EIS-6 à EIS-8 (création). Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
+> **Statut** : **spec v1 (2026-12-19) ; EIS-1 à EIS-4 livrés**, import legacy fermé, EIS-5 (app4) livré, EIS-6 à EIS-8 livrés : **la spec D4 est entièrement livrée**. Suite de [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) (§ 2.3, risques
 > R-c et R-d ; décision D4 du propriétaire : « oui, prépare la spec »).
 >
 > **Règle du dépôt** : spec avant code, tests écrits d'abord d'après les critères ci-dessous.
@@ -48,7 +48,7 @@ clé dupliquée (HTTP 500). Rare, mais déjà possible avec les copies en lot de
 
 ### 2.2 Création : réessayer en cas de doublon (v1)
 
-Un service `App\Gameday\GamedayCreator::create(array $columns): int` remplace le couple « `next()` puis `INSERT` » des
+Un service `App\Gameday\GamedayCreator::insertWithNextId(callable $insert): int` (le rappel fait l'`INSERT` avec l'Id reçu, quel que soit le style : `Connection::insert` ou SQL préparé) remplace le couple « `next()` puis `INSERT` » des
 quatre appelants : il attribue l'Id, insère, et **recalcule l'Id puis réessaie (3 essais)** si l'insertion échoue en clé
 primaire dupliquée. `GamedayIdGenerator::next()` reste le seul calcul d'Id. Pas de verrou global : une collision est
 rare, le réessai la rend invisible, et une transaction de copie en cours n'est pas bloquée (une clé dupliquée n'annule
@@ -63,9 +63,9 @@ pas la transaction MariaDB).
 | EIS-3 | Une journée du fichier absente de la base (Id libre) est créée normalement. | Intégration api2 ; **fait** |
 | EIS-4 | Importer un événement dont la compétition a le même code qu'une compétition d'**une autre saison** ne supprime **pas** les équipes de l'autre saison. | Intégration api2 (`EventImportSafetyTest`) ; **fait : rouge puis vert** |
 | EIS-5 | Le 409 est rendu par l'écran d'import d'app4 avec la liste des conflits (message lisible, pas une erreur générique). | Test de composant app4 (`operations-import-conflicts.spec.ts`) ; **fait : rouge puis vert** |
-| EIS-6 | `GamedayCreator::create()` attribue `next()`, insère et renvoie l'Id. | Intégration api2 |
-| EIS-7 | Si l'Id calculé est pris entre le calcul et l'insertion (simulé : une journée insérée avec cet Id par un second accès), `create()` réessaie et renvoie l'Id suivant ; après 3 échecs elle lève une exception explicite. | Intégration api2 |
-| EIS-8 | Plus aucun appelant n'enchaîne `next()` puis `INSERT INTO kp_journee` : création, duplication, copie de structure et copie de saison passent par `create()`. | Test d'architecture (comme GID-4) |
+| EIS-6 | `GamedayCreator::insertWithNextId()` attribue `next()`, insère et renvoie l'Id. | Intégration api2 (`GamedayCreatorTest`) ; **fait** |
+| EIS-7 | Si l'Id calculé est pris entre le calcul et l'insertion (simulé : une journée insérée avec cet Id par un second accès), `insertWithNextId()` réessaie et renvoie l'Id suivant ; après 3 échecs elle lève une exception explicite. | Intégration api2 (`GamedayCreatorTest`) ; **fait** |
+| EIS-8 | Plus aucun appelant n'enchaîne `next()` puis `INSERT INTO kp_journee` : création, duplication, copie de structure et copie de saison passent par `insertWithNextId()`. | Test d'architecture (comme GID-4) (`GamedayIdSourceTest`) ; **fait** |
 
 ## 4. Décisions du propriétaire (2026-12-19)
 
