@@ -5,12 +5,15 @@ namespace App\ClubRanking\Calculator;
 use App\ClubRanking\Data\Gameday;
 use App\ClubRanking\Model\Alert;
 use App\ClubRanking\NameNormalizer;
+use App\Event\EventNature;
+use App\Event\EventNatureRules;
 
 /**
  * Groups the gamedays of the national perimeter (and the international competitions) into organised events (same
  * organiser, same place, overlapping or consecutive days) and
  * gives each its single nature, the highest that applies (§ 5.7): international > final of several categories >
- * final of one category or cup final > day of several categories > day of one category.
+ * final of one category or cup final > day of several categories > day of one category. A nature confirmed on a
+ * KPI event of one of its gamedays wins (FEATURE_EVENT_NATURE.md NAT-10).
  */
 final class OrganisedEvents
 {
@@ -113,6 +116,40 @@ final class OrganisedEvents
 
     /** @param non-empty-list<Gameday> $gamedays */
     private function nature(array $gamedays, CalculationContext $context): string
+    {
+        return $this->confirmedNature($gamedays, $context) ?? $this->groupedNature($gamedays, $context);
+    }
+
+    /**
+     * Nature of the rule of the item (7.2.x) of the first confirmed event nature; null when none is confirmed or the
+     * scale has no rule for its item.
+     *
+     * @param non-empty-list<Gameday> $gamedays
+     */
+    private function confirmedNature(array $gamedays, CalculationContext $context): ?string
+    {
+        $natures = [];
+        foreach ($gamedays as $gameday) {
+            foreach ($gameday->eventNatures as $code) {
+                $natures[] = EventNature::tryFrom($code);
+            }
+        }
+        $rules = EventNatureRules::forSeason($context->scale->season);
+        $nature = $rules->first(array_values(array_filter($natures)));
+        if ($nature === null) {
+            return null;
+        }
+        $item = $rules->clubRankingItem($nature);
+        if ($item === null) {
+            return OrganisedEvent::NO_POINTS;
+        }
+        $ruleNature = $context->scale->rule($item)?->params['nature'] ?? null;
+
+        return is_string($ruleNature) ? $ruleNature : null;
+    }
+
+    /** @param non-empty-list<Gameday> $gamedays */
+    private function groupedNature(array $gamedays, CalculationContext $context): string
     {
         $divisions = [];
         $finals = [];

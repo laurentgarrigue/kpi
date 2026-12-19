@@ -101,6 +101,16 @@ final class EventNatureRulesTest extends TestCase
         self::assertNull($rules->clubRankingItem(EventNature::Other));
     }
 
+    public function testNat11TheFinalsAreFinalsHosted(): void
+    {
+        $rules = self::rules();
+
+        self::assertSame(
+            [EventNature::FrenchChampionship, EventNature::CupFinal, EventNature::FinalMulti, EventNature::FinalSingle],
+            array_values(array_filter(EventNature::cases(), $rules->isFinal(...))),
+        );
+    }
+
     public function testNat12TheVersionInForceAppliesToEverySeasonUntilANewOneStarts(): void
     {
         foreach (['2010', '2026', '2027'] as $season) {

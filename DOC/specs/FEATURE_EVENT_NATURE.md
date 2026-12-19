@@ -1,6 +1,7 @@
 # Spécification - Nature des événements
 
-> **Statut** : 🚧 lot 1 implémenté sur `claude/event-nature` (2026-12-06) ; lots 2 à 4 à faire.
+> **Statut** : 🚧 lots 1 à 4 implémentés sur `claude/event-nature` (lot 1 le 2026-12-06, lots 2 à 4 le 2026-12-19) ;
+> deux points à confirmer par le propriétaire (Q4, Q5).
 > **Données** : colonne `kp_evenement.nature` (migration Doctrine). **Règles métier** (ADR-0004), versionnées par
 > saison et décrites dans l'état PDF « Règles métier » ([FEATURE_RULES_CATALOG_PDF.md](FEATURE_RULES_CATALOG_PDF.md)) :
 > `App\Event\EventNatureRules` (nature) et `App\Designation\AppealJuryRules` (jury d'appel, RG 12.2).
@@ -120,20 +121,24 @@ La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et s
 - **NAT-09** — Sinon (autres finales nationales comprises), trois lignes : président de la Commission nationale d'activité (niveau national et
   interrégional) ou régionale de l'activité (niveau régional, N7) ou son représentant, président du jury ; responsable
   de l'organisation ou son représentant, non compétiteur (R1) ; représentant des chefs d'équipe, entraîneurs ou
-  compétiteurs.
+  compétiteurs. *Implémenté avec, en plus, la 4ᵉ ligne d'INST-02 (premier `JURY_APPEL`) tant que Q4 n'est pas
+  tranchée.*
 
 **Lot 3 — classement national des clubs (7.2)**
 
 - **NAT-10** — Étant donné un événement organisé (§ 5.7) dont une journée appartient à un événement KPI de nature
   confirmée, alors il prend cette nature ; `INTERNATIONAL_OTHER` et `OTHER` ne rapportent pas de point ;
   `FRENCH_CHAMPIONSHIP` et `CUP_FINAL` valent 7.2.2. Sans nature confirmée, la règle actuelle s'applique (les alertes « à vérifier » restent).
+  Plusieurs natures confirmées dans un même événement organisé : la première dans l'ordre de priorité (NAT-05).
 
 **Lot 4 — relevé des faits (annexe 8)**
 
 - **NAT-11** — Étant donné une journée dont la nature est une finale (`FRENCH_CHAMPIONSHIP`, `CUP_FINAL`, `FINAL_MULTI`,
   `FINAL_SINGLE`),
   alors le fait « finale accueillie » est relevé sans attendre le bilan ; la case « finale » du bilan est
-  pré-cochée et la réponse du bilan, si elle est donnée, l'emporte.
+  pré-cochée et la réponse du bilan, si elle est donnée, l'emporte. *La pré-coche est la version 2 du bilan de journée
+  (RAP-02 : un formulaire publié ne change pas) ; hors finale, la case n'est pas pré-remplie (ni cochée, ni décochée),
+  pour que la nature reste prise en compte tant que le délégué n'a pas répondu.*
 
 ## 6. Questions ouvertes
 
@@ -143,3 +148,7 @@ La composition vient de `AppealJuryRules::forSeason(saison)` ; le catalogue et s
   `DAY_SINGLE` par défaut (N5). Le classement (lot 3) garde son regroupement propre pour elles.
 - ~~Q3~~ — Tranchée le 2026-12-19 : l'événement qui accueille les playoffs (`NPOH`, `NPOF`, `NPOD`) est la finale des
   Championnats de France (N10).
+- **Q4** — *À confirmer.* INST-02 (feuille d'instances validée, #471) ajoute une 4ᵉ ligne (premier `JURY_APPEL`) à
+  tous les niveaux ; NAT-09 n'en prévoit que trois hors Championnats de France. Implémenté : 4ᵉ ligne gardée.
+- **Q5** — *À confirmer.* La finale de Coupe de France vaut 7.2.2 (Q1), mais le texte de l'article 7.2.3 des barèmes
+  2026 et 2027 cite « … ou d'une finale de Coupe de France ». Implémenté : 7.2.2 (une ligne de `EventNatureRules` v1).

@@ -7,6 +7,7 @@ use App\Designation\DesignationRepository;
 use App\Designation\EffectiveDesignations;
 use App\Designation\GamedayScope;
 use App\Designation\RoleCatalog;
+use App\Event\EventNatures;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -27,6 +28,7 @@ final class ReportKpiData
     public function __construct(
         private readonly Connection $connection,
         private readonly DesignationRepository $designations,
+        private readonly EventNatures $natures,
     ) {
     }
 
@@ -38,6 +40,7 @@ final class ReportKpiData
             'jury' => $this->officials($perimeter, self::JURY_ROLES),
             'referees' => $this->referees($perimeter->matchIds),
             'matches' => $this->matches($perimeter->matchIds),
+            'event' => ['final' => $this->hostsAFinal(array_keys($perimeter->gamedays))],
             'cards' => $this->cards($perimeter->matchIds),
             'linked' => $this->linked($perimeter, $excludedReportId),
         ];
@@ -108,6 +111,23 @@ final class ReportKpiData
         usort($rows, static fn (array $a, array $b): int => $a['name'] <=> $b['name']);
 
         return $rows;
+    }
+
+    /**
+     * Une journée du périmètre a pour nature une finale : pré-coche la case « finale » du bilan (FEATURE_EVENT_NATURE.md
+     * NAT-11).
+     *
+     * @param list<int> $gamedayIds
+     */
+    private function hostsAFinal(array $gamedayIds): ?bool
+    {
+        foreach ($this->natures->ofGamedays($gamedayIds) as $nature) {
+            if ($nature->isFinal()) {
+                return true;
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -17,6 +17,7 @@ final class EventNatureRules
      * @param string|null                 $firstSeason          première saison couverte, null = toutes les saisons antérieures
      * @param list<EventNature>           $priority             ordre de priorité (une journée de plusieurs événements prend la première)
      * @param list<EventNature>           $frenchChampionships  natures qui valent un Championnat de France (RG 12.2)
+     * @param list<EventNature>           $finals               natures d'une finale accueillie (annexe 8)
      * @param array<string, string|null>  $clubRankingItems     rubrique 7.2 par code de nature, null = aucun point
      * @param string                      $cupCategoryPrefix    préfixe des codes de catégorie de la Coupe de France
      * @param list<string>                $frenchChampionshipCompetitions compétitions (playoffs) dont la présence fait
@@ -27,6 +28,7 @@ final class EventNatureRules
         public readonly ?string $firstSeason,
         public readonly array $priority,
         public readonly array $frenchChampionships,
+        public readonly array $finals,
         private readonly array $clubRankingItems,
         public readonly string $cupCategoryPrefix,
         public readonly array $frenchChampionshipCompetitions,
@@ -116,6 +118,12 @@ final class EventNatureRules
         return null;
     }
 
+    /** Une finale accueillie (annexe 8, NAT-11) : finale des Championnats de France, de Coupe ou de championnat. */
+    public function isFinal(EventNature $nature): bool
+    {
+        return in_array($nature, $this->finals, true);
+    }
+
     public function isFrenchChampionship(EventNature $nature): bool
     {
         return in_array($nature, $this->frenchChampionships, true);
@@ -156,6 +164,7 @@ final class EventNatureRules
             firstSeason: null,
             priority: EventNature::cases(),
             frenchChampionships: [EventNature::FrenchChampionship, EventNature::CupFinal],
+            finals: [EventNature::FrenchChampionship, EventNature::CupFinal, EventNature::FinalMulti, EventNature::FinalSingle],
             clubRankingItems: [
                 EventNature::InternationalOfficial->value => '7.2.1',
                 EventNature::FrenchChampionship->value => '7.2.2',

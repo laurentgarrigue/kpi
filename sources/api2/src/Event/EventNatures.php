@@ -58,6 +58,55 @@ final class EventNatures
     }
 
     /**
+     * Nature des journées (N5, NAT-13) : la première nature effective de leurs événements, sinon la proposition pour
+     * leur seule compétition ; une journée introuvable est absente du résultat.
+     *
+     * @param list<int> $gamedayIds
+     *
+     * @return array<int, GamedayNature> par id de journée
+     */
+    public function ofGamedays(array $gamedayIds): array
+    {
+        if ($gamedayIds === []) {
+            return [];
+        }
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT j.Id, j.Code_saison, j.Code_competition, MAX(g.section) AS section, GROUP_CONCAT(DISTINCT ej.Id_evenement) AS events
+             FROM kp_journee j
+             LEFT JOIN kp_competition c ON c.Code = j.Code_competition AND c.Code_saison = j.Code_saison
+             LEFT JOIN kp_groupe g ON g.Groupe = c.Code_ref
+             LEFT JOIN kp_evenement_journee ej ON ej.Id_journee = j.Id
+             WHERE j.Id IN (?)
+             GROUP BY j.Id, j.Code_saison, j.Code_competition',
+            [$gamedayIds],
+            [ArrayParameterType::INTEGER],
+        );
+        $eventsOf = static fn (array $row): array => $row['events'] === null ? [] : array_map('intval', explode(',', (string) $row['events']));
+        $events = $this->of(array_values(array_unique(array_merge([], ...array_map($eventsOf, $rows)))));
+        $scales = [];
+
+        $natures = [];
+        foreach ($rows as $row) {
+            $season = (string) $row['Code_saison'];
+            $scale = $scales[$season] ??= $this->clubRanking->scale($season);
+            $competition = self::competition((string) $row['Code_competition'], (int) ($row['section'] ?? Competition::SECTION_NATIONAL), $scale);
+            $eventNatures = array_values(array_filter(array_map(static fn (int $id): ?EventNature => $events[$id]->effective(), $eventsOf($row))));
+            $natures[(int) $row['Id']] = new GamedayNature(
+                $season,
+                EventNatureRules::forSeason($season)->ofGameday($eventNatures, $competition),
+                $competition->national,
+            );
+        }
+
+        return $natures;
+    }
+
+    public function ofGameday(int $gamedayId): ?GamedayNature
+    {
+        return $this->ofGamedays([$gamedayId])[$gamedayId] ?? null;
+    }
+
+    /**
      * @param list<int> $eventIds
      *
      * @return array<int, array<string, array<string, int>>> section du groupe par code de compétition, par saison, par événement
@@ -94,18 +143,24 @@ final class EventNatures
         foreach ($bySeason as $season => $sections) {
             $scale = $scales[$season] ??= $this->clubRanking->scale((string) $season);
             foreach ($sections as $code => $section) {
-                $code = (string) $code;
-                $national = $scale->isNational($code);
-                $competitions[] = new EventCompetition(
-                    $code,
-                    international: $section === Competition::SECTION_INTERNATIONAL && !$national,
-                    national: $national,
-                    finalCategory: $scale->finalCategoryOf($code)?->code,
-                    division: $scale->categoryOf($code)->code ?? $code,
-                );
+                $competitions[] = self::competition((string) $code, $section, $scale);
             }
         }
 
         return $competitions;
+    }
+
+    /** Une compétition vue par la proposition : section du groupe, périmètre national et catégories de la saison. */
+    private static function competition(string $code, int $section, Scale $scale): EventCompetition
+    {
+        $national = $scale->isNational($code);
+
+        return new EventCompetition(
+            $code,
+            international: $section === Competition::SECTION_INTERNATIONAL && !$national,
+            national: $national,
+            finalCategory: $scale->finalCategoryOf($code)?->code,
+            division: $scale->categoryOf($code)->code ?? $code,
+        );
     }
 }

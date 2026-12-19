@@ -55,7 +55,7 @@ final class ReportTypeCatalog
     /** @return array<string, array<int, ReportTypeDefinition>> */
     private static function build(): array
     {
-        $definitions = [self::incidentV1(), self::bilanJourneeV1(), self::juryAppelV1(), self::evaluationArbitrageV1()];
+        $definitions = [self::incidentV1(), self::bilanJournee(1), self::bilanJournee(2), self::juryAppelV1(), self::evaluationArbitrageV1()];
         $types = [];
         foreach ($definitions as $definition) {
             $types[$definition->code][$definition->version] = $definition;
@@ -97,15 +97,18 @@ final class ReportTypeCatalog
      * Bilan de journée (D1, D18, D25 ; § 7) : un par événement, ou par journée hors événement, rédigé par le délégué
      * CNA. Sections 1 (en-tête) et 9 (pièces liées) sont les données KPI affichées en tête ; les officiels et les
      * arbitres sont des lignes pré-remplies depuis KPI.
+     *
+     * v2 (NAT-11) : la case « finale » est pré-cochée quand la nature de l'événement est une finale.
      */
-    private static function bilanJourneeV1(): ReportTypeDefinition
+    private static function bilanJournee(int $version): ReportTypeDefinition
     {
+        $finalPrefill = $version >= 2 ? 'event.final' : null;
         $site = static fn (string $key, string $fr, string $en): ReportField => new ReportField($key, ReportField::SCORE, $fr, $en, max: self::SITE_MAX);
         $text = static fn (string $key, string $fr, string $en): ReportField => new ReportField($key, ReportField::TEXTAREA, $fr, $en);
 
         return new ReportTypeDefinition(
             self::BILAN_JOURNEE,
-            1,
+            $version,
             'Bilan de journée',
             'Gameday report',
             [ReportScope::Evenement, ReportScope::Journee],
@@ -166,7 +169,7 @@ final class ReportTypeCatalog
                 ]),
                 new ReportSection('retributions', 'Rétributions et infractions', 'Retributions and offences', [
                     new ReportField('pitches_used', ReportField::NUMBER, 'Terrains utilisés', 'Pitches used'),
-                    new ReportField('final', ReportField::CHECKBOX, 'Finale (championnat, coupe, play-off, play-down)', 'Final (championship, cup, play-off, play-down)'),
+                    new ReportField('final', ReportField::CHECKBOX, 'Finale (championnat, coupe, play-off, play-down)', 'Final (championship, cup, play-off, play-down)', prefill: $finalPrefill),
                     new ReportField('infractions', ReportField::TABLE, 'Infractions constatées', 'Offences noted', columns: [
                         new ReportField('offender', ReportField::TEXT, 'Club ou licencié', 'Club or licensee'),
                         new ReportField('category', ReportField::SELECT, 'Catégorie (RP KAP 59)', 'Category (RP KAP 59)', options: ['1', '2', '3', '4', '5', '6']),

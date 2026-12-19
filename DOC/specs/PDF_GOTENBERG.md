@@ -343,8 +343,11 @@ puis **modifiable** avant l'édition. Critères d'acceptation :
 
 - **INST-01** : le comité de compétition imprime « Juge arbitre » (EN « Referee manager ») à la place de « Chef des
   arbitres ».
-- **INST-02** : sans paramètre de jury, le jury d'appel imprimé est la composition proposée : président du jury
-  (représentant CNA), R1, représentant des compétiteurs, puis un 4ᵉ membre. Chaque nom est celui du titulaire effectif
+- **INST-02** : sans paramètre de jury, le jury d'appel imprimé est la composition proposée, dont les fonctions
+  viennent de `AppealJuryRules` (RG 12.2) selon la nature de la journée ([FEATURE_EVENT_NATURE.md](FEATURE_EVENT_NATURE.md)
+  NAT-08/09) : finale des Championnats de France ou de Coupe de France = 4 fonctions nommées depuis les `JURY_APPEL` dans
+  l'ordre ; sinon président du jury (Commission nationale ou régionale d'activité), responsable de l'organisation (R1),
+  représentant des chefs d'équipe, entraîneurs ou compétiteurs, puis un 4ᵉ membre. Chaque nom est celui du titulaire effectif
   (D9) de la Désignation `DELEGUE_CNA`, `R1`, `REP_EQUIPES` de la journée, à défaut la colonne legacy (`Delegue`,
   `Responsable_R1`, `Rep_athletes`) ; le 4ᵉ est le premier `JURY_APPEL` effectif (sa qualité comme fonction s'il en a
   une), sinon une ligne « Membre du jury d'appel » sans nom.
