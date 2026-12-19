@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { EVENT_ICON } from '~/utils/eventPictogram'
 import type { User } from '~/types'
 import { useAuthStore } from '~/stores/authStore'
 import { canViewTeams } from '~/utils/scrutineering'
@@ -150,7 +151,7 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
     })
     referentials.push({
       to: '/events',
-      icon: 'heroicons:calendar-days',
+      icon: EVENT_ICON,
       label: t('menu.events')
     })
   }

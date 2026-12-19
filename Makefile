@@ -71,7 +71,7 @@ db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
 wordpress_backup wordpress_restore \
 media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore sync_from_prod \
-docker_networks_create docker_networks_list docker_networks_clean favicons_generate \
+docker_networks_create docker_networks_list docker_networks_clean favicons_generate event_icon_sync \
 wt_new wt_list wt_sync wt_rm pr_push pr_create pr_web pr_status pr_checks pr_close pr_merge \
 last_merge_sha preprod_rollback release release_tag feature version \
 hooks
@@ -812,6 +812,9 @@ pdf_tokens_sync: ## Recopie dans api2 les jetons de charte, polices et logos d'a
 		|| { echo "Échec : conteneur $(APPLICATION_NAME)_api2 introuvable ou console en erreur"; exit 1; }
 	@echo "Relire puis commiter sources/api2/assets/pdf/ (le test ChartTokensTest échoue tant qu'ils diffèrent)."
 
+event_icon_sync: ## Recopie le pictogramme de l'événement de kpi-layer dans app2, app4, le kit de marque et les PDF (FEATURE_EVENT_PICTOGRAM.md § 3)
+	node scripts/ci/event-icon-copies.mjs --sync
+
 gotenberg_logs: ## Logs du conteneur Gotenberg (rendu PDF). Options: lines=200
 	docker logs -f --tail $(or $(lines),50) $(APPLICATION_NAME)_gotenberg
 
@@ -1061,7 +1064,7 @@ test: app2_test app3_test app4_test api2_test ci_scripts_test ## TOUS les tests 
 	@echo "✅ Tous les tests sont passés"
 
 ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; binaires nginx et php locaux)
-	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs
+	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs
 
 ## ACCÈS SHELLS
 db_bash: ## Ouvre un shell dans le container MySQL

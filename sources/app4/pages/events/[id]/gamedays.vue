@@ -267,7 +267,7 @@ onMounted(async () => {
       </div>
       <div v-else-if="event" class="bg-white dark:bg-header-900 rounded-lg shadow px-4 py-3">
         <h1 class="text-lg font-semibold text-header-900 dark:text-header-50">
-          {{ t('events.association.page_title') }} — <span class="text-primary-700 dark:text-primary-300">#{{ event.id }} {{ event.libelle }}</span>
+          {{ t('events.association.page_title') }} — <span class="inline-flex items-center gap-1.5 text-primary-700 dark:text-primary-300"><EventPictogram class="w-4 h-4" />#{{ event.id }} {{ event.libelle }}</span>
         </h1>
         <div class="flex flex-wrap gap-4 mt-1 text-sm text-header-900 dark:text-header-50">
           <span v-if="event.dateDebut || event.dateFin">

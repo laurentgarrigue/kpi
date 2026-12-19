@@ -85,14 +85,8 @@ class GamesScope
             if ($event === null || ($public && !$event['published'])) {
                 return null;
             }
-            $first = $this->competitions->firstOfEvent($request->event, $public);
 
-            return $this->competitions->withVisualsOf(
-                ['code' => '', 'title' => $event['title'], 'subtitle' => $event['place'] ?: null],
-                $first['season'] ?? null,
-                $first['code'] ?? null,
-                $public,
-            );
+            return $this->competitions->eventHeader($event, $this->competitions->firstOfEvent($request->event, $public), $public);
         }
         if (count($codes) === 1) {
             $header = $theme === PdfTheme::Public

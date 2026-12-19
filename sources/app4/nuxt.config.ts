@@ -197,6 +197,8 @@ export default defineNuxtConfig({
 
   icon: {
     provider: 'iconify',
+    // KPI's own pictograms, `kpi:<file>` (event: FEATURE_EVENT_PICTOGRAM.md, copy of kpi-layer's, make event_icon_sync)
+    customCollections: [{ prefix: 'kpi', dir: './assets/icons' }],
     clientBundle: {
       scan: true,
       includeCustomCollections: true,

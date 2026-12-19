@@ -126,6 +126,13 @@ describe('home page (PAGE_HOME.md § 2 bis)', () => {
     expect(wrapper.findAll('[data-testid="fixtures-unavailable"]')).toHaveLength(1)
     expect(wrapper.find('[data-testid="upcoming-fixtures"]').exists()).toBe(false)
   })
+
+  it('EVI-05: in the agenda, only the event rows carry the pictogram', async () => {
+    const wrapper = await mountHome(async () => fixtures)
+    const [groupRow, eventRow] = wrapper.findAll('[data-testid="recent-fixtures"] li')
+    expect(groupRow!.find('[data-event-icon]').exists()).toBe(false)
+    expect(eventRow!.find('[data-event-icon]').exists()).toBe(true)
+  })
 })
 
 describe('editorial home (PAGE_CONTENT.md § 4)', () => {

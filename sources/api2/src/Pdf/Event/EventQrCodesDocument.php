@@ -44,14 +44,8 @@ abstract class EventQrCodesDocument implements PdfDocumentProvider
         }
         $labels = $this->labels->forLanguage($request->lang);
 
-        // Visuals of the first competition of the event (§ 8.4.1).
-        $first = $this->competitions->firstOfEvent($id, true);
-        $header = $this->competitions->withVisualsOf(
-            ['code' => '', 'title' => $event['title'], 'subtitle' => $event['place'] ?: null],
-            $first['season'] ?? null,
-            $first['code'] ?? null,
-            true,
-        );
+        // Visuals of the first competition of the event (§ 8.4.1), pictogram of the event (EVI-12).
+        $header = $this->competitions->eventHeader($event, $this->competitions->firstOfEvent($id, true), true);
         $images = $header['images'];
         $cards = [];
         foreach ($this->links($id) as $index => [$labelKey, $url]) {

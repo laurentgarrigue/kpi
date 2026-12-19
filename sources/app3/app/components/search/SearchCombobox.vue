@@ -94,7 +94,9 @@ const announcement = computed(() => (open.value && query.value ? t('common.sugge
           @mousedown.prevent
           @click="close"
         >
-          <span class="font-semibold">{{ hit.label }}</span>
+          <span class="font-semibold">
+            <template v-if="hit.event"><EventPictogram class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" /><span class="sr-only">{{ $t('results.eventKind') }} </span></template>{{ hit.label }}
+          </span>
           <span v-if="hit.detail" class="block text-xs text-ink/70">{{ hit.detail }}</span>
         </NuxtLink>
       </template>

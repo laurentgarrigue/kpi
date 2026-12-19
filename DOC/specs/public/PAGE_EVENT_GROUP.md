@@ -180,7 +180,7 @@ Cache : `routeRules` `cache: { maxAge: 60, swr: true }` sur `/events/**` et `/gr
 - **EVT-07** — La vue événement propose les onglets Infos, Déroulement, Classement et Stats d'une compétition (la première par défaut), « Toutes » grisée sur ces onglets.
 - **EVT-04** — Les matchs de toutes les compétitions de l'événement sont listés, chacun avec sa compétition.
 - **EVT-05** — Événement inconnu ou sans compétition publiée → page 404 du site.
-- **EVT-08** — L'en-tête d'un événement est un bandeau marine (`data-kind="event"`) ; celui d'une compétition est compact ; ni l'un ni l'autre ne porte de libellé en capitales (« Événement », « Compétition »), cf. maquettes du 22/10/2026 ; « Suivre en direct » est un bouton.
+- **EVT-08** — L'en-tête d'un événement est un bandeau marine (`data-kind="event"`) portant l'étiquette « Événement » et son pictogramme (décision du 19/12/2026, [FEATURE_EVENT_PICTOGRAM.md](FEATURE_EVENT_PICTOGRAM.md), EVI-02) ; celui d'une compétition est compact et sans libellé en capitales (« Compétition »), cf. maquettes du 22/10/2026 ; « Suivre en direct » est un bouton.
 - **EVT-09** — L'onglet Compétitions indique « n journée(s) sur total » et lie la compétition entière, seulement si les compétitions viennent de **groupes différents**.
 - **EVT-11** — Onglet Compétitions : une ligne par compétition avec son podium (médailles, logos, liens équipe) ou « publié à la fin », et les liens Matchs / Déroulement / Classement restant dans l'événement ; le bandeau affiche le nombre de compétitions.
 - **EVT-10** — Événement d'un seul groupe : l'onglet Infos propose l'abonnement, le lien à copier et le téléchargement du calendrier **de l'événement** (`/event/{id}/calendar.ics`) ; sinon ceux de la compétition sélectionnée.

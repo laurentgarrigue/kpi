@@ -27,10 +27,10 @@ describe('event view (PAGE_EVENT_GROUP.md)', () => {
     expect(live.text()).toContain('Suivre en direct')
   })
 
-  it('EVT-08: the event header is a navy band; neither header carries a capitalised « Event » / « Competition » label', async () => {
+  it('EVT-08: the event header is a navy band labelled « Event » (EVI-02); the competition header carries no capitalised label', async () => {
     const event = (await mountRoute('/events/77/games')).find('[data-testid="scope-header"]')
     expect(event.attributes('data-kind')).toBe('event')
-    expect(event.find('[data-testid="scope-kind"]').exists()).toBe(false)
+    expect(event.find('[data-testid="scope-kind"]').text()).toBe('Événement')
     const competition = (await mountRoute('/competitions/2999/RCH/games')).find('[data-testid="competition-header"]')
     expect(competition.find('[data-testid="competition-kind"]').exists()).toBe(false)
   })

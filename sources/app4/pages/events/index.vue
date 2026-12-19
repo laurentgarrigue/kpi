@@ -538,7 +538,7 @@ const formatDate = (date: string | null) => {
 
               <!-- Libelle -->
               <td class="px-4 py-3 text-sm text-header-900 dark:text-header-50 font-medium">
-                {{ event.libelle }}
+                <span class="inline-flex items-center gap-1.5"><EventPictogram class="w-4 h-4 text-primary-600" />{{ event.libelle }}</span>
               </td>
 
               <!-- Lieu -->
@@ -629,8 +629,8 @@ const formatDate = (date: string | null) => {
       >
         <!-- Header -->
         <template #header>
-          <h3 class="font-semibold text-header-900 dark:text-header-50 truncate">
-            {{ event.libelle }}
+          <h3 class="flex items-center gap-1.5 font-semibold text-header-900 dark:text-header-50 min-w-0">
+            <EventPictogram class="w-4 h-4 text-primary-600" /><span class="truncate">{{ event.libelle }}</span>
           </h3>
         </template>
         <template #header-right>

@@ -2,7 +2,8 @@
 import { shortEventDates } from '~/utils/events'
 import { fixtureKey, fixturePath, fixturePlace, fixtureTitle, type Fixture } from '~/utils/fixtures'
 
-// Agenda column of the home page (HOME-13, HOME-03, HOME-05): the other upcoming fixtures, then the latest results.
+// Agenda column of the home page (HOME-13, HOME-03, HOME-05): the other upcoming fixtures, then the latest results;
+// only the events carry their pictogram (EVI-05).
 const LATEST_RESULTS = 7
 const props = defineProps<{ after: Fixture[], recent: Fixture[], hasNext: boolean }>()
 const { locale } = useI18n()
@@ -28,7 +29,9 @@ const sections = computed(() => [
           <NuxtLink :to="localePath(fixturePath(fixture))" class="group grid grid-cols-[5.125rem_minmax(0,1fr)] gap-3 border-t border-line py-2.5">
             <span class="font-display text-xl leading-tight text-kpi-blue-700 tabular-nums">{{ shortEventDates(fixture.start, fixture.end, language) }}</span>
             <span>
-              <b class="block font-semibold group-hover:underline">{{ fixtureTitle(fixture, locale) }}</b>
+              <b class="block font-semibold group-hover:underline">
+                <EventPictogram v-if="fixture.kind === 'event'" class="mr-1.5 size-4 align-[-3px] text-navy dark:text-sky" />{{ fixtureTitle(fixture, locale) }}
+              </b>
               <small class="text-[0.8125rem] text-muted">{{ fixturePlace(fixture) }}</small>
             </span>
           </NuxtLink>
