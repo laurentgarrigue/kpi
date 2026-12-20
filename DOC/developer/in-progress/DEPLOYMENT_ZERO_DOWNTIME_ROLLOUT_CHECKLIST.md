@@ -52,16 +52,33 @@ dans le dossier servi (500) et du redémarrage d'app3 (404), traités aussi par 
 |---|---|---|---|---|
 | 1 | ⌨️ | `make ci_scripts_test` | `# fail 0` (dont les 12 tests de `scripts/deploy/release.test.mjs`) | ☑ |
 | 2 | ⌨️ | Pousser la branche `feat/deploy-zero-downtime-l1` du dépôt KPI, ouvrir la PR (`make pr_create`), `make pr_checks` | CI verte, job `tests-ci-scripts` compris | ☑ |
-| 3 | ⌨️ | `make pr_merge` | Merge sur `main` → « Deploy preprod » démarre seul | ☐ |
-| 4 | 🌐 | Suivre le run « Deploy preprod » | Vert. `docker/` a changé : ligne « Stack Docker … » ; apps reconstruites | ☐ |
-| 5 | 🖥 | `ls -l /data/kpi_preprod/sources/app2/.output /data/kpi_preprod/sources/app4/.output /data/kpi_preprod/sources/app3/.output` | Trois **liens** `.output -> .releases/<id>` | ☐ |
-| 6 | 🖥 | `cd /data/kpi_preprod && make release_list app=app2` (idem `app4`, `app3`) | « active : <id> » puis la liste : l'`<id>` actif + une version `…-initial` (l'ancien `.output`) | ☐ |
-| 7 | 🖥 | `docker inspect kpi_preprod_app3 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'` | `…/sources/app3 -> /srv/app3` | ☐ |
+| 3 | ⌨️ | `make pr_merge` | Merge sur `main` → « Deploy preprod » démarre seul | ☑ |
+| 4 | 🌐 | Suivre le run « Deploy preprod » | Vert. `docker/` a changé : ligne « Stack Docker … » ; apps reconstruites | ☑ |
+| 5 | 🖥 | `ls -l /data/kpi_preprod/sources/app2/.output /data/kpi_preprod/sources/app4/.output /data/kpi_preprod/sources/app3/.output` | Trois **liens** `.output -> .releases/<id>` | ☑ |
+| 6 | 🖥 | `cd /data/kpi_preprod && make release_list app=app2` (idem `app4`, `app3`) | « active : <id> » puis la liste : l'`<id>` actif + une version `…-initial` (l'ancien `.output`) | ☑ |
+| 7 | 🖥 | `docker inspect kpi_preprod_app3 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'` | `…/sources/app3 -> /srv/app3` | ☑ |
 | 8 | 🌐 | Navigateur : `https://preprod.kayak-polo.info/`, `/admin2/`, `https://app.preprod.kayak-polo.info/` | Les trois s'affichent normalement ; dans admin2, version affichée = celle du merge | ☐ |
 
 > En cas d'échec à l'étape 4, le rollback automatique de l'ancien script s'applique (il reconstruit avec les
 > anciennes cibles). Ne pas continuer : relever le log (§ 2 du runbook) et corriger.
 
+
+**Bilan L1.1** (preprod, 2026-12-20, 14:24 → 14:29, merge de #512 : `docker/` et les trois apps reconstruits, ancien
+wrapper). Connexion SSH du premier coup (nouveau `ssh-deploy.sh`).
+
+```
+URL                 Échecs     Coupures
+/healthz (app3)      57 / 245  14:25:18 → 14:25:48 (31 s) : 404×29     recréation du conteneur (compose modifié)
+                               14:28:21 → 14:28:51 (31 s) : 502×1 404×27   make app3_restart
+/admin2/              0 / 248  aucune (référence : 3 min 54 s)
+app.                  0 / 245  aucune (référence : 3 min 55 s)
+/api2/doc             0 / 229  aucune (référence : 4 min 31 s)
+/admin/               0 / 247  aucune (référence : ≈ 4 min 30 s)
+```
+
+Lecture : DPL-01 tenu. Les ~30 s d'app3 viennent du healthcheck : Traefik n'envoie rien à un conteneur pas encore
+« healthy », et le premier contrôle n'avait lieu qu'au bout de `interval: 30s`. Corrigé par `start_interval: 1s`
+(branche `fix/app3-healthcheck-start-interval`) ; DPL-02 se mesure en L1.3.
 ---
 
 ## L1.2 — Nouveau script de déploiement (📦 vps-manager)
