@@ -109,19 +109,41 @@ final class CalculationContext
     }
 
     /**
-     * The club of a team and the partner clubs of an entente, eligible ones only (§ 5.3).
+     * Number of players of each eligible club in a team (same players as {@see clubsOfPlayers}).
+     *
+     * @param list<TeamEntry> $entries
+     *
+     * @return array<string, int> club → players, by club code
+     */
+    public function playersByClub(array $entries, bool $rosterIsEnough = false): array
+    {
+        $counts = [];
+        foreach ($this->playersOf($entries, $rosterIsEnough) as $matric) {
+            $club = $this->clubOfLicensee($matric);
+            if ($club !== null) {
+                $counts[$club] = ($counts[$club] ?? 0) + 1;
+            }
+        }
+        ksort($counts);
+
+        return $counts;
+    }
+
+    /**
+     * The club of a team and the partner clubs of an entente, eligible ones only (§ 5.3);
+     * a CR / CD selection is kept when `$withSelections`.
      *
      * @param list<TeamEntry> $entries
      *
      * @return list<string>
      */
-    public function clubsOfTeam(array $entries, bool $withEntente = true): array
+    public function clubsOfTeam(array $entries, bool $withEntente = true, bool $withTeamClub = true, bool $withSelections = false): array
     {
-        $clubs = [$entries[0]->clubCode];
+        $clubs = $withTeamClub ? [$entries[0]->clubCode] : [];
         if ($withEntente) {
             $clubs = [...$clubs, ...$this->data->ententeClubs($entries[0]->teamNumber)];
         }
-        $clubs = array_values(array_unique(array_filter($clubs, fn (string $club): bool => $this->data->isEligibleClub($club))));
+        $clubs = array_values(array_unique(array_filter($clubs, fn (string $club): bool => $this->data->isEligibleClub($club) || ($withSelections && $this->data->isSelection($club)))));
         sort($clubs);
 
         return $clubs;

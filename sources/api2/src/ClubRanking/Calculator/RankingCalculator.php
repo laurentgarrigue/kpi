@@ -12,8 +12,9 @@ use App\ClubRanking\Model\Scale;
 
 /**
  * Results (7.4, § 5.6): the teams at a given place of the published final ranking (or of the regular season) of a
- * category. By default (`beneficiary: licensee_clubs`, annex 2026, I-7) every club having at least one player of the
- * team earns the points once, selections included; `team_club` pays the club of the team and its entente.
+ * category. By default (`beneficiary: team_club`) the club of the team and its declared entente earn the points, a selection
+ * earns nothing; `licensee_clubs` (annex 2026, I-7) pays every club having at least one player of the team once,
+ * selections included (`ententes: false` leaves the entente out).
  * Tied teams each earn the points of their place (I-10). An unpublished or unlocked ranking blocks its category.
  */
 final class RankingCalculator implements RuleCalculator
@@ -84,13 +85,13 @@ final class RankingCalculator implements RuleCalculator
             return;
         }
         $teams = $context->teamsOf($category);
-        $beneficiaryIsTeamClub = $rule->string('beneficiary', 'licensee_clubs') === self::BENEFICIARY_TEAM_CLUB;
+        $beneficiaryIsTeamClub = $rule->string('beneficiary', self::BENEFICIARY_TEAM_CLUB) === self::BENEFICIARY_TEAM_CLUB;
         foreach ($context->data->teamEntries as $entry) {
             if ($entry->competition !== $competition->code || $entry->place($competition) !== $slot->place) {
                 continue;
             }
             $entries = $teams[$entry->teamNumber] ?? [$entry];
-            $clubs = $beneficiaryIsTeamClub ? $context->clubsOfTeam($entries) : $context->clubsOfPlayers($entries);
+            $clubs = $beneficiaryIsTeamClub ? $context->clubsOfTeam($entries, $rule->bool('ententes', true)) : $context->clubsOfPlayers($entries);
             $reason = sprintf('%s — %de %s%s', $entry->label, $slot->place, $category->label, $slot->ranking === RankingSlot::REGULAR ? ' (saison régulière)' : '');
             foreach ($clubs as $club) {
                 $lines[] = new Line($rule->code(), $club, $rule->points, $reason, Line::SOURCE_TEAM, $entry->teamNumber . ':' . $competition->code);

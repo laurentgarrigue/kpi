@@ -39,6 +39,20 @@ final class ClubRankingEndpointsTest extends ApiTestCase
         $this->requestAs('TSUPER', 'POST', self::BASE . '/copy-scale', ['from' => '2026'], Response::HTTP_CONFLICT);
     }
 
+    public function testAnEntenteCanHoldMoreThanTwoClubsAndListsThemByName(): void
+    {
+        $this->beginWrites();
+        $this->requestAs('TSUPER', 'POST', '/admin/club-ranking/seasons', ['season' => self::SEASON], Response::HTTP_CREATED);
+        $this->requestAs('TSUPER', 'POST', self::BASE . '/ententes', ['team_number' => 101, 'club' => 'C002'], Response::HTTP_CREATED);
+        $this->requestAs('TSUPER', 'POST', self::BASE . '/ententes', ['team_number' => 101, 'club' => 'C003'], Response::HTTP_CREATED);
+
+        $ententes = $this->requestAs('TSUPER', 'GET', self::BASE)['ententes'];
+
+        self::assertCount(1, $ententes);
+        self::assertSame(['C001', 'C002', 'C003'], self::column($ententes[0]['clubs'], 'code'));
+        self::assertSame(['Club Alpha Lacville', 'Club Bravo', 'Club Charlie Saint-Malo'], self::column($ententes[0]['clubs'], 'label'));
+    }
+
     public function testCnc03AnInvalidScaleIsRefusedWithTheCategoryInCause(): void
     {
         $this->beginWrites();

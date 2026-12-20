@@ -26,4 +26,18 @@ final class ClubRankingPrivateSectionTest extends ApiTestCase
         self::assertNotContains('PRV', array_map(static fn (TeamEntry $entry): string => $entry->competition, $data->teamEntries));
         self::assertNotContains(9281, array_map(static fn (Gameday $gameday): int => $gameday->id, $data->gamedays));
     }
+
+    public function testTheClubRankingLoadsNothingFromAnUnpublishedCompetitionOrGameday(): void
+    {
+        $loader = self::getContainer()->get(SeasonDataLoader::class);
+        self::assertInstanceOf(SeasonDataLoader::class, $loader);
+
+        $data = $loader->load(new Scale('2999', [], []));
+
+        self::assertNull($data->competition('RNP'), 'compétition non publiée');
+        self::assertNotNull($data->competition('RCH'), 'compétition publiée');
+        $gamedays = array_map(static fn (Gameday $gameday): int => $gameday->id, $data->gamedays);
+        self::assertNotContains(9203, $gamedays, 'journée non publiée d\'une compétition publiée');
+        self::assertContains(9201, $gamedays, 'journée publiée');
+    }
 }

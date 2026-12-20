@@ -19,8 +19,9 @@ use Doctrine\DBAL\Connection;
 
 /**
  * Reads, for one season, everything the calculation needs from the legacy tables (§ 6), as it is today: the club
- * of a licensee and his referee qualification are the current ones (§ 5.1, the reference date). The private section
- * (models, sandboxes, backups: PUBLIC_DISPLAY_RULES.md § 4.5) is left out of every source: it brings no point.
+ * of a licensee and his referee qualification are the current ones (§ 5.1, the reference date). Only public
+ * competitions and gamedays are read (published, outside the private section: models, sandboxes, backups,
+ * PUBLIC_DISPLAY_RULES.md § 4.5): the rest brings no point.
  */
 final class SeasonDataLoader
 {
@@ -32,6 +33,7 @@ final class SeasonDataLoader
     private const NOT_PLAYERS = ['E', 'A', 'X'];
     private const FOREIGN_REGION = '98';
     private const NO_DATE = '0000-00-00';
+    private const NAME_BATCH = 200;
 
     public function __construct(
         private readonly Connection $connection,
@@ -104,7 +106,7 @@ final class SeasonDataLoader
             ),
             $this->connection->fetchAllAssociative('SELECT c.Code, c.Libelle, c.Code_typeclt, g.section, c.Publication, c.Verrou, c.Date_publication_calcul
              FROM kp_competition c LEFT JOIN kp_groupe g ON g.Groupe = c.Code_ref
-             WHERE c.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('c.Code', 'c.Code_saison'), [$season]),
+             WHERE c.Code_saison = ? AND ' . SqlFilters::PUBLIC_COMPETITION, [$season]),
         );
     }
 
@@ -114,9 +116,9 @@ final class SeasonDataLoader
         $games = [];
         foreach ($this->connection->fetchAllAssociative(
             'SELECT team_id, COUNT(*) AS games FROM (
-                SELECT m.Id_equipeA AS team_id FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee WHERE j.Code_saison = ? AND m.Validation = ?
+                SELECT m.Id_equipeA AS team_id FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee WHERE j.Code_saison = ? AND m.Validation = ? AND ' . SqlFilters::publicGamedayOf('j') . '
                 UNION ALL
-                SELECT m.Id_equipeB FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee WHERE j.Code_saison = ? AND m.Validation = ?
+                SELECT m.Id_equipeB FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee WHERE j.Code_saison = ? AND m.Validation = ? AND ' . SqlFilters::publicGamedayOf('j') . '
              ) t WHERE team_id IS NOT NULL GROUP BY team_id',
             [$season, self::VALIDATED, $season, self::VALIDATED],
         ) as $row) {
@@ -127,7 +129,7 @@ final class SeasonDataLoader
             static fn (array $row): TeamEntry => new TeamEntry((int) $row['Id'], (string) $row['Code_compet'], (int) $row['Numero'], (string) $row['Code_club'],
                 (string) $row['Libelle'], (int) $row['Clt_publi'], (int) $row['CltNiveau_publi'], $games[(int) $row['Id']] ?? 0),
             $this->connection->fetchAllAssociative('SELECT ce.Id, ce.Code_compet, ce.Numero, ce.Code_club, ce.Libelle, ce.Clt_publi, ce.CltNiveau_publi
-             FROM kp_competition_equipe ce WHERE ce.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('ce.Code_compet', 'ce.Code_saison') . ' ORDER BY ce.Id', [$season]),
+             FROM kp_competition_equipe ce WHERE ce.Code_saison = ? AND ' . SqlFilters::publicCompetitionOf('ce.Code_compet', 'ce.Code_saison') . ' ORDER BY ce.Id', [$season]),
         );
     }
 
@@ -138,7 +140,7 @@ final class SeasonDataLoader
         foreach ($this->connection->fetchAllAssociative(
             'SELECT cej.Id_equipe, cej.Matric, cej.Capitaine FROM kp_competition_equipe_joueur cej
              JOIN kp_competition_equipe ce ON ce.Id = cej.Id_equipe
-             WHERE ce.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('ce.Code_compet', 'ce.Code_saison'),
+             WHERE ce.Code_saison = ? AND ' . SqlFilters::publicCompetitionOf('ce.Code_compet', 'ce.Code_saison'),
             [$season],
         ) as $row) {
             $players[(int) $row['Id_equipe']][(int) $row['Matric']] = ['roster' => !in_array($row['Capitaine'], self::NOT_PLAYERS, true), 'coach' => $row['Capitaine'] === self::COACH, 'played' => false];
@@ -148,7 +150,7 @@ final class SeasonDataLoader
              FROM kp_match_joueur mj
              JOIN kp_match m ON m.Id = mj.Id_match
              JOIN kp_journee j ON j.Id = m.Id_journee
-             WHERE j.Code_saison = ? AND m.Validation = ? AND mj.Capitaine <> ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison'),
+             WHERE j.Code_saison = ? AND m.Validation = ? AND mj.Capitaine <> ? AND ' . SqlFilters::publicGamedayOf('j'),
             [$season, self::VALIDATED, self::COACH],
         ) as $row) {
             if ($row['team_id'] === null) {
@@ -188,7 +190,7 @@ final class SeasonDataLoader
                     (string) ($row['Delegue'] ?? ''), (string) ($row['ChefArbitre'] ?? ''), $eventNatures[(int) $row['Id']] ?? []);
             },
             $this->connection->fetchAllAssociative('SELECT j.Id, j.Code_competition, j.Date_debut, j.Date_fin, j.Lieu, j.Code_organisateur, j.Organisateur, j.Delegue, j.ChefArbitre
-             FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison') . ' ORDER BY ' . GamedayOrder::byDate(), [$season]),
+             FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::publicGamedayOf('j') . ' ORDER BY ' . GamedayOrder::byDate(), [$season]),
         );
     }
 
@@ -219,7 +221,7 @@ final class SeasonDataLoader
         return array_map(
             static fn (array $row): CompetitionManager => new CompetitionManager((int) $row['Matric'], $row['Code_competition'] === null || $row['Code_competition'] === '' ? null : (string) $row['Code_competition']),
             $this->connection->fetchAllAssociative('SELECT rc.Matric, rc.Code_competition FROM kp_rc rc
-             WHERE rc.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('rc.Code_competition', 'rc.Code_saison'), [$season]),
+             WHERE rc.Code_saison = ? AND (rc.Code_competition IS NULL OR rc.Code_competition = \'\' OR ' . SqlFilters::publicCompetitionOf('rc.Code_competition', 'rc.Code_saison') . ')', [$season]),
         );
     }
 
@@ -230,7 +232,7 @@ final class SeasonDataLoader
         foreach ($this->connection->fetchAllAssociative(
             'SELECT j.Code_competition, m.Matric_arbitre_principal, m.Matric_arbitre_secondaire
              FROM kp_match m JOIN kp_journee j ON j.Id = m.Id_journee
-             WHERE j.Code_saison = ? AND m.Validation = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison'),
+             WHERE j.Code_saison = ? AND m.Validation = ? AND ' . SqlFilters::publicGamedayOf('j'),
             [$season, self::VALIDATED],
         ) as $row) {
             if (!$scale->isNational((string) $row['Code_competition'])) {
@@ -278,7 +280,8 @@ final class SeasonDataLoader
 
     /**
      * Licensees whose name is one of the free-text officials (N-5). The collation of kp_licence ignores case and
-     * accents; homonyms are all returned, so that an ambiguous name is reported.
+     * accents; homonyms are all returned, so that an ambiguous name is reported. The names are searched by batches:
+     * the concatenated name cannot use an index, so one query per name would scan the whole table each time.
      *
      * @param list<string> $names
      *
@@ -287,11 +290,12 @@ final class SeasonDataLoader
     private function licenseesNamed(array $names): array
     {
         $licensees = [];
-        foreach ($names as $name) {
+        foreach (array_chunk(array_values(array_unique($names)), self::NAME_BATCH) as $chunk) {
+            $placeholders = implode(',', array_fill(0, count($chunk), '?'));
             foreach ($this->connection->fetchAllAssociative(
                 "SELECT Matric, Nom, Prenom, Numero_club, Origine, Numero_comite_reg FROM kp_licence
-                 WHERE CONCAT(Nom, ' ', Prenom) = ? OR CONCAT(Prenom, ' ', Nom) = ?",
-                [$name, $name],
+                 WHERE CONCAT(Nom, ' ', Prenom) IN ($placeholders) OR CONCAT(Prenom, ' ', Nom) IN ($placeholders)",
+                [...$chunk, ...$chunk],
             ) as $row) {
                 $licensees[] = self::licensee($row);
             }
