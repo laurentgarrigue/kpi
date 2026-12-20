@@ -364,13 +364,21 @@ final class MediaLibrary
         if (!$file->isValid() || $file->getSize() === false || $file->getSize() > self::MAX_BYTES) {
             throw $errors->add('file', 'too_large');
         }
-        $detected = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($file->getPathname());
-        $extension = self::extension($detected, $file->getClientOriginalName());
+        $extension = self::acceptedExtension($file->getPathname(), $file->getClientOriginalName());
         if ($extension === null) {
             throw $errors->add('file', 'type'); // SVG, HTML, ZIP, executables…
         }
 
         return [self::EXTENSION_TYPES[$extension], $extension];
+    }
+
+    /**
+     * Extension sous laquelle la médiathèque accepterait ce fichier, d'après son contenu ; null s'il est refusé.
+     * Sert aussi à la simulation de la reprise WordPress, qui doit annoncer les mêmes refus que l'import.
+     */
+    public static function acceptedExtension(string $path, string $originalName): ?string
+    {
+        return self::extension((string) (new \finfo(FILEINFO_MIME_TYPE))->file($path), $originalName);
     }
 
     /** Extension du fichier : celle d'origine si elle correspond au contenu, sinon celle du contenu ; null si refusé. */
@@ -468,8 +476,8 @@ final class MediaLibrary
 
             return ['width' => $width, 'height' => imagesy($image)];
         } finally {
-            if ($previousLimit !== false) {
-                ini_set('memory_limit', $previousLimit);
+            if (self::canRestoreMemoryLimit($previousLimit)) {
+                ini_set('memory_limit', (string) $previousLimit);
             }
         }
     }
@@ -535,6 +543,15 @@ final class MediaLibrary
         foreach (MediaUrls::variantWidths($width) as $variant) {
             @unlink($this->absolute(MediaUrls::variantPath($path, $variant)));
         }
+    }
+
+    /**
+     * PHP refuse (avertissement, changé en exception) une limite inférieure à la mémoire déjà utilisée : un long
+     * import (WordPress, des centaines de photos) ou un worker qui a grossi garde alors la limite du traitement.
+     */
+    private static function canRestoreMemoryLimit(string|false $limit): bool
+    {
+        return $limit !== false && ($limit === '-1' || memory_get_usage(true) < ini_parse_quantity($limit));
     }
 
     private function absolute(string $path): string

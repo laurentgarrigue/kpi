@@ -69,6 +69,7 @@ bin/console app:import-wordpress --remaining-media [--dry-run] [--report=var/imp
 | pps (diaporama PowerPoint) | Versé en `ppt` si le contenu est un fichier PowerPoint (même format) ; sinon listé |
 | mpeg (7), exe (2), txt (1), tout autre type | Non versé, listé dans le rapport ; reste dans l'archive (§ 6) |
 | Plus de 20 Mo | Non versé, listé avec sa taille |
+| Fichier vide, ou contenu qui ne correspond pas à l'extension (contrôle de la médiathèque) | Non versé, listé ; la simulation fait le même contrôle |
 | Déjà présent (même `legacy_url`) | Rien de nouveau : le média existant est gardé tel quel (album, textes) ; seule la redirection est créée |
 
 ### 4.3 Rangement et métadonnées
@@ -189,8 +190,9 @@ But de l'archive : retrouver un fichier ou un texte. Elle ne sert pas à rouvrir
 | 7 | Suppression des dossiers et données WordPress | VPS | **Non** (archive seule) |
 | 8 | PR W3 : nettoyage | Dépôts KPI et vps-manager | Oui |
 
-Une checklist détaillée (commande, lieu, résultat attendu, ☐) est écrite dans `DOC/developer/in-progress/` au
-début de l'étape 2.
+Checklist détaillée (commande, lieu, résultat attendu, ☐) :
+[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](../../developer/in-progress/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md).
+Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à partir de W2.
 
 ## 9. Critères d'acceptation
 

@@ -4,6 +4,7 @@ namespace App\Command;
 
 use App\Cms\Import\ImportOptions;
 use App\Cms\Import\ImportReport;
+use App\Cms\Import\RemainingMediaImporter;
 use App\Cms\Import\WordPressImporter;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -21,12 +22,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  *   bin/console app:import-wordpress --dry-run
  *   bin/console app:import-wordpress --report=var/import-wordpress.txt
+ *   bin/console app:import-wordpress --remaining-media --dry-run   (retrait de WordPress, WORDPRESS_RETIREMENT.md § 4)
  */
 #[AsCommand(name: 'app:import-wordpress', description: 'Reprend les articles, pages, médias, redirections et le formulaire d\'exemple de WordPress')]
 final class ImportWordPressCommand extends Command
 {
     public function __construct(
         private readonly WordPressImporter $importer,
+        private readonly RemainingMediaImporter $remainingMedia,
         private readonly Connection $connection,
         #[Autowire('%env(default::WORDPRESS_DATABASE_URL)%')]
         private readonly ?string $wordpressDsn,
@@ -51,6 +54,7 @@ final class ImportWordPressCommand extends Command
             ->addOption('site-url', null, InputOption::VALUE_REQUIRED, 'Adresse du site WordPress', 'https://www.kayak-polo.info')
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Fichier du rapport')
             ->addOption('category-map', null, InputOption::VALUE_REQUIRED, 'Catégories WordPress sans équivalent par leur nom : slugwp=categorie,… (ex. divers=reglements-vie-federale)', '')
+            ->addOption('remaining-media', null, InputOption::VALUE_NONE, 'Verse seulement les médias WordPress restants (pièces jointes, documents orphelins) et redirige leurs adresses ; dossier uploads local requis')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Analyse et rapport sans rien écrire');
     }
 
@@ -79,8 +83,19 @@ final class ImportWordPressCommand extends Command
             categoryMap: self::categoryMap((string) $input->getOption('category-map')),
         );
 
+        $remainingMedia = (bool) $input->getOption('remaining-media');
+        if ($remainingMedia && ($options->uploadsDir === null || !is_dir($options->uploadsDir))) {
+            $output->writeln('<error>--remaining-media lit un dossier uploads local existant : --uploads-dir ou WORDPRESS_UPLOADS_DIR</error>');
+
+            return Command::INVALID;
+        }
+
         $report = new ImportReport();
-        $this->importer->run($wordpress, $options, $report);
+        if ($remainingMedia) {
+            $this->remainingMedia->run($wordpress, $options, $report);
+        } else {
+            $this->importer->run($wordpress, $options, $report);
+        }
 
         $lines = [...$report->lines(), '', ($options->dryRun ? 'Simulation (rien n\'est écrit) — ' : '') . $report->summary()];
         $output->writeln($lines);
