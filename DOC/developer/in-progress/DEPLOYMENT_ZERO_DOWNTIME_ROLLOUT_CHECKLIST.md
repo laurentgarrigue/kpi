@@ -19,11 +19,30 @@ une bascule). On déploie donc **d'abord le code KPI** (ancien script), **puis**
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | **Avant** le merge de la PR KPI. La sonde tourne sur le poste et ne dépend pas de ce qui est déployé, mais elle n'existe pas encore sur `main` : la lancer depuis la branche de la PR, sans changer de branche : `git fetch origin && bash <(git show origin/feat/deploy-zero-downtime-l1:scripts/deploy/downtime-probe.sh) 900 https://preprod.kayak-polo.info/healthz https://preprod.kayak-polo.info/admin2/ https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/` (après le merge : `make downtime_probe duration=900 urls="…"`) | « Sonde lancée pour 900 s… » | ☐ |
-| 2 | 🌐 | Juste après : Actions → « Deploy preprod » → Run workflow, branche `main`. Même SHA que celui déjà en place → diff vide → **rebuild complet** : c'est le pire cas | Run vert en ~7-10 min | ☐ |
-| 3 | ⌨️ | Ctrl-C sur la sonde quand le run est vert ; noter le bilan ici : | Coupure de plusieurs dizaines de secondes à plusieurs minutes par URL (référence) | ☐ |
+| 1 | ⌨️ | **Avant** le merge de la PR KPI. La sonde tourne sur le poste et ne dépend pas de ce qui est déployé, mais elle n'existe pas encore sur `main` : la lancer depuis la branche de la PR, sans changer de branche : `git fetch origin && bash <(git show origin/feat/deploy-zero-downtime-l1:scripts/deploy/downtime-probe.sh) 900 https://preprod.kayak-polo.info/healthz https://preprod.kayak-polo.info/admin2/ https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/` (après le merge : `make downtime_probe duration=900 urls="…"`) | « Sonde lancée pour 900 s… » | ☑ |
+| 2 | 🌐 | Juste après : Actions → « Deploy preprod » → Run workflow, branche `main`. Même SHA que celui déjà en place → diff vide → **rebuild complet** : c'est le pire cas | Run vert en ~7-10 min | ☑ |
+| 3 | ⌨️ | Ctrl-C sur la sonde quand le run est vert ; noter le bilan ici : | Coupure de plusieurs dizaines de secondes à plusieurs minutes par URL (référence) | ☑ |
 
-Bilan de référence : …
+**Bilan de référence** (preprod, 2026-12-20, 13:21 → 13:36, rebuild complet ; un premier run a échoué sur un
+timeout SSH sans rien couper, le second a réussi). Réussite = 2xx ou 3xx ; `404×244` = 244 réponses 404.
+
+```
+URL                 Échecs     Coupure principale                        Coupure secondaire
+/healthz (app3)     273 / 828  13:25:59 → 13:30:25 (4 min 27 s)          13:33:23 → 13:33:50 (28 s) : 404×27
+                               502×1 000×1 404×244
+/admin2/            219 / 831  13:25:59 → 13:29:52 (3 min 54 s)          13:32:11 → 13:32:12 (2 s) : 500×2
+                               502×1 000×1 404×215
+app.                218 / 826  13:25:59 → 13:29:53 (3 min 55 s)          13:31:02 → 13:31:03 (2 s) : 500×2
+                               502×1 000×1 404×214
+/api2/doc           246 / 792  13:25:59 → 13:30:29 (4 min 31 s)          —
+                               502×1 000×2 404×243
+/admin/             220 / 828  ≈ 13:26 → 13:30 (≈ 4 min 30 s)            —
+                               502×1 404×219 (le reste : 302 = réussite)
+```
+
+Lecture : la coupure principale (404 de Traefik sur **toutes** les URL = aucun conteneur en marche) est l'arrêt de
+la stack avant la reconstruction, que le lot L1 supprime. Les coupures secondaires viennent des builds Nuxt faits
+dans le dossier servi (500) et du redémarrage d'app3 (404), traités aussi par L1.
 
 ---
 
@@ -31,8 +50,8 @@ Bilan de référence : …
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | `make ci_scripts_test` | `# fail 0` (dont les 12 tests de `scripts/deploy/release.test.mjs`) | ☐ |
-| 2 | ⌨️ | Pousser la branche `feat/deploy-zero-downtime-l1` du dépôt KPI, ouvrir la PR (`make pr_create`), `make pr_checks` | CI verte, job `tests-ci-scripts` compris | ☐ |
+| 1 | ⌨️ | `make ci_scripts_test` | `# fail 0` (dont les 12 tests de `scripts/deploy/release.test.mjs`) | ☑ |
+| 2 | ⌨️ | Pousser la branche `feat/deploy-zero-downtime-l1` du dépôt KPI, ouvrir la PR (`make pr_create`), `make pr_checks` | CI verte, job `tests-ci-scripts` compris | ☑ |
 | 3 | ⌨️ | `make pr_merge` | Merge sur `main` → « Deploy preprod » démarre seul | ☐ |
 | 4 | 🌐 | Suivre le run « Deploy preprod » | Vert. `docker/` a changé : ligne « Stack Docker … » ; apps reconstruites | ☐ |
 | 5 | 🖥 | `ls -l /data/kpi_preprod/sources/app2/.output /data/kpi_preprod/sources/app4/.output /data/kpi_preprod/sources/app3/.output` | Trois **liens** `.output -> .releases/<id>` | ☐ |
