@@ -32,6 +32,9 @@ _Avoid_: club ligue, pseudo-club ligue
 **Compétition régionale**:
 Compétition de niveau `REG`. Son code (préfixe `REGxx` ou `T-Rxx`) contient le numéro du CR organisateur, et ce code reste le même sur toutes les saisons.
 
+**Nature d'événement** :
+Ce qu'est un événement au sens du règlement : compétition internationale officielle, finale des Championnats de France, finale de Coupe de France, autre finale de championnat national, journée nationale simple ou multiple, tournoi international non officiel ou autre. KPI la **propose** d'après les compétitions des journées ; un profil 1–2 la **confirme** ; une journée nationale sans événement est une journée simple. Elle décide du classement des clubs (7.2) et du jury d'appel (RG 12.2). Voir [FEATURE_EVENT_NATURE.md](DOC/specs/FEATURE_EVENT_NATURE.md).
+
 ## Joueurs
 
 **Joueur international** :

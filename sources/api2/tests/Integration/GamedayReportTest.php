@@ -53,6 +53,22 @@ final class GamedayReportTest extends ApiTestCase
         self::assertSame(['green' => 1, 'yellow' => 1, 'red' => 0, 'black' => 0], $kpi['cards']['NDES']);
     }
 
+    public function testNat11TheFinalBoxIsNotTickedWhenTheEventIsNotAFinal(): void
+    {
+        $this->connection->executeStatement("UPDATE kp_evenement SET nature = 'DAY_MULTI' WHERE Id = 9801");
+
+        self::assertArrayNotHasKey('final', $this->create('9811', 'EVENEMENT', '9801')['answers']);
+    }
+
+    public function testNat11TheFinalBoxIsTickedWhenTheEventIsAFinal(): void
+    {
+        $this->connection->executeStatement("UPDATE kp_evenement SET nature = 'CUP_FINAL' WHERE Id = 9801");
+
+        $report = $this->create('9811', 'EVENEMENT', '9801');
+        self::assertTrue($report['answers']['final']);
+        self::assertSame(2, $report['version']);
+    }
+
     public function testBil04ASubmissionMoreThanThreeDaysAfterTheEndIsAcceptedAndMarkedLate(): void
     {
         $this->connection->executeStatement("UPDATE kp_journee SET Date_debut = '2020-03-07', Date_fin = '2020-03-08' WHERE Id IN (9801, 9802)");

@@ -2,9 +2,12 @@
 
 namespace App\Pdf\Document;
 
+use App\Designation\AppealJuryRules;
+use App\Designation\AppealJurySeat;
 use App\Designation\Designation;
 use App\Designation\DesignationRepository;
 use App\Designation\EffectiveDesignations;
+use App\Event\EventNatures;
 use App\Pdf\InvalidPdfRequest;
 use App\Pdf\PdfAccessChecker;
 use App\Pdf\PdfAccessDenied;
@@ -25,19 +28,20 @@ use Doctrine\DBAL\Connection;
  * jury, with blank lines for what is decided on site. `gameday` is required and must belong to the competition and
  * season of the request, whose perimeter is checked before; a gameday out of the filter of the mandate → 403.
  *
- * The appeal jury (RG 12.2) is proposed from the Designations of the gameday (INST-02) and may be replaced by the
- * `juryN_role` / `juryN_name` options (INST-04), edited in app4 before printing.
+ * The appeal jury (RG 12.2) has the seats of AppealJuryRules for the level of the gameday (FEATURE_EVENT_NATURE.md
+ * NAT-08, NAT-09), named from its Designations (INST-02); it may be replaced by the `juryN_role` / `juryN_name`
+ * options (INST-04), edited in app4 before printing.
  */
 final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
 {
     /** Members of the appeal jury: three, four at the French championships (RG 12.2). */
     public const JURY_SIZE = 4;
 
-    /** Proposed jury: Designation role and legacy column of each of the first lines, in order (INST-02). */
-    private const PROPOSED_JURY = [
-        ['instances.jury_president', 'DELEGUE_CNA', 'Delegue'],
-        ['instances.r1', 'R1', 'Responsable_R1'],
-        ['instances.athletes_representative', 'REP_EQUIPES', 'Rep_athletes'],
+    /** Designation role and legacy column naming each seat of a national or regional jury (INST-02, NAT-09). */
+    private const SEAT_HOLDERS = [
+        'ACTIVITY_COMMISSION' => ['DELEGUE_CNA', 'Delegue'],
+        'ORGANISER' => ['R1', 'Responsable_R1'],
+        'COMPETITORS' => ['REP_EQUIPES', 'Rep_athletes'],
     ];
     private const JURY_MEMBER_ROLE = 'JURY_APPEL';
 
@@ -47,6 +51,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
         private readonly PdfAccessChecker $access,
         private readonly PdfLabels $labels,
         private readonly DesignationRepository $designations,
+        private readonly EventNatures $natures,
     ) {
     }
 
@@ -87,7 +92,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
     {
         $gameday = $this->gameday($request);
 
-        return $gameday === null ? null : $this->proposedJuryOf($gameday, $this->labels->forLanguage($request->lang));
+        return $gameday === null ? null : $this->proposedJuryOf($gameday, $request->lang);
     }
 
     public function content(PdfRequest $request, PdfTheme $theme, ?array $allowedClubs): ?PdfContent
@@ -102,7 +107,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
 
         $labels = $this->labels->forLanguage($request->lang);
         $person = static fn (string $column): string => CompetitionRules::personName($gameday[$column]) ?? '';
-        $jury = self::requestedJury($request) ?? $this->proposedJuryOf($gameday, $labels);
+        $jury = self::requestedJury($request) ?? $this->proposedJuryOf($gameday, $request->lang);
 
         return new PdfContent(
             template: 'sections.html.twig',
@@ -153,7 +158,7 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
         $code = $request->requireCompetition();
         $gamedayId = $request->gameday ?? throw new InvalidPdfRequest('Parameter "gameday" is required.');
         $gameday = $this->connection->fetchAssociative(
-            'SELECT Id, Nom, Date_debut, Date_fin, Lieu, Departement, Responsable_insc, Responsable_R1, Delegue, ChefArbitre, Rep_athletes
+            'SELECT Id, Code_saison, Nom, Date_debut, Date_fin, Lieu, Departement, Responsable_insc, Responsable_R1, Delegue, ChefArbitre, Rep_athletes
              FROM kp_journee WHERE Id = ? AND Code_competition = ? AND Code_saison = ?',
             [$gamedayId, $code, $request->season],
         );
@@ -169,36 +174,42 @@ final class InstancesDocument implements PdfDocumentProvider, PdfTextOptions
     }
 
     /**
-     * Effective Designation holder of each line (D9), else the legacy column; then the first appeal jury member,
-     * his quality as his role (INST-02).
+     * Seats of the jury for the level of the gameday (NAT-08, NAT-09). At the French championships the members are
+     * the effective `JURY_APPEL` Designations, in order. Otherwise each seat is named by its Designation (D9), else
+     * the legacy column (INST-02).
      *
-     * @param array<string, mixed>  $gameday
-     * @param array<string, string> $labels
+     * @param array<string, mixed> $gameday
      *
      * @return list<array{role: string, name: string}>
      */
-    private function proposedJuryOf(array $gameday, array $labels): array
+    private function proposedJuryOf(array $gameday, string $lang): array
     {
+        $nature = $this->natures->ofGameday((int) $gameday['Id']);
+        $level = AppealJuryRules::levelOf($nature?->isFrenchChampionship() === true, $nature?->national === true);
+        $seats = AppealJuryRules::forSeason((string) $gameday['Code_saison'])->seats($level);
+
         $scope = $this->designations->gameday((int) $gameday['Id']);
         $effective = $scope === null ? null : EffectiveDesignations::of($scope, $this->designations->ofSeason($scope->season));
-        $holder = static fn (string $role): ?Designation => $effective?->holders($role)[0] ?? null;
-        $names = $this->designations->personLabels(array_values(array_filter(array_map(
-            static fn (string $role): ?int => $holder($role)?->matric,
-            [...array_column(self::PROPOSED_JURY, 1), self::JURY_MEMBER_ROLE],
+        $holders = static fn (string $role): array => $effective?->holders($role) ?? [];
+        $members = $holders(self::JURY_MEMBER_ROLE);
+        $names = $this->designations->personLabels(array_values(array_unique(array_map(
+            static fn (Designation $designation): int => $designation->matric,
+            [...array_merge([], ...array_values(array_map(static fn (array $holder): array => array_slice($holders($holder[0]), 0, 1), self::SEAT_HOLDERS))), ...$members],
         ))));
-        $nameOf = static fn (?Designation $designation, ?string $legacy): string => CompetitionRules::personName(
+        $nameOf = static fn (?Designation $designation, ?string $legacy = null): string => CompetitionRules::personName(
             $designation === null ? $legacy : ($names[$designation->matric] ?? null),
         ) ?? '';
 
         $jury = [];
-        foreach (self::PROPOSED_JURY as [$label, $role, $column]) {
-            $jury[] = ['role' => $labels[$label], 'name' => $nameOf($holder($role), $gameday[$column])];
+        foreach ($seats as $index => $seat) {
+            $holder = self::SEAT_HOLDERS[$seat->code] ?? null;
+            $name = match (true) {
+                $level === AppealJuryRules::FRENCH_CHAMPIONSHIP => $nameOf($members[$index] ?? null),
+                $holder === null => '',
+                default => $nameOf($holders($holder[0])[0] ?? null, $gameday[$holder[1]]),
+            };
+            $jury[] = ['role' => $seat->label($lang), 'name' => $name];
         }
-        $member = $holder(self::JURY_MEMBER_ROLE);
-        $jury[] = [
-            'role' => $member?->quality !== null && $member->quality !== '' ? $member->quality : $labels['instances.jury_member'],
-            'name' => $nameOf($member, null),
-        ];
 
         return $jury;
     }

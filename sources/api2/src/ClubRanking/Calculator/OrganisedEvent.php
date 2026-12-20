@@ -13,6 +13,8 @@ final class OrganisedEvent
     public const DAY_MULTI = 'day_multi';
     public const DAY_SINGLE = 'day_single';
     public const NATURES = [self::INTERNATIONAL, self::FINAL_MULTI, self::FINAL_SINGLE, self::DAY_MULTI, self::DAY_SINGLE];
+    /** Confirmed nature that earns no point (unofficial tournament, other): matches no rule (NAT-10). */
+    public const NO_POINTS = 'no_points';
 
     /** @param non-empty-list<Gameday> $gamedays sorted by date */
     public function __construct(

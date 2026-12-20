@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Event, EventFormData, PaginatedResponse } from '~/types'
 import type { ScopeModalTarget } from '~/utils/designations'
+import { natureToSave, UNCONFIRMED_NATURE, type EventNatureOption } from '~/utils/eventNature'
 
 definePageMeta({
   layout: 'admin',
@@ -10,11 +11,14 @@ definePageMeta({
 const { t, locale } = useI18n()
 const api = useApi()
 const authStore = useAuthStore()
-const workContext = useWorkContextStore()
 // Désignations de l'événement : officiels de toutes ses journées (FEATURE_DESIGNATIONS.md D9, ticket 08)
 const designationsTarget = ref<ScopeModalTarget | null>(null)
+// Saison de l'événement = année civile de sa date de début (la saison commence en janvier) ; le contexte de travail
+// n'est pas chargé sur cette page, et une saison vide fait répondre 400 invalid par api2.
+const seasonOf = (event: Event): string =>
+  (event.dateDebut || new Date().toISOString()).slice(0, 4)
 const openDesignations = (event: Event) => {
-  designationsTarget.value = { season: workContext.season, scopeType: 'EVENEMENT', scopeId: event.id, label: event.libelle }
+  designationsTarget.value = { season: seasonOf(event), scopeType: 'EVENEMENT', scopeId: event.id, label: event.libelle }
 }
 
 // State
@@ -43,6 +47,17 @@ const formData = ref<EventFormData>({
   dateFin: ''
 })
 const formError = ref('')
+// Nature de l'événement (FEATURE_EVENT_NATURE.md NAT-07) : catalogue servi par l'API, modifiable en édition
+const natureOptions = ref<EventNatureOption[]>([])
+const formNature = ref(UNCONFIRMED_NATURE)
+const loadNatures = async () => {
+  try {
+    natureOptions.value = await api.get<EventNatureOption[]>('/admin/events/natures', { lang: locale.value })
+  } catch {
+    natureOptions.value = []
+  }
+}
+watch(locale, loadNatures)
 
 // Delete confirmation modal
 const deleteModalOpen = ref(false)
@@ -105,6 +120,7 @@ watch(search, () => {
 // Load on mount
 onMounted(() => {
   loadEvents()
+  loadNatures()
 })
 
 // Selection handlers
@@ -149,6 +165,7 @@ const openEditModal = (event: Event) => {
     dateDebut: event.dateDebut || '',
     dateFin: event.dateFin || ''
   }
+  formNature.value = event.nature ?? UNCONFIRMED_NATURE
   formError.value = ''
   isModalOpen.value = true
 }
@@ -183,7 +200,7 @@ const saveEvent = async () => {
   try {
     if (editingEvent.value) {
       // Update
-      await api.put(`/admin/events/${editingEvent.value.id}`, formData.value)
+      await api.put(`/admin/events/${editingEvent.value.id}`, { ...formData.value, nature: natureToSave(formNature.value) })
       toast.add({
         title: t('common.success'),
         description: t('events.success_updated'),
@@ -442,6 +459,11 @@ const formatDate = (date: string | null) => {
                 </div>
               </th>
 
+              <!-- Nature -->
+              <th class="px-4 py-3 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider">
+                {{ t('events.columns.nature') }}
+              </th>
+
               <!-- Associate -->
               <th class="px-4 py-3 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase tracking-wider w-12">
                 {{ t('events.columns.associate') }}
@@ -462,7 +484,7 @@ const formatDate = (date: string | null) => {
           <tbody class="bg-white dark:bg-header-900 divide-y divide-header-200 dark:divide-header-700">
             <!-- Loading state -->
             <tr v-if="loading && events.length === 0">
-              <td :colspan="authStore.isSuperAdmin ? 12 : 11" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
+              <td :colspan="authStore.isSuperAdmin ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
                 <UIcon name="heroicons:arrow-path" class="w-6 h-6 animate-spin mx-auto mb-2" />
                 {{ t('common.loading') }}
               </td>
@@ -470,7 +492,7 @@ const formatDate = (date: string | null) => {
 
             <!-- Empty state -->
             <tr v-else-if="events.length === 0">
-              <td :colspan="authStore.isSuperAdmin ? 12 : 11" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
+              <td :colspan="authStore.isSuperAdmin ? 13 : 12" class="px-4 py-8 text-center text-header-600 dark:text-header-300">
                 {{ t('events.empty') }}
               </td>
             </tr>
@@ -557,6 +579,11 @@ const formatDate = (date: string | null) => {
                 {{ formatDate(event.dateFin) }}
               </td>
 
+              <!-- Nature -->
+              <td class="px-4 py-3 text-sm text-header-900 dark:text-header-50">
+                <EventsNatureCell :event="event" :options="natureOptions" />
+              </td>
+
               <!-- Associate -->
               <td class="px-4 py-3 text-center">
                 <button
@@ -639,6 +666,11 @@ const formatDate = (date: string | null) => {
         </template>
 
         <!-- Content -->
+        <div v-if="event.effectiveNature" class="flex items-start gap-2 text-sm">
+          <UIcon name="heroicons:trophy-solid" class="w-5 h-5 text-header-600 dark:text-header-300 shrink-0 mt-0.5" />
+          <EventsNatureCell :event="event" :options="natureOptions" />
+        </div>
+
         <div v-if="event.lieu" class="flex items-start gap-2 text-sm">
           <UIcon name="heroicons:map-pin-solid" class="w-5 h-5 text-header-600 dark:text-header-300 shrink-0 mt-0.5" />
           <span class="text-header-900 dark:text-header-50">{{ event.lieu }}</span>
@@ -793,6 +825,9 @@ const formatDate = (date: string | null) => {
               class="w-full px-3 py-2 border border-header-300 dark:border-header-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
           </div>
+
+          <!-- Nature (édition seulement : la proposition se fonde sur les journées associées) -->
+          <EventsNatureSelect v-if="editingEvent" v-model="formNature" :options="natureOptions" :proposed="editingEvent.proposedNature" />
         </div>
 
         <!-- Footer -->

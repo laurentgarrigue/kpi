@@ -8,6 +8,7 @@ use App\Designation\DesignationRepository;
 use App\Designation\EffectiveDesignations;
 use App\Designation\GamedayScope;
 use App\Designation\ScopeType;
+use App\Event\EventNatures;
 use App\Report\Report;
 use App\Report\ReportTypeCatalog;
 use Doctrine\DBAL\ArrayParameterType;
@@ -29,6 +30,7 @@ final class FactsCollector
     public function __construct(
         private readonly Connection $connection,
         private readonly DesignationRepository $designations,
+        private readonly EventNatures $natures,
     ) {
     }
 
@@ -57,7 +59,9 @@ final class FactsCollector
     }
 
     /**
-     * Journées accueillies et terrains par compétition ; finale et podium déclarés dans le bilan (§ 6).
+     * Journées accueillies et terrains par compétition ; podium déclaré dans le bilan (§ 6). Une journée dont la nature
+     * est une finale est une finale accueillie ; la case « finale » du bilan, si elle est remplie, l'emporte
+     * (FEATURE_EVENT_NATURE.md NAT-11).
      *
      * @param list<array<string, mixed>>                  $gamedays
      * @param list<array{report: BilanAnswers, gamedays: list<int>}> $bilans
@@ -67,7 +71,9 @@ final class FactsCollector
     private function hosting(array $gamedays, array $bilans): array
     {
         $facts = [];
-        $pitches = $this->pitches(array_map(static fn (array $g): int => (int) $g['Id'], $gamedays));
+        $ids = array_map(static fn (array $g): int => (int) $g['Id'], $gamedays);
+        $pitches = $this->pitches($ids);
+        $natures = $this->natures->ofGamedays($ids);
         $podiumClubs = [];
         foreach ($gamedays as $gameday) {
             $club = $gameday['Code_organisateur'] ?: null;
@@ -77,7 +83,8 @@ final class FactsCollector
             $id = (int) $gameday['Id'];
             $bilan = self::bilanOf($bilans, $id)->answers ?? [];
             $label = sprintf('%s · %s (%s)', $gameday['Code_competition'], $gameday['Phase'] ?: $gameday['Nom'], $gameday['Date_debut']);
-            $final = ($bilan['final'] ?? false) === true;
+            $declared = $bilan['final'] ?? null;
+            $final = is_bool($declared) ? $declared : ($natures[$id] ?? null)?->isFinal() === true;
             $count = $pitches[$id] ?? 0;
             if ($count === 0 && is_int($bilan['pitches_used'] ?? null)) {
                 $count = $bilan['pitches_used'];

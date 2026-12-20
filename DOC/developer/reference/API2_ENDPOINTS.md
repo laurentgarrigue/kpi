@@ -299,10 +299,11 @@ PUT  /wsm/stats                       Add match statistics
 
 ### Admin Events
 ```
-GET    /admin/events              Get all events (paginated)
+GET    /admin/events              Get all events (paginated), with nature / proposedNature / effectiveNature
+GET    /admin/events/natures      Event nature catalogue, in priority order (?lang=fr|en) — FEATURE_EVENT_NATURE.md
 POST   /admin/events              Create event
 GET    /admin/events/{id}         Get single event
-PUT    /admin/events/{id}         Update event
+PUT    /admin/events/{id}         Update event (optional `nature`: catalogue code, null = not confirmed, absent = unchanged)
 DELETE /admin/events/{id}         Delete event (profile <= 1)
 PATCH  /admin/events/{id}/publish Toggle publication
 PATCH  /admin/events/{id}/app     Toggle app visibility

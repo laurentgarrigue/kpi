@@ -122,6 +122,40 @@ final class OrganisationCalculatorTest extends TestCase
         self::assertStringContainsString('N2H', $line->reason);
     }
 
+    public function testNat10AConfirmedEventNatureWinsOverTheGrouping(): void
+    {
+        $fixture = self::fixture()
+            ->gameday(1, 'N2H', '2026-05-09', 'Thury', '1412', eventNatures: ['FINAL_SINGLE'])
+            ->gameday(2, 'N1H', '2026-05-10', 'Thury', '1412');
+
+        self::assertSame(['7.2.3' => ['1412']], self::awards($fixture), 'one confirmed gameday is enough for the organised event');
+    }
+
+    public function testNat10TheFrenchChampionshipsAndCupFinalsTakeTheirItem(): void
+    {
+        $fixture = self::fixture()
+            ->gameday(1, 'NPOH', '2026-07-04', 'Acigné', '3512', eventNatures: ['FRENCH_CHAMPIONSHIP'])
+            ->gameday(2, 'N2H', '2026-06-13', 'Thury', '1412', eventNatures: ['CUP_FINAL']);
+
+        self::assertSame(['7.2.2' => ['3512'], '7.2.3' => ['1412']], self::awards($fixture), 'the cup final is in 7.2.3 like the scale text');
+    }
+
+    public function testNat10AnUnofficialTournamentOrAnOtherEventEarnsNothing(): void
+    {
+        $fixture = self::fixture()
+            ->gameday(1, 'ECA', '2026-05-09', 'Thury', '1412', eventNatures: ['INTERNATIONAL_OTHER'])
+            ->gameday(2, 'N2H', '2026-06-13', 'Thury', '1412', eventNatures: ['OTHER']);
+
+        self::assertSame([], self::awards($fixture));
+    }
+
+    public function testNat10SeveralConfirmedNaturesTakeTheFirstInPriorityOrder(): void
+    {
+        $fixture = self::fixture()->gameday(1, 'N2H', '2026-05-09', 'Thury', '1412', eventNatures: ['DAY_MULTI', 'FINAL_SINGLE']);
+
+        self::assertSame(['7.2.3' => ['1412']], self::awards($fixture));
+    }
+
     public function testAnUnknownNatureIsAConfigurationError(): void
     {
         self::assertNotSame([], (new EventOrganiserCalculator())->validate(self::rule(1, 1, 'party'), self::fixture()->scale()));
