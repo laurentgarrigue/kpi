@@ -102,7 +102,7 @@ dans le S3 quand il existera. 🖥 = sur le VPS en tant que `laurent`, ⌨️ = 
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | 🖥 Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : non noté | ☑ |
+| 1 | 🖥 Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12 ; 560 à l'inventaire de la spec, 7 vidéos mpeg supprimées volontairement) ; noter : non noté | ☑ |
 | 2 | 🖥 Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` (sans `--routines` : `mysql.proc` est endommagée dans `kpi_dbwp`, WordPress n'a pas de routines) | Pas de message d'erreur | ☑ |
 | 3 | 🖥 `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | ≈ 4 Mo (4,2 Mo le 20/12), comme les dumps quotidiens de `/data/backups/kpi_wordpress/daily/` ; dernière ligne `-- Dump completed on …` | ☑ |
 | 4 | 🖥 Fichiers : `tar -czf /data/backups/wordpress-final/wordpress-files_$(date +%F).tar.gz -C /data wordpress` | Quelques minutes, aucun message (`Permission denied` = un fichier manque dans l'archive : le signaler) | ☑ |
