@@ -114,6 +114,51 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertSame(['3512' => 15], self::pointsByClub($result));
     }
 
+    public function testTeamsWithADeclaredEntenteCanBeLeftOutOfTheLicenseeRule(): void
+    {
+        $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '1412')
+            ->team(30, '5006', 'N1F', [1 => true, 2 => true])->entente(30, '3512')
+            ->team(31, '1412', 'N1F', [3 => true]);
+
+        $with = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D']), $fixture->context());
+        $without = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D'], ['ententes' => false]), $fixture->context());
+
+        self::assertSame(['1412' => 15, '3512' => 15, '5006' => 15], self::pointsByClub($with));
+        self::assertSame(['1412' => 15], self::pointsByClub($without));
+    }
+
+    public function testSelectionsCanBeLeftOutOfTheLicenseeRule(): void
+    {
+        $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')
+            ->team(20, 'CR04', 'N18', [1 => true])
+            ->team(21, '3512', 'N18', [2 => true]);
+
+        $with = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['U18']), $fixture->context());
+        $without = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['U18'], ['selections' => false]), $fixture->context());
+
+        self::assertSame(['3512' => 15, '5006' => 15], self::pointsByClub($with));
+        self::assertSame(['3512' => 15], self::pointsByClub($without));
+    }
+
+    public function testSelectionsOnlyAndSelectionsLeftOutContradictEachOther(): void
+    {
+        $fixture = self::fixture();
+        $rule = self::licenseeRule(['U18'], ['teams' => 'selections', 'selections' => false]);
+
+        $errors = (new LicenseeInTeamCalculator())->validate($rule, $fixture->scale([$rule]));
+
+        self::assertCount(1, $errors);
+    }
+
+    public function testTheClubOfTheTeamCanBeLeftOutOfTheTeamRule(): void
+    {
+        $fixture = self::fixture()->team(30, '5006', 'N1F')->entente(30, '3512');
+
+        $result = (new TeamOfClubCalculator())->compute(self::teamRule(['N1D'], ['team_club' => false]), $fixture->context());
+
+        self::assertSame(['3512' => 20], self::pointsByClub($result));
+    }
+
     public function testCnc08ACoachAloneOfHisClubBringsNothing(): void
     {
         $fixture = self::fixture()->licensee(1, '5006')->licensee(9, '4421')

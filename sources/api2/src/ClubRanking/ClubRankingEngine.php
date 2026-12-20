@@ -9,6 +9,7 @@ use App\ClubRanking\Data\SeasonData;
 use App\ClubRanking\Model\Alert;
 use App\ClubRanking\Model\Line;
 use App\ClubRanking\Model\Rule;
+use App\ClubRanking\Model\RuleParamSpecs;
 use App\ClubRanking\Model\RuleType;
 use App\ClubRanking\Model\Scale;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -40,7 +41,7 @@ final class ClubRankingEngine
                 $errors[] = sprintf('%s : rubrique en double.', $rule->code());
             }
             $codes[$rule->code()] = true;
-            $errors = [...$errors, ...$this->calculator($rule->type)->validate($rule, $scale)];
+            $errors = [...$errors, ...RuleParamSpecs::unknown($rule), ...$this->calculator($rule->type)->validate($rule, $scale)];
         }
 
         return $errors;

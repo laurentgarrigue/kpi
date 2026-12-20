@@ -115,9 +115,9 @@ final class CalculationContext
      *
      * @return list<string>
      */
-    public function clubsOfTeam(array $entries, bool $withEntente = true): array
+    public function clubsOfTeam(array $entries, bool $withEntente = true, bool $withTeamClub = true): array
     {
-        $clubs = [$entries[0]->clubCode];
+        $clubs = $withTeamClub ? [$entries[0]->clubCode] : [];
         if ($withEntente) {
             $clubs = [...$clubs, ...$this->data->ententeClubs($entries[0]->teamNumber)];
         }

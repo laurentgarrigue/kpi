@@ -18,6 +18,23 @@ export interface ClubRankingRule {
   note: string
 }
 
+/** Documentation of one parameter of a calculation type, served by api2 (`param_specs` of the season overview). */
+export interface RuleParamSpec {
+  name: string
+  type: 'bool' | 'choice' | 'list' | 'int'
+  required: boolean
+  default: unknown
+  values?: unknown[]
+  example?: unknown
+  description: string
+}
+
+export interface ParamSpec {
+  description: string
+  template: Record<string, unknown>
+  params: RuleParamSpec[]
+}
+
 export interface ClubRankingCategory {
   id: number
   code: string
@@ -160,4 +177,43 @@ export function linesCsv(lines: DetailLine[], clubLabel: (code: string) => strin
     [headers.rule, headers.club, headers.number, headers.points, headers.reason],
     ...lines.map(line => [line.rule, clubLabel(line.club), line.club, line.points, line.reason]),
   ])
+}
+
+/** The JSON of the parameters of a type, ready to edit; api2 serves an empty template as `[]`. */
+export function paramsTemplate(spec: ParamSpec): string {
+  return JSON.stringify(Array.isArray(spec.template) ? {} : spec.template, null, 2)
+}
+
+/** Value written by « add »: the default, else an example, else the first allowed value. */
+function suggestedValue(param: RuleParamSpec): unknown {
+  if (param.default !== null && param.default !== undefined && !(Array.isArray(param.default) && param.default.length === 0)) {
+    return param.default
+  }
+  return param.example ?? param.values?.[0] ?? null
+}
+
+function parseObject(json: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(json)
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null
+  }
+  catch {
+    return null
+  }
+}
+
+/** Adds a parameter to the JSON of a rule; leaves it as typed when it is not valid JSON or when the parameter is already set. */
+export function addParam(json: string, param: RuleParamSpec): string {
+  const current = parseObject(json)
+  if (current === null || param.name in current) {
+    return json
+  }
+  return JSON.stringify({ ...current, [param.name]: suggestedValue(param) }, null, 2)
+}
+
+/** Parameters written in the JSON that the type ignores (a typo would have no effect): api2 refuses them at the calculation. */
+export function unknownParams(json: string, spec: ParamSpec): string[] {
+  const current = parseObject(json)
+  const known = new Set(spec.params.map(param => param.name))
+  return current === null ? [] : Object.keys(current).filter(name => !known.has(name))
 }

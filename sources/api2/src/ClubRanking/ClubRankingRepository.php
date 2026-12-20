@@ -13,6 +13,9 @@ use Doctrine\DBAL\Connection;
 /** Tables kp_club_ranking_* (PAGE_CLASSEMENT_NATIONAL_CLUBS.md § 9): seasons, scales, lines, entries, publications. */
 final class ClubRankingRepository
 {
+    /** Lines per INSERT: 8 parameters each, far under the 65 535 of a prepared statement. */
+    private const LINE_BATCH = 500;
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -136,11 +139,17 @@ final class ClubRankingRepository
     {
         $this->connection->transactional(function (Connection $connection) use ($season, $lines): void {
             $connection->executeStatement('DELETE FROM kp_club_ranking_line WHERE season = ?', [$season]);
-            foreach ($lines as $line) {
-                $connection->insert('kp_club_ranking_line', [
-                    'season' => $season, 'rule_code' => $line->ruleCode, 'club_code' => $line->clubCode, 'points' => $line->points,
-                    'reason' => mb_substr($line->reason, 0, 500), 'source_type' => $line->sourceType, 'source_id' => $line->sourceId, 'matric' => $line->matric,
-                ]);
+            foreach (array_chunk($lines, self::LINE_BATCH) as $batch) {
+                $values = [];
+                $parameters = [];
+                foreach ($batch as $line) {
+                    $values[] = '(?, ?, ?, ?, ?, ?, ?, ?)';
+                    array_push($parameters, $season, $line->ruleCode, $line->clubCode, $line->points, mb_substr($line->reason, 0, 500), $line->sourceType, $line->sourceId, $line->matric);
+                }
+                $connection->executeStatement(
+                    'INSERT INTO kp_club_ranking_line (season, rule_code, club_code, points, reason, source_type, source_id, matric) VALUES ' . implode(', ', $values),
+                    $parameters,
+                );
             }
         });
     }

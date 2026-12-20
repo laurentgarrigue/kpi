@@ -6,6 +6,7 @@ use App\ClubRanking\ClubRankingError;
 use App\ClubRanking\ClubRankingRepository;
 use App\ClubRanking\ClubRankingService;
 use App\ClubRanking\Model\Adjustment;
+use App\ClubRanking\Model\RuleParamSpecs;
 use App\ClubRanking\Model\RuleType;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -70,6 +71,7 @@ final class AdminClubRankingController extends AbstractController
                     'validated_at' => $row['validated_at'], 'validated_by' => $row['validated_by'],
                 ],
                 'types' => array_map(static fn (RuleType $type): string => $type->value, RuleType::cases()),
+                'param_specs' => RuleParamSpecs::all(),
                 'rules' => array_map(static fn (array $rule): array => [
                     'id' => (int) $rule['id'], 'code' => $rule['article'] . '.' . $rule['position'], 'article' => $rule['article'], 'rank' => (int) $rule['position'],
                     'label' => $rule['label'], 'short_label' => $rule['short_label'], 'points' => (int) $rule['points'], 'type' => $rule['calc_type'],

@@ -1,6 +1,6 @@
 // Admin page of the national club ranking (PAGE_CLASSEMENT_NATIONAL_CLUBS.md § 8): pure display rules.
 import { describe, expect, it } from 'vitest'
-import { alertLinks, articleGroups, groupAlerts, linesCsv, parseCodes, seasonActions, standingsCsv, unresolvedOfficials, type ClubRankingRule, type RankingAlert } from '../../utils/clubRanking'
+import { addParam, alertLinks, articleGroups, groupAlerts, linesCsv, paramsTemplate, parseCodes, seasonActions, standingsCsv, unknownParams, unresolvedOfficials, type ClubRankingRule, type ParamSpec, type RankingAlert, type RuleParamSpec } from '../../utils/clubRanking'
 
 const rule = (article: string, rank: number, points = 10): ClubRankingRule => ({
   id: rank, code: `${article}.${rank}`, article, rank, label: `Rubrique ${article}.${rank}`, short_label: `R${rank}`, points, type: 'TEAM_OF_CLUB', params: {}, note: '',
@@ -58,5 +58,35 @@ describe('codes and exports', () => {
     expect(text.split('\n')).toEqual(['Rang;Club;N°;Dpt;Région;7.1.1;7.1.3;7.2.1;Total', '1;CANOE CLUB D\'AVRANCHES;5006;Manche;Normandie;20;10;;30'])
     const detail = linesCsv([{ rule: '7.1.1', club: '5006', points: 20, reason: 'Équipe "Avranches I"; U15', source_type: 'team', source_id: '1:U15', matric: null }], () => 'Avranches', { rule: 'Rubrique', club: 'Club', number: 'N°', points: 'Points', reason: 'Motif' })
     expect(detail.split('\n')[1]).toBe('7.1.1;Avranches;5006;20;"Équipe ""Avranches I""; U15"')
+  })
+})
+
+describe('help to fill the parameters (JSON) of a rule', () => {
+  const flag: RuleParamSpec = { name: 'ententes', type: 'bool', required: false, default: true, values: [true, false], description: 'Ententes' }
+  const choice: RuleParamSpec = { name: 'presence', type: 'choice', required: false, default: 'played', values: ['played', 'roster'], description: 'Présence' }
+  const required: RuleParamSpec = { name: 'unit', type: 'choice', required: true, default: null, values: ['club', 'licensee'], description: 'Unité' }
+  const list: RuleParamSpec = { name: 'exclude_rules', type: 'list', required: false, default: [], example: ['7.3.1'], description: 'Exclusions' }
+  const spec: ParamSpec = { description: 'Test', template: { unit: 'club' }, params: [flag, choice, required, list] }
+
+  it('offers the template of the type as formatted JSON, an empty object included', () => {
+    expect(paramsTemplate(spec)).toBe('{\n  "unit": "club"\n}')
+    expect(paramsTemplate({ ...spec, template: [] as unknown as Record<string, unknown> })).toBe('{}')
+  })
+
+  it('adds a parameter with its default, else its example, else its first value, keeping the others', () => {
+    expect(JSON.parse(addParam('{"unit":"club"}', flag))).toEqual({ unit: 'club', ententes: true })
+    expect(JSON.parse(addParam('{}', list))).toEqual({ exclude_rules: ['7.3.1'] })
+    expect(JSON.parse(addParam('{}', required))).toEqual({ unit: 'club' })
+  })
+
+  it('does not overwrite a parameter already set and leaves an invalid JSON untouched', () => {
+    expect(JSON.parse(addParam('{"ententes":false}', flag))).toEqual({ ententes: false })
+    expect(addParam('{oops', flag)).toBe('{oops')
+  })
+
+  it('lists the parameters that the type does not know, empty while the JSON is invalid', () => {
+    expect(unknownParams('{"unit":"club","entente":true}', spec)).toEqual(['entente'])
+    expect(unknownParams('{"unit":"club"}', spec)).toEqual([])
+    expect(unknownParams('{oops', spec)).toEqual([])
   })
 })

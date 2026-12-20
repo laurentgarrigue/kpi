@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PlayerAutocomplete } from '~/types'
 import {
-  alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, parseCodes, seasonActions, standingsCsv, unresolvedOfficials,
-  type ClubRankingCategory, type ClubRankingRule, type DetailLine, type RankingAlert, type SeasonStatus, type StandingRow,
+  addParam, alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, paramsTemplate, parseCodes, seasonActions, standingsCsv, unknownParams, unresolvedOfficials,
+  type ClubRankingCategory, type ClubRankingRule, type ParamSpec, type DetailLine, type RankingAlert, type SeasonStatus, type StandingRow,
 } from '~/utils/clubRanking'
 
 /**
@@ -33,6 +33,7 @@ interface Publication { version: number, published_at: string, published_by: str
 interface Overview {
   season: SeasonInfo
   types: string[]
+  param_specs: Record<string, ParamSpec>
   rules: ClubRankingRule[]
   categories: ClubRankingCategory[]
   scale_errors: string[]
@@ -131,6 +132,16 @@ async function run(action: () => Promise<unknown>, success?: string) {
 }
 
 const base = () => `/admin/club-ranking/${season.value}`
+// Reload the season: another profile 1 may have changed it, or a calculation may have taken longer than the request
+const refresh = async () => {
+  working.value = true
+  try {
+    await Promise.all([load(), loadSeasons()])
+  }
+  finally {
+    working.value = false
+  }
+}
 const compute = () => run(() => api.post(`${base()}/compute`), t('club_ranking.computed'))
 const validateSeason = () => run(() => api.post(`${base()}/validate`), t('club_ranking.validated'))
 const publish = () => run(() => api.post(`${base()}/publish`), t('club_ranking.published'))
@@ -244,6 +255,10 @@ async function saveRule() {
     ruleForm.open = false
   }
 }
+const paramSpec = computed(() => data.value?.param_specs?.[ruleForm.type])
+const unknownRuleParams = computed(() => paramSpec.value ? unknownParams(ruleForm.params, paramSpec.value) : [])
+const insertTemplate = () => { if (paramSpec.value) ruleForm.params = paramsTemplate(paramSpec.value) }
+const valueLabel = (value: unknown) => typeof value === 'string' ? value : JSON.stringify(value)
 const deleteRule = (id: number) => run(() => api.del(`${base()}/rules/${id}`))
 
 const categoryForm = reactive({ open: false, id: null as number | null, code: '', label: '', entry_codes: '', final_code: '', regular_code: '' })
@@ -292,6 +307,7 @@ onMounted(async () => {
         </span>
         <span class="text-sm text-header-500">{{ t('club_ranking.reference_date') }} : {{ date(data.season.computed_at) }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
+          <UButton variant="outline" :loading="loading" icon="i-heroicons-arrow-path" :title="t('common.refresh')" @click="refresh">{{ t('common.refresh') }}</UButton>
           <UButton v-if="actions.compute" :loading="working" icon="i-heroicons-calculator" :disabled="data.scale_errors.length > 0" @click="compute">{{ t('club_ranking.compute') }}</UButton>
           <UButton v-if="actions.compute" variant="outline" :disabled="!actions.validate || working" icon="i-heroicons-check-badge" @click="validateSeason">{{ t('club_ranking.validate') }}</UButton>
           <UButton v-if="actions.publish" :loading="working" icon="i-heroicons-megaphone" @click="publish">{{ t('club_ranking.publish') }}</UButton>
@@ -582,6 +598,34 @@ onMounted(async () => {
           <textarea v-model="ruleForm.params" rows="8" spellcheck="false" class="mt-1 w-full rounded border border-header-300 px-2 py-1.5 font-mono text-xs dark:bg-header-800" :disabled="!actions?.editable" />
           <span class="text-xs text-header-500">{{ t('club_ranking.params_help') }}</span>
         </label>
+        <div v-if="paramSpec" class="space-y-2 rounded border border-header-200 p-3 text-xs md:col-span-4 dark:border-header-700">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="flex-1 font-semibold">{{ ruleForm.type }} — {{ paramSpec.description }}</p>
+            <UButton v-if="actions?.editable" size="xs" variant="outline" type="button" @click="insertTemplate">{{ t('club_ranking.params_template') }}</UButton>
+          </div>
+          <p v-if="unknownRuleParams.length" class="text-red-600">{{ t('club_ranking.params_unknown', { names: unknownRuleParams.join(', ') }) }}</p>
+          <p v-if="!paramSpec.params.length" class="text-header-500">{{ t('club_ranking.params_none') }}</p>
+          <table v-else class="w-full text-left">
+            <thead>
+              <tr class="text-header-500">
+                <th class="pr-2">{{ t('club_ranking.params_name') }}</th>
+                <th class="pr-2">{{ t('club_ranking.params_values') }}</th>
+                <th class="pr-2">{{ t('club_ranking.params_default') }}</th>
+                <th>{{ t('club_ranking.params_meaning') }}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="param in paramSpec.params" :key="param.name" class="border-t border-header-100 align-top dark:border-header-800">
+                <td class="py-1 pr-2 font-mono">{{ param.name }}<span v-if="param.required" class="text-red-600"> *</span></td>
+                <td class="py-1 pr-2 font-mono">{{ param.values ? param.values.map(valueLabel).join(' | ') : param.type }}</td>
+                <td class="py-1 pr-2 font-mono">{{ param.required ? '—' : valueLabel(param.default) }}</td>
+                <td class="py-1 pr-2">{{ param.description }}</td>
+                <td class="py-1"><UButton v-if="actions?.editable" size="xs" variant="ghost" type="button" icon="i-heroicons-plus" :title="t('club_ranking.params_add')" @click="ruleForm.params = addParam(ruleForm.params, param)" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p v-if="ruleForm.error" class="text-sm text-red-600 md:col-span-4">{{ ruleForm.error }}</p>
         <UButton v-if="actions?.editable" type="submit" class="md:col-span-4 md:justify-self-start">{{ t('common.save') }}</UButton>
       </form>
