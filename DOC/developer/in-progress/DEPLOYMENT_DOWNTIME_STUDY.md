@@ -270,7 +270,7 @@ Ordre proposé (à détailler en checklist au moment de le faire) :
    - Elle doit aussi créer des **redirections 301** des anciennes adresses
      `/wordpress/wp-content/uploads/…` vers les nouvelles, car des documents (règlements,
      formulaires) sont sans doute liés depuis d'autres sites.
-   - Une spec dédiée est à écrire avant de couper WordPress.
+   - Spec dédiée : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (2026-12-20).
 2. **Archiver** une dernière fois la base `dbwp` et `wp-content/uploads` (restic, hors
    serveur). On garde la possibilité de retrouver un contenu, pas de rouvrir le site.
 3. **Couper** : retirer les routes WordPress de Traefik (elles répondent alors par la
