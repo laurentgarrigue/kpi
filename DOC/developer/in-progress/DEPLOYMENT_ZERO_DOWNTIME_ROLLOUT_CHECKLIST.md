@@ -132,12 +132,33 @@ app.                  0 / 375  aucune                                     3 min 
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | `make release_tag version=X.Y.Z` sur `main` à jour | Tag poussé | ☐ |
-| 2 | ⌨️ | Sonde prod : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/healthz https://www.kayak-polo.info/admin2/ https://app.kayak-polo.info/ https://kayak-polo.info/api2/doc https://www.kayak-polo.info/admin/"` | Sonde lancée | ☐ |
-| 3 | 🌐 | Actions → « Deploy production » → Run workflow, branche `main`, `ref` = le tag → approuver | Run vert ; « Bascules » ; smoke `www…/healthz` vert. Si la 1re machine n'atteint pas le VPS (« VPS injoignable… ») : le job `deploy-retry` attend une **2e approbation** | ☐ |
+| 1 | ⌨️ | `make release_tag version=X.Y.Z` sur `main` à jour | Tag poussé | ☑ |
+| 2 | ⌨️ | Sonde prod : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/healthz https://www.kayak-polo.info/admin2/ https://app.kayak-polo.info/ https://kayak-polo.info/api2/doc https://www.kayak-polo.info/admin/"` | Sonde lancée | ☑ |
+| 3 | 🌐 | Actions → « Deploy production » → Run workflow, branche `main`, `ref` = le tag → approuver | Run vert ; « Bascules » ; smoke `www…/healthz` vert. Si la 1re machine n'atteint pas le VPS (« VPS injoignable… ») : le job `deploy-retry` attend une **2e approbation** | ☑ |
 | 4 | ⌨️ | Ctrl-C ; bilan | Mêmes cibles que L1.3 n° 3 | ☐ |
-| 5 | 🖥 | `ls -l /data/kpi/sources/app{2,3,4}/.output` et `docker ps` (comme L1.3 n° 4, conteneurs `kpi_*`) | Trois liens ; aucun redémarrage global | ☐ |
+| 5 | 🖥 | `ls -l /data/kpi/sources/app{2,3,4}/.output` et `docker ps` (comme L1.3 n° 4, conteneurs `kpi_*`) | Trois liens ; aucun redémarrage global | ☑ |
 
+
+**Bilan L1.4** (prod, v3.0.6, 2026-12-20 ~15:22, Deploy production n° 53 ; premier déploiement prod avec `docker/`
+modifié depuis f8d42d7). Connexion SSH du premier coup.
+
+```
+URL                      Échecs     Coupures
+www…/healthz (app3)      10 / 265   15:23:32 → 15:23:38 (7 s) : 502×1 404×6    recréation (compose + db)
+                                    15:26:54 → 15:26:57 (4 s) : 502×1 404×2    redémarrage d'app3
+www…/admin2/              0 / 263   aucune
+app.                      0 / 265   aucune
+kayak-polo.info/api2/doc 29 / 244   15:23:33 → 15:24:06 (34 s) : 000×1 502×1 404×27
+www…/admin/               0 / 266   aucune
+```
+
+Lecture : **n° 4 non tenu sur api2** (34 s) et app3 (11 s). Cause : `db`, `dbwp` et `api2` ont été **recréés**
+(démarrés à 15:23:35) bien que leur Dockerfile n'ait pas changé. Leurs images avaient été reconstruites le matin
+même par le rebuild complet de la préprod (`kpi-db` et `kpi_preprod-db_preprod` : même date, 13:26:44), et le
+cache Docker est partagé entre préprod et prod : `docker compose build` en prod a repris ces couches, l'image a
+changé d'ID, `up -d` a recréé les conteneurs. api2 a répondu 500 (« Connection refused » vers la base) puis 404
+jusqu'à son premier healthcheck (30 s, celui de l'image FrankenPHP). Rattrapage ponctuel : en préprod, api2 n'a
+rien coupé. Piste si le cas doit tenir les 5 s : healthcheck d'api2 avec `start_interval: 1s`, comme app3 (#513).
 ---
 
 ## L1.5 — Clôture
