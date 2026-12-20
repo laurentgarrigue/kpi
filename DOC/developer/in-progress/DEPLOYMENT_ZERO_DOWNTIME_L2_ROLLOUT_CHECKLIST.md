@@ -2,7 +2,7 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**.
 **Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) § 5 (critères RTC-01 à RTC-08).
-**Étape en cours** : PR KPI `feat/runtime-config-l2` et vps-manager `feat/runtime-config-l2`.
+**Étape en cours** : § 3, merge de vps-manager #7 puis de KPI #526. `docker/.env` complété sur les deux serveurs (§ 2, 20/12).
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
@@ -35,10 +35,10 @@ Les valeurs viennent des fichiers `.env` d'app2 et d'app4 présents sur le VPS (
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-l2 && nano docker/.env` : ajouter à la fin le bloc **Préprod** ci-dessous | — | ☐ |
-| 2 | `grep -cE '^(KPI_ENV\|APP2_[A-Z_]*\|APP4_[A-Z_]*)=' docker/.env` et `grep '^MATOMO_URL=' docker/.env` | `10` hors lignes `APP2_DEV_MEM_LIMIT` / `APP4_DEV_MEM_LIMIT` éventuelles ; `MATOMO_URL=https://matomo.kayak-polo.info` | ☐ |
-| 3 | `cd /data/kpi && cp docker/.env docker/.env.avant-l2 && nano docker/.env` : ajouter à la fin le bloc **Prod** ci-dessous | — | ☐ |
-| 4 | Même contrôle qu'au n° 2 dans `/data/kpi` | Idem | ☐ |
+| 1 | `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-l2 && nano docker/.env` : ajouter à la fin le bloc **Préprod** ci-dessous | — | ☑ |
+| 2 | `grep -cE '^(KPI_ENV\|APP2_[A-Z0-9_]*\|APP4_[A-Z0-9_]*)=' docker/.env` et `grep '^MATOMO_URL=' docker/.env` | `10` hors lignes `APP2_DEV_MEM_LIMIT` / `APP4_DEV_MEM_LIMIT` éventuelles ; `MATOMO_URL=https://matomo.kayak-polo.info` | ☑ |
+| 3 | `cd /data/kpi && cp docker/.env docker/.env.avant-l2 && nano docker/.env` : ajouter à la fin le bloc **Prod** ci-dessous | — | ☑ |
+| 4 | Même contrôle qu'au n° 2 dans `/data/kpi` | Idem | ☑ |
 
 Bloc **Préprod** (`/data/kpi_preprod/docker/.env`) :
 
