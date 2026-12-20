@@ -184,8 +184,9 @@ export default defineNuxtConfig({
           }
         },
         {
-          // API calls always from network
-          urlPattern: new RegExp('^' + apiBaseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/.*', 'i'),
+          // API calls always from network. By path, whatever the domain: the API URL is runtime config, read at
+          // startup (DEPLOYMENT_ZERO_DOWNTIME.md § 5.3), and the worker must not depend on the build's (RTC-05).
+          urlPattern: ({ url }) => /^\/api2?\//.test(url.pathname),
           handler: 'NetworkOnly'
         }
       ]

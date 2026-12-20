@@ -2,7 +2,8 @@
 
 > **Statut** : ✅ Lot L1 en prod depuis le 2026-12-20 (v3.0.6 ; KPI #509, #512, #513, #517 ; `vps-manager` #4),
 > bilans au § 7, checklist close : [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
-> Lots L2 et L3 : à faire.
+> Lot L2 : codé le 2026-12-20 (branche `feat/runtime-config-l2`, `vps-manager` `feat/runtime-config-l2`), checklist :
+> [DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](../developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md). Lot L3 : à faire.
 > **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md](../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md), pistes 1 et 2 avec
 > l'option B (config lue au démarrage pour app2 et app4).
 > **Périmètre** : dépôt KPI (Makefile, `scripts/deploy/`, `docker/`, app2, app4, app3, workflows) et dépôt
@@ -216,7 +217,10 @@ assets en dépendent.
   | `APP4_API2_BASE_URL`, `APP4_LEGACY_BASE_URL`, `APP4_APP2_BASE_URL`, `APP4_PUBLIC_SITE_URL`, `APP4_MATOMO_SITE_ID` | clés d'app4 |
 
   Valeurs initiales : **recopiées des fichiers `sources/app2/.env.production|.env.preprod` et
-  `sources/app4/.env.production` présents aujourd'hui sur chaque VPS**. Ils font foi, pas les copies locales.
+  `sources/app4/.env` présents aujourd'hui sur chaque VPS**. Ils font foi, pas les copies locales. Exception :
+  `APP2_PUBLIC_SITE_URL`, absente en préprod (le build retombait sur `https://kpi.localhost`) et restée sur
+  `https://beta.kayak-polo.info` en prod (redirigé vers `www` depuis la phase 5) : elle vaut l'adresse du site
+  public (`https://preprod.kayak-polo.info`, `https://www.kayak-polo.info`). Relevé du 2026-12-20 dans la checklist.
 - Le wrapper appelle `make runtime_config_write` à chaque déploiement, avant les bascules. Changer une valeur
   hors déploiement : modifier `docker/.env` puis lancer `make runtime_config_write`. Il n'y a ni rebuild ni
   redémarrage.
@@ -230,19 +234,20 @@ préfixe `/admin2` déjà retiré par Traefik) :
 location = /runtime-config.json {
     alias /srv/app2/runtime-config.json;   # /srv/app4/… dans le bloc app4
     default_type application/json;
-    add_header Cache-Control "no-store" always;
-    add_header X-Content-Type-Options "nosniff" always;
 }
 ```
 
-`add_header` dans une `location` annule ceux du `server` : les en-têtes de sécurité utiles y sont donc répétés.
-La config de dev (`nginx-static.conf`) reçoit le même bloc. Le fichier absent y répond 404, ce qui déclenche le
-repli sur les valeurs du build.
+`Cache-Control: no-store` vient du `map` des politiques de cache (une ligne `runtime-config.json`), pas d'un
+`add_header` dans la `location` : il y annulerait tous ceux du `server`, en-têtes de sécurité compris. La config
+de dev (`nginx-static.conf`) reçoit le même bloc et la même ligne. Le fichier absent répond 404, ce qui déclenche
+le repli sur les valeurs du build.
 
 ### 5.6 Fin des fichiers `.env.production` / `.env.preprod` des apps
 
-Après L2, les cibles `app2_generate_*` / `app4_generate_*` et le build de L3 n'utilisent plus ces fichiers. Ils
-restent sur les serveurs jusqu'à la clôture du lot (rollback possible), puis sont supprimés (checklist).
+Pendant L2, le build sur le VPS (`release.sh build`) les lit encore : si la config d'exécution ne se charge pas
+(erreur HTTP, première visite hors ligne), l'app garde au moins les valeurs de son environnement. Le build de L3
+(GitHub, un seul build pour la préprod et la prod) ne les utilise plus ; ils restent sur les serveurs jusqu'à la
+clôture de L3 (rollback possible), puis sont supprimés (checklist).
 `.env.development` reste la source des valeurs de dev.
 
 ## 6. Lot L3 — Builds sur GitHub

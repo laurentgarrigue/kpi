@@ -132,6 +132,10 @@ is a symlink switched atomically (`scripts/deploy/release.sh`). `make app{2,3,4}
 served version then switch; `make release_list app=…` / `release_activate app=… id=…` roll back instantly;
 `make downtime_probe` measures the outage. The deploy wrapper no longer restarts the whole stack. In dev, `.output`
 stays a plain directory.
+**Runtime config of app2/app4** (lot L2): in preprod/prod they read `<baseURL>runtime-config.json` at startup
+(`plugins/00.runtime-config.client.ts`, whitelist in `utils/runtimeConfig.ts`), written from `docker/.env`
+(`KPI_ENV`, `APP2_*`, `APP4_*`, `MATOMO_URL`) by `make runtime_config_write` at every deployment. Change a URL or a
+Matomo site: edit `docker/.env`, run the target, no rebuild. In dev the file is absent (404) → `.env.development`.
 - `make docker_prod_logs` - Show production logs
 - `make docker_prod_status` - Show production status
 
