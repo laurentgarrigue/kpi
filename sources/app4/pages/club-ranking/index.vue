@@ -28,7 +28,7 @@ interface SeasonInfo {
 }
 interface Entry { id: number, rule: string, matric: number | null, name: string, club: string | null, club_label: string | null, detail: string, created_by: string | null, created_at: string }
 interface AdjustmentRow { id: number, rule: string, club: string, points: number, reason: string, created_by: string | null, created_at: string }
-interface Entente { team_number: number, label: string, club: string, partners: string[] }
+interface Entente { team_number: number, label: string, club: string, partners: string[], clubs: { code: string, label: string }[] }
 interface Publication { version: number, published_at: string, published_by: string | null }
 interface Overview {
   season: SeasonInfo
@@ -445,9 +445,9 @@ onMounted(async () => {
           <p class="mb-2 text-sm text-header-500">{{ t('club_ranking.ententes_help') }}</p>
           <ul class="mb-3 space-y-1 text-sm">
             <li v-for="entente in data.ententes" :key="entente.team_number">
-              <b>{{ entente.label }}</b> ({{ entente.team_number }}, {{ entente.club }}) +
-              <span v-for="partner in entente.partners" :key="partner" class="mr-2">
-                {{ partner }}<UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, partner)" />
+              <b>{{ entente.label }}</b> :
+              <span v-for="club in entente.clubs" :key="club.code" class="mr-2">
+                {{ club.label }} <span class="text-header-500">{{ club.code }}</span><span v-if="club.code === entente.club" class="text-header-500"> ({{ t('club_ranking.team_club') }})</span><UButton v-if="club.code !== entente.club"  v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, club.code)" />
               </span>
             </li>
           </ul>

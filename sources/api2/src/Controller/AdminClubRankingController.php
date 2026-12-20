@@ -306,13 +306,23 @@ final class AdminClubRankingController extends AbstractController
         return $payload === null ? $this->json(['message' => 'Publication introuvable.'], Response::HTTP_NOT_FOUND) : $this->json($payload);
     }
 
-    /** @return list<array{team_number: int, label: string, club: string, partners: list<string>}> */
+    /**
+     * A team may have any number of partner clubs (derogations: more than two clubs); `clubs` lists the club of the
+     * team then its partners, with their names.
+     *
+     * @return list<array{team_number: int, label: string, club: string, partners: list<string>, clubs: list<array{code: string, label: string}>}>
+     */
     private function ententes(string $season): array
     {
         $ententes = [];
-        foreach ($this->repository->ententes($season) as $teamNumber => $clubs) {
+        foreach ($this->repository->ententes($season) as $teamNumber => $partners) {
             $team = $this->connection->fetchAssociative('SELECT Libelle, Code_club FROM kp_equipe WHERE Numero = ?', [$teamNumber]) ?: ['Libelle' => '?', 'Code_club' => ''];
-            $ententes[] = ['team_number' => $teamNumber, 'label' => (string) $team['Libelle'], 'club' => (string) $team['Code_club'], 'partners' => $clubs];
+            $codes = array_values(array_unique(array_filter([(string) $team['Code_club'], ...$partners], static fn (string $code): bool => $code !== '')));
+            $labels = $codes === [] ? [] : $this->connection->fetchAllKeyValue('SELECT Code, Libelle FROM kp_club WHERE Code IN (' . implode(',', array_fill(0, count($codes), '?')) . ')', $codes);
+            $ententes[] = [
+                'team_number' => $teamNumber, 'label' => (string) $team['Libelle'], 'club' => (string) $team['Code_club'], 'partners' => $partners,
+                'clubs' => array_map(static fn (string $code): array => ['code' => $code, 'label' => (string) ($labels[$code] ?? $code)], $codes),
+            ];
         }
 
         return $ententes;
