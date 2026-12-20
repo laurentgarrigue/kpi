@@ -115,8 +115,7 @@ Use `make help` to see all available commands.
 - `make docker_preprod_up` - Start pre-production containers
 - `make docker_preprod_down` - Stop pre-production containers
 - `make docker_preprod_restart` - Restart pre-production containers
-- `make docker_preprod_rebuild` - Build images while the stack runs, then `up -d` recreates only the changed
-  containers (no `down`); `docker_preprod_rebuild_full` = old down + `--no-cache` + up (manual, minutes of downtime)
+- `make docker_preprod_rebuild` - Rebuild images and restart containers (after Dockerfile changes)
 - `make docker_preprod_logs` - Show pre-production logs
 - `make docker_preprod_status` - Show pre-production status
 
@@ -124,14 +123,7 @@ Use `make help` to see all available commands.
 - `make docker_prod_up` - Start production containers
 - `make docker_prod_down` - Stop production containers
 - `make docker_prod_restart` - Restart production containers
-- `make docker_prod_rebuild` - Same as preprod (no `down`); `docker_prod_rebuild_full` for a manual full rebuild
-
-**Deployments without downtime** ([DEPLOYMENT_ZERO_DOWNTIME.md](DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md), lot L1):
-in preprod/prod each Nuxt build (app2, app3, app4) lands in `sources/<app>/.releases/<id>/` and `sources/<app>/.output`
-is a symlink switched atomically (`scripts/deploy/release.sh`). `make app{2,3,4}_generate_<env>` build next to the
-served version then switch; `make release_list app=…` / `release_activate app=… id=…` roll back instantly;
-`make downtime_probe` measures the outage. The deploy wrapper no longer restarts the whole stack. In dev, `.output`
-stays a plain directory.
+- `make docker_prod_rebuild` - Rebuild images and restart containers (after Dockerfile changes)
 - `make docker_prod_logs` - Show production logs
 - `make docker_prod_status` - Show production status
 

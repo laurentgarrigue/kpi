@@ -51,14 +51,13 @@ DOCKER_EXEC_NODE3_NON_INTERACTIVE = docker exec $(NODE3_CONTAINER_NAME)
 
 .PHONY: help init init_env init_env_app2 init_env_app4 init_env_api2 init_networks \
 docker_dev_up docker_dev_down docker_dev_restart docker_dev_rebuild docker_dev_logs docker_dev_status \
-docker_preprod_up docker_preprod_down docker_preprod_restart docker_preprod_rebuild docker_preprod_rebuild_full docker_preprod_logs docker_preprod_status \
-docker_prod_up docker_prod_down docker_prod_restart docker_prod_rebuild docker_prod_rebuild_full docker_prod_logs docker_prod_status \
+docker_preprod_up docker_preprod_down docker_preprod_restart docker_preprod_rebuild docker_preprod_logs docker_preprod_status \
+docker_prod_up docker_prod_down docker_prod_restart docker_prod_rebuild docker_prod_logs docker_prod_status \
 docker_production_restart docker_production_rebuild \
 app2_dev app2_dev_restart app2_build app2_generate_dev app2_generate_preprod app2_generate_production app2_generate_prod app2_lint \
 app2_npm_install app2_npm_ls app2_npm_clean app2_npm_update app2_npm_add app2_npm_add_dev app2_bash \
 app3_dev app3_dev_restart app3_logs app3_test app3_lint app3_bash app3_npm_ci app3_npm_install app3_npm_add app3_npm_add_dev \
 app3_generate_preprod app3_generate_production app3_generate_prod app3_restart \
-release_deploy release_current release_list release_activate downtime_probe \
 app4_dev app4_dev_restart app4_build app4_generate_dev app4_generate_preprod app4_generate_prod app4_generate_production app4_lint app4_test \
 app4_npm_install app4_npm_ls app4_npm_clean app4_npm_update app4_npm_add app4_npm_add_dev app4_bash \
 backend_npm_install backend_npm_add backend_npm_update backend_npm_ls backend_npm_clean backend_npm_init \
@@ -369,17 +368,12 @@ docker_preprod_down: ## Arrête les containers Docker de pré-production
 docker_preprod_restart: ## Redémarre les containers Docker de pré-production
 	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml restart
 
-# Sans coupure (DEPLOYMENT_ZERO_DOWNTIME.md § 4.4) : images construites pendant que l'ancienne pile tourne, puis
-# `up -d` ne recrée que les conteneurs dont l'image ou la config compose a changé. Jamais de `down`.
-docker_preprod_rebuild: ## Reconstruit les images de pré-production (avec cache) puis recrée seulement les conteneurs modifiés
-	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml build
-	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml up -d --remove-orphans
-	@echo "Images reconstruites, conteneurs modifiés recréés"
-
-docker_preprod_rebuild_full: ## Reconstruction COMPLÈTE préprod (down + build --no-cache + up) : coupure de plusieurs minutes, usage manuel
+docker_preprod_rebuild: ## Reconstruit et relance les containers de pré-production (après modif Dockerfile)
+	@echo "Reconstruction des images Docker (pré-production)..."
 	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml down --remove-orphans
 	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml build --no-cache
 	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml up -d --remove-orphans
+	@echo "Containers reconstruits et relancés"
 
 docker_preprod_logs: ## Affiche les logs des containers de pré-production
 	$(DOCKER_COMPOSE) -f docker/compose.preprod.yaml logs -f
@@ -398,15 +392,12 @@ docker_prod_down: ## Arrête les containers Docker de production
 docker_prod_restart: ## Redémarre les containers Docker de production
 	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml restart
 
-docker_prod_rebuild: ## Reconstruit les images de production (avec cache) puis recrée seulement les conteneurs modifiés
-	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml build
-	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml up -d --remove-orphans
-	@echo "Images reconstruites, conteneurs modifiés recréés"
-
-docker_prod_rebuild_full: ## Reconstruction COMPLÈTE prod (down + build --no-cache + up) : coupure de plusieurs minutes, usage manuel
+docker_prod_rebuild: ## Reconstruit et relance les containers de production (après modif Dockerfile)
+	@echo "Reconstruction des images Docker (production)..."
 	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml down --remove-orphans
 	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml build --no-cache
 	$(DOCKER_COMPOSE) -f docker/compose.prod.yaml up -d --remove-orphans
+	@echo "Containers reconstruits et relancés"
 
 # Alias `production` (nom long) pour que deploy-wrapper.sh puisse cibler les mêmes
 # briques via `make docker_$${ENV}_restart` avec ENV=preprod|production sans casse.
@@ -449,13 +440,19 @@ app2_generate_dev: ## Génère l'application Nuxt (app2) en mode statique pour d
 	$(DOCKER_EXEC_NODE_NON_INTERACTIVE) sh -c "npx dotenv-cli -e .env.development -- nuxt generate"
 	@echo "App2 generated (nginx_static serves it without restart)."
 
-# Préprod / prod : build à côté puis bascule (scripts/deploy/release.sh, DEPLOYMENT_ZERO_DOWNTIME.md § 4.1) ;
-# la commande de build (APP_ENV, .env.<env>) vit dans release.sh. Le déploiement appelle release.sh directement.
-app2_generate_preprod: ## Construit app2 (pré-production) à côté de la version servie, puis bascule sans coupure
-	@$(MAKE) --no-print-directory release_deploy app=app2 env=preprod
+app2_generate_preprod: ## Génère l'application Nuxt (app2) en mode statique pour pré-production (utilise container temporaire)
+	@echo "Building app2 for pre-production using temporary Node.js container..."
+# APP_ENV passé par -e (et NON via .env.preprod) parce que les .env.* d'app2 sont
+# GITIGNORÉS : une variable qui n'y vit que localement n'atteindrait jamais le VPS.
+# Ici c'est versionné. Active le bandeau « préprod expérimentale » (Phase 7 CI/CD).
+	docker run --rm -e APP_ENV=preprod -v "$(CURDIR)/sources/app2:/app" -w /app node:22-alpine sh -c "npm ci && npx dotenv-cli -e .env.preprod -- nuxt generate"
+	@echo "App2 generated (nginx_static serves it without restart)."
 
-app2_generate_production: ## Construit app2 (production) à côté de la version servie, puis bascule sans coupure
-	@$(MAKE) --no-print-directory release_deploy app=app2 env=production
+app2_generate_production: ## Génère l'application Nuxt (app2) en mode statique pour production (utilise container temporaire)
+	@echo "Building app2 for production using temporary Node.js container..."
+# APP_ENV=production : bandeau expérimental inconditionnellement désactivé en prod.
+	docker run --rm -e APP_ENV=production -v "$(CURDIR)/sources/app2:/app" -w /app node:22-alpine sh -c "npm ci && npx dotenv-cli -e .env.production -- nuxt generate"
+	@echo "App2 generated (nginx_static serves it without restart)."
 
 app2_generate_prod: app2_generate_production ## Alias pour app2_generate_production
 
@@ -554,46 +551,32 @@ app3_npm_add: ## Ajoute un package npm à app3 (usage: make app3_npm_add package
 app3_npm_add_dev: ## Ajoute un package npm de dev à app3 (usage: make app3_npm_add_dev package=<nom>)
 	$(DOCKER_EXEC_NODE3) sh -c "npm install -D $(package)"
 
-# Build SSR à côté de la version servie (release.sh copie aussi ../kpi-layer), bascule, puis redémarrage du
-# conteneur app3, qui démarre sur le chemin réel de la version active (compose). Un même build sert préprod et
-# prod (configuration runtime NUXT_* des compose). app3 sert www depuis le 2026-12-07 : un échec est bloquant.
-app3_generate_preprod: ## Construit le site public (SSR) à côté, bascule puis redémarre le conteneur app3 (préprod)
-	@$(MAKE) --no-print-directory release_deploy app=app3 env=preprod
-	@$(MAKE) --no-print-directory app3_restart
+# Build SSR dans un conteneur Node temporaire (aucun Node requis sur le serveur), puis redémarrage
+# du conteneur app3. Monte sources/ entier : app3 étend ../kpi-layer. Un même build sert préprod et
+# prod (configuration runtime NUXT_* des compose). Appelé par deploy-wrapper.sh (vps-manager).
+# Un conteneur app3 absent n'est PAS une erreur : le beta ne doit jamais faire échouer un déploiement
+# (SITE_PLATFORM.md § 6) — il est créé par `make docker_<env>_up`.
+app3_generate_preprod: ## Construit le site public (SSR) et redémarre le conteneur app3 (préprod)
+	@$(MAKE) --no-print-directory _app3_build_and_restart
 
-app3_generate_production: ## Construit le site public (SSR) à côté, bascule puis redémarre le conteneur app3 (production)
-	@$(MAKE) --no-print-directory release_deploy app=app3 env=production
-	@$(MAKE) --no-print-directory app3_restart
+app3_generate_production: ## Construit le site public (SSR) et redémarre le conteneur app3 (production)
+	@$(MAKE) --no-print-directory _app3_build_and_restart
 
 app3_generate_prod: app3_generate_production ## Alias pour app3_generate_production
 
-app3_restart: ## Redémarre le serveur SSR du site public (app3) pour charger la version active
-	@docker inspect $(APP3_CONTAINER_NAME) >/dev/null 2>&1 \
-		|| { echo "⛔ $(APP3_CONTAINER_NAME) absent : le créer avec make docker_<env>_up"; exit 1; }
-	@docker restart $(APP3_CONTAINER_NAME) >/dev/null && echo "✅ $(APP3_CONTAINER_NAME) redémarré"
+_app3_build_and_restart:
+	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
+	git checkout -- sources/app3/package-lock.json
+	@echo "Building app3 (SSR) using temporary Node.js container..."
+	docker run --rm -v "$(CURDIR)/sources:/src" -w /src/app3 node:22-alpine sh -c "npm ci && npx nuxt build"
+	@$(MAKE) --no-print-directory app3_restart
 
-
-## VERSIONS DES APPS NUXT (préprod / prod) — scripts/deploy/release.sh, DEPLOYMENT_ZERO_DOWNTIME.md § 4
-RELEASE_SH = scripts/deploy/release.sh
-
-release_deploy: ## Construit <app> pour <env> sur le commit courant puis bascule (usage: make release_deploy app=app2 env=preprod)
-	@id=$$($(RELEASE_SH) build "$(app)" "$(env)" "$$(git rev-parse HEAD)") \
-		&& $(RELEASE_SH) activate "$(app)" "$$id" \
-		&& $(RELEASE_SH) prune "$(app)"
-
-release_current: ## Affiche la version active de <app> (usage: make release_current app=app2)
-	@$(RELEASE_SH) current "$(app)"
-
-release_list: ## Liste les versions disponibles de <app>, la version active en premier (usage: make release_list app=app2)
-	@echo "active : $$($(RELEASE_SH) current "$(app)")"
-	@ls -1r sources/$(app)/.releases 2>/dev/null || true
-
-release_activate: ## Rebascule <app> sur une version existante (usage: make release_activate app=app2 id=<id>)
-	@$(RELEASE_SH) activate "$(app)" "$(id)"
-	@if [ "$(app)" = app3 ]; then $(MAKE) --no-print-directory app3_restart; fi
-
-downtime_probe: ## Mesure la coupure pendant un déploiement (usage: make downtime_probe duration=600 urls="https://… https://…")
-	@scripts/deploy/downtime-probe.sh "$(or $(duration),600)" $(urls)
+app3_restart: ## Redémarre le serveur SSR du site public (app3) pour charger le dernier build
+	@if docker inspect $(APP3_CONTAINER_NAME) >/dev/null 2>&1; then \
+		docker restart $(APP3_CONTAINER_NAME) >/dev/null && echo "✅ $(APP3_CONTAINER_NAME) redémarré"; \
+	else \
+		echo "⚠️  $(APP3_CONTAINER_NAME) absent : le créer avec make docker_<env>_up (non bloquant)"; \
+	fi
 
 
 ## APP4 - NUXT (Admin)
@@ -622,13 +605,24 @@ app4_generate_dev: ## Génère l'application Nuxt (app4 admin) en mode statique 
 	$(DOCKER_EXEC_NODE4_NON_INTERACTIVE) sh -c "APP_ENV=development npx nuxt generate"
 	@echo "App4 generated (nginx_static serves it without restart)."
 
-# Build à côté puis bascule (release.sh) : APP_ENV=<env> y est passé au build (bandeau « préprod expérimentale »
-# en préprod, inconditionnellement désactivé en prod) et le package-lock.json versionné y est restauré.
-app4_generate_preprod: ## Construit app4 (pré-production) à côté de la version servie, puis bascule sans coupure
-	@$(MAKE) --no-print-directory release_deploy app=app4 env=preprod
+app4_generate_preprod: ## Génère l'application Nuxt (app4 admin) en mode statique pour pré-production (utilise container temporaire)
+	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
+	git checkout -- sources/app4/package-lock.json
+	@echo "Building app4 for pre-production using temporary Node.js container..."
+# APP_ENV=preprod : lu par nuxt.config.ts (runtimeConfig.public.appEnv). C'est ce
+# qui active le bandeau « préprod expérimentale » (Phase 7 CI/CD) — sans lui,
+# appEnv retomberait sur 'development' et le bandeau ne s'afficherait JAMAIS.
+	docker run --rm -e APP_ENV=preprod -v "$(CURDIR)/sources/app4:/app" -w /app node:22-alpine sh -c "npm ci && npx nuxt generate"
+	@echo "App4 generated (nginx_static serves it without restart)."
 
-app4_generate_prod: ## Construit app4 (production) à côté de la version servie, puis bascule sans coupure
-	@$(MAKE) --no-print-directory release_deploy app=app4 env=production
+app4_generate_prod: ## Génère l'application Nuxt (app4 admin) en mode statique pour production (utilise container temporaire)
+	@echo "Restauration du package-lock.json versionné (annule toute dérive locale)..."
+	git checkout -- sources/app4/package-lock.json
+	@echo "Building app4 for production using temporary Node.js container..."
+# APP_ENV=production : en prod le bandeau expérimental est inconditionnellement
+# désactivé (aucune requête sur experimental-flag.json).
+	docker run --rm -e APP_ENV=production -v "$(CURDIR)/sources/app4:/app" -w /app node:22-alpine sh -c "npm ci && npx nuxt generate"
+	@echo "App4 generated (nginx_static serves it without restart)."
 
 app4_generate_production: app4_generate_prod ## Alias production de app4_generate_prod (deploy-wrapper.sh)
 
@@ -1070,7 +1064,7 @@ test: app2_test app3_test app4_test api2_test ci_scripts_test ## TOUS les tests 
 	@echo "✅ Tous les tests sont passés"
 
 ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; binaires nginx et php locaux)
-	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs scripts/ci/event-pictogram-sizes.test.mjs scripts/deploy/release.test.mjs
+	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs scripts/ci/event-pictogram-sizes.test.mjs
 
 ## ACCÈS SHELLS
 db_bash: ## Ouvre un shell dans le container MySQL

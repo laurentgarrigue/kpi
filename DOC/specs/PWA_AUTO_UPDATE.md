@@ -160,20 +160,18 @@ fichier de conf avec des fixtures (`make ci_scripts_test`, job CI `lint-docker`)
 
 ---
 
-## 6. Étape 4 — Déploiement : l'ancien build reste servi une version de plus
+## 6. Étape 4 — Déploiement : l'ancien build disparaît
 
-Depuis le lot L1 du déploiement sans coupure ([DEPLOYMENT_ZERO_DOWNTIME.md § 4.1](DEPLOYMENT_ZERO_DOWNTIME.md)),
-en préprod et en prod, chaque build est rangé dans sa propre version (`sources/<app>/.releases/<id>/`) et `.output`
-bascule d'un coup sur la nouvelle. À la bascule, les fichiers `/_nuxt/v<timestamp>/` de la version **précédente**
-sont reportés dans la nouvelle (liens physiques) : un onglet resté sur l'ancien build trouve encore ses chunks.
-Le report se limite à une version en arrière.
-
-Avant L1, `nuxt generate` tournait **sur place** et l'ancien `/_nuxt/v<timestamp>/` disparaissait à chaque build.
-Les protections d'origine restent utiles au-delà d'une version de retard :
+`make app2_generate_*` / `app4_generate_*` lancent `nuxt generate` **sur place** : `.output/` est recréé en
+entier, donc l'ancien `/_nuxt/v<timestamp>/` **disparaît à chaque build** (la recommandation précédente,
+« rsync sans `--delete` », ne correspond pas au déploiement réel). Ce qui protège un client resté sur l'ancien
+build :
 
 1. le service worker en attente garde en cache (`assets-js-css`, NetworkFirst) les chunks déjà chargés ;
 2. un chunk jamais chargé répond **404** (§3), et Nuxt **recharge la page** sur l'erreur de chunk à la
    navigation (`experimental.emitRouteChunkError: 'automatic'`, valeur par défaut — ne pas la changer).
+
+Aucune modification du Makefile.
 
 ---
 

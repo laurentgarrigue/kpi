@@ -26,7 +26,3 @@ logs
 
 # Rapport de couverture (npm run test:coverage)
 coverage
-
-# Versions de préprod/prod et lien de bascule (scripts/deploy/release.sh)
-.releases
-.output.next
