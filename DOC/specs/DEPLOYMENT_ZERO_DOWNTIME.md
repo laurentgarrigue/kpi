@@ -153,7 +153,7 @@ Une version qui n'a jamais été activée reste dans `.releases/`. `release_prun
 ### 4.8 Sonde de mesure
 
 **`scripts/deploy/downtime-probe.sh <durée_s> <url>…`** interroge chaque URL toutes les secondes pendant la durée
-donnée, puis affiche par URL le nombre de secondes sans réponse 200 et les intervalles concernés. Elle se lance
+donnée, puis affiche par URL le nombre de mesures en échec (réussite = 2xx ou 3xx : la redirection de `/admin/` vers la connexion prouve que le service répond) et chaque coupure avec sa durée et ses codes. Elle se lance
 depuis le poste du propriétaire pendant un déploiement préprod. Une mesure de référence est prise **avant** L1.
 
 ## 5. Lot L2 — Config lue au démarrage (app2, app4)
@@ -304,8 +304,8 @@ ne tourne que dans les workflows de déploiement.
 ### Lot L1
 
 - **DPL-01** — Pendant un déploiement préprod qui reconstruit app2, app4 et api2, la sonde (§ 4.8) relève
-  **0 s** sans 200 sur `/admin2/`, `https://app.<domaine>/`, `/api2/doc` et une page legacy (`/admin/`).
-- **DPL-02** — Pendant le même déploiement, `https://www.<domaine>/` ne cumule pas plus de **5 s** sans 200.
+  **0 s** en échec (ni 2xx ni 3xx) sur `/admin2/`, `https://app.<domaine>/`, `/api2/doc` et une page legacy (`/admin/`).
+- **DPL-02** — Pendant le même déploiement, `https://www.<domaine>/` ne cumule pas plus de **5 s** en échec.
 - **DPL-03** — Pendant un déploiement qui ne change que du PHP legacy, aucun conteneur n'est redémarré
   (`docker ps` : `Up` inchangé pour tous les conteneurs), et le changement est visible dans les 5 s.
 - **DPL-04** — `release.sh activate` sur un `.output` dossier réel le range dans `.releases/initial-*` et crée le

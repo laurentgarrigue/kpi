@@ -5,8 +5,10 @@
 #   scripts/deploy/downtime-probe.sh <durée_s> <url>…
 #   make downtime_probe duration=600 urls="https://preprod.kayak-polo.info/ https://app.preprod.kayak-polo.info/"
 #
-# Interroge chaque URL une fois par seconde pendant <durée_s>, puis affiche, par URL, le nombre de secondes sans
-# réponse 200 et les intervalles concernés (heure locale). À lancer depuis le poste, AVANT de déclencher le
+# Interroge chaque URL une fois par seconde pendant <durée_s>, puis affiche, par URL, le nombre de mesures en
+# échec et chaque coupure : début → fin, durée, codes reçus et leur nombre (heure locale). Réussite = 2xx ou 3xx
+# (une redirection vers la page de connexion prouve que le service répond) ; échec = 4xx, 5xx ou 000 (pas de
+# réponse en 2 s). À lancer depuis le poste, AVANT de déclencher le
 # déploiement, et à arrêter (ou laisser finir) quand le workflow est terminé.
 
 set -euo pipefail
@@ -37,18 +39,26 @@ trap 'kill $(jobs -p) 2>/dev/null || true' INT
 wait || true
 
 echo
-echo "Bilan (une mesure par seconde environ ; échec = pas de réponse 200) :"
+echo "Bilan (une mesure par seconde environ ; réussite = 2xx ou 3xx, 000 = pas de réponse en 2 s) :"
 i=0
 for url in "$@"; do
   log="$logdir/$i"
   total="$(wc -l < "$log" 2>/dev/null || echo 0)"
-  # Intervalles consécutifs de non-200 : « début → fin (codes) ».
-  down="$(awk '$2 != "200" { n++ } END { print n + 0 }' "$log" 2>/dev/null || echo 0)"
-  printf '  %-60s %4s mesure(s) en échec / %s\n' "$url" "$down" "$total"
+  down="$(awk '$2 !~ /^[23]/ { n++ } END { print n + 0 }' "$log" 2>/dev/null || echo 0)"
+  if [ "$down" -eq 0 ]; then verdict="aucune coupure"; else verdict="en échec"; fi
+  printf '  %-50s %4s / %s mesure(s) %s\n' "$url" "$down" "$total" "$verdict"
+  # Une ligne par coupure : « début → fin (durée, n mesures) : code×nombre … ».
   awk '
-    $2 != "200" { if (!open) { start = $1; codes = "" } open = 1; last = $1; codes = codes " " $2; next }
-    open { print "      " start " → " last " :" codes; open = 0 }
-    END { if (open) print "      " start " → " last " :" codes }
+    function secs(t,  a) { split(t, a, ":"); return a[1] * 3600 + a[2] * 60 + a[3] }
+    function flush(  d, out, c) {
+      d = secs(last) - secs(start) + 1; if (d < 0) d += 86400
+      out = ""; for (c in count) out = out " " c "×" count[c]
+      printf "      %s → %s (%s, %d mesure(s)) :%s\n", start, last, (d >= 60 ? int(d / 60) " min " d % 60 " s" : d " s"), n, out
+      delete count; open = 0
+    }
+    $2 !~ /^[23]/ { if (!open) { start = $1; n = 0 } open = 1; last = $1; n++; count[$2]++; next }
+    open { flush() }
+    END { if (open) flush() }
   ' "$log" 2>/dev/null
   i=$((i + 1))
 done

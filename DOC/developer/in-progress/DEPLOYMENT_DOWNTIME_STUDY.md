@@ -304,7 +304,7 @@ secondes et journalise le code HTTP :
 - bord de terrain `app.` ;
 - une page legacy (`/admin/` ou un PDF).
 
-**Coupure = nombre de secondes sans 200, par brique.** À relever avant le chantier
+**Coupure = nombre de secondes sans réponse 2xx/3xx, par brique.** À relever avant le chantier
 (référence), puis après chaque piste. Cible de la piste 1 : 0 s pour api2, admin2, le
 bord de terrain et le legacy, et ≤ 5 s pour le site public.
 

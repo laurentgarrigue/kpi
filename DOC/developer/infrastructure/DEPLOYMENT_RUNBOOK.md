@@ -246,7 +246,7 @@ make downtime_probe duration=900 urls="https://preprod.kayak-polo.info/ \
   https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/"
 ```
 
-Elle affiche à la fin (ou au Ctrl-C) le nombre de mesures sans réponse 200 par URL et les intervalles.
+Elle affiche à la fin (ou au Ctrl-C) le nombre de mesures en échec par URL (réussite = 2xx ou 3xx) et, pour chaque coupure, début → fin, durée et codes reçus (`404×264` : 264 réponses 404).
 
 ---
 
