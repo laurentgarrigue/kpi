@@ -1,20 +1,21 @@
 // PWA-01 à PWA-04 (DOC/specs/PWA_AUTO_UPDATE.md §8) et RTC-07 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 7) —
 // `make ci_scripts_test`, job CI `lint-docker`.
 //
-// Démarre le binaire `nginx` local sur chaque conf de docker/config/nginx-static*.conf, avec des fixtures à la
+// Démarre le binaire `nginx` local sur chaque conf de docker/config/nginx-static/{dev,prod}/default.conf, avec des fixtures à la
 // place des builds Nuxt, et vérifie les en-têtes réellement servis. Seuls les ports, racines et journaux sont
 // réécrits : les blocs `location`, le `map` et les `add_header` testés sont ceux du fichier versionné.
 import { test, before, after, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import http from 'node:http'
 import net from 'node:net'
 
-const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../docker/config')
+const DOCKER_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../docker')
+const CONFIG_DIR = join(DOCKER_DIR, 'config')
 const NGINX = process.env.NGINX_BIN ?? 'nginx'
 
 const REVALIDATE = 'no-cache, must-revalidate'
@@ -152,16 +153,35 @@ const assertSecurityHeaders = (response) => {
 
 const CASES = [
   {
-    confFile: 'nginx-static-prod.conf',
+    confFile: 'nginx-static/prod/default.conf',
     html: REVALIDATE,
     asset: 'public, max-age=31536000, immutable',
   },
   {
-    confFile: 'nginx-static.conf',
+    confFile: 'nginx-static/dev/default.conf',
     html: DEV_HTML,
     asset: 'public, max-age=3600',
   },
 ]
+
+// The conf is mounted as a DIRECTORY: a single-file bind mount keeps the inode of the file at container start, and
+// `git reset` writes a new file, so `nginx -s reload` (make nginx_static_reload, run by the deploy wrapper) kept
+// rereading the old conf. Seen on 2026-12-20: runtime-config.json served as index.html after the L2 deployment.
+describe('montage de la conf de nginx_static', () => {
+  const COMPOSE = [
+    ['compose.dev.yaml', 'nginx-static/dev'],
+    ['compose.preprod.yaml', 'nginx-static/prod'],
+    ['compose.prod.yaml', 'nginx-static/prod'],
+  ]
+  for (const [composeFile, confDir] of COMPOSE) {
+    test(`${composeFile} monte le dossier ${confDir} sur conf.d, jamais un fichier`, () => {
+      const compose = readFileSync(join(DOCKER_DIR, composeFile), 'utf8')
+      assert.match(compose, new RegExp(`- \\./config/${confDir}:/etc/nginx/conf\\.d:ro\\n`))
+      assert.doesNotMatch(compose, /\.conf:\/etc\/nginx\//)
+      assert.ok(statSync(join(CONFIG_DIR, confDir, 'default.conf')).isFile())
+    })
+  }
+})
 
 for (const { confFile, html, asset } of CASES) {
   describe(confFile, { skip: nginxInfo ? false : `binaire ${NGINX} introuvable` }, () => {
@@ -240,7 +260,7 @@ for (const { confFile, html, asset } of CASES) {
       })
     }
 
-    if (confFile === 'nginx-static-prod.conf') {
+    if (confFile === 'nginx-static/prod/default.conf') {
       test('PLT-09 app3 : /_nuxt/* du site public servi par nginx sous /app3-static, en cache long, absent en 404', async () => {
         const found = await request(nginx.port, 'kpi.test', '/app3-static/_nuxt/entry.abc123.js')
         assert.equal(found.status, 200)

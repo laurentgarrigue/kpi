@@ -131,7 +131,7 @@ sur la version active (`.output`, lien) et redémarre après la bascule.
   (purge CMS-07).
 - **PLT-09** — Les liens ne préchargent la page visée qu'au survol ou au focus (`interaction`), pas dès qu'ils
   deviennent visibles : une page chargée par un navigateur automatisé ne déclenche plus des dizaines de requêtes de
-  payload. Les fichiers `/_nuxt/*` sont servis par nginx, hors du processus Node (`app3-static`, `nginx-static-prod.conf`).
+  payload. Les fichiers `/_nuxt/*` sont servis par nginx, hors du processus Node (`app3-static`, `nginx-static/prod/default.conf`).
 
 ## 9. Hors périmètre / questions ouvertes
 

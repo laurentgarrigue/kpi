@@ -292,7 +292,7 @@ services:
             timeout: 5s
             retries: 3
 
-    # Static Nuxt builds of app2 (app.*) and app4 (/admin2), one nginx (docker/config/nginx-static-prod.conf).
+    # Static Nuxt builds of app2 (app.*) and app4 (/admin2), one nginx (docker/config/nginx-static/prod/default.conf).
     # The app directories are mounted whole so a `nuxt generate` is picked up without a restart.
     nginx_static:
         container_name: ${APPLICATION_NAME}_nginx_static
@@ -301,7 +301,8 @@ services:
             - ../sources/app2:/srv/app2:ro
             - ../sources/app4:/srv/app4:ro
             - ../sources/app3:/srv/app3:ro
-            - ./config/nginx-static-prod.conf:/etc/nginx/conf.d/default.conf:ro
+            # A directory, not the file: a file mount keeps the old conf after `git reset` (reload sees nothing).
+            - ./config/nginx-static/prod:/etc/nginx/conf.d:ro
             - ${HOST_NGINX_LOG_PATH}:/var/log/nginx/
             - /etc/timezone:/etc/timezone:ro
             - /etc/localtime:/etc/localtime:ro

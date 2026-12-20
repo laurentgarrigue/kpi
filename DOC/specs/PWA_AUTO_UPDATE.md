@@ -3,7 +3,7 @@
 **Statut** : **app4 fait** (2026-10-17, §5) — **app2 et Nginx faits** (2026-11-26, §3, §4, chantier C8 du
 [plan de communication 2027](../developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md)) ; reste la validation
 sur smartphone en preprod (PWA-09, PWA-10) et `make nginx_static_reload` après chaque déploiement de la conf.
-**Périmètre** : `sources/app2`, `sources/app4`, `docker/config/nginx-static*.conf`
+**Périmètre** : `sources/app2`, `sources/app4`, `docker/config/nginx-static/{dev,prod}/default.conf`
 **Objectif** : garantir que tout utilisateur (PC, smartphone, PWA installée) tourne
 toujours sur la dernière version déployée, sans écran blanc ni chunk manquant.
 
@@ -66,7 +66,7 @@ module (`client.registerPlugin` actif par défaut) en `'autoUpdate'`, donc il **
 
 ## 3. Étape 1 — Nginx : revalidation de `index.html` et du SW, en-têtes de sécurité
 
-Fichiers : `docker/config/nginx-static-prod.conf` (preprod + prod) et `nginx-static.conf` (dev), un bloc
+Fichiers : `docker/config/nginx-static/prod/default.conf` (preprod + prod) et `nginx-static/dev/default.conf` (dev), un bloc
 `server` par app (app2 sur `Host: app.*`, app4 en `default_server`, `/admin2` déjà retiré par Traefik).
 
 Principe : `index.html` et les fichiers du service worker sont **toujours revalidés**
@@ -219,7 +219,7 @@ Automatisés (test d'intégration Nginx `scripts/ci/nginx-static.test.mjs`, test
 **Validation exécutée le 2026-11-26** (branche `feat/app2-pwa-auto-update`) : `nginx-static.test.mjs` 16/16
 (nginx 1.24 local), `check-sw-prompt` rouge sur le `sw.js` d'app2 avant (`self.skipWaiting(),e.clientsClaim()`),
 vert après et sur app4 ; app2 27 tests, app4 682 tests, ESLint 0 erreur ; `nuxt generate` d'app2. En Chromium
-(Playwright), build A servi par `nginx-static-prod.conf`, puis remplacement par le build B : un seul
+(Playwright), build A servi par `nginx-static/prod/default.conf`, puis remplacement par le build B : un seul
 `<link rel="manifest">`, bandeau affiché au retour au premier plan, **aucun rechargement sans clic**, nouveau
 worker en attente, clic → build B chargé ; même résultat en première visite après le correctif PWA-06b (avant :
 clic sans effet). PWA-08 est donc couvert en Chromium de bureau ; PWA-09 à PWA-11 restent manuels.

@@ -827,7 +827,7 @@ event_icon_sync: ## Recopie le pictogramme de l'événement de kpi-layer dans ap
 gotenberg_logs: ## Logs du conteneur Gotenberg (rendu PDF). Options: lines=200
 	docker logs -f --tail $(or $(lines),50) $(APPLICATION_NAME)_gotenberg
 
-nginx_static_reload: ## Recharge la conf de nginx_static (app2 + /admin2) après un changement de docker/config/nginx-static*.conf ; valide la conf d'abord
+nginx_static_reload: ## Recharge la conf de nginx_static (app2 + /admin2) après un changement de docker/config/nginx-static/ (dossier monté : la conf relue est bien la nouvelle) ; valide la conf d'abord
 	docker exec $(APPLICATION_NAME)_nginx_static nginx -t
 	docker exec $(APPLICATION_NAME)_nginx_static nginx -s reload
 

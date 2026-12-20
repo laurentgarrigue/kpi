@@ -568,7 +568,7 @@ jobs:
           # À durcir en `warning` une fois la dette Dockerfile nettoyée (Phase 2/3).
           failure-threshold: error
 
-      # PWA-01 à PWA-04 (DOC/specs/PWA_AUTO_UPDATE.md) : en-têtes réellement servis par nginx-static*.conf.
+      # PWA-01 à PWA-04 (DOC/specs/PWA_AUTO_UPDATE.md) : en-têtes réellement servis par docker/config/nginx-static/{dev,prod}/default.conf.
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
