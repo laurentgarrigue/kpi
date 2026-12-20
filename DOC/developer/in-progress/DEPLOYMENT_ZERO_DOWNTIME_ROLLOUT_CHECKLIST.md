@@ -57,7 +57,7 @@ dans le dossier servi (500) et du redémarrage d'app3 (404), traités aussi par 
 | 5 | 🖥 | `ls -l /data/kpi_preprod/sources/app2/.output /data/kpi_preprod/sources/app4/.output /data/kpi_preprod/sources/app3/.output` | Trois **liens** `.output -> .releases/<id>` | ☑ |
 | 6 | 🖥 | `cd /data/kpi_preprod && make release_list app=app2` (idem `app4`, `app3`) | « active : <id> » puis la liste : l'`<id>` actif + une version `…-initial` (l'ancien `.output`) | ☑ |
 | 7 | 🖥 | `docker inspect kpi_preprod_app3 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'` | `…/sources/app3 -> /srv/app3` | ☑ |
-| 8 | 🌐 | Navigateur : `https://preprod.kayak-polo.info/`, `/admin2/`, `https://app.preprod.kayak-polo.info/` | Les trois s'affichent normalement ; dans admin2, version affichée = celle du merge | ☐ |
+| 8 | 🌐 | Navigateur : `https://preprod.kayak-polo.info/`, `/admin2/`, `https://app.preprod.kayak-polo.info/` | Les trois s'affichent normalement ; dans admin2, version affichée = celle du merge | ☑ |
 
 > En cas d'échec à l'étape 4, le rollback automatique de l'ancien script s'applique (il reconstruit avec les
 > anciennes cibles). Ne pas continuer : relever le log (§ 2 du runbook) et corriger.
@@ -85,11 +85,11 @@ Lecture : DPL-01 tenu. Les ~30 s d'app3 viennent du healthcheck : Traefik n'envo
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | Dans `~/Documents/dev/vps-manager` : pousser `feat/deploy-zero-downtime-l1`, PR, merge sur `main` | PR mergée | ☐ |
-| 2 | 🖥 | `cd /data/vps-manager && git pull` | `deploy-wrapper.sh` et `.env.dist` mis à jour | ☐ |
-| 3 | 🖥 | `grep -n '^SMOKE_URLS' /data/vps-manager/.env` | Les deux lignes actuelles `SMOKE_URLS_PREPROD` / `SMOKE_URLS_PRODUCTION` | ☐ |
-| 4 | 🖥 | Éditer `/data/vps-manager/.env` (`nano /data/vps-manager/.env`) : ajouter **à la fin** de la valeur de `SMOKE_URLS_PREPROD` ` https://preprod.kayak-polo.info/healthz`, et de `SMOKE_URLS_PRODUCTION` ` https://www.kayak-polo.info/healthz` (séparées par une espace, à l'intérieur des guillemets) | Fichier enregistré | ☐ |
-| 5 | 🖥 | `curl -s -o /dev/null -w '%{http_code}\n' https://preprod.kayak-polo.info/healthz https://www.kayak-polo.info/healthz` | `200` deux fois | ☐ |
+| 1 | ⌨️ | Dans `~/Documents/dev/vps-manager` : pousser `feat/deploy-zero-downtime-l1`, PR, merge sur `main` | PR mergée | ☑ |
+| 2 | 🖥 | `cd /data/vps-manager && git pull` | `deploy-wrapper.sh` et `.env.dist` mis à jour | ☑ |
+| 3 | 🖥 | `grep -n '^SMOKE_URLS' /data/vps-manager/.env` | Les deux lignes actuelles `SMOKE_URLS_PREPROD` / `SMOKE_URLS_PRODUCTION` | ☑ |
+| 4 | 🖥 | Éditer `/data/vps-manager/.env` (`nano /data/vps-manager/.env`) : ajouter **à la fin** de la valeur de `SMOKE_URLS_PREPROD` ` https://preprod.kayak-polo.info/healthz`, et de `SMOKE_URLS_PRODUCTION` ` https://www.kayak-polo.info/healthz` (séparées par une espace, à l'intérieur des guillemets) | Fichier enregistré | ☑ |
+| 5 | 🖥 | `curl -s -o /dev/null -w '%{http_code}\n' https://preprod.kayak-polo.info/healthz https://www.kayak-polo.info/healthz` | `200` deux fois | ☑ |
 
 ---
 
@@ -97,16 +97,35 @@ Lecture : DPL-01 tenu. Les ~30 s d'app3 viennent du healthcheck : Traefik n'envo
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | Relancer la sonde de L1.0 n° 1 | Sonde lancée | ☐ |
-| 2 | 🌐 | Actions → « Deploy preprod » → Run workflow, branche `main` (diff vide → rebuild complet) | Run vert. Étapes visibles : « Stack Docker … (build puis recréation…) », « Apps Nuxt : build preprod à côté… », « Bascules », « Smoke tests » avec `/healthz`. **Plus** d'étape « Stack Docker preprod (restart) » | ☐ |
-| 3 | ⌨️ | Ctrl-C sur la sonde ; bilan | **DPL-01** : 0 échec sur `/admin2/`, `app.`, `/api2/doc`, `/admin/` · **DPL-02** : ≤ 5 échecs sur `/healthz` | ☐ |
-| 4 | 🖥 | `docker ps --format '{{.Names}} {{.Status}}' \| grep kpi_preprod` | `db`, `dbwp`, `php`, `api2`, `nginx_static`, `gotenberg` : « Up » depuis **avant** le déploiement. Seuls `app3` et `event_cache_worker` ont redémarré (et un conteneur dont l'image a changé) | ☐ |
-| 5 | 🖥 | `ls /data/kpi_preprod/sources/app2/.releases/` | 3 versions au plus (active + 2) | ☐ |
-| 6 | 🖥 | **DPL-06** : noter un fichier JS de l'**ancienne** version : `grep ' -> ' <(ls -l /data/kpi_preprod/sources/app4/.output)` puis `head -1 /data/kpi_preprod/sources/app4/.releases/<id précédent>/ASSETS` ; ⌨️ `curl -s -o /dev/null -w '%{http_code}\n' https://preprod.kayak-polo.info/admin2/<ce chemin>` | `200` | ☐ |
-| 7 | 🖥 | **DPL-09** (rollback) : dans `/data/vps-manager/.env`, ajouter temporairement ` https://preprod.kayak-polo.info/nexiste-pas` à `SMOKE_URLS_PREPROD` ; 🌐 relancer « Deploy preprod » | Run **rouge** : « Smoke tests KO » puis « ⏪ ROLLBACK », « app2 rebasculé sur … », « Déploiement ANNULÉ » | ☐ |
-| 8 | 🖥 | Retirer l'URL fictive de `/data/vps-manager/.env` ; `make -C /data/kpi_preprod release_list app=app2` | La version active est de nouveau celle d'avant l'essai | ☐ |
-| 9 | 🌐 | Relancer « Deploy preprod » une dernière fois | Vert | ☐ |
+| 1 | ⌨️ | Relancer la sonde de L1.0 n° 1 | Sonde lancée | ☑ |
+| 2 | 🌐 | Actions → « Deploy preprod » → Run workflow, branche `main` (diff vide → rebuild complet) | Run vert. Étapes visibles : « Stack Docker … (build puis recréation…) », « Apps Nuxt : build preprod à côté… », « Bascules », « Smoke tests » avec `/healthz`. **Plus** d'étape « Stack Docker preprod (restart) » | ☑ |
+| 3 | ⌨️ | Ctrl-C sur la sonde ; bilan | **DPL-01** : 0 échec sur `/admin2/`, `app.`, `/api2/doc`, `/admin/` · **DPL-02** : ≤ 5 échecs sur `/healthz` | ☑ |
+| 4 | 🖥 | `docker ps --format '{{.Names}} {{.Status}}' \| grep kpi_preprod` | `db`, `dbwp`, `php`, `api2`, `nginx_static`, `gotenberg` : « Up » depuis **avant** le déploiement. Seuls `app3` et `event_cache_worker` ont redémarré (et un conteneur dont l'image a changé) | ☑ |
+| 5 | 🖥 | `ls /data/kpi_preprod/sources/app2/.releases/` | 3 versions au plus (active + 2) | ☑ |
+| 6 | 🖥 | **DPL-06** : noter un fichier JS de l'**ancienne** version : `grep ' -> ' <(ls -l /data/kpi_preprod/sources/app4/.output)` puis `head -1 /data/kpi_preprod/sources/app4/.releases/<id précédent>/ASSETS` ; ⌨️ `curl -s -o /dev/null -w '%{http_code}\n' https://preprod.kayak-polo.info/admin2/<ce chemin>` | `200` | ☑ |
+| 7 | 🖥 | **DPL-09** (rollback) : dans `/data/vps-manager/.env`, ajouter temporairement ` https://preprod.kayak-polo.info/nexiste-pas` à `SMOKE_URLS_PREPROD` ; 🌐 relancer « Deploy preprod » | Run **rouge** : « Smoke tests KO » puis « ⏪ ROLLBACK », « app2 rebasculé sur … », « Déploiement ANNULÉ » | ☑ |
+| 8 | 🖥 | Retirer l'URL fictive de `/data/vps-manager/.env` ; `make -C /data/kpi_preprod release_list app=app2` | La version active est de nouveau celle d'avant l'essai | ☑ |
+| 9 | 🌐 | Relancer « Deploy preprod » une dernière fois | Vert | ☑ |
 
+
+**Bilan L1.3** (preprod, 2026-12-20 ~14:50, Run workflow sur `main`, diff vide → rebuild complet, nouveau wrapper).
+
+- Connexion : la 1re machine GitHub (172.179.6.80) n'a pas joint le VPS en 3 essais → `deploy-retry` depuis une
+  autre machine (172.190.118.186), connectée du premier coup. Pas de PR de revert : le retry de #512 est validé en
+  conditions réelles.
+- Durée côté VPS : ~3 min (build des trois apps à côté de la version servie, bascules, smoke `/healthz` compris).
+
+```
+URL                 Échecs     Coupures                                   Référence (L1.0)
+/healthz (app3)       2 / 375  14:53:19 → 14:53:20 (2 s) : 404×2          4 min 27 s + 28 s
+/admin2/              0 / 377  aucune                                     3 min 54 s
+app.                  0 / 375  aucune                                     3 min 55 s
+/api2/doc             0 / 353  aucune                                     4 min 31 s
+/admin/               0 / 373  aucune                                     ≈ 4 min 30 s
+```
+
+**DPL-01 ✅** (0 échec hors app3) · **DPL-02 ✅** (2 s ≤ 5 s, redémarrage d'app3 avec `start_interval: 1s`, #513).
+`docker ps` : seuls `app3` et `event_cache_worker` ont redémarré ; `.releases/` d'app2 = 3 versions.
 ---
 
 ## L1.4 — Production
@@ -115,7 +134,7 @@ Lecture : DPL-01 tenu. Les ~30 s d'app3 viennent du healthcheck : Traefik n'envo
 |---|---|---|---|---|
 | 1 | ⌨️ | `make release_tag version=X.Y.Z` sur `main` à jour | Tag poussé | ☐ |
 | 2 | ⌨️ | Sonde prod : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/healthz https://www.kayak-polo.info/admin2/ https://app.kayak-polo.info/ https://kayak-polo.info/api2/doc https://www.kayak-polo.info/admin/"` | Sonde lancée | ☐ |
-| 3 | 🌐 | Actions → « Deploy production » → Run workflow, branche `main`, `ref` = le tag → approuver | Run vert ; « Bascules » ; smoke `www…/healthz` vert | ☐ |
+| 3 | 🌐 | Actions → « Deploy production » → Run workflow, branche `main`, `ref` = le tag → approuver | Run vert ; « Bascules » ; smoke `www…/healthz` vert. Si la 1re machine n'atteint pas le VPS (« VPS injoignable… ») : le job `deploy-retry` attend une **2e approbation** | ☐ |
 | 4 | ⌨️ | Ctrl-C ; bilan | Mêmes cibles que L1.3 n° 3 | ☐ |
 | 5 | 🖥 | `ls -l /data/kpi/sources/app{2,3,4}/.output` et `docker ps` (comme L1.3 n° 4, conteneurs `kpi_*`) | Trois liens ; aucun redémarrage global | ☐ |
 
