@@ -119,3 +119,14 @@ test('variable SSH manquante : refus sans se connecter', () => {
   assert.equal(r.status, 2)
   assert.equal(r.calls.length, 0)
 })
+
+// Le dépôt local a core.fileMode=false : un `chmod +x` n'y est pas enregistré. Sur le VPS (fileMode=true), un
+// script en 100644 donne « Permission denied » au déploiement (Makefile, wrapper, workflows l'appellent
+// directement). Corriger avec `git update-index --chmod=+x <fichier>`.
+test('les scripts de scripts/deploy/ sont exécutables dans git (100755)', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+  const listing = spawnSync('git', ['ls-files', '-s', 'scripts/deploy/*.sh'], { cwd: root, encoding: 'utf8' })
+  const entries = listing.stdout.trim().split('\n').filter(Boolean).map((l) => l.split(/\s+/))
+  assert.ok(entries.length >= 3, 'scripts/deploy/*.sh introuvables')
+  assert.deepEqual(entries.filter(([mode]) => mode !== '100755').map((e) => e[3]), [])
+})
