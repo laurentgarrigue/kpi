@@ -153,6 +153,9 @@ sources/app2/dist/
 sources/app2/.env.development
 sources/app2/.env.preprod
 sources/app2/.env.production
+# Config d'exécution écrite sur le serveur (make runtime_config_write, DEPLOYMENT_ZERO_DOWNTIME.md § 5.4)
+sources/app2/runtime-config.json
+sources/app4/runtime-config.json
 
 # ==========================================
 # NPM App4 dependencies and env files (Admin)
