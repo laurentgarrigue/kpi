@@ -42,6 +42,8 @@ final class ImportWordPressRemainingMediaTest extends ApiTestCase
         ftruncate($big, 21 * 1024 * 1024);
         fclose($big);
         file_put_contents($this->uploads . '/2023/05/compte-rendu.csv', "point;vote\n1;pour\n");
+        touch($this->uploads . '/2023/05/vide.pdf');
+        file_put_contents($this->uploads . '/2023/05/faux.pdf', 'pas un PDF');
         file_put_contents($this->uploads . '/ninja-forms/export.csv', "nom;email\nA;a@example.org\n");
         $_SERVER['CMS_MEDIA_ROOT'] = $_ENV['CMS_MEDIA_ROOT'] = $this->root . '/content';
         parent::setUp();
@@ -94,8 +96,10 @@ final class ImportWordPressRemainingMediaTest extends ApiTestCase
         self::assertMatchesRegularExpression('~Non versé : 2023/05/video\.mpeg .*type mpeg~', $output);
         self::assertMatchesRegularExpression('~Non versé : 2023/05/gros\.pdf .*plus de 20 Mo \(21,0 Mo\)~', $output);
         self::assertMatchesRegularExpression('~Non versé : 2023/05/absent\.pdf .*introuvable~', $output);
+        self::assertMatchesRegularExpression('~Non versé : 2023/05/vide\.pdf .*fichier vide~', $output);
+        self::assertMatchesRegularExpression('~Non versé : 2023/05/faux\.pdf .*contenu non reconnu~', $output);
         $files = array_keys($this->albumsByLegacyFile());
-        foreach (['2023/05/anim.gif', '2023/05/video.mpeg', '2023/05/gros.pdf', '2023/05/absent.pdf'] as $refused) {
+        foreach (['2023/05/anim.gif', '2023/05/video.mpeg', '2023/05/gros.pdf', '2023/05/absent.pdf', '2023/05/vide.pdf', '2023/05/faux.pdf'] as $refused) {
             self::assertNotContains($refused, $files);
         }
     }

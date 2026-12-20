@@ -148,7 +148,9 @@ final class RemainingMediaImporter
         $refusal = match (true) {
             !in_array($extension, [...self::IMAGE_EXTENSIONS, ...self::DOCUMENT_EXTENSIONS], true) => sprintf('type %s non accepté par la médiathèque (%s)', $extension, self::sizeLabel((int) $size)),
             $size === null => 'fichier introuvable',
+            $size === 0 => 'fichier vide',
             $size > MediaLibrary::MAX_BYTES => sprintf('plus de %d Mo (%s)', intdiv(MediaLibrary::MAX_BYTES, self::BYTES_PER_MEGABYTE), self::sizeLabel($size)),
+            MediaLibrary::acceptedExtension($local, self::mediaLibraryName($relative)) === null => 'contenu non reconnu par la médiathèque (pas un vrai ' . $extension . ')',
             default => null,
         };
         if ($refusal === null && !$this->options->dryRun) {
@@ -176,13 +178,8 @@ final class RemainingMediaImporter
      */
     private function store(string $local, string $relative, string $legacyUrl, ?array $texts): ?string
     {
-        $extension = self::extensionOf($relative);
-        $name = basename($relative);
-        if (isset(self::RENAMED_EXTENSIONS[$extension])) {
-            $name = substr($name, 0, -strlen($extension)) . self::RENAMED_EXTENSIONS[$extension];
-        }
         try {
-            $this->media->importFile($local, $name, $legacyUrl, $this->metadata($relative, $texts), self::IMPORT_USER);
+            $this->media->importFile($local, self::mediaLibraryName($relative), $legacyUrl, $this->metadata($relative, $texts), self::IMPORT_USER);
 
             return null;
         } catch (ValidationErrors $errors) {
@@ -251,6 +248,15 @@ final class RemainingMediaImporter
         if ($this->report->counter('versés') === 0 && $this->report->counter('redirections créées') === 0) {
             $this->report->info('Rien de nouveau : tout est déjà dans la médiathèque et redirigé.');
         }
+    }
+
+    /** Nom du fichier donné à la médiathèque, avec l'extension qu'elle connaît (pps → ppt). */
+    private static function mediaLibraryName(string $relative): string
+    {
+        $extension = self::extensionOf($relative);
+        $name = basename($relative);
+
+        return isset(self::RENAMED_EXTENSIONS[$extension]) ? substr($name, 0, -strlen($extension)) . self::RENAMED_EXTENSIONS[$extension] : $name;
     }
 
     private static function extensionOf(string $relative): string
