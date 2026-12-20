@@ -145,8 +145,9 @@ paramètre inconnu rend le barème invalide (une faute de frappe, ex. `entente`,
 
 **Ententes de plus de deux clubs** (dérogations) : une équipe peut avoir autant de clubs partenaires que nécessaire (une ligne
 par club dans `kp_club_ranking_entente`) ; chacun reçoit les points « équipe du club » (7.1.1) et, avec
-`beneficiary: team_club`, ceux de 7.4. À arbitrer : le projet d'annexe 2027 dit « pas d'entente à 3 clubs » en 7.4,
-ce que le code n'impose pas.
+`beneficiary: team_club`, ceux de 7.4. ✅ **Décidé (2026-12-20)** : tous les clubs de l'entente reçoivent tous les
+points, sans limite à deux clubs ; la mention « pas d'entente à 3 clubs » du projet d'annexe 2027 (7.4) n'est pas
+appliquée.
 
 **Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 2 joueurs
 d'un même autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`, un seul joueur étant plutôt une mutation), est signalée à
