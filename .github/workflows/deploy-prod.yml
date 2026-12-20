@@ -57,6 +57,10 @@ jobs:
     #   Un job ciblant `preprod` ne peut PAS lire ces secrets (isolation prouvée
     #   en Phase 5, test-env-isolation.yml).
     environment: production
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      result: ${{ steps.ssh.outputs.result }}
     steps:
       - name: Checkout (résolution + vérification du ref)
         uses: actions/checkout@v4
@@ -94,46 +98,57 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           printf '✅ %s est sur main → déploiement production du SHA %s\n' "$REQ_REF" "$sha"
 
-      # Déploiement via SSH, avec UN retry automatique (bloc « retry » plus bas).
-      # Couvre l'aléa réseau connu : le `dial tcp: i/o timeout` transitoire sur
-      # l'ÉTABLISSEMENT de la connexion runner↔VPS (échec en ~25-40s, avant que le
-      # wrapper démarre). SANS risque de demi-déploiement : le wrapper repart de zéro
-      # (snapshot + reset --hard + backup DB + rebuild + smoke + rollback auto), conçu
-      # pour être rejoué. `continue-on-error` sur la 1re tentative → c'est le retry qui
-      # tranche. NB prod : un retour à zéro relance le backup DB pré-migration, ce qui
-      # est inoffensif (backup.sh est rejouable, gardé par deploy_ok).
+      - name: Récupérer le script de déploiement (version de main)
+        # Le script vient du commit du WORKFLOW (main), pas du ref déployé : un retour
+        # à un tag antérieur à ce script doit rester possible.
+        uses: actions/checkout@v4
+        with:
+          path: .deploy-tools
+          sparse-checkout: scripts/deploy
+
+      # Connexion et retry : scripts/deploy/ssh-deploy.sh (voir deploy-preprod.yml).
+      # Injoignable (IP de la machine GitHub bloquée) : le job réussit avec un
+      # avertissement et `deploy-retry` retente depuis une autre machine. Le wrapper
+      # peut être rejoué sans risque (snapshot + reset --hard + backup DB rejouable +
+      # rollback auto).
       - name: Déployer via SSH (wrapper VPS) — tentative 1
-        id: deploy1
-        continue-on-error: true
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          # `timeout` = délai d'établissement de la connexion SSH (aléa réseau
-          # runner↔VPS transitoire vu en Phase 5, élargi à 60s). `command_timeout`
-          # couvre toute la durée du wrapper (generate + composer + migration ~7 min).
-          timeout: 60s
-          command_timeout: 20m
-          script: /home/deploy/deploy-wrapper.sh production ${{ steps.sha.outputs.sha }}
+        id: ssh
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set +e
+          .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA"
+          code=$?
+          if [ "$code" -eq 1 ] && grep -qx 'result=unreachable' "$GITHUB_OUTPUT"; then
+            echo "::warning::VPS injoignable depuis cette machine : nouvel essai depuis une autre machine (job deploy-retry, nouvelle approbation)"
+            exit 0
+          fi
+          exit "$code"
 
-      # Ne tourne QUE si la 1re tentative a échoué. Pause, puis on rejoue le wrapper.
-      # Si CETTE tentative échoue à son tour, l'étape (sans continue-on-error) fait
-      # échouer le job — on ne masque pas un vrai problème (build cassé, smoke KO →
-      # rollback, migration KO…).
-      - name: Pause avant retry
-        if: steps.deploy1.outcome == 'failure'
-        run: sleep 20
-
-      - name: Déployer via SSH (wrapper VPS) — retry
-        if: steps.deploy1.outcome == 'failure'
-        uses: appleboy/ssh-action@v1
+  # Nouvelle machine, donc autre IP. ⚠️ C'est un job de l'environment `production` :
+  # GitHub redemande l'approbation avant de le lancer.
+  deploy-retry:
+    needs: deploy
+    if: needs.deploy.outputs.result == 'unreachable'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Récupérer le script de déploiement (version de main)
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          timeout: 60s
-          command_timeout: 20m
-          script: /home/deploy/deploy-wrapper.sh production ${{ steps.sha.outputs.sha }}
+          path: .deploy-tools
+          sparse-checkout: scripts/deploy
+
+      - name: Déployer via SSH (wrapper VPS) — nouvelle machine
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ needs.deploy.outputs.sha }}
+        run: .deploy-tools/scripts/deploy/ssh-deploy.sh production "$SHA"

@@ -41,7 +41,7 @@ on:
 
 # Least privilege : lecture seule du repo.
 permissions:
-  # `write` (et non `read`) UNIQUEMENT pour l'étape de revert automatique en fin de
+  # `write` (et non `read`) UNIQUEMENT pour le job de revert automatique en fin de
   # fichier : quand un déploiement échoue, le wrapper restaure le VPS mais le commit
   # fautif RESTE sur `main` — sans revert, le déploiement suivant le re-déploierait
   # et re-rollbackerait. L'étape ouvre donc une PR de revert (jamais de push direct :
@@ -57,11 +57,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Connexion et retry : scripts/deploy/ssh-deploy.sh (testé par `make ci_scripts_test`).
+  # Le `dial tcp: i/o timeout` récurrent vient de l'IP de la machine GitHub (plages Azure
+  # partagées) : rejouer sur la MÊME machine ne sert à rien, c'est pourquoi le retry est
+  # un JOB à part (nouvelle machine, autre IP). Le script sonde d'abord la connexion
+  # (`ssh … true`, 3 essais) et ne lance le wrapper qu'une fois connecté : un serveur
+  # injoignable (result=unreachable) n'a rien reçu, il ne déclenche donc PAS de revert.
+  # Le wrapper peut être rejoué sans risque (snapshot + reset --hard + rollback auto).
   deploy:
     runs-on: ubuntu-latest
     # ← charge les secrets SSH_* + DEPLOY_PATH scopés à la préprod. Un job ne peut
     #   PAS lire les secrets de l'environment `production`.
     environment: preprod
+    timeout-minutes: 25
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      result: ${{ steps.ssh.outputs.result }}
     steps:
       - name: Résoudre le SHA à déployer
         id: sha
@@ -79,82 +90,93 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Déploiement préprod du SHA $sha"
 
-      # Déploiement via SSH, avec UN retry automatique (voir le bloc « retry » plus
-      # bas). Le retry couvre l'aléa réseau connu : le `dial tcp: i/o timeout`
-      # transitoire sur l'ÉTABLISSEMENT de la connexion runner↔VPS (échec en ~25-40s,
-      # avant même que le wrapper démarre). Un simple re-run manuel le corrigeait
-      # jusqu'ici — on l'automatise. C'est SANS risque de demi-déploiement : le
-      # wrapper repart de zéro (snapshot + reset --hard + rebuild sélectif + smoke +
-      # rollback auto), il est conçu pour être rejoué. `continue-on-error` sur la 1re
-      # tentative pour ne PAS échouer le job si elle rate — c'est le retry qui tranche.
+      - name: Récupérer le script de déploiement
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy
+
+      # Injoignable : le job réussit quand même (avertissement), c'est `deploy-retry`
+      # qui retente. Wrapper en échec : le job échoue → revert.
       - name: Déployer via SSH (wrapper VPS) — tentative 1
-        id: deploy1
-        continue-on-error: true
-        uses: appleboy/ssh-action@v1
+        id: ssh
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set +e
+          scripts/deploy/ssh-deploy.sh preprod "$SHA"
+          code=$?
+          if [ "$code" -eq 1 ] && grep -qx 'result=unreachable' "$GITHUB_OUTPUT"; then
+            echo "::warning::VPS injoignable depuis cette machine : nouvel essai depuis une autre machine (job deploy-retry)"
+            exit 0
+          fi
+          exit "$code"
+
+  deploy-retry:
+    needs: deploy
+    if: needs.deploy.outputs.result == 'unreachable'
+    runs-on: ubuntu-latest
+    environment: preprod
+    timeout-minutes: 25
+    outputs:
+      result: ${{ steps.ssh.outputs.result }}
+    steps:
+      - name: Récupérer le script de déploiement
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          # `timeout` = délai d'établissement de la connexion SSH (élargi vs le défaut
-          # 30s à cause de l'aléa réseau ci-dessus). `command_timeout` couvre toute la
-          # durée du wrapper (generate + composer).
-          timeout: 60s
-          command_timeout: 15m
-          script: /home/deploy/deploy-wrapper.sh preprod ${{ steps.sha.outputs.sha }}
+          sparse-checkout: scripts/deploy
 
-      # Ne tourne QUE si la 1re tentative a échoué. Petite pause pour laisser passer
-      # l'aléa réseau, puis on rejoue le wrapper à l'identique. Si CETTE tentative
-      # échoue à son tour, l'étape (sans continue-on-error) fait échouer le job — on
-      # ne masque donc pas un vrai problème (build cassé, smoke KO → rollback…).
-      - name: Pause avant retry
-        if: steps.deploy1.outcome == 'failure'
-        run: sleep 20
+      - name: Déployer via SSH (wrapper VPS) — nouvelle machine
+        id: ssh
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SHA: ${{ needs.deploy.outputs.sha }}
+        run: scripts/deploy/ssh-deploy.sh preprod "$SHA"
 
-      - name: Déployer via SSH (wrapper VPS) — retry
-        if: steps.deploy1.outcome == 'failure'
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          timeout: 60s
-          command_timeout: 15m
-          script: /home/deploy/deploy-wrapper.sh preprod ${{ steps.sha.outputs.sha }}
-
-      # --- Revert automatique quand le déploiement a échoué --------------------
-      #
-      # POURQUOI. Le wrapper rollback le VPS tout seul (il restaure
-      # `.last-deploy-sha`), mais ce rollback est CÔTÉ SERVEUR : le commit fautif
-      # reste sur `main`. Sans revert, le prochain push redéploierait exactement le
-      # même commit cassé, qui re-rollbackerait — la boucle que ce projet a vécue.
-      #
-      # Le revert passe par une PR : `main` refuse le push direct (ruleset), et une
-      # PR laisse la CI se prononcer sur le revert avant qu'il n'atterrisse.
-      #
-      # Si le revert CONFLICTE (le commit fautif a été suivi d'autres changements
-      # sur les mêmes fichiers), on n'échoue pas en silence : on ouvre une ISSUE
-      # avec la marche à suivre manuelle.
-      #
-      # Ce workflow ne checkoute rien pour déployer (il ne fait que du SSH) : ce
-      # checkout-ci est donc nécessaire, avec `fetch-depth: 0` pour que `git revert`
-      # dispose de l'historique.
+  # --- Revert automatique quand le déploiement a échoué --------------------
+  #
+  # Seulement quand le WRAPPER a tourné et échoué (result=failed). Un VPS injoignable
+  # (result=unreachable, deux machines de suite) n'a rien déployé : pas de revert, le
+  # run est rouge et il suffit de le relancer.
+  #
+  # POURQUOI. Le wrapper rollback le VPS tout seul (il restaure
+  # `.last-deploy-sha`), mais ce rollback est CÔTÉ SERVEUR : le commit fautif
+  # reste sur `main`. Sans revert, le prochain push redéploierait exactement le
+  # même commit cassé, qui re-rollbackerait — la boucle que ce projet a vécue.
+  #
+  # Le revert passe par une PR : `main` refuse le push direct (ruleset), et une
+  # PR laisse la CI se prononcer sur le revert avant qu'il n'atterrisse.
+  #
+  # Si le revert CONFLICTE (le commit fautif a été suivi d'autres changements
+  # sur les mêmes fichiers), on n'échoue pas en silence : on ouvre une ISSUE
+  # avec la marche à suivre manuelle.
+  #
+  # Le job de déploiement ne récupère que scripts/deploy : ce checkout complet est
+  # nécessaire, avec `fetch-depth: 0` pour que `git revert` dispose de l'historique.
+  revert:
+    needs: [deploy, deploy-retry]
+    if: always() && (needs.deploy.outputs.result == 'failed' || needs.deploy-retry.outputs.result == 'failed')
+    runs-on: ubuntu-latest
+    steps:
       - name: Checkout pour le revert
-        if: failure()
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
       - name: Ouvrir une PR de revert (ou une issue si conflit)
-        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           # Le SHA est déjà validé `^[0-9a-f]{40}$` par l'étape « Résoudre le SHA »,
           # mais on le passe par l'environnement plutôt que de l'interpoler dans le
           # `run:` — règle du projet, sans exception (anti-injection).
-          BAD_SHA: ${{ steps.sha.outputs.sha }}
+          BAD_SHA: ${{ needs.deploy.outputs.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
