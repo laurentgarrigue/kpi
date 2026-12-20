@@ -447,7 +447,7 @@ onMounted(async () => {
             <li v-for="entente in data.ententes" :key="entente.team_number">
               <b>{{ entente.label }}</b> :
               <span v-for="club in entente.clubs" :key="club.code" class="mr-2">
-                {{ club.label }} <span class="text-header-500">{{ club.code }}</span><span v-if="club.code === entente.club" class="text-header-500"> ({{ t('club_ranking.team_club') }})</span><UButton v-if="club.code !== entente.club"  v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, club.code)" />
+                {{ club.label }} <span class="text-header-500">{{ club.code }}</span><span v-if="club.code === entente.club" class="text-header-500"> ({{ t('club_ranking.team_club') }})</span><UButton v-if="actions?.editable && club.code !== entente.club" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, club.code)" />
               </span>
             </li>
           </ul>
