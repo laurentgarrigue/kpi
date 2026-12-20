@@ -94,25 +94,29 @@ Relance de la simulation après l'import, sur le VPS (« Rien de nouveau » dans
   → `{"to":"/media/content/2026/12/kayak-polo-u21.pdf","code":301}`, le fichier répond 200 (`application/pdf`).
 - Aucun fichier signalé à garder à part ; les non-versés restent de toute façon dans l'archive finale (§ 5).
 
-## 5. 🖥 Archive finale `wordpress-final` (spec § 6, WPR-16)
+## 5. Archive finale `wordpress-final` (spec § 6, WPR-16)
 
-Une seule fois, en prod, **avant** le merge du lot W2. Sur le VPS en tant que `laurent`.
+Une seule fois, en prod, **avant** le merge du lot W2. La sauvegarde externe S3 n'existe pas encore
+(vps-manager, durcissement étape 5) : l'archive est **copiée sur ton poste** (décision du 20/12), puis versée
+dans le S3 quand il existera. 🖥 = sur le VPS en tant que `laurent`, ⌨️ = sur ton poste.
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | 📦 Merger vps-manager #5, puis `cd /data/vps-manager && git pull && make help \| grep offsite-archive` | La ligne `offsite-archive` | ☐ |
-| 2 | Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : ……… | ☐ |
-| 3 | Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --routines --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` | Pas de message d'erreur | ☐ |
-| 4 | `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | Un fichier de quelques Mo ; dernière ligne `-- Dump completed on …` | ☐ |
-| 5 | `cd /data/vps-manager && make offsite-archive tag=wordpress-final paths="/data/backups/wordpress-final /data/wordpress"` | Quelques minutes (≈ 1 Go), puis la liste des instantanés `wordpress-final` : un seul, avec les deux chemins ; noter son identifiant : ……… | ☐ |
-| 6 | `make offsite-backup-check` | `Contrôle OK (intégrité, restauration test, fraîcheur …)` : la restauration test prend toujours le dernier instantané `daily`, pas l'archive | ☐ |
-| 7 | `make offsite-restore path=/data/backups/wordpress-final tag=wordpress-final` | `Restauré sous /data/restore/data/backups/wordpress-final` | ☐ |
-| 8 | Recharger le dump restauré dans une base jetable et compter :<br>`docker run -d --name wpfinal-check -e MARIADB_ROOT_PASSWORD=check -e MARIADB_DATABASE=wp mariadb:11.5`<br>`sleep 20`<br>`gunzip -c /data/restore/data/backups/wordpress-final/kpiwordpress_*.sql.gz \| docker exec -i wpfinal-check mariadb -uroot -pcheck wp`<br>`docker exec wpfinal-check mariadb -N -uroot -pcheck wp -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'attachment'"`<br>`docker rm -f wpfinal-check` | Le même nombre qu'au n° 2 | ☐ |
-| 9 | Fichiers : `./offsite-backup.sh restic ls latest --tag wordpress-final /data/wordpress \| wc -l` puis `find /data/wordpress \| wc -l` | Les deux nombres égaux, à une ou deux lignes d'en-tête près | ☐ |
-| 10 | `make offsite-restore-clean` | `Dossier vidé : /data/restore` | ☐ |
+| 1 | 🖥 Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : ……… | ☐ |
+| 2 | 🖥 Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` (sans `--routines` : `mysql.proc` est endommagée dans `kpi_dbwp`, WordPress n'a pas de routines) | Pas de message d'erreur | ☑ |
+| 3 | 🖥 `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | ≈ 4 Mo (4,2 Mo le 20/12), comme les dumps quotidiens de `/data/backups/kpi_wordpress/daily/` ; dernière ligne `-- Dump completed on …` | ☐ |
+| 4 | 🖥 Fichiers : `tar -czf /data/backups/wordpress-final/wordpress-files_$(date +%F).tar.gz -C /data wordpress` | Quelques minutes, aucun message (`Permission denied` = un fichier manque dans l'archive : le signaler) | ☐ |
+| 5 | 🖥 `tar -tzf /data/backups/wordpress-final/wordpress-files_*.tar.gz \| wc -l` puis `find /data/wordpress \| wc -l` | Les deux nombres égaux | ☐ |
+| 6 | 🖥 Empreintes : `cd /data/backups/wordpress-final && sha256sum *.gz > SHA256SUMS && cat SHA256SUMS && ls -lh` | Deux lignes ; l'archive des fichiers pèse un peu moins de 933 Mo (photos déjà compressées) | ☐ |
+| 7 | ⌨️ `mkdir -p ~/Archives/kpi-wordpress-final && scp -P 22 'laurent@93.127.163.83:/data/backups/wordpress-final/*' ~/Archives/kpi-wordpress-final/` | Trois fichiers copiés | ☐ |
+| 8 | ⌨️ `cd ~/Archives/kpi-wordpress-final && sha256sum -c SHA256SUMS` | `kpiwordpress_….sql.gz: OK` et `wordpress-files_….tar.gz: OK` | ☐ |
+| 9 | ⌨️ Relire le dump dans une base jetable et compter :<br>`docker run -d --name wpfinal-check -e MARIADB_ROOT_PASSWORD=check -e MARIADB_DATABASE=wp mariadb:11.5`<br>`sleep 20`<br>`gunzip -c ~/Archives/kpi-wordpress-final/kpiwordpress_*.sql.gz \| docker exec -i wpfinal-check mariadb -uroot -pcheck wp`<br>`docker exec wpfinal-check mariadb -N -uroot -pcheck wp -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'attachment'"`<br>`docker rm -f wpfinal-check` | Le même nombre qu'au n° 1 | ☐ |
+| 10 | ⌨️ Un fichier au hasard : `tar -xzf ~/Archives/kpi-wordpress-final/wordpress-files_*.tar.gz -C /tmp wordpress/wp-content/uploads/2019/01/GOLD.gif && file /tmp/wordpress/wp-content/uploads/2019/01/GOLD.gif` | `GIF image data …` | ☐ |
+| 11 | ⌨️ Seconde copie du dossier `~/Archives/kpi-wordpress-final` (disque externe ou stockage en ligne personnel) : où ? ……… | Une copie hors du poste | ☐ |
 
-Le dump du n° 3 reste dans `/data/backups/wordpress-final/` jusqu'à la suppression des données WordPress
-(étape 7 de la spec) ; l'archive restic, elle, reste.
+Le dossier `/data/backups/wordpress-final/` reste sur le VPS jusqu'à la suppression des données WordPress
+(étape 7 de la spec). Quand la sauvegarde externe S3 existera : `make offsite-archive tag=wordpress-final
+paths=/data/backups/wordpress-final` (vps-manager #5), puis il pourra être supprimé du VPS.
 
 ## 6. Suite (sections écrites au début de chaque étape)
 
