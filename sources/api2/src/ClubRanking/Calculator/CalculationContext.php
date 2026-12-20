@@ -109,6 +109,27 @@ final class CalculationContext
     }
 
     /**
+     * Number of players of each eligible club in a team (same players as {@see clubsOfPlayers}).
+     *
+     * @param list<TeamEntry> $entries
+     *
+     * @return array<string, int> club → players, by club code
+     */
+    public function playersByClub(array $entries, bool $rosterIsEnough = false): array
+    {
+        $counts = [];
+        foreach ($this->playersOf($entries, $rosterIsEnough) as $matric) {
+            $club = $this->clubOfLicensee($matric);
+            if ($club !== null) {
+                $counts[$club] = ($counts[$club] ?? 0) + 1;
+            }
+        }
+        ksort($counts);
+
+        return $counts;
+    }
+
+    /**
      * The club of a team and the partner clubs of an entente, eligible ones only (§ 5.3);
      * a CR / CD selection is kept when `$withSelections`.
      *

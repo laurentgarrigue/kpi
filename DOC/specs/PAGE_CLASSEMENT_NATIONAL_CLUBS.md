@@ -131,7 +131,7 @@ disparaît, NEM…).
 |---|---|---|
 | `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `team_club` (le club de l'équipe reçoit, défaut oui), `ententes` (clubs partenaires, défaut oui), `selections` (la sélection CD / CR reçoit les points, défaut non), `require_played` |
 | `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `include_team_club` (club de l'équipe, défaut oui), `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027), `selections` (sélections CD / CR comptées, défaut oui), `ententes` (équipes à entente déclarée comptées, défaut **non**) |
-| `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiary` (`team_club` / `licensee_clubs`), `ententes` (avec `team_club` : clubs partenaires) |
+| `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiary` (`team_club` par défaut : club de l'équipe et clubs de son entente déclarée, sélection exclue / `licensee_clubs` : clubs des joueurs, sélections comprises), `ententes` (avec `team_club` : clubs partenaires, défaut oui) |
 | `EVENT_ORGANISER` | 1 unité par **événement** organisé par le club | `nature` (international, finale multi, finale mono / finale CdF, journée multiple, journée simple), `niveaux` |
 | `JOURNEE_OFFICIAL` | 1 unité par **licencié** ayant tenu le rôle sur au moins une journée nationale | `roles` (`Delegue`, `ChefArbitre`) |
 | `COMPETITION_MANAGER` | 1 unité par **licencié** responsable d'au moins une compétition nationale (`kp_rc`) | `phases_preliminaires` (oui) |
@@ -142,6 +142,10 @@ disparaît, NEM…).
 (valeurs possibles, défaut, effet), insère le modèle du type ou ajoute un paramètre, et signale un paramètre inconnu.
 La source unique est `RuleParamSpecs` (api2), servie dans `param_specs` de la vue d'ensemble de la saison. Un
 paramètre inconnu rend le barème invalide (une faute de frappe, ex. `entente`, n'aurait sinon aucun effet).
+
+**Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 2 joueurs
+d'un même autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`, un seul joueur étant plutôt une mutation), est signalée à
+l'onglet Alertes (`multi_club_team`) ; elle ne change aucun point.
 
 **Périmètre des données (2026-12)** : seules les compétitions **publiques** (publiées, hors section Privé) et leurs
 journées **publiées** sont lues ; matchs, joueurs, responsables et organisateurs des autres ne rapportent aucun point.

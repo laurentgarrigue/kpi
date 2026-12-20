@@ -43,11 +43,11 @@ final class RuleParamSpecs
             ],
             RuleType::Ranking->value => [
                 'description' => 'Une unité par équipe classée à une place donnée (7.4).',
-                'template' => ['slots' => [['categories' => ['U15'], 'ranking' => 'final', 'place' => 1]], 'beneficiary' => 'licensee_clubs', 'ententes' => true],
+                'template' => ['slots' => [['categories' => ['U15'], 'ranking' => 'final', 'place' => 1]], 'beneficiary' => 'team_club', 'ententes' => true],
                 'params' => [
                     ['name' => 'slots', 'type' => 'list', 'required' => true, 'default' => null, 'example' => [['categories' => ['U15'], 'ranking' => 'final', 'place' => 1]],
                         'description' => 'Liste de places à récompenser : { "categories": [codes], "ranking": "final" | "regular", "place": 1 }. « regular » : saison régulière, avant play-off.'],
-                    self::choice('beneficiary', 'licensee_clubs', ['licensee_clubs', 'team_club'], '« licensee_clubs » : chaque club d\'origine des joueurs de l\'équipe (sélections comprises). « team_club » : le club de l\'équipe (et son entente).'),
+                    self::choice('beneficiary', 'team_club', ['team_club', 'licensee_clubs'], '« team_club » : le club de l\'équipe et les clubs de son entente déclarée ; une sélection ne rapporte rien. « licensee_clubs » : chaque club d\'origine des joueurs de l\'équipe (sélections comprises).'),
                     self::flag('ententes', true, 'Avec beneficiary = team_club : les clubs partenaires d\'une entente déclarée reçoivent aussi les points.'),
                 ],
             ],

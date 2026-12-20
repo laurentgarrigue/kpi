@@ -259,7 +259,18 @@ const paramSpec = computed(() => data.value?.param_specs?.[ruleForm.type])
 const unknownRuleParams = computed(() => paramSpec.value ? unknownParams(ruleForm.params, paramSpec.value) : [])
 const insertTemplate = () => { if (paramSpec.value) ruleForm.params = paramsTemplate(paramSpec.value) }
 const valueLabel = (value: unknown) => typeof value === 'string' ? value : JSON.stringify(value)
-const deleteRule = (id: number) => run(() => api.del(`${base()}/rules/${id}`))
+// Deleting a rule or a category removes its points / its competitions from the next calculation: confirmed first
+const pendingDelete = ref<{ kind: 'rule' | 'category', id: number, name: string } | null>(null)
+const askDeleteRule = (rule: ClubRankingRule) => { pendingDelete.value = { kind: 'rule', id: rule.id, name: `${rule.code} — ${rule.short_label || rule.label}` } }
+const askDeleteCategory = (category: ClubRankingCategory) => { pendingDelete.value = { kind: 'category', id: category.id, name: `${category.code} — ${category.label}` } }
+async function confirmDelete() {
+  const target = pendingDelete.value
+  if (!target) {
+    return
+  }
+  await run(() => api.del(`${base()}/${target.kind === 'rule' ? 'rules' : 'categories'}/${target.id}`))
+  pendingDelete.value = null
+}
 
 const categoryForm = reactive({ open: false, id: null as number | null, code: '', label: '', entry_codes: '', final_code: '', regular_code: '' })
 function editCategory(category?: ClubRankingCategory) {
@@ -274,7 +285,6 @@ async function saveCategory() {
     categoryForm.open = false
   }
 }
-const deleteCategory = (id: number) => run(() => api.del(`${base()}/categories/${id}`))
 const unknownCodes = (category: ClubRankingCategory) => [category.final_code, category.regular_code, ...category.entry_codes.filter(code => !code.endsWith('*'))]
   .filter((code): code is string => !!code && !(data.value?.competitions ?? []).includes(code))
 
@@ -508,7 +518,7 @@ onMounted(async () => {
                 <td><code class="text-xs">{{ rule.type }}</code></td>
                 <td class="whitespace-nowrap text-right">
                   <UButton size="xs" variant="outline" @click="editRule(rule)">{{ actions?.editable ? t('common.edit') : t('club_ranking.see') }}</UButton>
-                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="deleteRule(rule.id)" />
+                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="askDeleteRule(rule)" />
                 </td>
               </tr>
             </tbody>
@@ -532,7 +542,7 @@ onMounted(async () => {
                 <td class="whitespace-nowrap text-right">
                   <span v-if="unknownCodes(category).length" class="mr-2 text-xs font-semibold text-amber-700 dark:text-amber-300" :title="t('club_ranking.unknown_codes_help')">⚠ {{ unknownCodes(category).join(', ') }}</span>
                   <UButton v-if="actions?.editable" size="xs" variant="outline" @click="editCategory(category)">{{ t('common.edit') }}</UButton>
-                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="deleteCategory(category.id)" />
+                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="askDeleteCategory(category)" />
                 </td>
               </tr>
             </tbody>
@@ -579,6 +589,18 @@ onMounted(async () => {
         <UButton type="submit" :loading="working">{{ t('common.add') }}</UButton>
       </form>
     </AdminModal>
+
+    <AdminConfirmModal
+      :open="pendingDelete !== null"
+      :title="t(pendingDelete?.kind === 'rule' ? 'club_ranking.delete_rule' : 'club_ranking.delete_category')"
+      :message="t(pendingDelete?.kind === 'rule' ? 'club_ranking.delete_rule_message' : 'club_ranking.delete_category_message')"
+      :item-name="pendingDelete?.name"
+      :confirm-text="t('common.delete')"
+      :cancel-text="t('common.cancel')"
+      :loading="working"
+      @close="pendingDelete = null"
+      @confirm="confirmDelete"
+    />
 
     <!-- Rule of the scale -->
     <AdminModal :open="ruleForm.open" :title="t('club_ranking.rule')" max-width="2xl" @close="ruleForm.open = false">
