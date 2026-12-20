@@ -97,4 +97,11 @@ final class WordPressContentTest extends TestCase
         );
         self::assertSame([null, '<p><img src="/media/content/b.jpg"></p>'], WordPressContent::extractImage('<p><img src="/media/content/b.jpg"></p>', '/media/content/a.jpg'));
     }
+
+    public function testUploadsUrlFollowsTheWordPressSettings(): void
+    {
+        self::assertSame('https://cdn.example.org/media/', WordPressContent::uploadsUrl(['upload_url_path' => 'https://cdn.example.org/media', 'siteurl' => 'https://x.org'], 'https://y.org'));
+        self::assertSame('https://www.kayak-polo.info/wordpress/wp-content/uploads/', WordPressContent::uploadsUrl(['siteurl' => 'https://www.kayak-polo.info/wordpress/', 'upload_url_path' => ' '], 'https://y.org'));
+        self::assertSame('https://y.org/wp-content/uploads/', WordPressContent::uploadsUrl([], 'https://y.org/'), 'sans réglage : adresse du site');
+    }
 }

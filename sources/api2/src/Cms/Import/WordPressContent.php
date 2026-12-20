@@ -12,6 +12,23 @@ final class WordPressContent
 {
     private const BLOCK_TAGS = 'table|thead|tfoot|caption|col|colgroup|tbody|tr|td|th|div|dl|dd|dt|ul|ol|li|pre|form|map|area|blockquote|address|math|style|p|h[1-6]|hr|fieldset|legend|section|article|aside|hgroup|header|footer|nav|figure|figcaption|details|menu|summary|iframe';
 
+    /** Réglages WordPress (`options`) qui donnent l'adresse des médias, lus par uploadsUrl(). */
+    public const UPLOADS_SETTINGS = ['siteurl', 'upload_url_path'];
+
+    /**
+     * Adresse publique du dossier uploads d'après les réglages de WordPress (installé sous /wordpress sur kayak-polo.info).
+     *
+     * @param array<string, mixed> $settings option_name → option_value (UPLOADS_SETTINGS)
+     */
+    public static function uploadsUrl(array $settings, string $siteUrl): string
+    {
+        if (trim((string) ($settings['upload_url_path'] ?? '')) !== '') {
+            return rtrim((string) $settings['upload_url_path'], '/') . '/';
+        }
+
+        return rtrim(trim((string) ($settings['siteurl'] ?? '')) ?: $siteUrl, '/') . '/wp-content/uploads/';
+    }
+
     /**
      * Texte WP Multilang éclaté par langue ; un texte sans balise de langue est français.
      *

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveLegacyPath, type LegacyRequest } from '../../server/utils/legacy-paths'
+import { firstKnownRedirect, resolveLegacyPath, type LegacyRequest } from '../../server/utils/legacy-paths'
 
 // SITE_REDIRECTS.md § 4 to § 7: old URLs of the legacy site and of WordPress (structural ones) on `www`.
 const APP2 = 'https://app.kpi.test'
@@ -202,5 +202,68 @@ describe('structural WordPress URLs (SITE_REDIRECTS.md § 6.2)', () => {
     expect(resolveLegacyPath(request('/2020/06/finale/'))).toBeNull()
     expect(resolveLegacyPath(request('/le-club/'))).toBeNull()
     expect(resolveLegacyPath(request('/?p=101'))).toBeNull()
+  })
+})
+
+describe('WordPress retirement (WORDPRESS_RETIREMENT.md § 5.2)', () => {
+  const UPLOADS = '/wordpress/wp-content/uploads'
+
+  it('WPR-11: a file of uploads is looked up in the redirects of api2', () => {
+    expect(resolveLegacyPath(request(`${UPLOADS}/2019/05/fichier.pdf`))).toEqual({ kind: 'lookup', paths: [`${UPLOADS}/2019/05/fichier.pdf`] })
+  })
+
+  it('WPR-11: the path is looked up decoded, as the import recorded it', () => {
+    expect(resolveLegacyPath(request(`${UPLOADS}/2019/05/R%C3%A8glement%202019.pdf`))).toEqual({ kind: 'lookup', paths: [`${UPLOADS}/2019/05/Règlement 2019.pdf`] })
+  })
+
+  it('WPR-12: a thumbnail is brought back to its original, scaled or not', () => {
+    expect(resolveLegacyPath(request(`${UPLOADS}/2024/06/photo-300x200.jpg`))).toEqual({
+      kind: 'lookup',
+      paths: [`${UPLOADS}/2024/06/photo-300x200.jpg`, `${UPLOADS}/2024/06/photo.jpg`, `${UPLOADS}/2024/06/photo-scaled.jpg`],
+    })
+    expect(resolveLegacyPath(request(`${UPLOADS}/2024/06/photo.jpg`))).toEqual({
+      kind: 'lookup',
+      paths: [`${UPLOADS}/2024/06/photo.jpg`, `${UPLOADS}/2024/06/photo-scaled.jpg`],
+    })
+  })
+
+  it.each([
+    '/wp-login.php', '/wp-login.php?action=lostpassword', '/wp-admin', '/wp-admin/', '/wp-admin/post.php', '/wp-json/', '/wp-json/wp/v2/posts',
+    '/xmlrpc.php', '/wp-cron.php', '/wordpress', '/wordpress/', '/wordpress/wp-content/themes/kpi/style.css', '/wordpress/wp-login.php',
+    `${UPLOADS}/%E0%A4%A.pdf`,
+  ])('WPR-13: %s → 410', (url) => {
+    expect(resolveLegacyPath(request(url))).toEqual({ kind: 'gone' })
+  })
+
+  it('WPR-13: pages of app3 that merely look alike are not handled', () => {
+    for (const url of ['/wordpress-history', '/news/wp-admin', '/wp-adminx']) {
+      expect(resolveLegacyPath(request(url))).toBeNull()
+    }
+  })
+
+  describe('firstKnownRedirect (api2 simulated)', () => {
+    const known: Record<string, string> = {
+      [`${UPLOADS}/2019/05/fichier.pdf`]: '/media/content/2026/12/fichier.pdf',
+      [`${UPLOADS}/2024/06/photo-scaled.jpg`]: '/media/content/2026/12/photo-scaled.jpg',
+    }
+    const lookup = async (path: string) => (known[path] ? { to: known[path]!, code: 301 } : null)
+
+    it('WPR-11: the redirect of the file itself', async () => {
+      await expect(firstKnownRedirect([`${UPLOADS}/2019/05/fichier.pdf`], lookup)).resolves.toBe('/media/content/2026/12/fichier.pdf')
+    })
+
+    it('WPR-12: the redirect of the original of a thumbnail', async () => {
+      const paths = [`${UPLOADS}/2024/06/photo-300x200.jpg`, `${UPLOADS}/2024/06/photo.jpg`, `${UPLOADS}/2024/06/photo-scaled.jpg`]
+      await expect(firstKnownRedirect(paths, lookup)).resolves.toBe('/media/content/2026/12/photo-scaled.jpg')
+    })
+
+    it('WPR-13: nothing known (or api2 down) → null, answered 410', async () => {
+      await expect(firstKnownRedirect([`${UPLOADS}/2019/05/autre.pdf`], lookup)).resolves.toBeNull()
+      await expect(firstKnownRedirect([`${UPLOADS}/2019/05/autre.pdf`], async () => null)).resolves.toBeNull()
+    })
+
+    it('a redirect outside the site is ignored', async () => {
+      await expect(firstKnownRedirect(['/x'], async () => ({ to: 'https://evil.example/', code: 301 }))).resolves.toBeNull()
+    })
   })
 })

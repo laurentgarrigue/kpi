@@ -8,16 +8,19 @@ use Psr\Clock\ClockInterface;
  * Albums « Articles » et « Pages » de la médiathèque (FEATURE_CMS.md § 5.3, CMS-14) : les médias utilisés par un
  * article (image de une, corps) ou une page (corps) y sont rangés, qu'ils viennent de la reprise WordPress ou de
  * l'éditeur d'app4. Un média déjà rangé dans un autre album (galerie…) n'est pas déplacé. Les deux albums sont créés
- * au premier besoin.
+ * au premier besoin. L'album « Archives WordPress » reçoit les médias WordPress versés sans contenu
+ * (WORDPRESS_RETIREMENT.md § 4.3).
  */
 final class ContentAlbums
 {
     public const ARTICLES = 'articles';
     public const PAGES = 'pages';
+    public const WORDPRESS_ARCHIVES = 'archives-wordpress';
 
     private const TITLES = [
         self::ARTICLES => ['Articles', 'News'],
         self::PAGES => ['Pages', 'Pages'],
+        self::WORDPRESS_ARCHIVES => ['Archives WordPress', 'WordPress archives'],
     ];
     private const MEDIA_URL = '~' . MediaUrls::PUBLIC_PREFIX . '([^"\'\s?#<>]+)~';
 
@@ -38,7 +41,7 @@ final class ContentAlbums
             $ids[] = $coverId;
         }
         if ($ids !== []) {
-            $this->media->assignAlbumWhereNone(array_values(array_unique($ids)), $this->albumId($album));
+            $this->media->assignAlbumWhereNone(array_values(array_unique($ids)), $this->idOf($album));
         }
     }
 
@@ -56,7 +59,8 @@ final class ContentAlbums
         return array_values(array_unique(array_map('rawurldecode', $matches[1])));
     }
 
-    private function albumId(string $slug): int
+    /** @param self::ARTICLES|self::PAGES|self::WORDPRESS_ARCHIVES $slug album créé au premier besoin */
+    public function idOf(string $slug): int
     {
         $album = $this->media->findAlbumBySlug($slug);
         if ($album !== null) {

@@ -403,15 +403,11 @@ final class WordPressImporter
     /** wp-content/uploads d'après les réglages WordPress (`upload_url_path`, sinon `siteurl`), sinon d'après --site-url. */
     private function wordPressUploadsUrl(): string
     {
-        $settings = $this->wordpress->fetchAllKeyValue(
-            "SELECT option_name, option_value FROM {$this->table('options')} WHERE option_name IN ('siteurl', 'upload_url_path')",
-        );
-        if (trim((string) ($settings['upload_url_path'] ?? '')) !== '') {
-            return rtrim((string) $settings['upload_url_path'], '/') . '/';
-        }
-        $siteUrl = trim((string) ($settings['siteurl'] ?? '')) ?: $this->options->siteUrl;
-
-        return rtrim($siteUrl, '/') . '/wp-content/uploads/';
+        return WordPressContent::uploadsUrl($this->wordpress->fetchAllKeyValue(
+            "SELECT option_name, option_value FROM {$this->table('options')} WHERE option_name IN (?)",
+            [WordPressContent::UPLOADS_SETTINGS],
+            [\Doctrine\DBAL\ArrayParameterType::STRING],
+        ), $this->options->siteUrl);
     }
 
     private function attachmentFile(int $attachmentId): ?string

@@ -67,6 +67,20 @@ final class MediaRepository
         return $row === false ? null : $row;
     }
 
+    /**
+     * Médias repris de WordPress dont l'adresse d'origine contient ce fragment (ex. `/wp-content/uploads/`).
+     *
+     * @return list<array{path: string, legacy_url: string}>
+     */
+    public function legacyMediaUnder(string $fragment): array
+    {
+        /** @var list<array{path: string, legacy_url: string}> */
+        return $this->connection->fetchAllAssociative(
+            "SELECT path, legacy_url FROM kp_cms_media WHERE legacy_url LIKE CONCAT('%', ?, '%') ORDER BY id",
+            [addcslashes($fragment, '%_\\')],
+        );
+    }
+
     /** @return array<string, mixed>|null */
     public function findByPath(string $path): ?array
     {
