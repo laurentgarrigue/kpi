@@ -417,16 +417,11 @@ services:
             - NUXT_PUBLIC_MATOMO_URL=${MATOMO_URL:-}
             - NUXT_PUBLIC_MATOMO_SITE_ID=${APP3_MATOMO_SITE_ID:-}
             - NUXT_APP3_PURGE_TOKEN=${APP3_PURGE_TOKEN:-}
-        # Traefik n'envoie aucun trafic tant que le conteneur n'est pas « healthy » : avec le seul `interval: 30s`,
-        # chaque (re)démarrage coupait le site ~30 s. `start_interval` vérifie chaque seconde pendant `start_period`
-        # (Docker ≥ 25), soit une coupure de 2-3 s (DEPLOYMENT_ZERO_DOWNTIME.md, DPL-02).
         healthcheck:
             test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/healthz || exit 1"]
             interval: 30s
             timeout: 5s
             retries: 3
-            start_period: 60s
-            start_interval: 1s
         networks:
             - network_kpi
             - traefiknetwork
