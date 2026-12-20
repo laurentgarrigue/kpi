@@ -190,6 +190,7 @@ la suppression des données WordPress (§ 7).
   été recréé (créé 20:19:31, démarré 20:19:42) parce que sa configuration changeait (montage et règle Traefik).
   Pendant ce redémarrage, `/admin/` n'a pas de routeur Apache et tombe sur app3 (404). Écart ponctuel à WPR-15 :
   il ne se reproduit qu'à un changement de la configuration du service `kpi`, pas à un déploiement de code.
+  **Écart accepté par le propriétaire le 20/12/2026** (pas de suite à donner).
 
 ## 7. Suite (sections écrites au début de chaque étape)
 
