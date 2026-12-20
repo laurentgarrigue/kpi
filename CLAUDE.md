@@ -300,9 +300,11 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   ([PUBLIC_SITE_REDESIGN_STRATEGY.md](DOC/developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)).
   **Spec first**: [DOC/specs/public/](DOC/specs/public/README.md). App README: [sources/app3/README.md](sources/app3/README.md).
 - **Served on `www` from the switch-over (phase 5, Monday 2026-12-07)**: prod `www.kayak-polo.info`, preprod
-  `preprod.kayak-polo.info`, dev `kpi.localhost` (same routing as preprod: legacy admin on `/admin/`, WordPress on
-  `/wordpress/`; `beta.kpi.localhost` redirects). Apache only receives an **explicit list of paths**
-  (PDF, `frame_*.php`, `/img`, `/api`, legacy admin, WordPress until phase 6); old `kp*.php` URLs are 301-redirected
+  `preprod.kayak-polo.info`, dev `kpi.localhost` (same routing as preprod: legacy admin on `/admin/`;
+  `beta.kpi.localhost` redirects). Apache only receives an **explicit list of paths**
+  (PDF, `frame_*.php`, `/img`, `/api`, legacy admin); WordPress is retired (lot W2 of
+  [WORDPRESS_RETIREMENT.md](DOC/specs/public/WORDPRESS_RETIREMENT.md)): its old paths reach app3, which redirects its
+  files to the media library or answers 410; old `kp*.php` URLs are 301-redirected
   by app3's `server/middleware/legacy-paths.ts`, legacy tools answer 410, `beta.*` is gone. Routing table and
   rollback: [SITE_REDIRECTS.md](DOC/specs/public/SITE_REDIRECTS.md) § 3. Menu entries fall back to the legacy
   pages until their app3 page is delivered (`ready` flag in `app/utils/navigation.ts`).
