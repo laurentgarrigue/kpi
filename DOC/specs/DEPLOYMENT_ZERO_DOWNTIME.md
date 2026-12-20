@@ -1,7 +1,7 @@
 # Spécification — Déploiements sans coupure et builds sur GitHub
 
-> **Statut** : 🚧 Lot L1 implémenté (2026-12-20, branche `feat/deploy-zero-downtime-l1` du dépôt KPI et de
-> `vps-manager`), en attente de déploiement : [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
+> **Statut** : ✅ Lot L1 en prod depuis le 2026-12-20 (v3.0.6 ; KPI #509, #512, #513, #517 ; `vps-manager` #4),
+> bilans au § 7, checklist close : [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
 > Lots L2 et L3 : à faire.
 > **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md](../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md), pistes 1 et 2 avec
 > l'option B (config lue au démarrage pour app2 et app4).
@@ -322,6 +322,23 @@ ne tourne que dans les workflows de déploiement.
 - **DPL-11** — Le processus app3 démarré sur une version continue de la servir après une bascule, jusqu'à son
   redémarrage. Ses fichiers sont lus par le chemin réel, pas par `.output`.
 
+**Bilans du lot L1** (sonde § 4.8, une mesure par seconde ; détail dans la checklist close) :
+
+| URL | Référence (avant L1) | Préprod (L1.3, rebuild complet) | Prod (v3.0.6) |
+|---|---|---|---|
+| `/admin2/` | 3 min 54 s | 0 s | 0 s |
+| `app.<domaine>/` | 3 min 55 s | 0 s | 0 s |
+| `/api2/doc` | 4 min 31 s | 0 s | 34 s (1) |
+| `/admin/` (legacy) | ≈ 4 min 30 s | 0 s | 0 s |
+| `/healthz` (app3) | 4 min 55 s | 2 s | 11 s (1) |
+| Durée du déploiement | 7 à 10 min | ≈ 3 min (rebuild complet), 31 s (#517) | 36 s (#517) |
+
+DPL-01 et DPL-02 tenus en préprod ; DPL-09 vérifié (URL de smoke fausse → rollback, run rouge attendu).
+(1) Premier déploiement prod : `db`, `dbwp` et `api2` recréés sur des images reconstruites par le rebuild complet
+de la préprod (cache Docker partagé). Le healthcheck d'api2 au démarrage (#517, `start_interval: 1s`, comme app3
+avec #513) ramène une telle recréation à quelques secondes ; une recréation de la base reste une coupure courte
+d'api2 (500 pendant le redémarrage de MariaDB).
+
 ### Lot L2
 
 - **RTC-01** — Avec un `runtime-config.json` valide, l'app utilise ses valeurs (URL d'api2 visible dans les
@@ -365,8 +382,9 @@ ne tourne que dans les workflows de déploiement.
 
 ## 9. Déploiement (ordre et étapes humaines)
 
-La checklist détaillée (commande, lieu, résultat attendu, ☐) sera écrite dans
-`DOC/developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md` au début de l'implémentation. Grandes étapes :
+Checklist détaillée (commande, lieu, résultat attendu, ☐) du lot L1, close :
+[DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
+Celle des lots L2 et L3 sera écrite dans `DOC/developer/in-progress/` au début de leur implémentation. Grandes étapes :
 
 1. **Mesure de référence** : sonde pendant un déploiement préprod actuel.
 2. **L1** : PR KPI (scripts, Makefile, compose) + PR vps-manager (wrapper) ; ajout de `www` aux `SMOKE_URLS_*`

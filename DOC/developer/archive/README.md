@@ -95,6 +95,9 @@ Pour l'usage courant : [guides/GIT_WORKFLOW.md](../guides/GIT_WORKFLOW.md) et
 - [MERGE_CHECKLIST_APP3_MEDIA.md](infrastructure/MERGE_CHECKLIST_APP3_MEDIA.md) - Suppression de l'ancien app3 + médias hors Git (clos le 06/10/2026)
 - [MATOMO_ROLLOUT_CHECKLIST.md](infrastructure/MATOMO_ROLLOUT_CHECKLIST.md) - Matomo sans cookie, mise en service (close le 14/11/2026 ;
   les actions « à la bascule de `www` » sont reprises dans [PUBLIC_SITE_ROLLOUT_CHECKLIST.md](../in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md))
+- [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md) - Déploiement sans coupure, lot L1 :
+  mise en service et bilans des sondes (close le 20/12/2026 ; lots L2 et L3 à venir, spec
+  [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md))
 
 ## [features/](features/) - Fonctionnalités et correctifs applicatifs
 

@@ -1,9 +1,11 @@
 # Déploiement sans coupure — checklist de mise en service
 
-**Créée le** : 20 décembre 2026 — lot **L1** (bascule sans coupure). Lots L2 et L3 : sections à ajouter.
-**Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ·
-**Étude** : [DEPLOYMENT_DOWNTIME_STUDY.md](DEPLOYMENT_DOWNTIME_STUDY.md) ·
-**Runbook** : [DEPLOYMENT_RUNBOOK.md](../infrastructure/DEPLOYMENT_RUNBOOK.md)
+**Créée le** : 20 décembre 2026 — lot **L1** (bascule sans coupure). **✅ Close le 20 décembre 2026** : L1 en prod
+(v3.0.6, puis #517) ; déploiement préprod en 31 s et prod en 36 s (7 à 10 min avant). Lots L2 et L3 : checklist à
+écrire au début de leur implémentation.
+**Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ·
+**Étude** : [DEPLOYMENT_DOWNTIME_STUDY.md](../../in-progress/DEPLOYMENT_DOWNTIME_STUDY.md) ·
+**Runbook** : [DEPLOYMENT_RUNBOOK.md](../../infrastructure/DEPLOYMENT_RUNBOOK.md)
 
 > **Convention** (comme le runbook) : ⌨️ poste de dev · 🖥 VPS (SSH, en tant que `laurent` sauf mention) ·
 > 🌐 interface GitHub · 📦 dépôt `vps-manager`.
@@ -135,7 +137,7 @@ app.                  0 / 375  aucune                                     3 min 
 | 1 | ⌨️ | `make release_tag version=X.Y.Z` sur `main` à jour | Tag poussé | ☑ |
 | 2 | ⌨️ | Sonde prod : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/healthz https://www.kayak-polo.info/admin2/ https://app.kayak-polo.info/ https://kayak-polo.info/api2/doc https://www.kayak-polo.info/admin/"` | Sonde lancée | ☑ |
 | 3 | 🌐 | Actions → « Deploy production » → Run workflow, branche `main`, `ref` = le tag → approuver | Run vert ; « Bascules » ; smoke `www…/healthz` vert. Si la 1re machine n'atteint pas le VPS (« VPS injoignable… ») : le job `deploy-retry` attend une **2e approbation** | ☑ |
-| 4 | ⌨️ | Ctrl-C ; bilan | Mêmes cibles que L1.3 n° 3 | ☐ |
+| 4 | ⌨️ | Ctrl-C ; bilan | Mêmes cibles que L1.3 n° 3 (coché par décision, voir la note sous le bilan) | ☑ |
 | 5 | 🖥 | `ls -l /data/kpi/sources/app{2,3,4}/.output` et `docker ps` (comme L1.3 n° 4, conteneurs `kpi_*`) | Trois liens ; aucun redémarrage global | ☑ |
 
 
@@ -159,11 +161,17 @@ cache Docker est partagé entre préprod et prod : `docker compose build` en pro
 changé d'ID, `up -d` a recréé les conteneurs. api2 a répondu 500 (« Connection refused » vers la base) puis 404
 jusqu'à son premier healthcheck (30 s, celui de l'image FrankenPHP). Rattrapage ponctuel : en préprod, api2 n'a
 rien coupé. Piste si le cas doit tenir les 5 s : healthcheck d'api2 avec `start_interval: 1s`, comme app3 (#513).
+
+> **N° 4 coché le 2026-12-20 sur décision du responsable**, sans nouvelle mesure. Les 34 s d'api2 viennent d'un
+> rattrapage ponctuel (recréation de `db` et `api2`) que le code de L1 ne provoque pas. #517 donne à api2 le même
+> healthcheck qu'app3 (`start_interval: 1s`, « healthy » en 1,5 s en local au lieu de 30 s) : une recréation d'api2
+> ne coupe plus que quelques secondes. #517 déployée en préprod (31 s) puis en prod (36 s). Limite connue : quand la
+> base est recréée (image changée), api2 répond 500 pendant le redémarrage de MariaDB ; L1 ne l'empêche pas.
 ---
 
 ## L1.5 — Clôture
 
 | # | Où | Action | ☐ |
 |---|---|---|---|
-| 1 | ⌨️ | Reporter les bilans de sonde dans la spec (§ 7) et passer le statut de L1 à ✅ | ☐ |
-| 2 | ⌨️ | Mettre à jour le suivi des chantiers | ☐ |
+| 1 | ⌨️ | Reporter les bilans de sonde dans la spec (§ 7) et passer le statut de L1 à ✅ | ☑ |
+| 2 | ⌨️ | Mettre à jour le suivi des chantiers | ☑ |
