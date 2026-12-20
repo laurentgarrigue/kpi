@@ -259,12 +259,12 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
           <UButton
             v-if="selected.mime.startsWith('image/')"
             size="sm" variant="outline" icon="heroicons:arrow-top-right-on-square"
-            :href="mediaPath(selected.url)" target="_blank" rel="noopener" data-testid="media-open"
+            :href="mediaPath(selected.url)" external target="_blank" rel="noopener" data-testid="media-open"
           >{{ t('cms.media.open') }}</UButton>
           <UButton
             v-else
             size="sm" variant="outline" icon="heroicons:arrow-down-tray"
-            :href="mediaPath(selected.url)" :download="selected.name" data-testid="media-download"
+            :href="mediaPath(selected.url)" external :download="selected.name" data-testid="media-download"
           >{{ t('cms.media.download') }}</UButton>
         </div>
         <UFormField :label="t('cms.media.alt_fr')" :required="selected.mime.startsWith('image/')" :error="errors.alt_fr ? t(`cms.errors.${errors.alt_fr}`) : undefined">
