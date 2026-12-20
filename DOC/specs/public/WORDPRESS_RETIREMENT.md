@@ -153,12 +153,13 @@ Le conteneur `dbwp` est arrêté par `docker compose up -d --remove-orphans`, d�
 
 Avant la coupure en prod, une seule fois :
 
-1. dump SQL de la base WordPress de prod (`mariadb-dump`, avec routines) ;
-2. archive de `/data/wordpress` (code, thèmes, plugins, `uploads`) ;
-3. les deux versés dans le dépôt restic hors serveur avec l'étiquette **`wordpress-final`**, exclue de la
-   rotation (`restic forget … --keep-tag wordpress-final`, à ajouter à `offsite-backup.sh`) ;
-4. vérification : `restic check` puis restauration du dump dans un dossier temporaire et comptage des
-   pièces jointes (560).
+1. dump SQL de la base WordPress de prod (`mariadb-dump`, avec routines) dans `/data/backups/wordpress-final/` ;
+2. ce dump et le dossier `/data/wordpress` (code, thèmes, plugins, `uploads`) versés tels quels dans le dépôt
+   restic hors serveur, en un instantané à l'étiquette **`wordpress-final`** (`make offsite-archive`,
+   vps-manager #5). La rétention ne purge que l'étiquette `daily` : l'archive n'en sort que par un
+   `restic forget <id>` explicite ;
+3. vérification : `restic check` puis restauration du dump dans un dossier temporaire et comptage des
+   pièces jointes (553 le 20/12/2026 : les 560 de l'état des lieux moins 7 vidéos mpeg retirées depuis).
 
 La préprod n'est pas archivée : c'est une copie de la prod.
 
@@ -226,8 +227,8 @@ Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à parti
   WordPress (`docker inspect`) ; le site, admin2 et l'admin legacy répondent normalement (smoke tests verts).
 - **WPR-15** — Le déploiement qui coupe WordPress ne provoque aucune coupure du site public, d'admin2, d'app2 ni
   du legacy (sonde, DEPLOYMENT_ZERO_DOWNTIME § 4.8).
-- **WPR-16** — L'archive `wordpress-final` existe dans le dépôt restic, survit à `restic forget` et se restaure
-  (dump relu, 560 pièces jointes comptées).
+- **WPR-16** — L'archive `wordpress-final` existe dans le dépôt restic, n'est pas purgée par la rétention
+  quotidienne et se restaure (dump relu, autant de pièces jointes que la base au moment du dump : 553).
 
 ### Lot W3
 
@@ -260,5 +261,5 @@ Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à parti
 | Un fichier utile n'est pas versé (type refusé, introuvable) | Rapport nominatif relu avant la prod (Q3) ; l'archive le garde ; ajout possible à la main dans app4 |
 | Un lien externe vers un fichier non versé casse | 410 explicite ; l'adresse est visible dans les journaux d'app3 ; le fichier peut être versé plus tard depuis l'archive et une redirection ajoutée dans app4 |
 | Coupure de WordPress trop tôt | La coupure (W2) n'arrive qu'après l'import en prod et l'archive vérifiée ; revert de la PR possible tant que les données sont sur le disque (30 jours) |
-| Archive emportée par la rotation restic | Étiquette `wordpress-final` exclue de `forget`, vérifiée par WPR-16 |
+| Archive emportée par la rotation restic | `forget` ne traite que l'étiquette `daily` ; vérifiée par WPR-16 |
 | Place disque : ≈ 430 fichiers en plus, avec variantes WebP | Ordre de grandeur : moins que les 526 Mo d'`uploads`, libérés à l'étape 7 |
