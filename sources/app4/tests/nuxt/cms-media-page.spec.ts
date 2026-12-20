@@ -117,6 +117,22 @@ describe('Media library page', () => {
     expect(writeText).toHaveBeenCalledWith('/media/content/a.jpg')
   })
 
+  it('offers to open an image in a new tab and to download any other file', async () => {
+    api.media.mockResolvedValue({ items: [media({ url: '/media/content/a.jpg?v=3' }), media({ id: 2, name: 'b.pdf', mime: 'application/pdf', url: '/media/content/b.pdf' })], pages: 1 })
+    const wrapper = await mount()
+    await wrapper.findAll('ul li button').find(button => button.text().includes('a.jpg'))!.trigger('click')
+    const open = wrapper.find('[data-testid="media-open"]')
+    expect(open.attributes('href')).toBe('/media/content/a.jpg')
+    expect(open.attributes('target')).toBe('_blank')
+    expect(wrapper.find('[data-testid="media-download"]').exists()).toBe(false)
+
+    await wrapper.findAll('ul li button').find(button => button.text().includes('b.pdf'))!.trigger('click')
+    expect(wrapper.find('[data-testid="media-open"]').exists()).toBe(false)
+    const download = wrapper.find('[data-testid="media-download"]')
+    expect(download.attributes('href')).toBe('/media/content/b.pdf')
+    expect(download.attributes('download')).toBe('b.pdf')
+  })
+
   it('enlarges the selected image on click, and closes it by a click or Escape', async () => {
     const wrapper = await mount()
     await wrapper.findAll('ul li button').find(button => button.text().includes('a.jpg'))!.trigger('click')

@@ -254,7 +254,19 @@ onMounted(() => Promise.all([load(), loadAlbums(), refreshKeywords()]))
           {{ selected.mime }} · {{ formatBytes(selected.size, locale === 'en' ? 'en-GB' : 'fr-FR') }}<template v-if="selected.width"> · {{ selected.width }}×{{ selected.height }}</template>
         </p>
         <p class="break-all font-mono text-sm text-header-600 dark:text-header-300" data-testid="media-path">{{ mediaPath(selected.url) }}</p>
-        <UButton size="sm" variant="outline" icon="heroicons:clipboard" @click="copyUrl(selected.url)">{{ t('cms.media.copy_url') }}</UButton>
+        <div class="flex flex-wrap gap-2">
+          <UButton size="sm" variant="outline" icon="heroicons:clipboard" @click="copyUrl(selected.url)">{{ t('cms.media.copy_url') }}</UButton>
+          <UButton
+            v-if="selected.mime.startsWith('image/')"
+            size="sm" variant="outline" icon="heroicons:arrow-top-right-on-square"
+            :href="mediaPath(selected.url)" target="_blank" rel="noopener" data-testid="media-open"
+          >{{ t('cms.media.open') }}</UButton>
+          <UButton
+            v-else
+            size="sm" variant="outline" icon="heroicons:arrow-down-tray"
+            :href="mediaPath(selected.url)" :download="selected.name" data-testid="media-download"
+          >{{ t('cms.media.download') }}</UButton>
+        </div>
         <UFormField :label="t('cms.media.alt_fr')" :required="selected.mime.startsWith('image/')" :error="errors.alt_fr ? t(`cms.errors.${errors.alt_fr}`) : undefined">
           <UInput v-model="selected.alt_fr" class="w-full" />
         </UFormField>

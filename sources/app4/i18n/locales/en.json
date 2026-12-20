@@ -3442,6 +3442,8 @@
       "new_album": "New album",
       "copy_url": "Copy address",
       "url_copied": "Address copied",
+      "open": "Open in a new tab",
+      "download": "Download",
       "zoom": "Enlarge the image",
       "replace": "Replace the file",
       "replace_help": "The new file keeps the same address (same type required).",

@@ -3454,6 +3454,8 @@
       "new_album": "Nouvel album",
       "copy_url": "Copier l'adresse",
       "url_copied": "Adresse copiée",
+      "open": "Ouvrir dans un nouvel onglet",
+      "download": "Télécharger",
       "zoom": "Agrandir l'image",
       "replace": "Remplacer le fichier",
       "replace_help": "Le nouveau fichier garde la même adresse (même type requis).",
