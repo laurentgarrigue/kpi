@@ -153,13 +153,15 @@ Le conteneur `dbwp` est arrêté par `docker compose up -d --remove-orphans`, d�
 
 Avant la coupure en prod, une seule fois :
 
-1. dump SQL de la base WordPress de prod (`mariadb-dump`, avec routines) dans `/data/backups/wordpress-final/` ;
-2. ce dump et le dossier `/data/wordpress` (code, thèmes, plugins, `uploads`) versés tels quels dans le dépôt
-   restic hors serveur, en un instantané à l'étiquette **`wordpress-final`** (`make offsite-archive`,
-   vps-manager #5). La rétention ne purge que l'étiquette `daily` : l'archive n'en sort que par un
-   `restic forget <id>` explicite ;
-3. vérification : `restic check` puis restauration du dump dans un dossier temporaire et comptage des
-   pièces jointes (553 le 20/12/2026 : les 560 de l'état des lieux moins 7 vidéos mpeg retirées depuis).
+1. dump SQL de la base WordPress de prod (`mariadb-dump`, sans `--routines` : WordPress n'en a pas, et la table
+   `mysql.proc` de `kpi_dbwp` est endommagée) dans `/data/backups/wordpress-final/` ;
+2. archive `tar.gz` de `/data/wordpress` (code, thèmes, plugins, `uploads`) au même endroit, avec les empreintes
+   SHA-256 des deux fichiers ;
+3. copie sur le poste du propriétaire, plus une seconde copie hors de ce poste (décision du 20/12/2026 : la
+   sauvegarde externe S3 de vps-manager n'existe pas encore ; l'archive y sera versée quand elle existera, à
+   l'étiquette `wordpress-final` que la rétention ne purge pas, vps-manager #5) ;
+4. vérification sur le poste : empreintes, dump rechargé dans une base jetable et comptage des pièces jointes
+   (553 le 20/12/2026 : les 560 de l'état des lieux moins 7 vidéos mpeg retirées depuis), un fichier extrait.
 
 La préprod n'est pas archivée : c'est une copie de la prod.
 
@@ -227,8 +229,9 @@ Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à parti
   WordPress (`docker inspect`) ; le site, admin2 et l'admin legacy répondent normalement (smoke tests verts).
 - **WPR-15** — Le déploiement qui coupe WordPress ne provoque aucune coupure du site public, d'admin2, d'app2 ni
   du legacy (sonde, DEPLOYMENT_ZERO_DOWNTIME § 4.8).
-- **WPR-16** — L'archive `wordpress-final` existe dans le dépôt restic, n'est pas purgée par la rétention
-  quotidienne et se restaure (dump relu, autant de pièces jointes que la base au moment du dump : 553).
+- **WPR-16** — L'archive `wordpress-final` (dump + fichiers) est sur le poste du propriétaire et sur une seconde
+  copie, ses empreintes concordent et elle se relit (autant de pièces jointes que la base au moment du dump :
+  553, un fichier extrait).
 
 ### Lot W3
 
@@ -261,5 +264,5 @@ Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à parti
 | Un fichier utile n'est pas versé (type refusé, introuvable) | Rapport nominatif relu avant la prod (Q3) ; l'archive le garde ; ajout possible à la main dans app4 |
 | Un lien externe vers un fichier non versé casse | 410 explicite ; l'adresse est visible dans les journaux d'app3 ; le fichier peut être versé plus tard depuis l'archive et une redirection ajoutée dans app4 |
 | Coupure de WordPress trop tôt | La coupure (W2) n'arrive qu'après l'import en prod et l'archive vérifiée ; revert de la PR possible tant que les données sont sur le disque (30 jours) |
-| Archive emportée par la rotation restic | `forget` ne traite que l'étiquette `daily` ; vérifiée par WPR-16 |
+| Archive perdue avec le poste | Seconde copie hors du poste (WPR-16) ; versée dans le S3 quand il existera |
 | Place disque : ≈ 430 fichiers en plus, avec variantes WebP | Ordre de grandeur : moins que les 526 Mo d'`uploads`, libérés à l'étape 7 |
