@@ -152,7 +152,7 @@ make docker_prod_rebuild
 
 **Apache (legacy, WordPress)** :
 
-- `docker/config/nginx-static.conf` / `nginx-static-prod.conf` - Nginx unique pour app2 et app4 ([NGINX_STATIC_APP_DEPLOYMENT.md](NGINX_STATIC_APP_DEPLOYMENT.md))
+- `docker/config/nginx-static/dev/default.conf` / `nginx-static/prod/default.conf` - Nginx unique pour app2 et app4 ([NGINX_STATIC_APP_DEPLOYMENT.md](NGINX_STATIC_APP_DEPLOYMENT.md))
 - `docker/config/auto-prepend-cors.php` - Logique CORS globale (legacy uniquement)
 - `docker/config/php-auto-prepend.ini` - Configuration PHP auto-prepend
 - `docker/config/000-default.conf` - Configuration Apache (sans headers CORS statiques)

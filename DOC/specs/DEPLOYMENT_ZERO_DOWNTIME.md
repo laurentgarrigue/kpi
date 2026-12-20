@@ -101,7 +101,7 @@ en ont besoin sont relancés :
 | `db`, `dbwp`, `gotenberg`, `nginx_static` | — | **jamais** redémarrés par un déploiement, sauf si leur image ou leur config change (§ 4.4) |
 
 Une config nginx modifiée reste prise en compte par `make nginx_static_reload` (rechargement sans coupure).
-Le wrapper l'appelle quand `docker/config/nginx-static*.conf` change.
+Le wrapper l'appelle quand `docker/config/nginx-static/` change (conf montée par dossier : `nginx -s reload` relit bien la nouvelle version, ce qu'un montage de fichier empêchait).
 
 ### 4.4 Construire les images avant d'arrêter
 
@@ -227,7 +227,7 @@ assets en dépendent.
 
 ### 5.5 nginx
 
-Dans `nginx-static-prod.conf`, un bloc par app : app2 (`server_name ~^app\.`) et app4 (`default_server`,
+Dans `nginx-static/prod/default.conf`, un bloc par app : app2 (`server_name ~^app\.`) et app4 (`default_server`,
 préfixe `/admin2` déjà retiré par Traefik) :
 
 ```nginx
@@ -239,7 +239,7 @@ location = /runtime-config.json {
 
 `Cache-Control: no-store` vient du `map` des politiques de cache (une ligne `runtime-config.json`), pas d'un
 `add_header` dans la `location` : il y annulerait tous ceux du `server`, en-têtes de sécurité compris. La config
-de dev (`nginx-static.conf`) reçoit le même bloc et la même ligne. Le fichier absent répond 404, ce qui déclenche
+de dev (`nginx-static/dev/default.conf`) reçoit le même bloc et la même ligne. Le fichier absent répond 404, ce qui déclenche
 le repli sur les valeurs du build.
 
 ### 5.6 Fin des fichiers `.env.production` / `.env.preprod` des apps

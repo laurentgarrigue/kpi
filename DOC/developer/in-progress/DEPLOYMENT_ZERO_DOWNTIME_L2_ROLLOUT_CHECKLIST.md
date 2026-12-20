@@ -2,7 +2,7 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**.
 **Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) § 5 (critères RTC-01 à RTC-08).
-**Étape en cours** : § 3, merge de vps-manager #7 puis de KPI #526. `docker/.env` complété sur les deux serveurs (§ 2, 20/12).
+**Étape en cours** : § 4 n° 1 bis, correctif du montage de la conf nginx, puis contrôles de la préprod. #526 et vps-manager #7 mergées, préprod déployée le 20/12 (Deploy preprod n° 210).
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
@@ -76,16 +76,17 @@ APP4_MATOMO_SITE_ID=7
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | 🌐 PR KPI `feat/runtime-config-l2` → `main` | CI verte (tests app2 et app4, scripts de CI dont nginx, build et contrôle du `sw.js`, cliquet de couverture) | ☐ |
-| 2 | 📦 🌐 PR vps-manager `feat/runtime-config-l2` → `main`, merge (sans risque avant la PR KPI : l'étape n'agit que si le `Makefile` déployé a la cible) | — | ☐ |
-| 3 | 🖥 `cd /data/vps-manager && git pull` puis `grep -n runtime_config_write deploy-wrapper.sh` | La ligne de l'étape « Config d'exécution » | ☐ |
-| 4 | ⌨️ Lancer la sonde (n° 1 de § 4) **puis** 🌐 merger la PR KPI | « Deploy preprod » se lance seul, vert ; son journal montre « runtime-config.json écrits depuis docker/.env » et « conf nginx_static rechargée » | ☐ |
+| 1 | 🌐 PR KPI `feat/runtime-config-l2` → `main` | CI verte (tests app2 et app4, scripts de CI dont nginx, build et contrôle du `sw.js`, cliquet de couverture) | ☑ |
+| 2 | 📦 🌐 PR vps-manager `feat/runtime-config-l2` → `main`, merge (sans risque avant la PR KPI : l'étape n'agit que si le `Makefile` déployé a la cible) | — | ☑ |
+| 3 | 🖥 `cd /data/vps-manager && git pull` puis `grep -n runtime_config_write deploy-wrapper.sh` | La ligne de l'étape « Config d'exécution » | ☑ |
+| 4 | ⌨️ Lancer la sonde (n° 1 de § 4) **puis** 🌐 merger la PR KPI | « Deploy preprod » se lance seul, vert ; son journal montre « runtime-config.json écrits depuis docker/.env » et « conf nginx_static rechargée » | ☑ |
 
 ## 4. 🖥 Préprod
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ `make downtime_probe duration=600 urls="https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/admin2/ https://preprod.kayak-polo.info/"` (avant le merge, § 3 n° 4) | Aucune coupure | ☐ |
+| 1 | ⌨️ `make downtime_probe duration=600 urls="https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/admin2/ https://preprod.kayak-polo.info/"` (avant le merge, § 3 n° 4) | Aucune coupure (≈ 350 mesures par adresse, 0 échec, 20/12) | ☑ |
+| 1 bis | **Correctif** : PR `fix/nginx-static-conf-dir-mount` mergée et déployée en préprod (le conteneur `nginx_static` est recréé une fois : sonde du n° 1 relancée pendant ce déploiement) | Après le déploiement de #526, nginx servait encore l'ancienne conf : `runtime-config.json` répondait la page HTML d'app2 (`text/html`). Cause : la conf était montée comme un fichier, que `git reset` remplace sans que le conteneur le voie ; le correctif monte le dossier | ☐ |
 | 2 | `cat /data/kpi_preprod/sources/app2/runtime-config.json /data/kpi_preprod/sources/app4/runtime-config.json` | Les valeurs du bloc Préprod, `"appEnv": "preprod"` | ☐ |
 | 3 | `curl -sI https://app.preprod.kayak-polo.info/runtime-config.json \| grep -iE '^(HTTP\|content-type\|cache-control)'` puis la même chose avec `https://preprod.kayak-polo.info/admin2/runtime-config.json` | `200`, `application/json`, `cache-control: no-store`, deux fois (RTC-07) | ☐ |
 | 4 | Navigateur, `https://app.preprod.kayak-polo.info/`, outils de développement › Réseau | `runtime-config.json` en 200 ; les appels d'API partent vers `preprod.kayak-polo.info/api2` (RTC-01) ; Application › Stockage local : clé `kpi-runtime-config` | ☐ |
