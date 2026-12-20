@@ -283,7 +283,7 @@ unique provoquerait un rollback à tort.
 
 | Symptôme | Cause probable | Action |
 |---|---|---|
-| `dial tcp: i/o timeout`, run KO en 25-40 s | Aléa réseau runner↔VPS sur l'**établissement** de la connexion (connu, intermittent) | Rien à réparer. Le workflow **retente déjà une fois**. Si les 2 tentatives tombent dans la même fenêtre : 🌐 `gh run rerun <id>` |
+| `VPS injoignable en SSH` / `dial tcp: i/o timeout` | La machine GitHub n'arrive pas à se connecter au VPS : son IP (plages Azure partagées) est bloquée ou le réseau flanche. **Rien n'a été déployé** | Rien à réparer. `scripts/deploy/ssh-deploy.sh` fait 3 essais, puis le job `deploy-retry` retente depuis **une autre machine** (en prod : nouvelle approbation). Pas de PR de revert dans ce cas. Si les deux machines échouent : 🌐 relancer le run. L'IP de chaque machine est dans le journal (« Machine GitHub : IP publique … ») pour la chercher côté VPS (`sudo grep <ip> /var/log/fail2ban.log`) |
 | `Host key verification failed`, exit 128 | Remote git du checkout en **SSH** (`deploy` n'a pas de clé GitHub) | 🖥 `git remote set-url origin https://github.com/laurentgarrigue/kpi` |
 | `fatal: detected dubious ownership` | Checkout possédé par un autre utilisateur | 🖥 `sudo -u deploy git config --global --add safe.directory <chemin>` |
 | Écriture refusée dans le checkout | ACL manquante pour `deploy` | 🖥 `sudo setfacl -R -m u:deploy:rwX <chemin>` puis idem avec `-d` (héritage) |
@@ -336,7 +336,8 @@ avant le déploiement sans coupure).
 
 > ⚠️ **Le rollback restaure le VPS, PAS `main` sur GitHub.** Le commit fautif
 > est toujours sur `main` : sans réparation, le **prochain déploiement
-> recassera**. Le revert est obligatoire (§4.2).
+> recassera**. Le revert est obligatoire (§4.2). En préprod, le workflow ouvre lui-même la PR de revert,
+> **seulement** si le wrapper a tourné et échoué ; un VPS injoignable n'en ouvre pas.
 
 ### 4.2 Réparer `main` après un rollback
 
