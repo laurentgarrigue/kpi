@@ -65,7 +65,9 @@ Une spec par page de l'admin app4 (`PAGE_*.md`) + specs transverses :
 [COMMON_ADMIN_SPECS.md](specs/COMMON_ADMIN_SPECS.md), [DROITS_PAR_PROFIL.md](specs/DROITS_PAR_PROFIL.md),
 [MENU_REORGANIZATION.md](specs/MENU_REORGANIZATION.md), [DARK_MODE.md](specs/DARK_MODE.md),
 [PWA_AUTO_UPDATE.md](specs/PWA_AUTO_UPDATE.md), [TUTORIEL_ADMIN2.md](specs/TUTORIEL_ADMIN2.md),
-[PDF_GOTENBERG.md](specs/PDF_GOTENBERG.md) (génération PDF modernisée, api2 + Gotenberg).
+[PDF_GOTENBERG.md](specs/PDF_GOTENBERG.md) (génération PDF modernisée, api2 + Gotenberg),
+[DEPLOYMENT_ZERO_DOWNTIME.md](specs/DEPLOYMENT_ZERO_DOWNTIME.md) (déploiements sans coupure, config d'exécution
+app2/app4, builds sur GitHub).
 App2 (application bord de terrain) : [APP2_RATING.md](specs/APP2_RATING.md) (note de l'application, page « À propos »).
 État PDF des valeurs des catalogues de règles métier (profil 1, validation bureau CNA) :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
@@ -142,6 +144,8 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[SCORING_MULTI_DEVICE_STUDY.md](developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md)** - Étude : saisie d'un match à plusieurs postes (secrétaire, chronométreurs, statisticien), à l'étude avant R1/R2
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
+- **[DEPLOYMENT_DOWNTIME_STUDY.md](developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md)** - Étude : supprimer la coupure de service des déploiements (ordre des opérations, build sur GitHub, images GHCR, blue/green) et retrait de WordPress
+- **[DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md)** - Déploiement sans coupure : checklist de mise en service par lot (mesure de référence, préprod, prod)
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
 - **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision
 - **[MATCH_ID_RENUMBERING.md](developer/in-progress/MATCH_ID_RENUMBERING.md)** - Spec : renumérotation de `kp_match.Id` de 1 à N (option A), références réécrites, anciens Id de 2026+ redirigés (feuilles imprimées), migration `Version20261219130000`

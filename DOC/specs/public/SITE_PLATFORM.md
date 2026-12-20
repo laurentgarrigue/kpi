@@ -95,8 +95,12 @@ Le code d'app3 suit le flux normal : PR → `main` → préprod automatique ; ta
 3. **Premier démarrage** : `make docker_<env>_up` (crée le conteneur `app3`), puis
    `make app3_generate_<env>`.
 
-**Smoke tests** : l'URL beta n'est **pas** ajoutée aux smoke tests bloquants avant la bascule (une panne du
-beta ne doit pas provoquer le rollback du reste). Elle le sera en phase 5 (`/healthz`).
+**Smoke tests** : l'URL beta n'était **pas** dans les smoke tests bloquants avant la bascule (une panne du
+beta ne devait pas provoquer le rollback du reste). Depuis le lot L1 du déploiement sans coupure
+([DEPLOYMENT_ZERO_DOWNTIME.md](../DEPLOYMENT_ZERO_DOWNTIME.md) § 4.6), app3 est **bloquant** : un échec de build
+annule le déploiement, et `https://www.<domaine>/healthz` (préprod : `https://preprod.kayak-polo.info/healthz`)
+fait partie des smoke tests. Chaque build est rangé dans `sources/app3/.releases/<id>/` ; le conteneur démarre
+sur la version active (`.output`, lien) et redémarre après la bascule.
 
 ## 7. Qualité
 
