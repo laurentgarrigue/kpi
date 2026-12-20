@@ -27,7 +27,9 @@ Il ne réexplique pas la conception : pour le « pourquoi », voir le
 | **Annuler** un déploiement préprod cassé | ⌨️ | `make last_merge_sha` puis `make preprod_rollback sha=…` |
 | **Restaurer la base** de prod | 🖥 | [§5](#5-rollback-de-la-base-de-données-prod) |
 | Lancer une **commande ponctuelle** après déploiement (migration de données) | 🖥 | dump → `--dry-run` → relire → exécuter ([§1.4](#14-commandes-ponctuelles-post-déploiement)) |
-| **Site public beta** (app3) : reconstruire, redémarrer, logs | 🖥 | `make app3_generate_<env>` / `app3_restart` / `app3_logs` — [SITE_PLATFORM.md](../../specs/public/SITE_PLATFORM.md) |
+| **Site public** (app3) : reconstruire, redémarrer, logs | 🖥 | `make app3_generate_<env>` (build à côté + bascule + redémarrage) / `app3_restart` / `app3_logs` — [SITE_PLATFORM.md](../../specs/public/SITE_PLATFORM.md) |
+| **Versions des apps Nuxt** (app2, app3, app4) : voir, rebasculer sur la précédente | 🖥 | `make release_list app=<app>` puis `make release_activate app=<app> id=<id>` (instantané, sans rebuild) — [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) § 4 |
+| **Mesurer la coupure** d'un déploiement | ⌨️ | `make downtime_probe duration=600 urls="https://… https://…"` lancé avant le déploiement ([§1.6](#16-mesurer-la-coupure-dun-déploiement)) |
 | **Conf Nginx statique** (app2, `/admin2`) modifiée : la prendre en compte | 🖥 | `make nginx_static_reload` (valide puis recharge, sans coupure). Un build seul n'en a pas besoin ; une conf changée, si (montée en lecture seule, lue au démarrage). Contrôle : `curl -sI https://app.<domaine>/sw.js` → `Cache-Control: no-cache` — [PWA_AUTO_UPDATE.md](../../specs/PWA_AUTO_UPDATE.md) |
 | **Médias** (logos, photos) : état, sauvegarde, restauration | 🖥 | `make media_status` / `media_backup` / `media_restore` — [MEDIA_STORAGE.md](MEDIA_STORAGE.md) |
 | **PDF** (Gotenberg) : logs, charte des PDF | 🖥 / ⌨️ | `make gotenberg_logs` ; `make pdf_tokens_sync` puis commit — [PDF_GOTENBERG.md](../../specs/PDF_GOTENBERG.md). ⚠️ `GOTENBERG_PASSWORD` et `PDF_LINK_SECRET` doivent exister dans `docker/.env` de chaque environnement **avant** le déploiement qui les introduit (`openssl rand -hex 32`, une valeur par environnement) : sans elles, compose refuse de démarrer |
@@ -115,7 +117,9 @@ PR → CI verte → merge sur main → « Deploy preprod » → smoke tests → 
 ```
 
 Durée : **~48 s** si aucune brique n'est à rebuilder, **~7 min** si les apps Nuxt
-le sont (`npm ci` + `nuxt generate` sans cache npm).
+le sont (`npm ci` + `nuxt generate` sans cache npm). Depuis le lot L1, le site reste
+en ligne pendant ce temps : les apps sont construites à côté de la version servie,
+puis basculées d'un coup à la fin.
 
 > ⚠️ **Ne pas confondre un build long avec un blocage.** Un run resté
 > `in_progress` 5 min n'est pas figé : c'est le rebuild des apps. Pour en être
@@ -230,6 +234,20 @@ deviendraient invalides et chaque utilisateur connecté (Scoring compris) serait
 d'un changement de `JWT_PASSPHRASE`. Voir
 [AUTH_HARDENING § 3ter.6](../in-progress/AUTH_HARDENING.md#3ter6-lot-d--exploitation).
 
+### 1.6 Mesurer la coupure d'un déploiement
+
+Depuis le lot L1 ([DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md)), un déploiement ne
+coupe plus l'admin2, le bord de terrain, api2 ni le legacy, et coupe `www` 5 s au plus (redémarrage du serveur
+Node d'app3). Pour le vérifier, ⌨️ lancer la sonde **avant** de déclencher le déploiement :
+
+```bash
+make downtime_probe duration=900 urls="https://preprod.kayak-polo.info/ \
+  https://preprod.kayak-polo.info/admin2/ https://app.preprod.kayak-polo.info/ \
+  https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/"
+```
+
+Elle affiche à la fin (ou au Ctrl-C) le nombre de mesures en échec par URL (réussite = 2xx ou 3xx) et, pour chaque coupure, début → fin, durée et codes reçus (`404×264` : 264 réponses 404).
+
 ---
 
 ## 2. Constater : où regarder
@@ -252,9 +270,10 @@ intégral.
 ### Les smoke tests
 
 Après chaque déploiement, une URL **par brique** doit répondre 200 (api2 `/doc`,
-un endpoint public api2, app2, app4, legacy `index.php`). Chacune est réessayée
-**10 × 6 s ≈ 60 s** : FrankenPHP met plusieurs secondes à router après un
-`docker compose restart`, et un curl unique provoquerait un rollback à tort.
+un endpoint public api2, app2, app4, legacy, et le site public `www` depuis le lot L1
+du déploiement sans coupure). Chacune est réessayée **10 × 6 s ≈ 60 s** : un conteneur
+recréé ou redémarré (app3, image neuve) met plusieurs secondes à router, et un curl
+unique provoquerait un rollback à tort.
 
 **Une seule URL en échec ⇒ rollback automatique.**
 
@@ -304,8 +323,11 @@ mentionne la commande fautive et `PWD=/home/deploy`, ce qui suffit à l'identifi
 ### 4.1 Le rollback automatique (rien à faire)
 
 Le wrapper rollback **tout seul** si une étape de rebuild échoue **ou** si un
-smoke test échoue : `git reset --hard` sur le SHA précédent + restart, puis sortie
-en erreur. Prouvé en conditions réelles (2026-07-27).
+smoke test échoue : il rebascule les apps Nuxt sur leurs versions précédentes
+(instantané, elles sont toujours sur le disque), fait `git reset --hard` sur le SHA
+précédent, reconstruit les images si `docker/` avait changé, reconstruit le cache
+d'api2 s'il avait changé, puis sort en erreur. Prouvé en conditions réelles (2026-07-27,
+avant le déploiement sans coupure).
 
 ```
 ⏪ ROLLBACK vers dcb75aaf…
@@ -336,10 +358,13 @@ cd /data/kpi_preprod                  # ou /data/kpi en prod
 cat .last-deploy-sha                  # le SHA d'avant le déploiement
 git reset --hard "$(cat .last-deploy-sha)"
 
+# Apps Nuxt : rebasculer sur la version précédente (instantané, sans rebuild)
+make release_list app=app2                     # idem app4, app3 ; la version active est en tête
+make release_activate app=app2 id=<id>         # app3 : redémarre aussi le conteneur
+
 # Rebuilder ce qui doit l'être, selon la brique touchée :
-make api2_composer_install && make api2_cache_clear && make api2_restart
-make app2_generate_preprod && make app4_generate_preprod   # si les apps sont concernées
-make docker_preprod_restart
+make api2_composer_install && make api2_cache_clear
+make docker_preprod_rebuild                    # seulement si docker/ avait changé (sans down)
 
 # Vérifier
 curl -fsS https://preprod.kayak-polo.info/api2/doc > /dev/null && echo OK

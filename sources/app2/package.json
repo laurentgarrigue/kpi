@@ -1,6 +1,6 @@
 {
   "name": "kpi-app2",
-  "version": "1.12.11",
+  "version": "1.12.12",
   "private": true,
   "type": "module",
   "scripts": {

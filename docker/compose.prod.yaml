@@ -389,14 +389,18 @@ services:
     app3:
         container_name: ${APPLICATION_NAME}_app3
         image: node:22-alpine
-        working_dir: /app
+        working_dir: /srv/app3
         user: "${USER_ID}:${GROUP_ID}"
-        # Sans build, le conteneur reste démarré et le signale (pas de boucle de redémarrage).
+        # Démarre sur le chemin RÉEL de la version active (.output est un lien vers .releases/<id>) : une bascule
+        # pendant que le serveur tourne ne mélange pas deux versions, la nouvelle est prise au redémarrage qui suit
+        # (DEPLOYMENT_ZERO_DOWNTIME.md § 4.2). On monte le dossier de l'app, jamais .output : un montage sur un lien
+        # serait figé à la création du conteneur. Sans build, le conteneur reste démarré et le signale.
         command: >-
-            sh -c 'if [ -f .output/server/index.mjs ]; then exec node .output/server/index.mjs;
+            sh -c 'release="$$(readlink -f /srv/app3/.output)";
+            if [ -f "$$release/server/index.mjs" ]; then cd "$$release" && exec node server/index.mjs;
             else echo "app3 non construit : lancer make app3_generate_<env>"; exec sleep infinity; fi'
         volumes:
-            - ../sources/app3/.output:/app/.output:ro
+            - ../sources/app3:/srv/app3:ro
             - /etc/timezone:/etc/timezone:ro
             - /etc/localtime:/etc/localtime:ro
         environment:
