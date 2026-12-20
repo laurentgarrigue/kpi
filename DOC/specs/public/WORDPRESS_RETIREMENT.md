@@ -1,7 +1,7 @@
 # Retrait de WordPress (préprod et prod)
 
-**Phase** : 6 (fin de vie de WordPress, [SITE_REDIRECTS.md § 6.4](SITE_REDIRECTS.md)) — **Statut** : 📝 Brouillon
-(2026-12-20) — **Décision** : le CMS d'app3 remplace WordPress définitivement, sans retour arrière (propriétaire,
+**Phase** : 6 (fin de vie de WordPress, [SITE_REDIRECTS.md § 6.4](SITE_REDIRECTS.md)) — **Statut** : ✅ Validée
+(2026-12-20, Q1 à Q5 tranchées) — **Décision** : le CMS d'app3 remplace WordPress définitivement, sans retour arrière (propriétaire,
 2026-12-20). — **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md § 5](../../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md)
 — **S'appuie sur** : [FEATURE_CMS.md § 5.3 et § 8](FEATURE_CMS.md) (médiathèque, reprise WordPress).
 
@@ -65,7 +65,7 @@ bin/console app:import-wordpress --remaining-media [--dry-run] [--report=var/imp
 |---|---|
 | jpg, jpeg, png, webp | Versé (réduit à 2560 px et sans EXIF par la médiathèque, comme tout envoi) |
 | pdf, doc, docx, odt, xls, xlsx, ods, csv, ppt, pptx, odp | Versé tel quel |
-| gif (9) | **Non versé par défaut** : la médiathèque refuse le GIF. Listé dans le rapport (Q1) |
+| gif (9) | **Non versé** : la médiathèque refuse le GIF. Listé dans le rapport, gardé dans l'archive (Q1) |
 | pps (diaporama PowerPoint) | Versé en `ppt` si le contenu est un fichier PowerPoint (même format) ; sinon listé |
 | mpeg (7), exe (2), txt (1), tout autre type | Non versé, listé dans le rapport ; reste dans l'archive (§ 6) |
 | Plus de 20 Mo | Non versé, listé avec sa taille |
@@ -241,15 +241,15 @@ début de l'étape 2.
   l'original, rien trouvé, chemins WordPress fixes).
 - WPR-14 à WPR-16 : checklist de mise en service (préprod puis prod).
 
-## 11. Questions ouvertes
+## 11. Décisions (2026-12-20)
 
-| # | Question | Proposition par défaut |
+| # | Question | Décision |
 |---|---|---|
-| Q1 | Les 9 GIF : les convertir en PNG (image fixe, la première si animée) ou les laisser dans l'archive ? | Les laisser dans l'archive et les lister ; conversion si le rapport montre des GIF utiles |
-| Q2 | Un seul album « Archives WordPress », ou un album par année ? | Un seul album ; les mots clés d'année suffisent pour filtrer |
+| Q1 | Les 9 GIF : convertis en PNG ou laissés dans l'archive ? | Laissés dans l'archive, listés dans le rapport |
+| Q2 | Un seul album « Archives WordPress », ou un album par année ? | Un seul album ; les mots clés d'année servent de filtre |
 | Q3 | Qui relit la liste des fichiers non versés avant l'import en prod ? | Le propriétaire, sur le rapport du `--dry-run` de prod |
 | Q4 | Délai avant suppression des données WordPress sur le serveur | 30 jours après la coupure en prod |
-| Q5 | Faut-il garder des statistiques d'accès aux anciennes adresses au-delà du compteur des redirections ? | Non : le compteur `hits` de `kp_cms_redirect` suffit |
+| Q5 | Statistiques d'accès aux anciennes adresses au-delà du compteur des redirections ? | Non : le compteur `hits` de `kp_cms_redirect` suffit |
 
 ## 12. Risques et parades
 
