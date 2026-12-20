@@ -129,8 +129,8 @@ disparaît, NEM…).
 
 | Type | Produit | Paramètres principaux |
 |---|---|---|
-| `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `team_club` (le club de l'équipe reçoit, défaut oui), `ententes` (clubs partenaires, défaut oui), `require_played` |
-| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `include_team_club` (club de l'équipe, défaut oui), `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027), `selections` (sélections CD / CR comptées, défaut oui), `ententes` (équipes à entente déclarée comptées, défaut oui) |
+| `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `team_club` (le club de l'équipe reçoit, défaut oui), `ententes` (clubs partenaires, défaut oui), `selections` (la sélection CD / CR reçoit les points, défaut non), `require_played` |
+| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `include_team_club` (club de l'équipe, défaut oui), `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027), `selections` (sélections CD / CR comptées, défaut oui), `ententes` (équipes à entente déclarée comptées, défaut **non**) |
 | `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiary` (`team_club` / `licensee_clubs`), `ententes` (avec `team_club` : clubs partenaires) |
 | `EVENT_ORGANISER` | 1 unité par **événement** organisé par le club | `nature` (international, finale multi, finale mono / finale CdF, journée multiple, journée simple), `niveaux` |
 | `JOURNEE_OFFICIAL` | 1 unité par **licencié** ayant tenu le rôle sur au moins une journée nationale | `roles` (`Delegue`, `ChefArbitre`) |

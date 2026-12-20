@@ -109,19 +109,20 @@ final class CalculationContext
     }
 
     /**
-     * The club of a team and the partner clubs of an entente, eligible ones only (§ 5.3).
+     * The club of a team and the partner clubs of an entente, eligible ones only (§ 5.3);
+     * a CR / CD selection is kept when `$withSelections`.
      *
      * @param list<TeamEntry> $entries
      *
      * @return list<string>
      */
-    public function clubsOfTeam(array $entries, bool $withEntente = true, bool $withTeamClub = true): array
+    public function clubsOfTeam(array $entries, bool $withEntente = true, bool $withTeamClub = true, bool $withSelections = false): array
     {
         $clubs = $withTeamClub ? [$entries[0]->clubCode] : [];
         if ($withEntente) {
             $clubs = [...$clubs, ...$this->data->ententeClubs($entries[0]->teamNumber)];
         }
-        $clubs = array_values(array_unique(array_filter($clubs, fn (string $club): bool => $this->data->isEligibleClub($club))));
+        $clubs = array_values(array_unique(array_filter($clubs, fn (string $club): bool => $this->data->isEligibleClub($club) || ($withSelections && $this->data->isSelection($club)))));
         sort($clubs);
 
         return $clubs;

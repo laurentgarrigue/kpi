@@ -114,14 +114,14 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertSame(['3512' => 15], self::pointsByClub($result));
     }
 
-    public function testTeamsWithADeclaredEntenteCanBeLeftOutOfTheLicenseeRule(): void
+    public function testTeamsWithADeclaredEntenteAreLeftOutOfTheLicenseeRuleUnlessAsked(): void
     {
         $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '1412')
             ->team(30, '5006', 'N1F', [1 => true, 2 => true])->entente(30, '3512')
             ->team(31, '1412', 'N1F', [3 => true]);
 
-        $with = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D']), $fixture->context());
-        $without = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D'], ['ententes' => false]), $fixture->context());
+        $with = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D'], ['ententes' => true]), $fixture->context());
+        $without = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D']), $fixture->context());
 
         self::assertSame(['1412' => 15, '3512' => 15, '5006' => 15], self::pointsByClub($with));
         self::assertSame(['1412' => 15], self::pointsByClub($without));
@@ -148,6 +148,18 @@ final class ParticipationCalculatorsTest extends TestCase
         $errors = (new LicenseeInTeamCalculator())->validate($rule, $fixture->scale([$rule]));
 
         self::assertCount(1, $errors);
+    }
+
+    public function testASelectionTeamEarnsNothingAsATeamUnlessSelectionsAreIncluded(): void
+    {
+        $fixture = self::fixture()->team(20, 'CR04', 'N18');
+
+        $default = (new TeamOfClubCalculator())->compute(self::teamRule(['U18']), $fixture->context());
+        $included = (new TeamOfClubCalculator())->compute(self::teamRule(['U18'], ['selections' => true]), $fixture->context());
+
+        self::assertSame([], $default->lines);
+        self::assertSame(['CR04' => 20], self::pointsByClub($included));
+        self::assertSame([], $included->alerts);
     }
 
     public function testTheClubOfTheTeamCanBeLeftOutOfTheTeamRule(): void

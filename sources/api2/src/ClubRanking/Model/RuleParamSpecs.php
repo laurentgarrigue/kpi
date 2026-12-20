@@ -20,24 +20,25 @@ final class RuleParamSpecs
         return [
             RuleType::TeamOfClub->value => [
                 'description' => 'Une unité par équipe de club engagée dans les catégories (7.1.1, 7.1.3).',
-                'template' => ['categories' => ['N1D'], 'team_club' => true, 'ententes' => true, 'require_played' => true],
+                'template' => ['categories' => ['N1D'], 'team_club' => true, 'ententes' => true, 'selections' => false, 'require_played' => true],
                 'params' => [
                     self::CATEGORIES,
                     self::flag('team_club', true, 'Le club de l\'équipe reçoit les points. false : seuls les clubs partenaires d\'une entente déclarée les reçoivent.'),
                     self::flag('ententes', true, 'Les clubs partenaires d\'une entente déclarée (onglet Saisies) reçoivent aussi les points. false : pas de bi-club.'),
+                    self::flag('selections', false, 'Les équipes de sélection CD / CR rapportent les points à la sélection elle-même. false : aucun point au titre de l\'équipe (I-6).'),
                     self::flag('require_played', true, 'L\'équipe doit avoir disputé au moins un match validé.'),
                 ],
             ],
             RuleType::LicenseeInTeam->value => [
                 'description' => 'Une unité par (équipe, club) pour chaque club ayant au moins un joueur dans l\'équipe (7.1.2).',
-                'template' => ['categories' => ['N1D'], 'presence' => 'played', 'include_team_club' => true, 'selections' => true, 'ententes' => true],
+                'template' => ['categories' => ['N1D'], 'presence' => 'played', 'include_team_club' => true, 'selections' => true, 'ententes' => false],
                 'params' => [
                     self::CATEGORIES,
                     self::choice('presence', 'played', ['played', 'roster'], '« played » : joueur ayant disputé un match validé. « roster » : joueur inscrit sur la composition suffit. Les entraîneurs ne comptent jamais.'),
                     self::flag('include_team_club', true, 'Le club de l\'équipe reçoit aussi les points pour ses propres licenciés. false : seuls les autres clubs.'),
                     self::choice('teams', 'all', ['all', 'selections'], '« all » : toutes les équipes. « selections » : seulement les sélections départementales / régionales.'),
                     self::flag('selections', true, 'Les équipes de sélection CD / CR comptent. false : sélections exclues (incompatible avec teams = selections).'),
-                    self::flag('ententes', true, 'Les équipes ayant une entente déclarée comptent. false : ces équipes sont ignorées.'),
+                    self::flag('ententes', false, 'Les équipes ayant une entente déclarée comptent. false : ces équipes sont ignorées.'),
                 ],
             ],
             RuleType::Ranking->value => [
