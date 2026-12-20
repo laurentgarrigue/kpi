@@ -2,7 +2,7 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**, une section par étape de la spec (§ 8).
 **Spec** : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (critères WPR-01 à WPR-17).
-**Étape en cours** : archive finale (§ 5), puis lot W2. W1 terminé le 20/12/2026 (bilan en fin de § 4).
+**Étape en cours** : lot W2, coupure de WordPress (§ 6). W1 terminé et archive finale faite le 20/12/2026.
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
@@ -102,25 +102,86 @@ dans le S3 quand il existera. 🖥 = sur le VPS en tant que `laurent`, ⌨️ = 
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | 🖥 Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : ……… | ☐ |
+| 1 | 🖥 Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : non noté | ☑ |
 | 2 | 🖥 Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` (sans `--routines` : `mysql.proc` est endommagée dans `kpi_dbwp`, WordPress n'a pas de routines) | Pas de message d'erreur | ☑ |
-| 3 | 🖥 `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | ≈ 4 Mo (4,2 Mo le 20/12), comme les dumps quotidiens de `/data/backups/kpi_wordpress/daily/` ; dernière ligne `-- Dump completed on …` | ☐ |
-| 4 | 🖥 Fichiers : `tar -czf /data/backups/wordpress-final/wordpress-files_$(date +%F).tar.gz -C /data wordpress` | Quelques minutes, aucun message (`Permission denied` = un fichier manque dans l'archive : le signaler) | ☐ |
-| 5 | 🖥 `tar -tzf /data/backups/wordpress-final/wordpress-files_*.tar.gz \| wc -l` puis `find /data/wordpress \| wc -l` | Les deux nombres égaux | ☐ |
-| 6 | 🖥 Empreintes : `cd /data/backups/wordpress-final && sha256sum *.gz > SHA256SUMS && cat SHA256SUMS && ls -lh` | Deux lignes ; l'archive des fichiers pèse un peu moins de 933 Mo (photos déjà compressées) | ☐ |
-| 7 | ⌨️ `mkdir -p ~/Archives/kpi-wordpress-final && scp -P 22 'laurent@93.127.163.83:/data/backups/wordpress-final/*' ~/Archives/kpi-wordpress-final/` | Trois fichiers copiés | ☐ |
-| 8 | ⌨️ `cd ~/Archives/kpi-wordpress-final && sha256sum -c SHA256SUMS` | `kpiwordpress_….sql.gz: OK` et `wordpress-files_….tar.gz: OK` | ☐ |
-| 9 | ⌨️ Relire le dump dans une base jetable et compter :<br>`docker run -d --name wpfinal-check -e MARIADB_ROOT_PASSWORD=check -e MARIADB_DATABASE=wp mariadb:11.5`<br>`sleep 20`<br>`gunzip -c ~/Archives/kpi-wordpress-final/kpiwordpress_*.sql.gz \| docker exec -i wpfinal-check mariadb -uroot -pcheck wp`<br>`docker exec wpfinal-check mariadb -N -uroot -pcheck wp -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'attachment'"`<br>`docker rm -f wpfinal-check` | Le même nombre qu'au n° 1 | ☐ |
-| 10 | ⌨️ Un fichier au hasard : `tar -xzf ~/Archives/kpi-wordpress-final/wordpress-files_*.tar.gz -C /tmp wordpress/wp-content/uploads/2019/01/GOLD.gif && file /tmp/wordpress/wp-content/uploads/2019/01/GOLD.gif` | `GIF image data …` | ☐ |
-| 11 | ⌨️ Seconde copie du dossier `~/Archives/kpi-wordpress-final` (disque externe ou stockage en ligne personnel) : où ? ……… | Une copie hors du poste | ☐ |
+| 3 | 🖥 `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | ≈ 4 Mo (4,2 Mo le 20/12), comme les dumps quotidiens de `/data/backups/kpi_wordpress/daily/` ; dernière ligne `-- Dump completed on …` | ☑ |
+| 4 | 🖥 Fichiers : `tar -czf /data/backups/wordpress-final/wordpress-files_$(date +%F).tar.gz -C /data wordpress` | Quelques minutes, aucun message (`Permission denied` = un fichier manque dans l'archive : le signaler) | ☑ |
+| 5 | 🖥 `tar -tzf /data/backups/wordpress-final/wordpress-files_*.tar.gz \| wc -l` puis `find /data/wordpress \| wc -l` | Les deux nombres égaux | ☑ |
+| 6 | 🖥 Empreintes : `cd /data/backups/wordpress-final && sha256sum *.gz > SHA256SUMS && cat SHA256SUMS && ls -lh` | Deux lignes ; l'archive des fichiers pèse un peu moins de 933 Mo (photos déjà compressées) | ☑ |
+| 7 | ⌨️ `mkdir -p ~/Archives/kpi-wordpress-final && scp -P 22 'laurent@93.127.163.83:/data/backups/wordpress-final/*' ~/Archives/kpi-wordpress-final/` | Trois fichiers copiés | ☑ |
+| 8 | ⌨️ `cd ~/Archives/kpi-wordpress-final && sha256sum -c SHA256SUMS` | `kpiwordpress_….sql.gz: OK` et `wordpress-files_….tar.gz: OK` | ☑ |
+| 9 | ⌨️ Relire le dump dans une base jetable et compter :<br>`docker run -d --name wpfinal-check -e MARIADB_ROOT_PASSWORD=check -e MARIADB_DATABASE=wp mariadb:11.5`<br>`sleep 20`<br>`gunzip -c ~/Archives/kpi-wordpress-final/kpiwordpress_*.sql.gz \| docker exec -i wpfinal-check mariadb -uroot -pcheck wp`<br>`docker exec wpfinal-check mariadb -N -uroot -pcheck wp -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = 'attachment'"`<br>`docker rm -f wpfinal-check` | Le même nombre qu'au n° 1 | ☑ |
+| 10 | ⌨️ Un fichier au hasard : `tar -xzf ~/Archives/kpi-wordpress-final/wordpress-files_*.tar.gz -C /tmp wordpress/wp-content/uploads/2019/01/GOLD.gif && file /tmp/wordpress/wp-content/uploads/2019/01/GOLD.gif` | `GIF image data …` | ☑ |
+| 11 | ⌨️ Seconde copie du dossier `~/Archives/kpi-wordpress-final` (disque externe ou stockage en ligne personnel) : où ? non noté | Une copie hors du poste | ☑ |
 
 Le dossier `/data/backups/wordpress-final/` reste sur le VPS jusqu'à la suppression des données WordPress
 (étape 7 de la spec). Quand la sauvegarde externe S3 existera : `make offsite-archive tag=wordpress-final
 paths=/data/backups/wordpress-final` (vps-manager #5), puis il pourra être supprimé du VPS.
 
-## 6. Suite (sections écrites au début de chaque étape)
+## 6. Lot W2 : couper WordPress (spec § 5, WPR-11 à WPR-15)
 
-- ☐ Lot W2 : coupure de WordPress (spec § 5, WPR-14, WPR-15) ; le middleware d'app3 (WPR-11 à WPR-13) est déjà
-  livré avec W1.
-- ☐ Contrôle à 30 jours, puis suppression des données WordPress (spec § 8, étapes 6 et 7).
+Deux PR à merger **ensemble** : KPI `feat/wordpress-shutdown` (routes Traefik, `dbwp`, montages, variables) et
+vps-manager `chore/wordpress-backups-removal` (`.env.dist` : bases et dossier WordPress retirés des sauvegardes).
+Le déploiement joue `docker compose up -d --remove-orphans` : le conteneur `dbwp` s'arrête seul, ses données
+restent sur le disque jusqu'à l'étape 7 de la spec. **Retour arrière** jusque-là : revert de la PR KPI et
+redéploiement (WordPress revient tel quel).
+
+Adresses de contrôle (fichiers de prod, présents aussi en préprod) :
+
+- versé : `/wordpress/wp-content/uploads/2025/01/KAYAK-POLO-U21.pdf`
+- vignette d'un original versé : `/wordpress/wp-content/uploads/2025/01/kayak-polo-u21-2024-200x200.png`
+- non versé (gif) : `/wordpress/wp-content/uploads/2019/01/GOLD.gif`
+
+### 6.1 ⌨️ 🌐 📦 PR, CI et merge
+
+| # | Commande / action | Résultat attendu | ☑ |
+|---|---|---|---|
+| 1 | ⌨️ (facultatif) Dev : `make docker_dev_up` puis `docker ps --format '{{.Names}}' \| grep -c dbwp` ; `curl -sk -o /dev/null -w '%{http_code}\n' https://kpi.localhost/wp-login.php` | `0` (après `docker rm -f kpi_dbwp` si l'ancien conteneur tourne encore : `make docker_dev_up` n'enlève pas les orphelins) ; `410` | ☐ |
+| 2 | 🌐 PR KPI `feat/wordpress-shutdown` → `main` | CI verte | ☐ |
+| 3 | 📦 🌐 PR vps-manager `chore/wordpress-backups-removal` → `main`, merge | — | ☐ |
+| 4 | 🖥 `cd /data/vps-manager && git pull` | `.env.dist` sans ligne `wordpress` | ☐ |
+| 5 | 🌐 Merge de la PR KPI | « Deploy preprod » se lance seul, vert | ☐ |
+
+### 6.2 🖥 Préprod
+
+Pendant le déploiement, sur ⌨️ :
+`make downtime_probe duration=600 urls="https://preprod.kayak-polo.info/ https://preprod.kayak-polo.info/admin2/ https://preprod.kayak-polo.info/admin/"`
+(à lancer juste avant le merge du n° 5 de § 6.1).
+
+| # | Commande / action | Résultat attendu | ☑ |
+|---|---|---|---|
+| 1 | ⌨️ Résultat de la sonde | Aucune coupure (WPR-15) | ☐ |
+| 2 | `docker ps --format '{{.Names}}' \| grep dbwp` | Seulement `kpi_dbwp` (prod), plus `kpi_preprod_dbwp` (WPR-14) | ☐ |
+| 3 | `docker inspect kpi_preprod_php kpi_preprod_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☐ |
+| 4 | `curl -sI https://preprod.kayak-polo.info/wordpress/wp-content/uploads/2025/01/KAYAK-POLO-U21.pdf \| grep -iE '^(HTTP\|location)'` puis `curl -sI https://preprod.kayak-polo.info<location> \| head -1` | `301`, `location: /media/content/…` ; puis `200` (WPR-11) | ☐ |
+| 5 | Même chose avec la vignette `…/2025/01/kayak-polo-u21-2024-200x200.png` | `301` vers l'original `…kayak-polo-u21-2024….png` (WPR-12) | ☐ |
+| 6 | `for u in /wordpress/wp-content/uploads/2019/01/GOLD.gif /wp-login.php /wp-admin/ /wp-json/ /xmlrpc.php /wp-cron.php /wordpress/; do curl -s -o /dev/null -w "%{http_code} $u\n" https://preprod.kayak-polo.info$u; done` | Sept lignes `410` (WPR-13) | ☐ |
+| 7 | Site public, admin2, `/admin/` (connexion legacy) de préprod | Normaux (WPR-14) | ☐ |
+| 8 | **`docker/.env`** : `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-w2 && grep -nE '^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_\|WORDPRESS_)' docker/.env` | La liste des lignes WordPress | ☐ |
+| 9 | Les supprimer : `sed -i -E '/^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_[A-Z_]*\|WORDPRESS_[A-Z_]*)=/d' docker/.env` puis relancer la commande du n° 8 et `cd docker && docker compose -f compose.preprod.yaml config -q && cd ..` | Plus aucune ligne ; aucune erreur ni avertissement « variable is not set » | ☐ |
+| 10 | **vps-manager** : `cd /data/vps-manager && cp .env .env.avant-w2 && nano .env` : dans `SERVICES_TO_BACKUP`, supprimer la ligne `"kpi_wordpress_preprod;kpi_preprod_dbwp;…"` | Plus de ligne `kpi_preprod_dbwp` (`grep -c kpi_preprod_dbwp .env` → `0`) | ☐ |
+| 11 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress_preprod` | ☐ |
+
+### 6.3 🖥 Production
+
+| # | Commande / action | Résultat attendu | ☑ |
+|---|---|---|---|
+| 1 | ⌨️ Lancer la sonde : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/ https://www.kayak-polo.info/admin2/ https://www.kayak-polo.info/admin/ https://app.kayak-polo.info/"` | — | ☐ |
+| 2 | ⌨️ `make release_tag version=X.Y.Z` puis 🌐 « Deploy production » avec ce tag, approuver (runbook § 1.2) | Workflow vert ; sonde : aucune coupure (WPR-15) | ☐ |
+| 3 | `docker ps --format '{{.Names}}' \| grep -c dbwp` | `0` (WPR-14) | ☐ |
+| 4 | `docker inspect kpi_php kpi_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☐ |
+| 5 | § 6.2 n° 4 à 7 avec `https://www.kayak-polo.info` | `301` puis `200` ; `301` vers l'original ; sept `410` ; site, admin2 et admin legacy normaux | ☐ |
+| 6 | `curl -s -o /dev/null -w '%{http_code}\n' https://kayak-polo.info/wp-login.php` (domaine nu) | `410` ou `301` vers `www` | ☐ |
+| 7 | **`docker/.env`** : § 6.2 n° 8 et 9 dans `/data/kpi`, avec `compose.prod.yaml` | Plus aucune ligne WordPress ; `config -q` sans erreur | ☐ |
+| 8 | **vps-manager** : `cd /data/vps-manager && nano .env` : supprimer la ligne `"kpi_wordpress;kpi_dbwp;…"` | `grep -c dbwp .env` → `0` | ☐ |
+| 9 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress` | ☐ |
+| 10 | Noter la date de la coupure en prod : ……… | Départ des 30 jours (Q4) | ☐ |
+
+Les dumps quotidiens déjà faits (`/data/backups/kpi_wordpress*`) et les copies `.env.avant-w2` restent jusqu'à
+la suppression des données WordPress (§ 7).
+
+## 7. Suite (sections écrites au début de chaque étape)
+
+- ☐ Contrôle à 30 jours, puis suppression des données WordPress (spec § 8, étapes 6 et 7) : `/data/wordpress*`,
+  données de `dbwp`, `/data/backups/kpi_wordpress*`, copies `.env.avant-w2`.
 - ☐ Lot W3 : nettoyage (spec § 7, WPR-17) ; retirer alors les cibles `wordpress_media_*` du Makefile.

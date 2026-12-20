@@ -34,7 +34,6 @@ services:
             # Médiathèque du site public (FEATURE_CMS.md § 5.3), servie sous /media/content/ par Apache.
             - ${HOST_MEDIA_PATH:?HOST_MEDIA_PATH absent de docker/.env (cf. MEDIA_STORAGE.md)}/content:/var/www/html/media/content
             - ../DOC:/var/www/html/DOC
-            - ${HOST_WORDPRESS_PATH}:/var/www/html/wordpress
             - ./config/000-default.conf:/etc/apache2/sites-enabled/000-default.conf
             - ${HOST_APACHE2_LOG_PATH}:/var/log/apache2/
             - /etc/msmtprc:/etc/msmtprc:ro
@@ -55,12 +54,13 @@ services:
         labels:
             - "traefik.enable=true"
             # Bascule de www (SITE_REDIRECTS.md § 3) : Apache ne reçoit plus qu'une LISTE EXPLICITE de chemins
-            # (PDF publics, frame_*.php, ressources, scripts de données, admin legacy, WordPress jusqu'à la phase 6) ;
+            # (PDF publics, frame_*.php, ressources, scripts de données, admin legacy) ; WordPress retiré
+            # (WORDPRESS_RETIREMENT.md § 5) : ses anciens chemins vont à app3, qui redirige ses fichiers ou répond 410 ;
             # tout le reste va au site public (app3), dont les anciennes pages kp*.php, redirigées par son middleware.
             # Sur les deux hôtes : app2 appelle /api et /img du domaine nu en cross-origin (pas de redirection possible).
             # /api2 et /admin2 ne sont pas dans la liste : leurs routeurs (priorité 100 et plus) restent seuls à les servir.
             # Retour arrière : restaurer la règle précédente (Host seul, !PathPrefix /api2 /admin2) et retirer la priorité.
-            - "traefik.http.routers.kpipreprod.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/Pdf`) || PathPrefix(`/kpqr.php`) || PathPrefix(`/frame_`) || PathPrefix(`/FeuilleMatchVierge.pdf`) || PathPrefix(`/favicon.ico`) || PathPrefix(`/api/`) || PathPrefix(`/img/`) || PathPrefix(`/media/`) || PathPrefix(`/css/`) || PathPrefix(`/fonts/`) || PathPrefix(`/js/`) || PathPrefix(`/images/`) || PathPrefix(`/third_party/`) || PathPrefix(`/vendor/`) || PathPrefix(`/node_modules/`) || PathPrefix(`/doc/`) || PathPrefix(`/DOC/`) || PathPrefix(`/json-`) || PathPrefix(`/searchClubs.php`) || PathPrefix(`/searchEquipes.php`) || PathPrefix(`/ajax_search_equipe.php`) || PathPrefix(`/api_players.php`) || PathPrefix(`/api_stats.php`) || PathPrefix(`/upload_ics.php`) || PathPrefix(`/admin/`) || PathPrefix(`/Login.php`) || PathPrefix(`/AdminChoice.php`) || PathPrefix(`/wordpress/`) || PathPrefix(`/wp-login.php`) || PathPrefix(`/wp-admin`) || PathPrefix(`/wp-json`) || PathPrefix(`/xmlrpc.php`) || PathPrefix(`/wp-cron.php`))"
+            - "traefik.http.routers.kpipreprod.rule=Host(`${KPI_DOMAIN_NAME}`) && (PathPrefix(`/Pdf`) || PathPrefix(`/kpqr.php`) || PathPrefix(`/frame_`) || PathPrefix(`/FeuilleMatchVierge.pdf`) || PathPrefix(`/favicon.ico`) || PathPrefix(`/api/`) || PathPrefix(`/img/`) || PathPrefix(`/media/`) || PathPrefix(`/css/`) || PathPrefix(`/fonts/`) || PathPrefix(`/js/`) || PathPrefix(`/images/`) || PathPrefix(`/third_party/`) || PathPrefix(`/vendor/`) || PathPrefix(`/node_modules/`) || PathPrefix(`/doc/`) || PathPrefix(`/DOC/`) || PathPrefix(`/json-`) || PathPrefix(`/searchClubs.php`) || PathPrefix(`/searchEquipes.php`) || PathPrefix(`/ajax_search_equipe.php`) || PathPrefix(`/api_players.php`) || PathPrefix(`/api_stats.php`) || PathPrefix(`/upload_ics.php`) || PathPrefix(`/admin/`) || PathPrefix(`/Login.php`) || PathPrefix(`/AdminChoice.php`))"
             - "traefik.http.routers.kpipreprod.priority=60"
             - "traefik.http.routers.kpipreprod.entrypoints=websecure"
             - "traefik.http.routers.kpipreprod.tls=true"
@@ -95,9 +95,6 @@ services:
             # Purge du cache d'app3 à chaque publication (FEATURE_CMS.md § 5.4) : même secret que NUXT_APP3_PURGE_TOKEN.
             - APP3_INTERNAL_URL=http://${APPLICATION_NAME}_app3:3000
             - APP3_PURGE_TOKEN=${APP3_PURGE_TOKEN:-}
-            # Base WordPress lue par `app:import-wordpress` (lecture seule, FEATURE_CMS.md § 8).
-            - WORDPRESS_DATABASE_URL=${WORDPRESS_DATABASE_URL:-}
-            - WORDPRESS_UPLOADS_DIR=/var/wordpress-uploads
             - APP_ENV=prod
             - APP_DEBUG=0
             # Mode worker : exige runtime/frankenphp-symfony dans composer.json
@@ -133,8 +130,6 @@ services:
             - ${HOST_MEDIA_PATH:?HOST_MEDIA_PATH absent de docker/.env (cf. MEDIA_STORAGE.md)}/img/referees:/var/www/html/img/referees
             # Médiathèque du site public (FEATURE_CMS.md § 5.3), servie sous /media/content/ par Apache.
             - ${HOST_MEDIA_PATH:?HOST_MEDIA_PATH absent de docker/.env (cf. MEDIA_STORAGE.md)}/content:/var/www/html/media/content
-            # Médias WordPress, lus par `app:import-wordpress` (lecture seule, FEATURE_CMS.md § 8).
-            - ${HOST_WORDPRESS_PATH}/wp-content/uploads:/var/wordpress-uploads:ro
             # Historique du hub Mercure (transport bolt, cf. Caddyfile.api2).
             # Persiste les updates pour que les abonnés rattrapent ce qu'ils ont
             # manqué après une coupure réseau. ⚠️ Le fichier survit à un restart,
@@ -260,34 +255,6 @@ services:
                 max-size: 10m
                 max-file: 3
         restart: unless-stopped
-    dbwp_preprod:
-        container_name: ${DBWP_CONTAINER_NAME}
-        build:
-            context: ./config
-            dockerfile: Dockerfile.db
-        volumes:
-            - ${HOST_DBWP_PATH}:/var/lib/mysql/
-            - /etc/timezone:/etc/timezone:ro
-            - /etc/localtime:/etc/localtime:ro
-        environment:
-            MYSQL_ROOT_PASSWORD: ${DBWP_ROOT_PASSWORD}
-            MYSQL_USER: ${DBWP_USER}
-            MYSQL_PASSWORD: ${DBWP_PASSWORD}
-            MYSQL_DATABASE: ${DBWP_NAME}
-            TZ: Europe/Paris
-            LANG: fr_FR.UTF-8
-            LANGUAGE: fr_FR:fr
-            LC_ALL: fr_FR.UTF-8
-        networks:
-            - network_kpi
-            - pma_network
-        logging:
-            driver: "json-file"
-            options:
-                max-size: 10m
-                max-file: 3
-        restart: unless-stopped
-
     # Rendu HTML → PDF des documents (DOC/specs/PDF_GOTENBERG.md § 4) : une instance PAR environnement,
     # réseau interne de la stack uniquement (aucun port publié, jamais routée par Traefik). Chromium n'a
     # aucun accès réseau (anti-SSRF, § 9) : seuls les fichiers joints à la requête (/tmp) sont lisibles.

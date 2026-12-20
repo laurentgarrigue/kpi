@@ -50,14 +50,14 @@ seul, sans priorité ; `app3` sur `beta.*`), `docker compose up -d` ; aucune don
 Liste exacte (`PathPrefix`, préfixe de chaîne) : `/Pdf`, `/kpqr.php`, `/frame_`, `/FeuilleMatchVierge.pdf`, `/favicon.ico`,
 `/api/`, `/img/`, `/media/`, `/css/`, `/fonts/`, `/js/`, `/images/`, `/third_party/`, `/vendor/`, `/node_modules/`, `/doc/`, `/DOC/`,
 `/json-`, `/searchClubs.php`, `/searchEquipes.php`, `/ajax_search_equipe.php`, `/api_players.php`, `/api_stats.php`, `/upload_ics.php`,
-`/admin/`, `/Login.php`, `/AdminChoice.php`, `/wordpress/`, `/wp-login.php`, `/wp-admin`, `/wp-json`, `/xmlrpc.php`, `/wp-cron.php`.
+`/admin/`, `/Login.php`, `/AdminChoice.php`. Les entrées WordPress (`/wordpress/`, `/wp-login.php`, `/wp-admin`, `/wp-json`,
+`/xmlrpc.php`, `/wp-cron.php`) en sont sorties au retrait de WordPress ([WORDPRESS_RETIREMENT.md](WORDPRESS_RETIREMENT.md) § 5).
 
 | Reste sur Apache (liste explicite) | Raison |
 |---|---|
 | `/Pdf*.php`, `/kpqr.php` | PDF publics (QR codes imprimés) et générateur de QR : liens externes et documents imprimés ; hors phase 5 (PDF → api2/Gotenberg) |
 | `/frame_*.php` | Écrans de gymnase et iframes tiers, hors phase 5 → **phase 7** (§ 5.3) |
 | `/api/`, `/img/`, `/media/` (dont la médiathèque du site public, `/media/content/`), `/css/`, `/fonts/`, `/js/`, `/images/`, `/third_party/`, `/vendor/`, `/node_modules/`, `/doc/` (manuels), `/DOC/` (DocViewer de l'admin) et les scripts de données (`json-clubs.php`, `json-events.php`, `searchClubs.php`, `searchEquipes.php`, `ajax_search_equipe.php`, `api_players.php`, `api_stats.php`, `upload_ics.php`) | Ressources et appels de données du legacy encore utilisés par l'admin et les écrans |
-| `/wordpress/` (cœur et `wp-content/uploads/`), `/wp-login.php`, `/wp-admin`, `/wp-json`, `/xmlrpc.php`, `/wp-cron.php` | Médias de contenus non repris, connexion des rédacteurs, jusqu'à la phase 6 (§ 6.4) |
 | `/admin/`, `/Login.php`, `/AdminChoice.php` | **Admin legacy**, gardé jusqu'à la phase 6 (décision du 05/12/2026, au lieu de la 410 prévue) : quatre PDF d'app4 passent encore par un lien signé vers `admin/Feuille*.php` (`FeuilleStats`, `FeuilleStatsEN`, `FeuillePoolArbitres`, `FeuilleCltNiveauNiveau`, non repris dans `MIGRATED_LEGACY_PAGES`), et l'admin legacy reste un recours en cas de besoin. Retiré du menu d'app4 ; joignable par son URL `/admin/` (connexion `Login.php`) |
 
 Cette liste est **la checklist de décommissionnement** : chaque entrée qui disparaît en phase 6 ou 7 est
@@ -210,9 +210,9 @@ Un `to_path` doit être un chemin interne existant au moment de la bascule (crit
 | `/tag/{slug}/`, `/author/{nom}/`, `/page/N/`, `/{année}/`, `/{année}/{mois}/` (archives) | 301 → `/news` |
 | `/?s=terme` | 301 → `/search?q=terme` |
 | `/sitemap_index.xml`, `/post-sitemap.xml`, `/page-sitemap.xml`, `/category-sitemap.xml`, `/wp-sitemap.xml` | 301 → `/sitemap.xml` |
-| `/wp-json/`, `/xmlrpc.php`, `/wp-cron.php` | Maintenus sur Apache jusqu'à la phase 6 (§ 3), puis **410** |
-| `/wordpress/wp-content/uploads/…` | Maintenu sur Apache (§ 3) jusqu'à la phase 6 ; **410** ensuite si le fichier n'a pas été rapatrié |
-| `/wp-login.php`, `/wp-admin/` | Maintenus sur Apache jusqu'à la phase 6 |
+| `/wp-json/`, `/xmlrpc.php`, `/wp-cron.php` | **410** (§ 6.4) |
+| `/wordpress/wp-content/uploads/…` | 301 vers le fichier versé dans la médiathèque (`kp_cms_redirect`, vignette ramenée à l'original) ; sinon **410** (§ 6.4) |
+| `/wp-login.php`, `/wp-admin/`, tout autre `/wordpress/…` | **410** (§ 6.4) |
 
 ### 6.3 Pourquoi pas de 410 par défaut
 
@@ -229,9 +229,10 @@ vers un lien encore suivi. Règle de décision, dans l'ordre :
 
 ### 6.4 Fin de vie de WordPress
 
-Pendant la période de sécurité (stratégie § 4.2), WordPress reste joignable **uniquement** par les chemins de
-la liste explicite (§ 3). À la phase 6 : arrêt de `dbwp`, la liste Apache perd ses entrées WordPress, et
-`/wp-login.php`, `/wp-admin/`, `/wp-json/`, `/xmlrpc.php`, `/wp-cron.php` répondent **410** par règle du middleware.
+WordPress est retiré ([WORDPRESS_RETIREMENT.md](WORDPRESS_RETIREMENT.md), lot W2) : `dbwp` est arrêté, la liste
+Apache a perdu ses entrées WordPress, et ces chemins arrivent au middleware `legacy-paths` d'app3. Les fichiers
+d'`uploads` versés dans la médiathèque sont redirigés (301) ; les autres fichiers et `/wp-login.php`, `/wp-admin/`,
+`/wp-json/`, `/xmlrpc.php`, `/wp-cron.php`, `/wordpress/…` répondent **410**.
 
 ## 7. `beta.*` et domaine nu
 
