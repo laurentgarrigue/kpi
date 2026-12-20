@@ -153,7 +153,7 @@ Le conteneur `dbwp` est arrêté par `docker compose up -d --remove-orphans`, d�
 
 Avant la coupure en prod, une seule fois :
 
-1. dump SQL de la base WordPress de prod (`mariadb-dump`, avec routines) dans `/data/backups/wordpress-final/` ;
+1. dump SQL de la base WordPress de prod (`mariadb-dump`, sans `--routines` : WordPress n'en a pas, et la table `mysql.proc` de `kpi_dbwp` est endommagée) dans `/data/backups/wordpress-final/` ;
 2. ce dump et le dossier `/data/wordpress` (code, thèmes, plugins, `uploads`) versés tels quels dans le dépôt
    restic hors serveur, en un instantané à l'étiquette **`wordpress-final`** (`make offsite-archive`,
    vps-manager #5). La rétention ne purge que l'étiquette `daily` : l'archive n'en sort que par un

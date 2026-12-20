@@ -102,8 +102,8 @@ Une seule fois, en prod, **avant** le merge du lot W2. Sur le VPS en tant que `l
 |---|---|---|---|
 | 1 | 📦 Merger vps-manager #5, puis `cd /data/vps-manager && git pull && make help \| grep offsite-archive` | La ligne `offsite-archive` | ☐ |
 | 2 | Nombre de pièces jointes de la base vivante : `docker exec kpi_dbwp sh -c 'mariadb -N -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) FROM wp_posts WHERE post_type = \"attachment\""'` | `553` (20/12) ; noter : ……… | ☐ |
-| 3 | Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --routines --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` | Pas de message d'erreur | ☐ |
-| 4 | `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | Un fichier de quelques Mo ; dernière ligne `-- Dump completed on …` | ☐ |
+| 3 | Dump : `mkdir -p /data/backups/wordpress-final && docker exec kpi_dbwp sh -c 'mariadb-dump --single-transaction -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \| gzip > /data/backups/wordpress-final/kpiwordpress_$(date +%F).sql.gz` | Pas de message d'erreur | ☐ |
+| 4 | `ls -lh /data/backups/wordpress-final/ && zcat /data/backups/wordpress-final/kpiwordpress_*.sql.gz \| tail -n 1` | ≈ 4 Mo, comme les dumps quotidiens de `/data/backups/kpi_wordpress/daily/` ; dernière ligne `-- Dump completed on …` | ☐ |
 | 5 | `cd /data/vps-manager && make offsite-archive tag=wordpress-final paths="/data/backups/wordpress-final /data/wordpress"` | Quelques minutes (≈ 1 Go), puis la liste des instantanés `wordpress-final` : un seul, avec les deux chemins ; noter son identifiant : ……… | ☐ |
 | 6 | `make offsite-backup-check` | `Contrôle OK (intégrité, restauration test, fraîcheur …)` : la restauration test prend toujours le dernier instantané `daily`, pas l'archive | ☐ |
 | 7 | `make offsite-restore path=/data/backups/wordpress-final tag=wordpress-final` | `Restauré sous /data/restore/data/backups/wordpress-final` | ☐ |
