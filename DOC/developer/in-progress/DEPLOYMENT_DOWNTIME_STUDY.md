@@ -1,7 +1,8 @@
 # Étude — Déploiements sans interruption de service (préprod et prod)
 
 > **Statut** : étude close pour les pistes 1 et 2 (2026-12-20) : retenues, piste 2 avec l'option B, et
-> spécifiées dans [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md). Pistes 3 et 4 : plus tard.
+> spécifiées dans [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ; piste 1 (lot L1) en prod depuis le
+> 2026-12-20, plus de coupure hors api2 et app3 (quelques secondes). Pistes 3 et 4 : plus tard.
 > **Périmètre** : le déploiement automatisé préprod/prod décrit dans
 > [DEPLOYMENT_RUNBOOK.md](../infrastructure/DEPLOYMENT_RUNBOOK.md), piloté par
 > `deploy-preprod.yml` / `deploy-prod.yml` et exécuté par `deploy-wrapper.sh` (dépôt
