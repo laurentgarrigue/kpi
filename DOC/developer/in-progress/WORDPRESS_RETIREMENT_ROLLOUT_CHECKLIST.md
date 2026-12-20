@@ -2,7 +2,8 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**, une section par étape de la spec (§ 8).
 **Spec** : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (critères WPR-01 à WPR-17).
-**Étape en cours** : lot W2, coupure de WordPress (§ 6). W1 terminé et archive finale faite le 20/12/2026.
+**Étape en cours** : contrôle des sauvegardes du lendemain (§ 6.2 n° 11, § 6.3 n° 9), puis contrôle à 30 jours
+(à partir du 19/01/2027). W1, archive finale et W2 faits le 20/12/2026 (bilan en fin de § 6).
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
@@ -136,11 +137,11 @@ Adresses de contrôle (fichiers de prod, présents aussi en préprod) :
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ (facultatif) Dev : `make docker_dev_up` puis `docker ps --format '{{.Names}}' \| grep -c dbwp` ; `curl -sk -o /dev/null -w '%{http_code}\n' https://kpi.localhost/wp-login.php` | `0` (après `docker rm -f kpi_dbwp` si l'ancien conteneur tourne encore : `make docker_dev_up` n'enlève pas les orphelins) ; `410` | ☐ |
-| 2 | 🌐 PR KPI `feat/wordpress-shutdown` → `main` | CI verte | ☐ |
-| 3 | 📦 🌐 PR vps-manager `chore/wordpress-backups-removal` → `main`, merge | — | ☐ |
-| 4 | 🖥 `cd /data/vps-manager && git pull` | `.env.dist` sans ligne `wordpress` | ☐ |
-| 5 | 🌐 Merge de la PR KPI | « Deploy preprod » se lance seul, vert | ☐ |
+| 1 | ⌨️ (facultatif) Dev : `make docker_dev_up` puis `docker ps --format '{{.Names}}' \| grep -c dbwp` ; `curl -sk -o /dev/null -w '%{http_code}\n' https://kpi.localhost/wp-login.php` | `0` (après `docker rm -f kpi_dbwp` si l'ancien conteneur tourne encore : `make docker_dev_up` n'enlève pas les orphelins) ; `410` | ☑ |
+| 2 | 🌐 PR KPI `feat/wordpress-shutdown` → `main` | CI verte | ☑ |
+| 3 | 📦 🌐 PR vps-manager `chore/wordpress-backups-removal` → `main`, merge | — | ☑ |
+| 4 | 🖥 `cd /data/vps-manager && git pull` | `.env.dist` sans ligne `wordpress` | ☑ |
+| 5 | 🌐 Merge de la PR KPI | « Deploy preprod » se lance seul, vert | ☑ |
 
 ### 6.2 🖥 Préprod
 
@@ -150,35 +151,46 @@ Pendant le déploiement, sur ⌨️ :
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ Résultat de la sonde | Aucune coupure (WPR-15) | ☐ |
-| 2 | `docker ps --format '{{.Names}}' \| grep dbwp` | Seulement `kpi_dbwp` (prod), plus `kpi_preprod_dbwp` (WPR-14) | ☐ |
-| 3 | `docker inspect kpi_preprod_php kpi_preprod_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☐ |
-| 4 | `curl -sI https://preprod.kayak-polo.info/wordpress/wp-content/uploads/2025/01/KAYAK-POLO-U21.pdf \| grep -iE '^(HTTP\|location)'` puis `curl -sI https://preprod.kayak-polo.info<location> \| head -1` | `301`, `location: /media/content/…` ; puis `200` (WPR-11) | ☐ |
-| 5 | Même chose avec la vignette `…/2025/01/kayak-polo-u21-2024-200x200.png` | `301` vers l'original `…kayak-polo-u21-2024….png` (WPR-12) | ☐ |
-| 6 | `for u in /wordpress/wp-content/uploads/2019/01/GOLD.gif /wp-login.php /wp-admin/ /wp-json/ /xmlrpc.php /wp-cron.php /wordpress/; do curl -s -o /dev/null -w "%{http_code} $u\n" https://preprod.kayak-polo.info$u; done` | Sept lignes `410` (WPR-13) | ☐ |
-| 7 | Site public, admin2, `/admin/` (connexion legacy) de préprod | Normaux (WPR-14) | ☐ |
-| 8 | **`docker/.env`** : `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-w2 && grep -nE '^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_\|WORDPRESS_)' docker/.env` | La liste des lignes WordPress | ☐ |
-| 9 | Les supprimer : `sed -i -E '/^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_[A-Z_]*\|WORDPRESS_[A-Z_]*)=/d' docker/.env` puis relancer la commande du n° 8 et `cd docker && docker compose -f compose.preprod.yaml config -q && cd ..` | Plus aucune ligne ; aucune erreur ni avertissement « variable is not set » | ☐ |
-| 10 | **vps-manager** : `cd /data/vps-manager && cp .env .env.avant-w2 && nano .env` : dans `SERVICES_TO_BACKUP`, supprimer la ligne `"kpi_wordpress_preprod;kpi_preprod_dbwp;…"` | Plus de ligne `kpi_preprod_dbwp` (`grep -c kpi_preprod_dbwp .env` → `0`) | ☐ |
+| 1 | ⌨️ Résultat de la sonde | Aucune coupure (WPR-15) | ☑ |
+| 2 | `docker ps --format '{{.Names}}' \| grep dbwp` | Seulement `kpi_dbwp` (prod), plus `kpi_preprod_dbwp` (WPR-14) | ☑ |
+| 3 | `docker inspect kpi_preprod_php kpi_preprod_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☑ |
+| 4 | `curl -sI https://preprod.kayak-polo.info/wordpress/wp-content/uploads/2025/01/KAYAK-POLO-U21.pdf \| grep -iE '^(HTTP\|location)'` puis `curl -sI https://preprod.kayak-polo.info<location> \| head -1` | `301`, `location: /media/content/…` ; puis `200` (WPR-11) | ☑ |
+| 5 | Même chose avec la vignette `…/2025/01/kayak-polo-u21-2024-200x200.png` | `301` vers l'original `…kayak-polo-u21-2024….png` (WPR-12) | ☑ |
+| 6 | `for u in /wordpress/wp-content/uploads/2019/01/GOLD.gif /wp-login.php /wp-admin/ /wp-json/ /xmlrpc.php /wp-cron.php /wordpress/; do curl -s -o /dev/null -w "%{http_code} $u\n" https://preprod.kayak-polo.info$u; done` | Sept lignes `410` (WPR-13) | ☑ |
+| 7 | Site public, admin2, `/admin/` (connexion legacy) de préprod | Normaux (WPR-14) | ☑ |
+| 8 | **`docker/.env`** : `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-w2 && grep -nE '^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_\|WORDPRESS_)' docker/.env` | La liste des lignes WordPress | ☑ |
+| 9 | Les supprimer : `sed -i -E '/^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_[A-Z_]*\|WORDPRESS_[A-Z_]*)=/d' docker/.env` puis relancer la commande du n° 8 et `cd docker && docker compose -f compose.preprod.yaml config -q && cd ..` | Plus aucune ligne ; aucune erreur ni avertissement « variable is not set » | ☑ |
+| 10 | **vps-manager** : `cd /data/vps-manager && cp .env .env.avant-w2 && nano .env` : dans `SERVICES_TO_BACKUP`, supprimer la ligne `"kpi_wordpress_preprod;kpi_preprod_dbwp;…"` | Plus de ligne `kpi_preprod_dbwp` (`grep -c kpi_preprod_dbwp .env` → `0`) | ☑ |
 | 11 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress_preprod` | ☐ |
 
 ### 6.3 🖥 Production
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ Lancer la sonde : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/ https://www.kayak-polo.info/admin2/ https://www.kayak-polo.info/admin/ https://app.kayak-polo.info/"` | — | ☐ |
-| 2 | ⌨️ `make release_tag version=X.Y.Z` puis 🌐 « Deploy production » avec ce tag, approuver (runbook § 1.2) | Workflow vert ; sonde : aucune coupure (WPR-15) | ☐ |
-| 3 | `docker ps --format '{{.Names}}' \| grep -c dbwp` | `0` (WPR-14) | ☐ |
-| 4 | `docker inspect kpi_php kpi_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☐ |
-| 5 | § 6.2 n° 4 à 7 avec `https://www.kayak-polo.info` | `301` puis `200` ; `301` vers l'original ; sept `410` ; site, admin2 et admin legacy normaux | ☐ |
-| 6 | `curl -s -o /dev/null -w '%{http_code}\n' https://kayak-polo.info/wp-login.php` (domaine nu) | `410` ou `301` vers `www` | ☐ |
-| 7 | **`docker/.env`** : § 6.2 n° 8 et 9 dans `/data/kpi`, avec `compose.prod.yaml` | Plus aucune ligne WordPress ; `config -q` sans erreur | ☐ |
-| 8 | **vps-manager** : `cd /data/vps-manager && nano .env` : supprimer la ligne `"kpi_wordpress;kpi_dbwp;…"` | `grep -c dbwp .env` → `0` | ☐ |
+| 1 | ⌨️ Lancer la sonde : `make downtime_probe duration=900 urls="https://www.kayak-polo.info/ https://www.kayak-polo.info/admin2/ https://www.kayak-polo.info/admin/ https://app.kayak-polo.info/"` | — | ☑ |
+| 2 | ⌨️ `make release_tag version=X.Y.Z` puis 🌐 « Deploy production » avec ce tag, approuver (runbook § 1.2) | Workflow vert ; sonde : aucune coupure (WPR-15) | ☑ |
+| 3 | `docker ps --format '{{.Names}}' \| grep -c dbwp` | `0` (WPR-14) | ☑ |
+| 4 | `docker inspect kpi_php kpi_api2 --format '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' \| grep -c wordpress` | `0` (WPR-14) | ☑ |
+| 5 | § 6.2 n° 4 à 7 avec `https://www.kayak-polo.info` | `301` puis `200` ; `301` vers l'original ; sept `410` ; site, admin2 et admin legacy normaux | ☑ |
+| 6 | `curl -s -o /dev/null -w '%{http_code}\n' https://kayak-polo.info/wp-login.php` (domaine nu) | `410` ou `301` vers `www` | ☑ |
+| 7 | **`docker/.env`** : § 6.2 n° 8 et 9 dans `/data/kpi`, avec `compose.prod.yaml` | Plus aucune ligne WordPress ; `config -q` sans erreur | ☑ |
+| 8 | **vps-manager** : `cd /data/vps-manager && nano .env` : supprimer la ligne `"kpi_wordpress;kpi_dbwp;…"` | `grep -c dbwp .env` → `0` | ☑ |
 | 9 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress` | ☐ |
-| 10 | Noter la date de la coupure en prod : ……… | Départ des 30 jours (Q4) | ☐ |
+| 10 | Noter la date de la coupure en prod : 20/12/2026 (v3.0.9, Deploy production n° 56) | Départ des 30 jours (Q4) | ☑ |
 
 Les dumps quotidiens déjà faits (`/data/backups/kpi_wordpress*`) et les copies `.env.avant-w2` restent jusqu'à
 la suppression des données WordPress (§ 7).
+
+### Bilan W2 (20/12/2026, PR #523, v3.0.9 ; vps-manager #6)
+
+- Préprod puis prod déployées ; contrôles 301, 410, `docker ps` et `docker inspect` conformes (WPR-11 à WPR-14) ;
+  lignes WordPress retirées des deux `docker/.env` et du `.env` de vps-manager.
+- Sonde de la prod (≈ 100 mesures par adresse) : aucune coupure sur www, admin2 et app2 ; **admin legacy
+  (`/admin/`) : 2 mesures en échec** (20:19:34 sans réponse, 20:19:44 404). Cause : le conteneur `kpi` (Apache) a
+  été recréé (créé 20:19:31, démarré 20:19:42) parce que sa configuration changeait (montage et règle Traefik).
+  Pendant ce redémarrage, `/admin/` n'a pas de routeur Apache et tombe sur app3 (404). Écart ponctuel à WPR-15 :
+  il ne se reproduit qu'à un changement de la configuration du service `kpi`, pas à un déploiement de code.
+  **Écart accepté par le propriétaire le 20/12/2026** (pas de suite à donner).
 
 ## 7. Suite (sections écrites au début de chaque étape)
 
