@@ -165,11 +165,6 @@ Proposition de configuration ; la colonne « Interprétation » renvoie aux poin
 | 7.2.5 | Club organisateur d'une ou plusieurs formations d'arbitre national | 15 | `MANUAL_LIST` | une fois par club | N-3 |
 | 7.2.6 | Club organisateur d'une journée simple de compétition nationale (une seule division / catégorie) | 10 | `EVENT_ORGANISER` | événement | I-12, I-14 |
 
-**Nature confirmée** ([FEATURE_EVENT_NATURE.md](FEATURE_EVENT_NATURE.md) NAT-10) : quand une journée d'un événement
-organisé appartient à un événement KPI dont la nature est confirmée, cette nature choisit la rubrique
-(`EventNatureRules` : finale des Championnats de France en 7.2.2, finale de Coupe de France en 7.2.3) ; un tournoi international non
-officiel ou un « autre » événement ne rapporte aucun point. Sans nature confirmée, le regroupement ci-dessus s'applique.
-
 ### 4.3 Implication dans la vie fédérale (7.3) — « points par licencié du club »
 
 | Code | Libellé (annexe) | Pts | Type | Unité | Interprétation |

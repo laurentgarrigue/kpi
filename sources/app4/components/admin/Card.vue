@@ -44,12 +44,12 @@ const emit = defineEmits<{
     <!-- Card footer -->
     <div
       v-if="$slots.footer || $slots['footer-left'] || $slots['footer-right']"
-      class="px-4 py-3 bg-primary-50 dark:bg-primary-950 border-t border-primary-100 dark:border-primary-800 flex flex-wrap items-center justify-between gap-3"
+      class="px-4 py-3 bg-primary-50 dark:bg-primary-950 border-t border-primary-100 dark:border-primary-800 flex items-center justify-between gap-3"
     >
       <div class="flex items-center gap-3">
         <slot name="footer-left" />
       </div>
-      <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2">
         <slot name="footer-right" />
         <slot name="footer" />
       </div>

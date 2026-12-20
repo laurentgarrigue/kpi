@@ -176,41 +176,19 @@ final class SeasonDataLoader
     {
         $date = static fn (mixed $value): ?string => is_string($value) && $value !== '' && $value !== self::NO_DATE ? substr($value, 0, 10) : null;
         $resolver = new OrganiserClubResolver(array_column(array_map(static fn (Club $club): array => [$club->code, $club->label], $clubs), 1, 0));
-        $eventNatures = $this->confirmedEventNatures($season);
 
         return array_map(
-            static function (array $row) use ($date, $resolver, $eventNatures): Gameday {
+            static function (array $row) use ($date, $resolver): Gameday {
                 $label = (string) ($row['Organisateur'] ?? '');
                 $code = trim((string) ($row['Code_organisateur'] ?? ''));
 
                 return new Gameday((int) $row['Id'], (string) $row['Code_competition'], $date($row['Date_debut']), $date($row['Date_fin']),
                     (string) ($row['Lieu'] ?? ''), $resolver->code($code, $label), $label,
-                    (string) ($row['Delegue'] ?? ''), (string) ($row['ChefArbitre'] ?? ''), $eventNatures[(int) $row['Id']] ?? []);
+                    (string) ($row['Delegue'] ?? ''), (string) ($row['ChefArbitre'] ?? ''));
             },
             $this->connection->fetchAllAssociative('SELECT j.Id, j.Code_competition, j.Date_debut, j.Date_fin, j.Lieu, j.Code_organisateur, j.Organisateur, j.Delegue, j.ChefArbitre
              FROM kp_journee j WHERE j.Code_saison = ? AND ' . SqlFilters::outsidePrivateSection('j.Code_competition', 'j.Code_saison') . ' ORDER BY ' . GamedayOrder::byDate(), [$season]),
         );
-    }
-
-    /**
-     * Confirmed natures of the KPI events of each gameday of the season (FEATURE_EVENT_NATURE.md NAT-10).
-     *
-     * @return array<int, list<string>> by gameday id
-     */
-    private function confirmedEventNatures(string $season): array
-    {
-        $natures = [];
-        foreach ($this->connection->fetchAllAssociative(
-            'SELECT ej.Id_journee, e.nature FROM kp_evenement_journee ej
-             JOIN kp_evenement e ON e.Id = ej.Id_evenement
-             JOIN kp_journee j ON j.Id = ej.Id_journee
-             WHERE j.Code_saison = ? AND e.nature IS NOT NULL',
-            [$season],
-        ) as $row) {
-            $natures[(int) $row['Id_journee']][] = (string) $row['nature'];
-        }
-
-        return $natures;
     }
 
     /** @return list<CompetitionManager> */

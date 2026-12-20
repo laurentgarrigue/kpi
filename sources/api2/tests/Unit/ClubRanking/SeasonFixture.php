@@ -122,10 +122,9 @@ final class SeasonFixture
         return $this;
     }
 
-    /** @param list<string> $eventNatures confirmed natures of the KPI events of the gameday (FEATURE_EVENT_NATURE.md NAT-10) */
-    public function gameday(int $id, string $competition, string $date, string $place, string $organiser, string $delegate = '', string $chief = '', ?string $end = null, array $eventNatures = []): self
+    public function gameday(int $id, string $competition, string $date, string $place, string $organiser, string $delegate = '', string $chief = '', ?string $end = null): self
     {
-        $this->gamedays[] = new Gameday($id, $competition, $date, $end ?? $date, $place, $organiser, '', $delegate, $chief, $eventNatures);
+        $this->gamedays[] = new Gameday($id, $competition, $date, $end ?? $date, $place, $organiser, '', $delegate, $chief);
 
         return $this;
     }

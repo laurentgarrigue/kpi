@@ -872,14 +872,14 @@ const editValueForField = (field: string, value: number): string => {
       <div v-if="canViewComputed" class="mb-4 flex flex-col lg:flex-row gap-4 lg:items-start">
 
         <!-- ═══ LEFT: COMPUTED COLUMN ═══ -->
-        <div id="computed-ranking" class="scroll-mt-20 flex-1 min-w-0 bg-white dark:bg-header-900 rounded-lg shadow">
+        <div id="computed-ranking" class="flex-1 min-w-0 bg-white dark:bg-header-900 rounded-lg shadow">
           <!-- Column header -->
           <div class="px-4 py-3 bg-primary-700 rounded-t-lg flex items-center justify-between gap-2">
             <span class="text-sm font-medium text-white">{{ t('rankings.tabs.computed') }}</span>
             <a
               v-if="competitionInfo.datePublication"
               href="#published-ranking"
-              class="lg:hidden text-sm text-white underline hover:text-primary-100 flex items-center gap-1"
+              class="lg:hidden text-sm text-primary-500 dark:text-primary-300 hover:text-white flex items-center gap-1"
             >
               {{ t('rankings.tabs.published') }}
               <UIcon name="heroicons:arrow-down" class="w-3 h-3" />
@@ -1482,7 +1482,7 @@ const editValueForField = (field: string, value: number): string => {
         </div><!-- /computed column -->
 
         <!-- ═══ RIGHT: PUBLISHED COLUMN ═══ -->
-        <div id="published-ranking" class="scroll-mt-20 flex-1 min-w-0 bg-white dark:bg-header-900 rounded-lg shadow">
+        <div id="published-ranking" class="flex-1 min-w-0 bg-white dark:bg-header-900 rounded-lg shadow">
           <!-- Column header -->
           <div class="px-4 py-3 bg-success-700 rounded-t-lg flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">

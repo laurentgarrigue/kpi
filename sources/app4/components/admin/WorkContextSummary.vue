@@ -43,7 +43,7 @@ const scopeLabel = computed(() => {
       <div class="flex items-center gap-2">
         <UIcon name="i-heroicons-calendar" class="w-5 h-5 text-primary-600 shrink-0" />
         <span class="text-sm text-header-900 dark:text-header-300">{{ t('context.season') }}:</span>
-        <span class="text-lg font-bold text-header-900 dark:text-header-50">{{ workContext.season || '-' }}</span>
+        <span class="font-semibold text-header-900 dark:text-header-50">{{ workContext.season || '-' }}</span>
       </div>
       <div v-if="workContext.hasValidContext" class="flex items-center gap-2">
         <UIcon name="i-heroicons-funnel" class="w-5 h-5 text-primary-600 shrink-0" />
@@ -69,7 +69,7 @@ const scopeLabel = computed(() => {
   <div v-else data-tour="context-summary" class="flex flex-wrap items-center gap-2 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-800 rounded-md px-2.5 py-1 text-sm">
     <span class="inline-flex items-center gap-1.5">
       <UIcon name="i-heroicons-calendar" class="w-4 h-4 text-primary-600 shrink-0" />
-      <span class="text-lg font-bold leading-none text-header-900 dark:text-header-50">{{ workContext.season || '-' }}</span>
+      <span class="font-medium text-header-900 dark:text-header-50">{{ workContext.season || '-' }}</span>
     </span>
     <span v-if="workContext.hasValidContext" class="inline-flex items-center gap-1.5">
       <UIcon name="i-heroicons-funnel" class="w-4 h-4 text-primary-600 shrink-0" />

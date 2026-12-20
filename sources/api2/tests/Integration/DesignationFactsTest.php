@@ -63,32 +63,6 @@ final class DesignationFactsTest extends ApiTestCase
         self::assertNull($this->row($this->facts(), 'C001', 'official_provided', 'DELEGUE_CNA'));
     }
 
-    public function testNat11AGamedayOfAFinalIsAFinalHostedWithoutWaitingForTheReport(): void
-    {
-        $this->connection->executeStatement("UPDATE kp_journee SET Code_organisateur = 'C002' WHERE Id IN (9801, 9802)");
-        $this->connection->executeStatement("UPDATE kp_evenement SET nature = 'FINAL_MULTI' WHERE Id = 9801");
-
-        $items = $this->facts();
-
-        self::assertSame(2, $this->row($items, 'C002', 'final_hosted', 'NDES')['quantity']);
-        self::assertNull($this->row($items, 'C002', 'gameday_hosted', 'NDES'));
-    }
-
-    public function testNat11TheAnswerOfTheSubmittedReportWinsOverTheNature(): void
-    {
-        $this->connection->executeStatement("UPDATE kp_journee SET Code_organisateur = 'C002' WHERE Id IN (9801, 9802)");
-        $this->connection->executeStatement("UPDATE kp_evenement SET nature = 'FINAL_MULTI' WHERE Id = 9801");
-        $bilan = $this->requestAs('9811', 'POST', '/admin/reports', ['type' => 'BILAN_JOURNEE', 'scopeType' => 'EVENEMENT', 'scopeId' => '9801', 'season' => '2998'], 201);
-        self::assertTrue($bilan['answers']['final']);
-        $this->requestAs('9811', 'PATCH', "/admin/reports/{$bilan['id']}", ['answers' => ['officials' => array_map(static fn (array $row): array => $row + ['presence' => 'present'], $bilan['answers']['officials']), 'final' => false]]);
-        $this->requestAs('9811', 'POST', "/admin/reports/{$bilan['id']}/submit");
-
-        $items = $this->facts();
-
-        self::assertNull($this->row($items, 'C002', 'final_hosted', 'NDES'));
-        self::assertSame(2, $this->row($items, 'C002', 'gameday_hosted', 'NDES')['quantity']);
-    }
-
     public function testCardsOfValidatedGamesGoToTheClubOfThePlayersTeam(): void
     {
         $this->connection->executeStatement(
