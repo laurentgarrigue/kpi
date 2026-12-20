@@ -19,7 +19,7 @@ une bascule). On déploie donc **d'abord le code KPI** (ancien script), **puis**
 
 | # | Où | Commande / action | Résultat attendu | ☐ |
 |---|---|---|---|---|
-| 1 | ⌨️ | Sur `main` à jour, **avant** le merge de la PR KPI : `make downtime_probe duration=900 urls="https://preprod.kayak-polo.info/healthz https://preprod.kayak-polo.info/admin2/ https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/"` | « Sonde lancée pour 900 s… » | ☐ |
+| 1 | ⌨️ | **Avant** le merge de la PR KPI. La sonde tourne sur le poste et ne dépend pas de ce qui est déployé, mais elle n'existe pas encore sur `main` : la lancer depuis la branche de la PR, sans changer de branche : `git fetch origin && bash <(git show origin/feat/deploy-zero-downtime-l1:scripts/deploy/downtime-probe.sh) 900 https://preprod.kayak-polo.info/healthz https://preprod.kayak-polo.info/admin2/ https://app.preprod.kayak-polo.info/ https://preprod.kayak-polo.info/api2/doc https://preprod.kayak-polo.info/admin/` (après le merge : `make downtime_probe duration=900 urls="…"`) | « Sonde lancée pour 900 s… » | ☐ |
 | 2 | 🌐 | Juste après : Actions → « Deploy preprod » → Run workflow, branche `main`. Même SHA que celui déjà en place → diff vide → **rebuild complet** : c'est le pire cas | Run vert en ~7-10 min | ☐ |
 | 3 | ⌨️ | Ctrl-C sur la sonde quand le run est vert ; noter le bilan ici : | Coupure de plusieurs dizaines de secondes à plusieurs minutes par URL (référence) | ☐ |
 
