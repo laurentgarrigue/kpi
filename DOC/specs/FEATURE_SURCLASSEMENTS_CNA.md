@@ -29,14 +29,14 @@ ne les écrase**, et le contrôle de la feuille de présence doit appliquer le n
 Âge = saison de la compétition − année de naissance (module catégorie d'âge, CATEGORIE_AGE.md). Une croix rouge du
 règlement = demande nécessaire pour jouer dans cette compétition.
 
-| Compétition (règlement) | Âges nécessitant une demande | Âges sans démarche |
+| Compétition (règlement) · code KPI | Âges nécessitant une demande | Âges sans démarche |
 |---|---|---|
 | Ch. des équipes de Région U13 | — | 12, 13 |
 | U15, CF15 | — | 14, 15 |
-| U18 | **14, 15** | 16, 17, 18 |
-| U21H, U21D | **16** | 17 à 21 |
-| N1H, N1D, N2, N2D, N3, CF (Mixte) | **16** | 17 et plus |
-| CFD | **15, 16** | 17 et plus |
+| U18 · `N18` | **14, 15** | 16, 17, 18 |
+| U21H, U21D · `N21H`, `N21D` | **16** | 17 à 21 |
+| N1H, N1D, N2, N2D, N3 · `CFM` (CF Mixte) | **16** | 17 et plus |
+| CFD · `CFD` | **15, 16** | 17 et plus |
 
 Le tableau initialement fourni indiquait « 17 et plus » pour U21H / U21D : c'était une erreur, la bonne plage est 17 à 21.
 
@@ -132,6 +132,9 @@ saison, aucune ligne `KPI` ne peut être créée (clé unique) : le message indi
   dans CATEGORIE_AGE.md (l'âge ne pouvant être vérifié).
 - **API** : routes sous `/admin/athletes/{matric}/surclassement` (`PUT`, `DELETE`), profils ≤ 2, contrôle de la source côté serveur ; la fiche athlète renvoie `source`.
 - **app4** : bloc surclassement de la fiche athlète (page Athlètes) avec création / modification / suppression pour les profils autorisés, badge d'origine et message d'alerte pour le profil 1 sur une ligne PCE ; libellés i18n FR / EN.
+- **Miroir à supprimer côté app4** : `app4/composables/usePresencePermissions.ts` (`requiresSurclassement`) recopie les listes de
+  compétitions et de catégories exemptes (avec `CFH`, `MCP`, qui ne sont pas dans api2), contrairement à l'ADR 0004 (app4 ne
+  réimplémente pas la règle). À l'implémentation, app4 utilise le résultat du contrôle d'api2 et cette fonction disparaît.
 - **Docs à mettre à jour à l'implémentation** : PLAYER_ELIGIBILITY_RULES.md (§ 2), PAGE_ATHLETES.md (§ 7.3), PAGE_PRESENCE.md, DROITS_PAR_PROFIL.md, guide utilisateur.
 
 ## 7. Impact sur les décisions existantes (à confirmer)
@@ -146,8 +149,12 @@ Validées le 2026-12-21 : une ligne par joueur et par saison (`Cat` informatif) 
 avec alerte, au risque de l'écrasement ; PCE maître de ses surclassements (suppression à l'import, § 3) ; état de la
 demande suivi dans KPI (§ 3).
 
-**Reste à confirmer** : la correspondance entre les libellés du règlement et les codes de compétition KPI (U18 = `N18` ?
-U21H / U21D = `N21` ?, CF Mixte = `CFH` renommé ou nouveau code ?). Le catalogue est indexé par code : on ne peut pas coder sans elle.
+**Codes de compétition** (confirmés le 2026-12-21) : U18 = `N18`, U21H = `N21H`, U21D = `N21D`, CF Mixte = `CFM`
+(renommage de `CFH` à partir de 2027), les autres gardant leur code (`N1H`, `N1D`, `N2`, `N2D`, `N3`, `CFD`). La version
+« jusqu'à 2026 » du catalogue garde `CFH`, la version « 2027 » utilise `CFM`. Le renommage de `CFH` en `CFM` lui-même
+(données, autres écrans) n'est pas traité ici : il doit être tracé ailleurs, car d'autres règles listent `CFH`.
+
+Aucune question ouverte : la spec peut être validée.
 
 ## 9. Hors périmètre
 
