@@ -53,15 +53,15 @@ final class LicenseeInTeamCalculator implements RuleCalculator
             foreach ($context->teamsOf($category) as $teamNumber => $entries) {
                 $team = $entries[0];
                 $isSelection = $context->data->isSelection($team->clubCode);
-                if (($selectionsOnly && !$isSelection) || (!$withSelections && $isSelection)) {
-                    continue;
-                }
                 $declaredEntente = $context->data->ententeClubs($teamNumber) !== [];
                 if (!$isSelection && !$declaredEntente) {
                     $alert = $this->undeclaredEntente($team, $category, $context->playersByClub($entries, $rosterIsEnough));
                     if ($alert !== null) {
                         $alerts[] = $alert;
                     }
+                }
+                if (($selectionsOnly && !$isSelection) || (!$withSelections && $isSelection)) {
+                    continue;
                 }
                 if (!$withEntentes && $declaredEntente) {
                     continue;

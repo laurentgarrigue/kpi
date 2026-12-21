@@ -151,6 +151,28 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertSame(['1412' => 1], $result->alerts[0]->context['clubs']);
     }
 
+    public function testAClubTeamWithoutDeclaredEntenteIsReportedEvenWhenOnlySelectionsScore(): void
+    {
+        $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')
+            ->team(30, '5006', 'N18', [1 => true, 2 => true]);
+
+        $result = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['U18'], ['teams' => 'selections']), $fixture->context());
+
+        self::assertSame([], self::pointsByClub($result));
+        self::assertCount(1, $result->alerts);
+        self::assertSame(['3512' => 1], $result->alerts[0]->context['clubs']);
+    }
+
+    public function testAClubTeamWithDeclaredEntenteLeftOutOfTheRuleIsNotReported(): void
+    {
+        $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')
+            ->team(30, '5006', 'N18', [1 => true, 2 => true])->entente(30, '3512');
+
+        $result = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['U18'], ['teams' => 'selections']), $fixture->context());
+
+        self::assertSame([], $result->alerts);
+    }
+
     public function testADeclaredEntenteOrASelectionIsNotReported(): void
     {
         $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '3512')
