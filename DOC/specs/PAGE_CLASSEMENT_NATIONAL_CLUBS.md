@@ -388,7 +388,8 @@ pas. Le paramètre `présence = composition` reste disponible pour une saison do
    sans organisateur, délégués non rapprochés, équipes de sélection, catégorie sans compétition, licences non
    renouvelées.
 3. **Revue** : tableau clubs × rubriques (comme l'onglet de calcul) ; clic sur une case → lignes de détail
-   (équipe, licencié, événement, classement). Export tableur du tableau et du détail.
+   (équipe, licencié, événement, classement), une ligne d'équipe renvoyant à la composition de l'équipe (CNC-38).
+   Export tableur du tableau et du détail. Les alertes d'une rubrique sont regroupées sous son code (CNC-37).
 4. **Validation** (bureau CNA) : statut `Validé`, instantané figé (lignes + clubs + qualifications lus).
 5. **Publication** : PDF « Classement national des clubs — Saison AAAA » (club, N°, département, région, points,
    rang ; top N = 40) via api2 + Gotenberg ([PDF_GOTENBERG.md](PDF_GOTENBERG.md)) ; PDF de travail complet
@@ -671,6 +672,17 @@ Toutes tranchées le 16/11/2026.
   championne des play-off donne 40 pts à chacun de ses deux clubs (`beneficiary = team_club`, couvert par le moteur).
 - **CNC-36** — Étant donné la migration 2027 sur une base sans saison 2027, alors le barème 2027 (§ 4.5) est créé en
   brouillon ; rejouée, ou sur une base où la saison 2027 a été créée dans l'admin, elle ne modifie rien.
+
+**Revue (2026-12-21)**
+
+- **CNC-37** — Étant donné des alertes « équipes de sélection » émises par la rubrique 7.1.1, alors l'onglet Alertes
+  les regroupe sous un titre qui nomme la rubrique (« 7.1.1 Équipe N1D, U15… — Équipes de sélection CD / CR : aucun
+  point au titre de l'équipe (7) ») ; les alertes de deux rubriques différentes forment deux groupes. Une alerte sans
+  rubrique (entente non déclarée, délégué, saison…) garde un titre sans rubrique.
+- **CNC-38** — Étant donné une ligne de détail au titre d'une équipe (7.1.1, 7.1.2, 7.4), alors le justificatif
+  affiche un lien vers la composition de l'équipe (`/presence/team/{id}`) pour chacun de ses engagements de la saison
+  dans les compétitions de la catégorie (ex. N18 et N18A), libellé du code de la compétition. Une ligne qui ne vient
+  pas d'une équipe (licencié, événement, saisie, ajustement) n'a pas de lien.
 
 **Saisies, cycle de vie, publication**
 

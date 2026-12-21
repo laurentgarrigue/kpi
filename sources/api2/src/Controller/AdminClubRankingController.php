@@ -8,6 +8,7 @@ use App\ClubRanking\ClubRankingService;
 use App\ClubRanking\Model\Adjustment;
 use App\ClubRanking\Model\RuleParamSpecs;
 use App\ClubRanking\Model\RuleType;
+use App\ClubRanking\TeamEngagements;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -112,9 +113,12 @@ final class AdminClubRankingController extends AbstractController
             static fn ($line): bool => ($club === '' || $line->clubCode === $club) && ($rule === '' || $line->ruleCode === $rule),
         ));
 
+        $engagements = new TeamEngagements($this->repository->scale($season), $this->repository->teamEngagements($season));
+
         return $this->json(['items' => array_map(static fn ($line): array => [
             'rule' => $line->ruleCode, 'club' => $line->clubCode, 'points' => $line->points, 'reason' => $line->reason,
             'source_type' => $line->sourceType, 'source_id' => $line->sourceId, 'matric' => $line->matric,
+            'teams' => $engagements->of($line),
         ], $lines)]);
     }
 

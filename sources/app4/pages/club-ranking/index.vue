@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PlayerAutocomplete } from '~/types'
 import {
-  addParam, alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, paramsTemplate, parseCodes, seasonActions, standingsCsv, unknownParams, unresolvedOfficials,
+  addParam, alertGroupRule, alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, paramsTemplate, parseCodes, seasonActions, standingsCsv, teamLinks, unknownParams, unresolvedOfficials,
   type ClubRankingCategory, type ClubRankingRule, type ParamSpec, type DetailLine, type RankingAlert, type SeasonStatus, type StandingRow,
 } from '~/utils/clubRanking'
 
@@ -406,8 +406,10 @@ onMounted(async () => {
             <UButton :disabled="!aliasChoice[official.name] || !actions?.editable" @click="saveAlias(official.name)">{{ t('club_ranking.match') }}</UButton>
           </div>
         </div>
-        <div v-for="group in alertGroups" :key="group.kind">
-          <h2 class="mb-2 text-base font-bold" :class="group.blocking ? 'text-red-700 dark:text-red-300' : ''">{{ t(`club_ranking.alerts.${group.kind}`) }} ({{ group.items.length }})</h2>
+        <div v-for="group in alertGroups" :key="`${group.kind}|${group.rule ?? ''}`">
+          <h2 class="mb-2 text-base font-bold" :class="group.blocking ? 'text-red-700 dark:text-red-300' : ''">
+            <template v-if="group.rule">{{ alertGroupRule(group.rule, data.rules) }} — </template>{{ t(`club_ranking.alerts.${group.kind}`) }} ({{ group.items.length }})
+          </h2>
           <ul class="list-disc space-y-1 pl-6 text-sm">
             <li v-for="(item, index) in group.items" :key="index">
               {{ item.message }}
@@ -569,7 +571,10 @@ onMounted(async () => {
         <tbody>
           <tr v-for="(line, index) in detail.lines" :key="index" class="border-t border-header-100 align-top dark:border-header-800">
             <td class="font-semibold">{{ line.rule }}</td>
-            <td>{{ line.reason }}</td>
+            <td>
+              {{ line.reason }}
+              <a v-for="link in teamLinks(line)" :key="link.to" :href="router.resolve(link.to).href" target="_blank" rel="noopener" :title="t('club_ranking.team_composition')" class="ml-2 whitespace-nowrap font-semibold text-primary-700 underline dark:text-primary-300">{{ link.label }} ↗</a>
+            </td>
             <td class="text-right font-bold tabular-nums">{{ line.points }}</td>
           </tr>
         </tbody>

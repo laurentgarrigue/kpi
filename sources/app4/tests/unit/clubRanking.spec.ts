@@ -1,6 +1,6 @@
 // Admin page of the national club ranking (PAGE_CLASSEMENT_NATIONAL_CLUBS.md § 8): pure display rules.
 import { describe, expect, it } from 'vitest'
-import { addParam, alertLinks, articleGroups, groupAlerts, linesCsv, paramsTemplate, parseCodes, seasonActions, standingsCsv, unknownParams, unresolvedOfficials, type ClubRankingRule, type ParamSpec, type RankingAlert, type RuleParamSpec } from '../../utils/clubRanking'
+import { addParam, alertGroupRule, alertLinks, articleGroups, groupAlerts, linesCsv, paramsTemplate, parseCodes, seasonActions, standingsCsv, unknownParams, unresolvedOfficials, type ClubRankingRule, type ParamSpec, type RankingAlert, type RuleParamSpec, teamLinks, type DetailLine } from '../../utils/clubRanking'
 
 const rule = (article: string, rank: number, points = 10): ClubRankingRule => ({
   id: rank, code: `${article}.${rank}`, article, rank, label: `Rubrique ${article}.${rank}`, short_label: `R${rank}`, points, type: 'TEAM_OF_CLUB', params: {}, note: '',
@@ -30,6 +30,15 @@ describe('alerts of a calculation', () => {
   it('shows the blocking alerts first, grouped by kind', () => {
     const groups = groupAlerts([alert('organiser_unknown'), alert('ranking_not_published', true), alert('organiser_unknown')])
     expect(groups.map(group => [group.kind, group.items.length, group.blocking])).toEqual([['ranking_not_published', 1, true], ['organiser_unknown', 2, false]])
+  })
+
+  it('CNC-37: groups the alerts of each rule apart and names the rule', () => {
+    const selection = (ruleCode: string | null): RankingAlert => ({ ...alert('selection_team'), rule: ruleCode })
+    const groups = groupAlerts([selection('7.1.1'), selection('7.1.3'), selection('7.1.1'), alert('multi_club_team')])
+    expect(groups.map(group => [group.kind, group.rule, group.items.length])).toEqual([['multi_club_team', null, 1], ['selection_team', '7.1.1', 2], ['selection_team', '7.1.3', 1]])
+    expect(alertGroupRule('7.1.1', [rule('7.1', 1)])).toBe('7.1.1 R1')
+    expect(alertGroupRule('7.9.9', [rule('7.1', 1)])).toBe('7.9.9')
+    expect(alertGroupRule(null, [rule('7.1', 1)])).toBeNull()
   })
 
   it('lists the officials to match with a licensee', () => {
@@ -88,5 +97,15 @@ describe('help to fill the parameters (JSON) of a rule', () => {
     expect(unknownParams('{"unit":"club","entente":true}', spec)).toEqual(['entente'])
     expect(unknownParams('{"unit":"club"}', spec)).toEqual([])
     expect(unknownParams('{oops', spec)).toEqual([])
+  })
+})
+
+describe('justification of a cell', () => {
+  const line = (teams?: { id: number, competition: string }[]): DetailLine => ({ rule: '7.1.1', club: '5635', points: 20, reason: 'Équipe', source_type: 'team', source_id: '7:U18', matric: null, teams })
+
+  it('CNC-38: links a team line to the composition of each engagement of the team', () => {
+    expect(teamLinks(line([{ id: 11, competition: 'N18A' }, { id: 12, competition: 'N18' }]))).toEqual([{ label: 'N18A', to: '/presence/team/11' }, { label: 'N18', to: '/presence/team/12' }])
+    expect(teamLinks(line([]))).toEqual([])
+    expect(teamLinks(line())).toEqual([])
   })
 })

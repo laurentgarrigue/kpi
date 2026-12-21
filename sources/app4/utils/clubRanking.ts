@@ -62,6 +62,8 @@ export interface DetailLine {
   source_type: string
   source_id: string
   matric: number | null
+  /** Engagements of the team of a team line, to open its composition (CNC-38) */
+  teams?: { id: number, competition: string }[]
 }
 
 export interface RankingAlert {
@@ -108,14 +110,29 @@ export function seasonActions(season: SeasonState) {
 }
 
 /** Blocking alerts first, then by kind; each kind with its alerts, for the review. */
-export function groupAlerts(alerts: RankingAlert[]): { kind: string, blocking: boolean, items: RankingAlert[] }[] {
-  const groups = new Map<string, RankingAlert[]>()
+export interface AlertGroup { kind: string, rule: string | null, blocking: boolean, items: RankingAlert[] }
+
+/** The alerts by kind and by rule (CNC-37), the blocking ones first. */
+export function groupAlerts(alerts: RankingAlert[]): AlertGroup[] {
+  const groups = new Map<string, AlertGroup>()
   for (const alert of alerts) {
-    groups.set(alert.kind, [...(groups.get(alert.kind) ?? []), alert])
+    const key = `${alert.kind}|${alert.rule ?? ''}`
+    const group = groups.get(key) ?? { kind: alert.kind, rule: alert.rule, blocking: false, items: [] }
+    group.items.push(alert)
+    group.blocking ||= alert.blocking
+    groups.set(key, group)
   }
-  return [...groups]
-    .map(([kind, items]) => ({ kind, blocking: items.some(item => item.blocking), items }))
-    .sort((a, b) => Number(b.blocking) - Number(a.blocking) || a.kind.localeCompare(b.kind))
+  return [...groups.values()]
+    .sort((a, b) => Number(b.blocking) - Number(a.blocking) || a.kind.localeCompare(b.kind) || (a.rule ?? '').localeCompare(b.rule ?? '', undefined, { numeric: true }))
+}
+
+/** « 7.1.1 Équipe N1D… » for the title of a group of alerts, null when the alerts belong to no rule. */
+export function alertGroupRule(code: string | null, rules: ClubRankingRule[]): string | null {
+  if (code === null) {
+    return null
+  }
+  const rule = rules.find(item => item.code === code)
+  return rule ? `${code} ${rule.short_label}` : code
 }
 
 export interface AlertLink { label: string, to: string }
@@ -134,6 +151,11 @@ export function alertLinks(alert: RankingAlert): AlertLink[] {
     ...gamedays.map(id => gamedayLink(id, competitions[String(id)])),
     ...(competition ? [{ label: competition, to: `/competitions?search=${encodeURIComponent(competition)}` }] : []),
   ]
+}
+
+/** Links to the composition of each engagement of the team a line of detail is about (CNC-38). */
+export function teamLinks(line: DetailLine): AlertLink[] {
+  return (line.teams ?? []).map(team => ({ label: team.competition, to: `/presence/team/${team.id}` }))
 }
 
 /** Names of gameday officials still to match with a licensee (N-5). */
