@@ -127,7 +127,7 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertSame(['1412' => 15], self::pointsByClub($without));
     }
 
-    public function testATeamWithSeveralPlayersOfAnotherClubAndNoDeclaredEntenteIsReported(): void
+    public function testEveryOtherClubOfATeamWithoutDeclaredEntenteIsReported(): void
     {
         $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '3512')->licensee(4, '1412')
             ->team(30, '5006', 'N1F', [1 => true, 2 => true, 3 => true, 4 => true]);
@@ -137,15 +137,25 @@ final class ParticipationCalculatorsTest extends TestCase
         self::assertCount(1, $result->alerts);
         self::assertSame(Alert::MULTI_CLUB_TEAM, $result->alerts[0]->kind);
         self::assertNull($result->alerts[0]->ruleCode);
-        self::assertSame(['3512' => 2], $result->alerts[0]->context['clubs'], 'one player of 1412 is a transfer, not an entente');
+        self::assertEquals(['3512' => 2, '1412' => 1], $result->alerts[0]->context['clubs']);
     }
 
-    public function testADeclaredEntenteASelectionOrASingleForeignPlayerIsNotReported(): void
+    public function testASingleForeignPlayerIsReported(): void
+    {
+        $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '1412')
+            ->team(30, '5006', 'N1F', [1 => true, 2 => true]);
+
+        $result = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D']), $fixture->context());
+
+        self::assertCount(1, $result->alerts);
+        self::assertSame(['1412' => 1], $result->alerts[0]->context['clubs']);
+    }
+
+    public function testADeclaredEntenteOrASelectionIsNotReported(): void
     {
         $fixture = self::fixture()->licensee(1, '5006')->licensee(2, '3512')->licensee(3, '3512')
             ->team(30, '5006', 'N1F', [1 => true, 2 => true, 3 => true])->entente(30, '3512')
-            ->team(20, 'CR04', 'N18', [1 => true, 2 => true, 3 => true])
-            ->team(31, '5006', 'N1F', [1 => true, 2 => true]);
+            ->team(20, 'CR04', 'N18', [1 => true, 2 => true, 3 => true]);
 
         $result = (new LicenseeInTeamCalculator())->compute(self::licenseeRule(['N1D', 'U18']), $fixture->context());
 

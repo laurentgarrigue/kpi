@@ -149,9 +149,10 @@ par club dans `kp_club_ranking_entente`) ; chacun reçoit les points « équipe 
 points, sans limite à deux clubs ; la mention « pas d'entente à 3 clubs » du projet d'annexe 2027 (7.4) n'est pas
 appliquée.
 
-**Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 2 joueurs
-d'un même autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`, un seul joueur étant plutôt une mutation), est signalée à
-l'onglet Alertes (`multi_club_team`) ; elle ne change aucun point.
+**Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 1 joueur
+d'un autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`), est signalée à l'onglet Alertes (`multi_club_team`) ; elle ne
+change aucun point. ✅ **Décidé (2026-12-21)** : seuil abaissé de 2 à 1 joueur, pour voir aussi les mutations et prêts
+(un joueur seul) ; remplace la décision initiale « un seul joueur étant plutôt une mutation ».
 
 **Périmètre des données (2026-12)** : seules les compétitions **publiques** (publiées, hors section Privé) et leurs
 journées **publiées** sont lues ; matchs, joueurs, responsables et organisateurs des autres ne rapportent aucun point.
