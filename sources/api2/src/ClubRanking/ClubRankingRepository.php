@@ -163,6 +163,15 @@ final class ClubRankingRepository
         );
     }
 
+    /** @return list<array{id: int, competition: string, team: int}> engagements of the teams in the season (CNC-38) */
+    public function teamEngagements(string $season): array
+    {
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['Id'], 'competition' => (string) $row['Code_compet'], 'team' => (int) $row['Numero']],
+            $this->connection->fetchAllAssociative('SELECT Id, Code_compet, Numero FROM kp_competition_equipe WHERE Code_saison = ? ORDER BY Code_compet, Id', [$season]),
+        );
+    }
+
     /** @return list<array<string, mixed>> */
     public function entries(string $season): array
     {
