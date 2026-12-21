@@ -23,7 +23,7 @@ final class LicenseeInTeamCalculator implements RuleCalculator
     public const PRESENCE_ROSTER = 'roster';
     public const TEAMS_SELECTIONS = 'selections';
     /** Players of another club from which a team is reported as a possible undeclared entente. */
-    private const MIN_PLAYERS_OF_ANOTHER_CLUB = 2;
+    private const MIN_PLAYERS_OF_ANOTHER_CLUB = 1;
 
     public function type(): RuleType
     {
