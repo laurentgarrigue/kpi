@@ -1,6 +1,6 @@
 # Spécification - Surclassements : demande à la CNA, gestion dans KPI (profils 1 et 2)
 
-## Statut : 📝 SPEC À VALIDER (aucun code écrit) · règle applicable dès la saison 2027
+## Statut : ✅ SPEC VALIDÉE (2026-12-21) · implémentée en TDD, à recetter en dev · règle applicable dès la saison 2027
 
 Décisions du propriétaire déjà prises (2026-12-21) : une ligne par joueur et par saison, `Cat` informatif, profil 1 acceptant le risque d'écrasement sur une ligne PCE, **PCE maître de ses surclassements**, **suivi de l'état de la demande dans KPI**, formulaire de demande **plus tard**.
 
@@ -88,11 +88,11 @@ saison, aucune ligne `KPI` ne peut être créée (clé unique) : le message indi
 
 1. En tant que profil 2, je veux enregistrer le surclassement validé par la CNA pour un joueur et une saison, afin que
    le contrôle de composition l'accepte sans attendre PCE.
-   - *Critère* : `PUT` crée une ligne `Source = 'KPI'` avec `Statut`, `Date_modif` et `Modifie_par` renseignés ; la ligne apparaît sur la fiche athlète.
+   - *Critère* : `POST` crée une ligne `Source = 'KPI'` avec `Statut`, `Date_modif` et `Modifie_par` renseignés ; la ligne apparaît sur la fiche athlète.
 2. En tant que profil 2, je veux modifier ou supprimer un surclassement KPI.
-   - *Critère* : `PATCH` / `DELETE` acceptés sur une ligne `KPI`, refusés (403) sur une ligne `PCE`.
+   - *Critère* : `PUT` / `DELETE` acceptés sur une ligne `KPI`, refusés (403) sur une ligne `PCE`.
 3. En tant que profil 1, je veux corriger un surclassement venu de PCE malgré le risque d'écrasement.
-   - *Critère* : `PATCH` / `DELETE` sur une ligne `PCE` refusés sans confirmation explicite (champ `confirmOverwriteRisk`), puis acceptés et la ligne reste `PCE`.
+   - *Critère* : `PUT` / `DELETE` sur une ligne `PCE` refusés (409) sans confirmation explicite (champ `confirmOverwriteRisk`), puis acceptés et la ligne reste `PCE`.
 4. En tant que profil 3 et plus, je ne vois pas les boutons d'édition ; l'API refuse (403).
 5. En tant que gestionnaire, je veux voir l'origine (PCE / KPI) de chaque surclassement sur la fiche athlète et dans la feuille de présence, afin de savoir s'il est modifiable.
 5 bis. En tant que profil 2, je veux suivre l'état d'une demande (demandé, validé, refusé) et le faire évoluer à la décision de la CNA, afin de savoir quels joueurs attendent une réponse.
@@ -130,7 +130,7 @@ saison, aucune ligne `KPI` ne peut être créée (clé unique) : le message indi
   La ligne correspondante est ajoutée au tableau de l'ADR 0004.
 - **Date de naissance inconnue** dans une compétition concernée : l'erreur `Surclassement` reste bloquante, comme décidé
   dans CATEGORIE_AGE.md (l'âge ne pouvant être vérifié).
-- **API** : routes sous `/admin/athletes/{matric}/surclassement` (`PUT`, `DELETE`), profils ≤ 2, contrôle de la source côté serveur ; la fiche athlète renvoie `source`.
+- **API** : `POST` (création, 400 `ALREADY_EXISTS` si la ligne existe), `PUT` (état) et `DELETE` (`?saison=`) sur `/admin/athletes/{matric}/surclassement`, profils ≤ 2 (`ROLE_ADMIN`) ; ligne PCE : 403 `PCE_READ_ONLY` (profil 2) ou 409 `PCE_OVERWRITE_RISK` tant que le profil 1 n'a pas envoyé `confirmOverwriteRisk` ; la fiche athlète renvoie `surclassements` (toutes les saisons, avec source et état).
 - **app4** : bloc surclassement de la fiche athlète (page Athlètes) avec création / modification / suppression pour les profils autorisés, badge d'origine et message d'alerte pour le profil 1 sur une ligne PCE ; libellés i18n FR / EN.
 - **Miroir à supprimer côté app4** : `app4/composables/usePresencePermissions.ts` (`requiresSurclassement`) recopie les listes de
   compétitions et de catégories exemptes (avec `CFH`, `MCP`, qui ne sont pas dans api2), contrairement à l'ADR 0004 (app4 ne

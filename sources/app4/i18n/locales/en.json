@@ -901,6 +901,7 @@
       "rules_catalog_button": "Print the PDF",
       "rules_catalogs": {
         "player-eligibility": "Eligible player",
+        "surclassements": "Age-group waivers (surclassement)",
         "age-categories": "Age categories",
         "scoring": "Scoring game rules",
         "card-suspensions": "Card tallies and suspensions",
@@ -1980,8 +1981,22 @@
     },
     "licence_bloc": {
       "title": "Licence",
-      "categorie": "Category",
-      "surclassement": "Age waiver"
+      "categorie": "Category"
+    },
+    "surclassements": {
+      "title": "Age-group waivers",
+      "none": "No waiver",
+      "season": "Season",
+      "status": "Request status",
+      "add": "Add",
+      "source_PCE": "PCE",
+      "source_KPI": "KPI",
+      "status_DEM": "Requested",
+      "status_VAL": "Validated",
+      "status_REF": "Refused",
+      "pce_alert_title": "Waiver coming from PCE",
+      "pce_alert": "This waiver comes from PCE: the next import may overwrite your change.",
+      "pce_alert_confirm": "Edit anyway"
     },
     "arbitrage": {
       "title": "Refereeing",

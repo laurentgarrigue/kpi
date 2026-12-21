@@ -46,7 +46,8 @@ export interface AthleteDetail {
   }
   typeLicence: string | null
   categorieAge: { code: string; libelle: string } | null
-  surclassement: { date: string; cat: string } | null
+  surclassement: { date: string; cat: string; source: 'PCE' | 'KPI'; statut: 'DEM' | 'VAL' | 'REF' } | null
+  surclassements: AthleteSurclassement[]
   editable: boolean
 }
 
@@ -122,4 +123,15 @@ export interface AthleteUpdatePayload {
     niveau: string
   }
   codeClub?: string
+}
+
+/** One surclassement of an athlete (FEATURE_SURCLASSEMENTS_CNA.md): source PCE (import) or KPI, state of the request. */
+export interface AthleteSurclassement {
+  saison: string
+  cat: string
+  date: string
+  source: 'PCE' | 'KPI'
+  statut: 'DEM' | 'VAL' | 'REF'
+  dateDecision: string | null
+  modifiePar: string | null
 }

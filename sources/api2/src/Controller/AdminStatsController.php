@@ -1303,7 +1303,7 @@ class AdminStatsController extends AbstractController
                 FROM kp_surclassement s
                 INNER JOIN kp_licence lc ON s.Matric = lc.Matric
                 LEFT JOIN kp_club c ON c.Code = lc.Numero_club
-                WHERE s.Saison >= :saison
+                WHERE s.Saison >= :saison AND s.Statut = 'VAL'
                 ORDER BY s.Saison DESC, s.Date DESC, lc.Nom, lc.Prenom
                 LIMIT $limit";
 

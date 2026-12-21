@@ -13,6 +13,9 @@ class PceImportService
     private const BATCH_SIZE_ARBITRES = 300;
     private const BATCH_SIZE_SURCLASSEMENTS = 100;
 
+    /** Set by parseSurclassementLine(): the last line was unreadable (as opposed to another discipline, ignored). */
+    private bool $lastSurclassementLineInError = false;
+
     /** Overseas department number (PCE) → two-character KPI prefix, shared by CD and Club codes. */
     private const OVERSEAS_PREFIXES = [
         '971' => '9A',
@@ -150,11 +153,11 @@ class PceImportService
         $arrayLicencies = [];
         $countArbitres = 0;
         $arrayArbitres = [];
-        $countSurclassements = 0;
-        $arraySurclassements = [];
+        $surclassementRows = [];
+        $surclassementErrors = 0;
+        $surclassementSection = false;
         $nbReq1 = 0;
         $nbReq2 = 0;
-        $nbReq3 = 0;
 
         $lines = explode("\n", $content);
 
@@ -214,17 +217,14 @@ class PceImportService
             }
 
             if (strcasecmp($section, 'surclassements') === 0) {
+                // Collected first: the rows of the season are replaced only once the whole section is known to be sound.
+                $surclassementSection = true;
                 $temp = $this->parseSurclassementLine($buffer);
                 $nbSurclassements++;
                 if ($temp !== null) {
-                    $countSurclassements++;
-                    $arraySurclassements = array_merge($arraySurclassements, $temp);
-                }
-                if ($countSurclassements === self::BATCH_SIZE_SURCLASSEMENTS) {
-                    $this->insertSurclassementsBatch($countSurclassements, $arraySurclassements);
-                    $nbReq3++;
-                    $arraySurclassements = [];
-                    $countSurclassements = 0;
+                    $surclassementRows[] = $temp;
+                } elseif ($this->lastSurclassementLineInError) {
+                    $surclassementErrors++;
                 }
                 continue;
             }
@@ -239,10 +239,7 @@ class PceImportService
             $this->insertJugesBatch($countArbitres, $arrayArbitres);
             $nbReq2++;
         }
-        if ($countSurclassements > 0) {
-            $this->insertSurclassementsBatch($countSurclassements, $arraySurclassements);
-            $nbReq3++;
-        }
+        $nbReq3 = $this->syncSurclassements($surclassementRows, $surclassementSection, $surclassementErrors);
 
         $this->messages[] = "MAJ " . $nbLicencies . " licenciés (" . $nbReq1 . " req.)...";
         $this->messages[] = "MAJ " . $nbArbitres . " arbitres (" . $nbReq2 . " req.)...";
@@ -487,8 +484,10 @@ class PceImportService
         $arrayToken = explode(';', $buffer);
         $nbToken = count($arrayToken);
 
+        $this->lastSurclassementLineInError = false;
         if ($nbToken !== 6) {
             $this->messages[] = "Erreur [surclassements] : " . $buffer;
+            $this->lastSurclassementLineInError = true;
             return null;
         }
 
@@ -504,15 +503,74 @@ class PceImportService
         return [$matric, $this->season, $categorie, $dateSurclassement];
     }
 
+    /**
+     * PCE stays master of its own surclassements (FEATURE_SURCLASSEMENTS_CNA.md § 3): the PCE rows of the season are
+     * replaced by the file (those absent from it disappear), the rows entered in KPI (Source = KPI) are never touched.
+     * A section with an unreadable line deletes nothing.
+     *
+     * @param list<array{0: string, 1: string, 2: string, 3: string}> $rows
+     *
+     * @return int number of insert requests
+     */
+    private function syncSurclassements(array $rows, bool $sectionPresent, int $errors): int
+    {
+        if (!$sectionPresent) {
+            return 0;
+        }
+
+        if ($errors > 0) {
+            $this->messages[] = "Section surclassements en erreur ({$errors} ligne(s)) : aucune suppression.";
+        }
+
+        $nbReq = 0;
+        $this->connection->transactional(function () use ($rows, $errors, &$nbReq): void {
+            if ($errors === 0) {
+                $this->connection->executeStatement(
+                    "DELETE FROM kp_surclassement WHERE Saison = ? AND Source = 'PCE'",
+                    [$this->season]
+                );
+            }
+            foreach (array_chunk($rows, self::BATCH_SIZE_SURCLASSEMENTS) as $batch) {
+                $this->insertSurclassementsBatch(count($batch), array_merge(...$batch));
+                $nbReq++;
+            }
+        });
+
+        $kept = $this->countKpiSurclassementsOfTheFile($rows);
+        if ($kept > 0) {
+            $this->messages[] = "{$kept} surclassement(s) KPI conservé(s) (non écrasés par PCE).";
+        }
+
+        return $nbReq;
+    }
+
+    /** @param list<array{0: string, 1: string, 2: string, 3: string}> $rows */
+    private function countKpiSurclassementsOfTheFile(array $rows): int
+    {
+        $kept = 0;
+        foreach (array_chunk(array_column($rows, 0), self::BATCH_SIZE_SURCLASSEMENTS) as $matrics) {
+            $placeholders = implode(',', array_fill(0, count($matrics), '?'));
+            $kept += (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM kp_surclassement WHERE Saison = ? AND Source = 'KPI' AND Matric IN ($placeholders)",
+                array_merge([$this->season], $matrics)
+            );
+        }
+
+        return $kept;
+    }
+
+    /** @param list<string> $params 4 values per row: matric, season, category, date */
     private function insertSurclassementsBatch(int $count, array $params): void
     {
-        $placeholders = implode(',', array_fill(0, $count, '(?,?,?,?)'));
+        $placeholders = implode(',', array_fill(0, $count, "(?,?,?,?,'PCE','VAL')"));
 
-        $sql = "INSERT INTO kp_surclassement
+        // A row entered in KPI (same player and season) is kept as is: only PCE rows are updated.
+        $sql = "INSERT INTO kp_surclassement (Matric, Saison, Cat, `Date`, Source, Statut)
             VALUES $placeholders
             ON DUPLICATE KEY UPDATE
-                Matric = VALUES(Matric), Saison = VALUES(Saison), Cat = VALUES(Cat),
-                `Date` = VALUES(`Date`)";
+                Cat = IF(Source = 'PCE', VALUES(Cat), Cat),
+                `Date` = IF(Source = 'PCE', VALUES(`Date`), `Date`),
+                Statut = IF(Source = 'PCE', VALUES(Statut), Statut)";
 
         $this->connection->executeStatement($sql, $params);
         $this->debugDataHolder?->reset();

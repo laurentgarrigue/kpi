@@ -209,11 +209,11 @@ class AdminAthletesController extends AbstractController
         $athleteSeason = $row['Origine'] ?: $activeSeason;
         if ($athleteSeason) {
             $surcl = $this->connection->fetchAssociative(
-                "SELECT Date, Cat FROM kp_surclassement WHERE Matric = ? AND Saison = ?",
+                "SELECT Date, Cat, Source, Statut, Saison FROM kp_surclassement WHERE Matric = ? AND Saison = ?",
                 [$matric, $athleteSeason]
             );
             if ($surcl) {
-                $surclassement = ['date' => $surcl['Date'], 'cat' => $surcl['Cat']];
+                $surclassement = ['date' => $surcl['Date'], 'cat' => $surcl['Cat'], 'source' => $surcl['Source'], 'statut' => $surcl['Statut']];
             }
         }
 
@@ -275,6 +275,7 @@ class AdminAthletesController extends AbstractController
             'typeLicence' => $row['Type_licence'] ?? null,
             'categorieAge' => $categorieAge,
             'surclassement' => $surclassement,
+            'surclassements' => $this->fetchSurclassements($matric),
             'editable' => InternationalPlayer::is((int) $row['Matric']),
         ]);
     }
@@ -467,6 +468,30 @@ class AdminAthletesController extends AbstractController
     // ══════════════════════════════════════════════════════════════════════
     // Private helpers
     // ══════════════════════════════════════════════════════════════════════
+
+    /**
+     * Every surclassement of the athlete, most recent season first (FEATURE_SURCLASSEMENTS_CNA.md): source PCE or KPI
+     * tells the profiles whether it can be edited.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fetchSurclassements(int $matric): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT Saison, Cat, `Date`, Source, Statut, Date_decision, Modifie_par FROM kp_surclassement WHERE Matric = ? ORDER BY Saison DESC',
+            [$matric]
+        );
+
+        return array_map(static fn (array $row): array => [
+            'saison' => $row['Saison'],
+            'cat' => $row['Cat'],
+            'date' => $row['Date'],
+            'source' => $row['Source'],
+            'statut' => $row['Statut'],
+            'dateDecision' => $row['Date_decision'],
+            'modifiePar' => $row['Modifie_par'],
+        ], $rows);
+    }
 
     /**
      * Fetch presence sheets for an athlete in a given season.

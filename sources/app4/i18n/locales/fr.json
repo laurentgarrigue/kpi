@@ -902,6 +902,7 @@
       "rules_catalog_button": "Éditer le PDF",
       "rules_catalogs": {
         "player-eligibility": "Joueur en règle",
+        "surclassements": "Surclassements",
         "age-categories": "Catégories d'âge",
         "scoring": "Règles de jeu du scoring",
         "card-suspensions": "Cumuls de cartons et suspensions",
@@ -1992,8 +1993,22 @@
     },
     "licence_bloc": {
       "title": "Licence",
-      "categorie": "Catégorie",
-      "surclassement": "Surclassement"
+      "categorie": "Catégorie"
+    },
+    "surclassements": {
+      "title": "Surclassements",
+      "none": "Aucun surclassement",
+      "season": "Saison",
+      "status": "État de la demande",
+      "add": "Ajouter",
+      "source_PCE": "PCE",
+      "source_KPI": "KPI",
+      "status_DEM": "Demandé",
+      "status_VAL": "Validé",
+      "status_REF": "Refusé",
+      "pce_alert_title": "Surclassement venu de PCE",
+      "pce_alert": "Ce surclassement vient de PCE : le prochain import peut écraser votre modification.",
+      "pce_alert_confirm": "Modifier malgré tout"
     },
     "arbitrage": {
       "title": "Arbitrage",
