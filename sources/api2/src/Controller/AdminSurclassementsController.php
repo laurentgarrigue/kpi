@@ -26,11 +26,11 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Liste et exports des surclassements d'une saison (PAGE_SURCLASSEMENTS.md). Consultation : profils 1 à 9
- * (ROLE_SCORER par la hiérarchie, ce qui exclut le profil 10). L'écriture reste à AdminAthleteSurclassementController.
+ * Liste et exports des surclassements d'une saison (PAGE_SURCLASSEMENTS.md). Consultation : profils 1 à 8
+ * (ROLE_VIEWER, comme la consultation des athlètes). L'écriture reste à AdminAthleteSurclassementController.
  */
 #[Route('/admin/surclassements')]
-#[IsGranted('ROLE_SCORER')]
+#[IsGranted('ROLE_VIEWER')]
 #[OA\Tag(name: '28. App4 - Athletes')]
 class AdminSurclassementsController extends AbstractController
 {

@@ -18,8 +18,11 @@ Menu **Référentiels › Surclassements**.
 | Profil | Accès |
 |---|---|
 | 1, 2 | Consultation et gestion (ligne PCE : profil 1 seul, avec alerte) |
-| 3 à 9 | Consultation (même public que la statistique remplacée) |
-| 10 | Aucun |
+| 3 à 8 | Consultation (comme la consultation des athlètes) |
+| 9, 10 | Aucun |
+
+La version proposée ouvrait la consultation au profil 9 « comme la statistique » : c'était inexact, le menu
+Statistiques lui est masqué. Restreint à 1–8, **à confirmer par le propriétaire**.
 
 ## 3. Contenu
 
@@ -45,12 +48,12 @@ Menu **Référentiels › Surclassements**.
 ## 4. Critères d'acceptation
 
 1. `GET /admin/surclassements?saison=` rend les surclassements de cette seule saison, **tous états confondus**, avec
-   joueur, club, catégories, source, état et dates ; 400 sans saison valide ; 403 pour le profil 10.
+   joueur, club, catégories, source, état et dates ; 400 sans saison valide ; 403 pour les profils 9 et 10.
 2. Les paramètres `statut` et `source` filtrent la liste ; les compteurs par état portent sur toute la saison.
 3. Les demandes `DEM` sont listées en premier.
 4. Valider ou refuser passe l'état à `VAL` / `REF`, renseigne la date de décision et met à jour compteurs et ligne.
 5. Profil 2 sur une ligne PCE : aucune action proposée. Profil 1 : actions proposées, alerte d'écrasement à confirmer.
-6. Profils 3 à 9 : ni bouton d'action ni « Ajouter » ; l'API refuse l'écriture (403).
+6. Profils 3 à 8 : ni bouton d'action ni « Ajouter » ; l'API refuse l'écriture (403).
 7. L'ajout d'un second surclassement pour le même joueur et la saison affiche le message de l'API (`ALREADY_EXISTS`).
 8. Les exports XLSX et PDF contiennent les lignes filtrées, avec la source et l'état.
 9. La statistique `ListeSurclassements` n'est plus proposée dans Statistiques (types, exports, libellés i18n).

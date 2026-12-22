@@ -3,8 +3,8 @@
 namespace App\Tests\Integration;
 
 /**
- * Liste des surclassements d'une saison (PAGE_SURCLASSEMENTS.md § 4) : consultation pour les profils 1 à 9, aucun accès
- * pour le profil 10. L'écriture est couverte par AthleteSurclassementTest.
+ * Liste des surclassements d'une saison (PAGE_SURCLASSEMENTS.md § 4) : consultation pour les profils 1 à 8, aucun accès
+ * pour les profils 9 et 10. L'écriture est couverte par AthleteSurclassementTest.
  */
 final class AdminSurclassementsTest extends ApiTestCase
 {
