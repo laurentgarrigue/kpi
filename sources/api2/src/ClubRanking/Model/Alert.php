@@ -13,6 +13,7 @@ final class Alert
     public const ORGANISER_UNKNOWN = 'organiser_unknown';
     public const OFFICIAL_UNRESOLVED = 'official_unresolved';
     public const SELECTION_TEAM = 'selection_team';
+    public const MULTI_CLUB_TEAM = 'multi_club_team';
     public const LICENCE_NOT_RENEWED = 'licence_not_renewed';
     public const EXCLUDED_ENTRY = 'excluded_entry';
     public const AFTER_SEASON = 'after_season';

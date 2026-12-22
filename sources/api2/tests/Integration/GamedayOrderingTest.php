@@ -23,7 +23,7 @@ final class GamedayOrderingTest extends ApiTestCase
 
     private function insertGameday(int $id, ?string $date): void
     {
-        $this->db->insert('kp_journee', ['Id' => $id, 'Code_competition' => 'RCH', 'Code_saison' => '2999', 'Date_debut' => $date, 'Nom' => 'Ordre']);
+        $this->db->insert('kp_journee', ['Id' => $id, 'Code_competition' => 'RCH', 'Code_saison' => '2999', 'Date_debut' => $date, 'Nom' => 'Ordre', 'Publication' => 'O']);
     }
 
     /** ORD-2 et ORD-5 : le classement des clubs lit les journées d'une saison par date, puis Id ; sans date en dernier. */

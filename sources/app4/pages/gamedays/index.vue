@@ -186,7 +186,11 @@ function getDefaultFormData(): GamedayFormData {
 }
 
 // ─── Load data ───
+// Several loads can overlap (deep link, limit/page watchers, search debounce): only the latest answer is applied,
+// otherwise a slow older response replaces the right one and the gameday « disappears ».
+let loadSequence = 0
 const loadGamedays = async () => {
+  const sequence = ++loadSequence
   if (!workContext.season || !hasContextFilter.value) {
     gamedays.value = []
     total.value = 0
@@ -229,6 +233,7 @@ const loadGamedays = async () => {
     }
 
     const response = await api.get<PaginatedResponse<Gameday>>('/admin/gamedays', params)
+    if (sequence !== loadSequence) return
     gamedays.value = response.items
     total.value = response.total
     totalPages.value = response.totalPages
@@ -238,7 +243,7 @@ const loadGamedays = async () => {
   } catch (error) {
     console.error('Error loading gamedays:', error)
   } finally {
-    loading.value = false
+    if (sequence === loadSequence) loading.value = false
   }
 }
 
@@ -251,11 +256,18 @@ const onClickOutside = (e: MouseEvent) => {
     displayOpen.value = false
   }
 }
-onMounted(async () => {
-  await workContext.initContext()
-  // Deep link (club ranking alerts): ?competition=CODE&search=ID
+// Deep link (club ranking alerts): ?competition=CODE&search=ID. Applied before the first load, so that a page opened
+// in a new tab does not first load (and empty) the list without the competition.
+let deepLinkApplied = false
+function applyDeepLink() {
+  if (deepLinkApplied || !workContext.initialized) return
+  deepLinkApplied = true
   const linked = route.query.competition
   if (typeof linked === 'string' && linked) workContext.setPageCompetitionAll(linked)
+}
+onMounted(async () => {
+  await workContext.initContext()
+  applyDeepLink()
   document.addEventListener('click', onClickOutside)
 })
 onUnmounted(() => document.removeEventListener('click', onClickOutside))
@@ -263,6 +275,7 @@ onUnmounted(() => document.removeEventListener('click', onClickOutside))
 // ─── Watchers ───
 watch(() => [workContext.initialized, workContext.season], () => {
   if (workContext.initialized && workContext.season) {
+    applyDeepLink()
     loadGamedays()
   }
 }, { immediate: true })

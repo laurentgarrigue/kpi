@@ -13,6 +13,9 @@ use Doctrine\DBAL\Connection;
 /** Tables kp_club_ranking_* (PAGE_CLASSEMENT_NATIONAL_CLUBS.md § 9): seasons, scales, lines, entries, publications. */
 final class ClubRankingRepository
 {
+    /** Lines per INSERT: 8 parameters each, far under the 65 535 of a prepared statement. */
+    private const LINE_BATCH = 500;
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -136,11 +139,17 @@ final class ClubRankingRepository
     {
         $this->connection->transactional(function (Connection $connection) use ($season, $lines): void {
             $connection->executeStatement('DELETE FROM kp_club_ranking_line WHERE season = ?', [$season]);
-            foreach ($lines as $line) {
-                $connection->insert('kp_club_ranking_line', [
-                    'season' => $season, 'rule_code' => $line->ruleCode, 'club_code' => $line->clubCode, 'points' => $line->points,
-                    'reason' => mb_substr($line->reason, 0, 500), 'source_type' => $line->sourceType, 'source_id' => $line->sourceId, 'matric' => $line->matric,
-                ]);
+            foreach (array_chunk($lines, self::LINE_BATCH) as $batch) {
+                $values = [];
+                $parameters = [];
+                foreach ($batch as $line) {
+                    $values[] = '(?, ?, ?, ?, ?, ?, ?, ?)';
+                    array_push($parameters, $season, $line->ruleCode, $line->clubCode, $line->points, mb_substr($line->reason, 0, 500), $line->sourceType, $line->sourceId, $line->matric);
+                }
+                $connection->executeStatement(
+                    'INSERT INTO kp_club_ranking_line (season, rule_code, club_code, points, reason, source_type, source_id, matric) VALUES ' . implode(', ', $values),
+                    $parameters,
+                );
             }
         });
     }
@@ -151,6 +160,15 @@ final class ClubRankingRepository
         return array_map(
             static fn (array $row): Line => new Line((string) $row['rule_code'], (string) $row['club_code'], (int) $row['points'], (string) $row['reason'], (string) $row['source_type'], (string) $row['source_id'], $row['matric'] === null ? null : (int) $row['matric']),
             $this->connection->fetchAllAssociative('SELECT * FROM kp_club_ranking_line WHERE season = ? ORDER BY rule_code, club_code, id', [$season]),
+        );
+    }
+
+    /** @return list<array{id: int, competition: string, team: int}> engagements of the teams in the season (CNC-38) */
+    public function teamEngagements(string $season): array
+    {
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['Id'], 'competition' => (string) $row['Code_compet'], 'team' => (int) $row['Numero']],
+            $this->connection->fetchAllAssociative('SELECT Id, Code_compet, Numero FROM kp_competition_equipe WHERE Code_saison = ? ORDER BY Code_compet, Id', [$season]),
         );
     }
 

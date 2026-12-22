@@ -18,7 +18,7 @@ final class RankingCalculatorTest extends TestCase
 
     private static function rule(int $rank, int $points, array $slots, array $params = []): Rule
     {
-        return new Rule('7.4', $rank, 'Résultat', 'Résultat', $points, RuleType::Ranking, ['slots' => $slots, ...$params]);
+        return new Rule('7.4', $rank, 'Résultat', 'Résultat', $points, RuleType::Ranking, ['slots' => $slots, 'beneficiary' => 'licensee_clubs', ...$params]);
     }
 
     private static function champion(): Rule
@@ -152,6 +152,25 @@ final class RankingCalculatorTest extends TestCase
         $rule = self::rule(1, 40, [['categories' => ['PO_H'], 'ranking' => 'final', 'place' => 1]], ['beneficiary' => 'team_club']);
 
         self::assertSame(['1412' => 40, '5006' => 40], self::pointsByClub((new RankingCalculator())->compute($rule, $fixture->context())));
+    }
+
+    public function testTheClubOfTheTeamAndItsEntenteAreTheDefaultBeneficiaries(): void
+    {
+        $fixture = self::fixture()->team(40, '5006', 'NPOH', [2 => true], levelRank: 1)->entente(40, '1412');
+        $slots = [['categories' => ['PO_H'], 'ranking' => 'final', 'place' => 1]];
+        $rule = new Rule('7.4', 1, 'Résultat', 'Résultat', 40, RuleType::Ranking, ['slots' => $slots]);
+        $withoutEntente = new Rule('7.4', 1, 'Résultat', 'Résultat', 40, RuleType::Ranking, ['slots' => $slots, 'ententes' => false]);
+
+        self::assertSame(['1412' => 40, '5006' => 40], self::pointsByClub((new RankingCalculator())->compute($rule, $fixture->context())));
+        self::assertSame(['5006' => 40], self::pointsByClub((new RankingCalculator())->compute($withoutEntente, $fixture->context())));
+    }
+
+    public function testASelectionChampionEarnsNothingForTheTeamClubBeneficiary(): void
+    {
+        $fixture = self::fixture()->team(70, 'CR04', 'N18', [1 => true, 2 => true], levelRank: 1);
+        $rule = self::rule(1, 40, [['categories' => ['U18'], 'ranking' => 'final', 'place' => 1]], ['beneficiary' => 'team_club', 'ententes' => true]);
+
+        self::assertSame([], (new RankingCalculator())->compute($rule, $fixture->context())->lines);
     }
 
     public function testASlotNeedsACompetitionOfItsRankingAndAPlace(): void

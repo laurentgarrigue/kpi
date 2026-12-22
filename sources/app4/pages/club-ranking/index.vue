@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PlayerAutocomplete } from '~/types'
 import {
-  alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, parseCodes, seasonActions, standingsCsv, unresolvedOfficials,
-  type ClubRankingCategory, type ClubRankingRule, type DetailLine, type RankingAlert, type SeasonStatus, type StandingRow,
+  addParam, alertGroupRule, alertLinks, articleGroups, compareRules, gamedayLink, groupAlerts, linesCsv, MANUAL_TYPE, paramsTemplate, parseCodes, seasonActions, standingsCsv, teamLinks, unknownParams, unresolvedOfficials,
+  type ClubRankingCategory, type ClubRankingRule, type ParamSpec, type DetailLine, type RankingAlert, type SeasonStatus, type StandingRow,
 } from '~/utils/clubRanking'
 
 /**
@@ -28,11 +28,12 @@ interface SeasonInfo {
 }
 interface Entry { id: number, rule: string, matric: number | null, name: string, club: string | null, club_label: string | null, detail: string, created_by: string | null, created_at: string }
 interface AdjustmentRow { id: number, rule: string, club: string, points: number, reason: string, created_by: string | null, created_at: string }
-interface Entente { team_number: number, label: string, club: string, partners: string[] }
+interface Entente { team_number: number, label: string, club: string, partners: string[], clubs: { code: string, label: string }[] }
 interface Publication { version: number, published_at: string, published_by: string | null }
 interface Overview {
   season: SeasonInfo
   types: string[]
+  param_specs: Record<string, ParamSpec>
   rules: ClubRankingRule[]
   categories: ClubRankingCategory[]
   scale_errors: string[]
@@ -131,6 +132,16 @@ async function run(action: () => Promise<unknown>, success?: string) {
 }
 
 const base = () => `/admin/club-ranking/${season.value}`
+// Reload the season: another profile 1 may have changed it, or a calculation may have taken longer than the request
+const refresh = async () => {
+  working.value = true
+  try {
+    await Promise.all([load(), loadSeasons()])
+  }
+  finally {
+    working.value = false
+  }
+}
 const compute = () => run(() => api.post(`${base()}/compute`), t('club_ranking.computed'))
 const validateSeason = () => run(() => api.post(`${base()}/validate`), t('club_ranking.validated'))
 const publish = () => run(() => api.post(`${base()}/publish`), t('club_ranking.published'))
@@ -244,7 +255,22 @@ async function saveRule() {
     ruleForm.open = false
   }
 }
-const deleteRule = (id: number) => run(() => api.del(`${base()}/rules/${id}`))
+const paramSpec = computed(() => data.value?.param_specs?.[ruleForm.type])
+const unknownRuleParams = computed(() => paramSpec.value ? unknownParams(ruleForm.params, paramSpec.value) : [])
+const insertTemplate = () => { if (paramSpec.value) ruleForm.params = paramsTemplate(paramSpec.value) }
+const valueLabel = (value: unknown) => typeof value === 'string' ? value : JSON.stringify(value)
+// Deleting a rule or a category removes its points / its competitions from the next calculation: confirmed first
+const pendingDelete = ref<{ kind: 'rule' | 'category', id: number, name: string } | null>(null)
+const askDeleteRule = (rule: ClubRankingRule) => { pendingDelete.value = { kind: 'rule', id: rule.id, name: `${rule.code} — ${rule.short_label || rule.label}` } }
+const askDeleteCategory = (category: ClubRankingCategory) => { pendingDelete.value = { kind: 'category', id: category.id, name: `${category.code} — ${category.label}` } }
+async function confirmDelete() {
+  const target = pendingDelete.value
+  if (!target) {
+    return
+  }
+  await run(() => api.del(`${base()}/${target.kind === 'rule' ? 'rules' : 'categories'}/${target.id}`))
+  pendingDelete.value = null
+}
 
 const categoryForm = reactive({ open: false, id: null as number | null, code: '', label: '', entry_codes: '', final_code: '', regular_code: '' })
 function editCategory(category?: ClubRankingCategory) {
@@ -259,7 +285,6 @@ async function saveCategory() {
     categoryForm.open = false
   }
 }
-const deleteCategory = (id: number) => run(() => api.del(`${base()}/categories/${id}`))
 const unknownCodes = (category: ClubRankingCategory) => [category.final_code, category.regular_code, ...category.entry_codes.filter(code => !code.endsWith('*'))]
   .filter((code): code is string => !!code && !(data.value?.competitions ?? []).includes(code))
 
@@ -292,6 +317,7 @@ onMounted(async () => {
         </span>
         <span class="text-sm text-header-500">{{ t('club_ranking.reference_date') }} : {{ date(data.season.computed_at) }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
+          <UButton variant="outline" :loading="loading" icon="i-heroicons-arrow-path" :title="t('common.refresh')" @click="refresh">{{ t('common.refresh') }}</UButton>
           <UButton v-if="actions.compute" :loading="working" icon="i-heroicons-calculator" :disabled="data.scale_errors.length > 0" @click="compute">{{ t('club_ranking.compute') }}</UButton>
           <UButton v-if="actions.compute" variant="outline" :disabled="!actions.validate || working" icon="i-heroicons-check-badge" @click="validateSeason">{{ t('club_ranking.validate') }}</UButton>
           <UButton v-if="actions.publish" :loading="working" icon="i-heroicons-megaphone" @click="publish">{{ t('club_ranking.publish') }}</UButton>
@@ -380,8 +406,10 @@ onMounted(async () => {
             <UButton :disabled="!aliasChoice[official.name] || !actions?.editable" @click="saveAlias(official.name)">{{ t('club_ranking.match') }}</UButton>
           </div>
         </div>
-        <div v-for="group in alertGroups" :key="group.kind">
-          <h2 class="mb-2 text-base font-bold" :class="group.blocking ? 'text-red-700 dark:text-red-300' : ''">{{ t(`club_ranking.alerts.${group.kind}`) }} ({{ group.items.length }})</h2>
+        <div v-for="group in alertGroups" :key="`${group.kind}|${group.rule ?? ''}`">
+          <h2 class="mb-2 text-base font-bold" :class="group.blocking ? 'text-red-700 dark:text-red-300' : ''">
+            <template v-if="group.rule">{{ alertGroupRule(group.rule, data.rules) }} — </template>{{ t(`club_ranking.alerts.${group.kind}`) }} ({{ group.items.length }})
+          </h2>
           <ul class="list-disc space-y-1 pl-6 text-sm">
             <li v-for="(item, index) in group.items" :key="index">
               {{ item.message }}
@@ -419,9 +447,9 @@ onMounted(async () => {
           <p class="mb-2 text-sm text-header-500">{{ t('club_ranking.ententes_help') }}</p>
           <ul class="mb-3 space-y-1 text-sm">
             <li v-for="entente in data.ententes" :key="entente.team_number">
-              <b>{{ entente.label }}</b> ({{ entente.team_number }}, {{ entente.club }}) +
-              <span v-for="partner in entente.partners" :key="partner" class="mr-2">
-                {{ partner }}<UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, partner)" />
+              <b>{{ entente.label }}</b> :
+              <span v-for="club in entente.clubs" :key="club.code" class="mr-2">
+                {{ club.label }} <span class="text-header-500">{{ club.code }}</span><span v-if="club.code === entente.club" class="text-header-500"> ({{ t('club_ranking.team_club') }})</span><UButton v-if="actions?.editable && club.code !== entente.club" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, club.code)" />
               </span>
             </li>
           </ul>
@@ -492,7 +520,7 @@ onMounted(async () => {
                 <td><code class="text-xs">{{ rule.type }}</code></td>
                 <td class="whitespace-nowrap text-right">
                   <UButton size="xs" variant="outline" @click="editRule(rule)">{{ actions?.editable ? t('common.edit') : t('club_ranking.see') }}</UButton>
-                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="deleteRule(rule.id)" />
+                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="askDeleteRule(rule)" />
                 </td>
               </tr>
             </tbody>
@@ -516,7 +544,7 @@ onMounted(async () => {
                 <td class="whitespace-nowrap text-right">
                   <span v-if="unknownCodes(category).length" class="mr-2 text-xs font-semibold text-amber-700 dark:text-amber-300" :title="t('club_ranking.unknown_codes_help')">⚠ {{ unknownCodes(category).join(', ') }}</span>
                   <UButton v-if="actions?.editable" size="xs" variant="outline" @click="editCategory(category)">{{ t('common.edit') }}</UButton>
-                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="deleteCategory(category.id)" />
+                  <UButton v-if="actions?.editable" size="xs" variant="ghost" color="error" icon="i-heroicons-trash" :aria-label="t('common.delete')" @click="askDeleteCategory(category)" />
                 </td>
               </tr>
             </tbody>
@@ -543,7 +571,10 @@ onMounted(async () => {
         <tbody>
           <tr v-for="(line, index) in detail.lines" :key="index" class="border-t border-header-100 align-top dark:border-header-800">
             <td class="font-semibold">{{ line.rule }}</td>
-            <td>{{ line.reason }}</td>
+            <td>
+              {{ line.reason }}
+              <a v-for="link in teamLinks(line)" :key="link.to" :href="router.resolve(link.to).href" target="_blank" rel="noopener" :title="t('club_ranking.team_composition')" class="ml-2 whitespace-nowrap font-semibold text-primary-700 underline dark:text-primary-300">{{ link.label }} ↗</a>
+            </td>
             <td class="text-right font-bold tabular-nums">{{ line.points }}</td>
           </tr>
         </tbody>
@@ -564,6 +595,18 @@ onMounted(async () => {
       </form>
     </AdminModal>
 
+    <AdminConfirmModal
+      :open="pendingDelete !== null"
+      :title="t(pendingDelete?.kind === 'rule' ? 'club_ranking.delete_rule' : 'club_ranking.delete_category')"
+      :message="t(pendingDelete?.kind === 'rule' ? 'club_ranking.delete_rule_message' : 'club_ranking.delete_category_message')"
+      :item-name="pendingDelete?.name"
+      :confirm-text="t('common.delete')"
+      :cancel-text="t('common.cancel')"
+      :loading="working"
+      @close="pendingDelete = null"
+      @confirm="confirmDelete"
+    />
+
     <!-- Rule of the scale -->
     <AdminModal :open="ruleForm.open" :title="t('club_ranking.rule')" max-width="2xl" @close="ruleForm.open = false">
       <form class="grid gap-3 md:grid-cols-4" @submit.prevent="saveRule">
@@ -582,6 +625,34 @@ onMounted(async () => {
           <textarea v-model="ruleForm.params" rows="8" spellcheck="false" class="mt-1 w-full rounded border border-header-300 px-2 py-1.5 font-mono text-xs dark:bg-header-800" :disabled="!actions?.editable" />
           <span class="text-xs text-header-500">{{ t('club_ranking.params_help') }}</span>
         </label>
+        <div v-if="paramSpec" class="space-y-2 rounded border border-header-200 p-3 text-xs md:col-span-4 dark:border-header-700">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="flex-1 font-semibold">{{ ruleForm.type }} — {{ paramSpec.description }}</p>
+            <UButton v-if="actions?.editable" size="xs" variant="outline" type="button" @click="insertTemplate">{{ t('club_ranking.params_template') }}</UButton>
+          </div>
+          <p v-if="unknownRuleParams.length" class="text-red-600">{{ t('club_ranking.params_unknown', { names: unknownRuleParams.join(', ') }) }}</p>
+          <p v-if="!paramSpec.params.length" class="text-header-500">{{ t('club_ranking.params_none') }}</p>
+          <table v-else class="w-full text-left">
+            <thead>
+              <tr class="text-header-500">
+                <th class="pr-2">{{ t('club_ranking.params_name') }}</th>
+                <th class="pr-2">{{ t('club_ranking.params_values') }}</th>
+                <th class="pr-2">{{ t('club_ranking.params_default') }}</th>
+                <th>{{ t('club_ranking.params_meaning') }}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="param in paramSpec.params" :key="param.name" class="border-t border-header-100 align-top dark:border-header-800">
+                <td class="py-1 pr-2 font-mono">{{ param.name }}<span v-if="param.required" class="text-red-600"> *</span></td>
+                <td class="py-1 pr-2 font-mono">{{ param.values ? param.values.map(valueLabel).join(' | ') : param.type }}</td>
+                <td class="py-1 pr-2 font-mono">{{ param.required ? '—' : valueLabel(param.default) }}</td>
+                <td class="py-1 pr-2">{{ param.description }}</td>
+                <td class="py-1"><UButton v-if="actions?.editable" size="xs" variant="ghost" type="button" icon="i-heroicons-plus" :title="t('club_ranking.params_add')" @click="ruleForm.params = addParam(ruleForm.params, param)" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p v-if="ruleForm.error" class="text-sm text-red-600 md:col-span-4">{{ ruleForm.error }}</p>
         <UButton v-if="actions?.editable" type="submit" class="md:col-span-4 md:justify-self-start">{{ t('common.save') }}</UButton>
       </form>

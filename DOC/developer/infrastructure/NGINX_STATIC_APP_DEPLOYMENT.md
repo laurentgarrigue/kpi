@@ -38,7 +38,7 @@ This document describes the infrastructure for serving Nuxt applications (app2, 
   `nuxt generate` deletes and recreates `.output`; a bind mount of `.output/public` itself kept
   pointing at the deleted directory, hence the former `docker restart` after every build. Mounting
   the parent that survives the rebuild lets nginx see the new files immediately.
-- `docker/config/nginx-static.conf` (dev) or `nginx-static-prod.conf` (preprod/prod) → `/etc/nginx/conf.d/default.conf`
+- `docker/config/nginx-static/dev/default.conf` (dev) or `nginx-static/prod/default.conf` (preprod/prod) → `/etc/nginx/conf.d/default.conf`
 - `${HOST_NGINX_LOG_PATH}:/var/log/nginx/`
 
 **Routing**: Traefik keeps the Host header. Requests for `app.*` hit the app2 server block; everything
@@ -48,8 +48,8 @@ Traefik service `nginx_static`.
 
 ## Nginx Configuration
 
-**Files**: `docker/config/nginx-static.conf` (dev: no HTML cache, `sendfile off`) and
-`docker/config/nginx-static-prod.conf` (preprod/prod: HTML 5 min, hashed assets 1 year). Each holds
+**Files**: `docker/config/nginx-static/dev/default.conf` (dev: no HTML cache, `sendfile off`) and
+`docker/config/nginx-static/prod/default.conf` (preprod/prod: HTML 5 min, hashed assets 1 year). Each holds
 two `server` blocks, one per app, with the same rules as the former per-app files.
 
 ## Build & Deployment Workflow
@@ -193,7 +193,7 @@ preg_match('/^https?:\/\/.*\.localhost$/', $origin)
 |--------|-------------|----------------|------------|
 | Apache Config | Volume mount | Volume mount | COPY in Dockerfile |
 | CORS Auto-Prepend | COPY in Dockerfile (all envs) | COPY in Dockerfile | COPY in Dockerfile |
-| Nginx Config | `nginx-static.conf` | `nginx-static-prod.conf` | `nginx-static-prod.conf` |
+| Nginx Config | `nginx-static/dev/default.conf` | `nginx-static/prod/default.conf` | `nginx-static/prod/default.conf` |
 | Nginx Cache | Disabled (`sendfile off`) | Enabled (`sendfile on`) | Enabled (`sendfile on`) |
 | Build Command | `make app2_generate_dev` | `make app2_generate_prod` | `make app2_generate_prod` |
 | Node Container | Permanent (for hot-reload) | Temporary (docker run --rm) | Temporary (docker run --rm) |

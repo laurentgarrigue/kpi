@@ -46,6 +46,22 @@ final class SqlFilters
             WHERE pc.Code = {$code} AND pc.Code_saison = {$season} AND pg.section = " . GroupSections::PRIVATE . ')';
     }
 
+    /**
+     * Vrai quand la compétition (expressions SQL de son code et de sa saison) est publique : publiée et hors section
+     * Privé. Pour les tables qui ne joignent pas kp_competition (journées, équipes engagées, responsables).
+     */
+    public static function publicCompetitionOf(string $code, string $season): string
+    {
+        return "EXISTS (SELECT 1 FROM kp_competition pc WHERE pc.Code = {$code} AND pc.Code_saison = {$season} AND pc.Publication = 'O'
+            AND NOT EXISTS (SELECT 1 FROM kp_groupe pg WHERE pg.Groupe = pc.Code_ref AND pg.section = " . GroupSections::PRIVATE . '))';
+    }
+
+    /** Journée `j` publiée d'une compétition publique (sans jointure sur kp_competition). */
+    public static function publicGamedayOf(string $alias): string
+    {
+        return "{$alias}.Publication = 'O' AND " . self::publicCompetitionOf("{$alias}.Code_competition", "{$alias}.Code_saison");
+    }
+
     /** {@see PUBLIC_COMPETITION} pour une compétition d'un autre alias (sous-requêtes). */
     public static function publicCompetition(string $alias): string
     {

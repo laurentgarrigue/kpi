@@ -129,14 +129,35 @@ disparaît, NEM…).
 
 | Type | Produit | Paramètres principaux |
 |---|---|---|
-| `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `une_fois_par_equipe_et_categorie`, `ententes` (oui/non), `match_joue_requis` |
-| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `inclure_club_de_l_equipe`, `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027) |
-| `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiaire` (`club_de_l_equipe` / `clubs_des_licencies`) |
+| `TEAM_OF_CLUB` | 1 unité par **équipe de club** engagée dans une des catégories | catégories, `team_club` (le club de l'équipe reçoit, défaut oui), `ententes` (clubs partenaires, défaut oui), `selections` (la sélection CD / CR reçoit les points, défaut non), `require_played` |
+| `LICENSEE_IN_TEAM` | 1 unité par **(équipe, club)** pour chaque club ayant au moins un licencié dans l'équipe | catégories, `rôles` (joueurs ; entraîneurs exclus par défaut), `présence` (feuille de match validée par défaut / composition), `include_team_club` (club de l'équipe, défaut oui), `teams` (`all` par défaut / `selections` : sélections CD / CR seulement, 2027), `selections` (sélections CD / CR comptées, défaut oui), `ententes` (équipes à entente déclarée comptées, défaut **non**) |
+| `RANKING` | 1 unité par équipe classée à une place donnée | catégories, `classement` (`final` / `saison_reguliere`), `places` (ex. `[2]` pour un championnat, `[1]` pour une coupe), `beneficiary` (`team_club` par défaut : club de l'équipe et clubs de son entente déclarée, sélection exclue / `licensee_clubs` : clubs des joueurs, sélections comprises), `ententes` (avec `team_club` : clubs partenaires, défaut oui) |
 | `EVENT_ORGANISER` | 1 unité par **événement** organisé par le club | `nature` (international, finale multi, finale mono / finale CdF, journée multiple, journée simple), `niveaux` |
 | `JOURNEE_OFFICIAL` | 1 unité par **licencié** ayant tenu le rôle sur au moins une journée nationale | `roles` (`Delegue`, `ChefArbitre`) |
 | `COMPETITION_MANAGER` | 1 unité par **licencié** responsable d'au moins une compétition nationale (`kp_rc`) | `phases_preliminaires` (oui) |
 | `REFEREE_QUALIFICATION` | 1 unité par **licencié** ayant la qualification | `qualifications` (couples `arbitre`/`niveau`), `activite_min` (matchs arbitrés en compétition nationale ; défaut 0 = aucune condition, 1 pour 7.3.3) |
 | `MANUAL_LIST` | Lignes saisies (§ 7) | `unite` |
+
+**Aide à la saisie** : l'éditeur de rubrique (app4, onglet Barème) affiche, pour le type choisi, le tableau des paramètres
+(valeurs possibles, défaut, effet), insère le modèle du type ou ajoute un paramètre, et signale un paramètre inconnu.
+La source unique est `RuleParamSpecs` (api2), servie dans `param_specs` de la vue d'ensemble de la saison. Un
+paramètre inconnu rend le barème invalide (une faute de frappe, ex. `entente`, n'aurait sinon aucun effet).
+
+**Ententes de plus de deux clubs** (dérogations) : une équipe peut avoir autant de clubs partenaires que nécessaire (une ligne
+par club dans `kp_club_ranking_entente`) ; chacun reçoit les points « équipe du club » (7.1.1) et, avec
+`beneficiary: team_club`, ceux de 7.4. ✅ **Décidé (2026-12-20)** : tous les clubs de l'entente reçoivent tous les
+points, sans limite à deux clubs ; la mention « pas d'entente à 3 clubs » du projet d'annexe 2027 (7.4) n'est pas
+appliquée.
+
+**Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 1 joueur
+d'un autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`), est signalée à l'onglet Alertes (`multi_club_team`) ; elle ne
+change aucun point. ✅ **Décidé (2026-12-21)** : seuil abaissé de 2 à 1 joueur, pour voir aussi les mutations et prêts
+(un joueur seul) ; remplace la décision initiale « un seul joueur étant plutôt une mutation ».
+L'alerte ne dépend pas des paramètres `teams`, `selections` et `ententes` de la règle : une équipe de club est contrôlée
+même quand elle ne rapporte pas de points 7.1.2 (par exemple avec `teams: selections`).
+
+**Périmètre des données (2026-12)** : seules les compétitions **publiques** (publiées, hors section Privé) et leurs
+journées **publiées** sont lues ; matchs, joueurs, responsables et organisateurs des autres ne rapportent aucun point.
 
 Un barème est **valide** quand chaque rubrique a un type, des points et, pour les types automatiques, des
 catégories ou paramètres résolus. Le calcul est refusé sur un barème invalide.
@@ -369,7 +390,8 @@ pas. Le paramètre `présence = composition` reste disponible pour une saison do
    sans organisateur, délégués non rapprochés, équipes de sélection, catégorie sans compétition, licences non
    renouvelées.
 3. **Revue** : tableau clubs × rubriques (comme l'onglet de calcul) ; clic sur une case → lignes de détail
-   (équipe, licencié, événement, classement). Export tableur du tableau et du détail.
+   (équipe, licencié, événement, classement), une ligne d'équipe renvoyant à la composition de l'équipe (CNC-38).
+   Export tableur du tableau et du détail. Les alertes d'une rubrique sont regroupées sous son code (CNC-37).
 4. **Validation** (bureau CNA) : statut `Validé`, instantané figé (lignes + clubs + qualifications lus).
 5. **Publication** : PDF « Classement national des clubs — Saison AAAA » (club, N°, département, région, points,
    rang ; top N = 40) via api2 + Gotenberg ([PDF_GOTENBERG.md](PDF_GOTENBERG.md)) ; PDF de travail complet
@@ -652,6 +674,17 @@ Toutes tranchées le 16/11/2026.
   championne des play-off donne 40 pts à chacun de ses deux clubs (`beneficiary = team_club`, couvert par le moteur).
 - **CNC-36** — Étant donné la migration 2027 sur une base sans saison 2027, alors le barème 2027 (§ 4.5) est créé en
   brouillon ; rejouée, ou sur une base où la saison 2027 a été créée dans l'admin, elle ne modifie rien.
+
+**Revue (2026-12-21)**
+
+- **CNC-37** — Étant donné des alertes « équipes de sélection » émises par la rubrique 7.1.1, alors l'onglet Alertes
+  les regroupe sous un titre qui nomme la rubrique (« 7.1.1 Équipe N1D, U15… — Équipes de sélection CD / CR : aucun
+  point au titre de l'équipe (7) ») ; les alertes de deux rubriques différentes forment deux groupes. Une alerte sans
+  rubrique (entente non déclarée, délégué, saison…) garde un titre sans rubrique.
+- **CNC-38** — Étant donné une ligne de détail au titre d'une équipe (7.1.1, 7.1.2, 7.4), alors le justificatif
+  affiche un lien vers la composition de l'équipe (`/presence/team/{id}`) pour chacun de ses engagements de la saison
+  dans les compétitions de la catégorie (ex. N18 et N18A), libellé du code de la compétition. Une ligne qui ne vient
+  pas d'une équipe (licencié, événement, saisie, ajustement) n'a pas de lien.
 
 **Saisies, cycle de vie, publication**
 

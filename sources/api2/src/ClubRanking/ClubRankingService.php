@@ -19,6 +19,8 @@ final class ClubRankingService
     public const COMPUTED = 'computed';
     public const VALIDATED = 'validated';
     public const PUBLISHED = 'published';
+    /** Seconds: loading a whole season is long, and the worker's default limit (30 s) cut it short. */
+    private const COMPUTE_TIME_LIMIT = 300;
     private const EDITABLE = [self::DRAFT, self::COMPUTED];
 
     public function __construct(
@@ -75,6 +77,7 @@ final class ClubRankingService
     public function compute(string $season, ?string $author, \DateTimeImmutable $now = new \DateTimeImmutable()): array
     {
         $this->requireEditable($season);
+        set_time_limit(self::COMPUTE_TIME_LIMIT);
         $scale = $this->repository->scale($season);
         try {
             $result = $this->engine->compute($scale, $this->loader->load($scale), $now);

@@ -6,7 +6,9 @@ use App\ClubRanking\ClubRankingError;
 use App\ClubRanking\ClubRankingRepository;
 use App\ClubRanking\ClubRankingService;
 use App\ClubRanking\Model\Adjustment;
+use App\ClubRanking\Model\RuleParamSpecs;
 use App\ClubRanking\Model\RuleType;
+use App\ClubRanking\TeamEngagements;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -70,6 +72,7 @@ final class AdminClubRankingController extends AbstractController
                     'validated_at' => $row['validated_at'], 'validated_by' => $row['validated_by'],
                 ],
                 'types' => array_map(static fn (RuleType $type): string => $type->value, RuleType::cases()),
+                'param_specs' => RuleParamSpecs::all(),
                 'rules' => array_map(static fn (array $rule): array => [
                     'id' => (int) $rule['id'], 'code' => $rule['article'] . '.' . $rule['position'], 'article' => $rule['article'], 'rank' => (int) $rule['position'],
                     'label' => $rule['label'], 'short_label' => $rule['short_label'], 'points' => (int) $rule['points'], 'type' => $rule['calc_type'],
@@ -110,9 +113,12 @@ final class AdminClubRankingController extends AbstractController
             static fn ($line): bool => ($club === '' || $line->clubCode === $club) && ($rule === '' || $line->ruleCode === $rule),
         ));
 
+        $engagements = new TeamEngagements($this->repository->scale($season), $this->repository->teamEngagements($season));
+
         return $this->json(['items' => array_map(static fn ($line): array => [
             'rule' => $line->ruleCode, 'club' => $line->clubCode, 'points' => $line->points, 'reason' => $line->reason,
             'source_type' => $line->sourceType, 'source_id' => $line->sourceId, 'matric' => $line->matric,
+            'teams' => $engagements->of($line),
         ], $lines)]);
     }
 
@@ -304,13 +310,23 @@ final class AdminClubRankingController extends AbstractController
         return $payload === null ? $this->json(['message' => 'Publication introuvable.'], Response::HTTP_NOT_FOUND) : $this->json($payload);
     }
 
-    /** @return list<array{team_number: int, label: string, club: string, partners: list<string>}> */
+    /**
+     * A team may have any number of partner clubs (derogations: more than two clubs); `clubs` lists the club of the
+     * team then its partners, with their names.
+     *
+     * @return list<array{team_number: int, label: string, club: string, partners: list<string>, clubs: list<array{code: string, label: string}>}>
+     */
     private function ententes(string $season): array
     {
         $ententes = [];
-        foreach ($this->repository->ententes($season) as $teamNumber => $clubs) {
+        foreach ($this->repository->ententes($season) as $teamNumber => $partners) {
             $team = $this->connection->fetchAssociative('SELECT Libelle, Code_club FROM kp_equipe WHERE Numero = ?', [$teamNumber]) ?: ['Libelle' => '?', 'Code_club' => ''];
-            $ententes[] = ['team_number' => $teamNumber, 'label' => (string) $team['Libelle'], 'club' => (string) $team['Code_club'], 'partners' => $clubs];
+            $codes = array_values(array_unique(array_filter([(string) $team['Code_club'], ...$partners], static fn (string $code): bool => $code !== '')));
+            $labels = $codes === [] ? [] : $this->connection->fetchAllKeyValue('SELECT Code, Libelle FROM kp_club WHERE Code IN (' . implode(',', array_fill(0, count($codes), '?')) . ')', $codes);
+            $ententes[] = [
+                'team_number' => $teamNumber, 'label' => (string) $team['Libelle'], 'club' => (string) $team['Code_club'], 'partners' => $partners,
+                'clubs' => array_map(static fn (string $code): array => ['code' => $code, 'label' => (string) ($labels[$code] ?? $code)], $codes),
+            ];
         }
 
         return $ententes;

@@ -58,7 +58,7 @@ app2_dev app2_dev_restart app2_build app2_generate_dev app2_generate_preprod app
 app2_npm_install app2_npm_ls app2_npm_clean app2_npm_update app2_npm_add app2_npm_add_dev app2_bash \
 app3_dev app3_dev_restart app3_logs app3_test app3_lint app3_bash app3_npm_ci app3_npm_install app3_npm_add app3_npm_add_dev \
 app3_generate_preprod app3_generate_production app3_generate_prod app3_restart \
-release_deploy release_current release_list release_activate downtime_probe \
+release_deploy release_current release_list release_activate runtime_config_write downtime_probe \
 app4_dev app4_dev_restart app4_build app4_generate_dev app4_generate_preprod app4_generate_prod app4_generate_production app4_lint app4_test \
 app4_npm_install app4_npm_ls app4_npm_clean app4_npm_update app4_npm_add app4_npm_add_dev app4_bash \
 backend_npm_install backend_npm_add backend_npm_update backend_npm_ls backend_npm_clean backend_npm_init \
@@ -592,6 +592,9 @@ release_activate: ## Rebascule <app> sur une version existante (usage: make rele
 	@$(RELEASE_SH) activate "$(app)" "$(id)"
 	@if [ "$(app)" = app3 ]; then $(MAKE) --no-print-directory app3_restart; fi
 
+runtime_config_write: ## Écrit la config d'exécution d'app2 et app4 depuis docker/.env (préprod/prod ; joué à chaque déploiement)
+	@scripts/deploy/write-runtime-config.sh all
+
 downtime_probe: ## Mesure la coupure pendant un déploiement (usage: make downtime_probe duration=600 urls="https://… https://…")
 	@scripts/deploy/downtime-probe.sh "$(or $(duration),600)" $(urls)
 
@@ -824,7 +827,7 @@ event_icon_sync: ## Recopie le pictogramme de l'événement de kpi-layer dans ap
 gotenberg_logs: ## Logs du conteneur Gotenberg (rendu PDF). Options: lines=200
 	docker logs -f --tail $(or $(lines),50) $(APPLICATION_NAME)_gotenberg
 
-nginx_static_reload: ## Recharge la conf de nginx_static (app2 + /admin2) après un changement de docker/config/nginx-static*.conf ; valide la conf d'abord
+nginx_static_reload: ## Recharge la conf de nginx_static (app2 + /admin2) après un changement de docker/config/nginx-static/ (dossier monté : la conf relue est bien la nouvelle) ; valide la conf d'abord
 	docker exec $(APPLICATION_NAME)_nginx_static nginx -t
 	docker exec $(APPLICATION_NAME)_nginx_static nginx -s reload
 
@@ -1070,7 +1073,7 @@ test: app2_test app3_test app4_test api2_test ci_scripts_test ## TOUS les tests 
 	@echo "✅ Tous les tests sont passés"
 
 ci_scripts_test: ## Tests des scripts de CI (scripts/ci/, node --test, sans Docker ; binaires nginx et php locaux)
-	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs scripts/ci/event-pictogram-sizes.test.mjs scripts/deploy/release.test.mjs scripts/deploy/ssh-deploy.test.mjs
+	node --test scripts/ci/coverage-summary.test.mjs scripts/ci/coverage-check.test.mjs scripts/ci/check-sw-prompt.test.mjs scripts/ci/check-html-shell.test.mjs scripts/ci/nginx-static.test.mjs scripts/ci/legacy-archived-endpoints.test.mjs scripts/ci/api2-php-uploads.test.mjs scripts/ci/event-icon-copies.test.mjs scripts/ci/event-pictogram-sizes.test.mjs scripts/deploy/release.test.mjs scripts/deploy/ssh-deploy.test.mjs scripts/deploy/write-runtime-config.test.mjs
 
 ## ACCÈS SHELLS
 db_bash: ## Ouvre un shell dans le container MySQL

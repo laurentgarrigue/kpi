@@ -53,7 +53,7 @@ final class EngineAndStandingsTest extends TestCase
             new Rule('7.1', 1, 'Équipe du club', 'Équipe', 20, RuleType::TeamOfClub, ['categories' => ['N1D']]),
             new Rule('7.1', 2, 'Licenciés', 'Licenciés', $licenseePoints, RuleType::LicenseeInTeam, ['categories' => ['N1D']]),
             new Rule('7.3', 2, 'RC', 'RC', 40, RuleType::CompetitionManager),
-            new Rule('7.4', 2, 'Vainqueur saison régulière', 'SR 1', 35, RuleType::Ranking, ['slots' => [['categories' => ['N1D'], 'ranking' => 'regular', 'place' => 1]]]),
+            new Rule('7.4', 2, 'Vainqueur saison régulière', 'SR 1', 35, RuleType::Ranking, ['slots' => [['categories' => ['N1D'], 'ranking' => 'regular', 'place' => 1]], 'beneficiary' => 'licensee_clubs']),
         ];
     }
 

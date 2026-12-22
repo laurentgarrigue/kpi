@@ -39,6 +39,20 @@ final class ClubRankingEndpointsTest extends ApiTestCase
         $this->requestAs('TSUPER', 'POST', self::BASE . '/copy-scale', ['from' => '2026'], Response::HTTP_CONFLICT);
     }
 
+    public function testAnEntenteCanHoldMoreThanTwoClubsAndListsThemByName(): void
+    {
+        $this->beginWrites();
+        $this->requestAs('TSUPER', 'POST', '/admin/club-ranking/seasons', ['season' => self::SEASON], Response::HTTP_CREATED);
+        $this->requestAs('TSUPER', 'POST', self::BASE . '/ententes', ['team_number' => 101, 'club' => 'C002'], Response::HTTP_CREATED);
+        $this->requestAs('TSUPER', 'POST', self::BASE . '/ententes', ['team_number' => 101, 'club' => 'C003'], Response::HTTP_CREATED);
+
+        $ententes = $this->requestAs('TSUPER', 'GET', self::BASE)['ententes'];
+
+        self::assertCount(1, $ententes);
+        self::assertSame(['C001', 'C002', 'C003'], self::column($ententes[0]['clubs'], 'code'));
+        self::assertSame(['Club Alpha Lacville', 'Club Bravo', 'Club Charlie Saint-Malo'], self::column($ententes[0]['clubs'], 'label'));
+    }
+
     public function testCnc03AnInvalidScaleIsRefusedWithTheCategoryInCause(): void
     {
         $this->beginWrites();
@@ -53,7 +67,7 @@ final class ClubRankingEndpointsTest extends ApiTestCase
 
     public function testTheLifeCycleOfASeason(): void
     {
-        $this->beginWrites();
+        $connection = $this->beginWrites();
         $this->requestAs('TSUPER', 'POST', '/admin/club-ranking/seasons', ['season' => self::SEASON, 'copy_from' => '2026'], Response::HTTP_CREATED);
         $this->requestAs('TSUPER', 'PUT', self::BASE . '/settings', ['top_n' => 40, 'national_prefixes' => 'R,TST', 'excluded_competitions' => 'RNP']);
         $category = $this->category('N1H');
@@ -72,6 +86,11 @@ final class ClubRankingEndpointsTest extends ApiTestCase
         $lines = $this->requestAs('TSUPER', 'GET', self::BASE . '/lines?club=C001&rule=7.1.3')['items'];
         self::assertCount(1, $lines);
         self::assertStringContainsString('N1H', $lines[0]['reason']);
+        // CNC-38: a team line links to the composition of each engagement of the team in the category
+        $teamNumber = (int) explode(':', $lines[0]['source_id'])[0];
+        $engagement = (int) $connection->fetchOne('SELECT Id FROM kp_competition_equipe WHERE Code_saison = ? AND Code_compet = ? AND Numero = ?', [self::SEASON, 'RCH', $teamNumber]);
+        self::assertSame([['id' => $engagement, 'competition' => 'RCH']], $lines[0]['teams']);
+        self::assertSame([], $this->requestAs('TSUPER', 'GET', self::BASE . '/lines?club=C001&rule=7.2.5')['items'][0]['teams']);
 
         // CNC-26: an adjustment needs a reason, and changes the total
         $this->requestAs('TSUPER', 'POST', self::BASE . '/adjustments', ['rule' => '7.1.3', 'club' => 'C001', 'points' => -10, 'reason' => ''], Response::HTTP_UNPROCESSABLE_ENTITY);

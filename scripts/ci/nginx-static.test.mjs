@@ -1,22 +1,25 @@
-// PWA-01 à PWA-04 (DOC/specs/PWA_AUTO_UPDATE.md §8) — `make ci_scripts_test`, job CI `lint-docker`.
+// PWA-01 à PWA-04 (DOC/specs/PWA_AUTO_UPDATE.md §8) et RTC-07 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 7) —
+// `make ci_scripts_test`, job CI `lint-docker`.
 //
-// Démarre le binaire `nginx` local sur chaque conf de docker/config/nginx-static*.conf, avec des fixtures à la
+// Démarre le binaire `nginx` local sur chaque conf de docker/config/nginx-static/{dev,prod}/default.conf, avec des fixtures à la
 // place des builds Nuxt, et vérifie les en-têtes réellement servis. Seuls les ports, racines et journaux sont
 // réécrits : les blocs `location`, le `map` et les `add_header` testés sont ceux du fichier versionné.
 import { test, before, after, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, chmodSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import http from 'node:http'
 import net from 'node:net'
 
-const CONFIG_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../docker/config')
+const DOCKER_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../docker')
+const CONFIG_DIR = join(DOCKER_DIR, 'config')
 const NGINX = process.env.NGINX_BIN ?? 'nginx'
 
 const REVALIDATE = 'no-cache, must-revalidate'
+const RUNTIME_CONFIG = 'runtime-config.json'
 const DEV_HTML = 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'
 const SECURITY_HEADERS = {
   'x-frame-options': 'SAMEORIGIN',
@@ -72,6 +75,7 @@ const writeFixtures = (root, app) => {
 const sandboxConf = (confFile, port, workDir) => readFileSync(join(CONFIG_DIR, confFile), 'utf8')
   .replace(/listen 80 default_server;/g, `listen 127.0.0.1:${port} default_server;`)
   .replace(/listen 80;/g, `listen 127.0.0.1:${port};`)
+  .replace(/alias \/srv\/(app\d)\/runtime-config\.json;/g, (_, app) => `alias ${join(workDir, `${app}-dir`, RUNTIME_CONFIG)};`)
   .replace(/alias \/srv\/(app\d)\/\.output\/public\//g, (_, app) => `alias ${join(workDir, app)}/`)
   .replace(/root \/srv\/(app\d)\/\.output\/public;/g, (_, app) => `root ${join(workDir, app)};`)
   .replace(/(access|error)_log \/var\/log\/nginx\/\S+;/g, (_, kind) => `${kind}_log ${join(workDir, `${kind}.log`)};`)
@@ -79,7 +83,12 @@ const sandboxConf = (confFile, port, workDir) => readFileSync(join(CONFIG_DIR, c
 const startNginx = async (confFile) => {
   const workDir = mkdtempSync(join(tmpdir(), 'nginx-static-'))
   chmodSync(workDir, 0o755)
-  for (const { app } of SERVERS) writeFixtures(join(workDir, app), app)
+  for (const { app } of SERVERS) {
+    writeFixtures(join(workDir, app), app)
+    // The app directory (/srv/<app>), parent of .output: where `make runtime_config_write` writes the file.
+    mkdirSync(join(workDir, `${app}-dir`))
+    writeFileSync(join(workDir, `${app}-dir`, RUNTIME_CONFIG), `{"appEnv":"${app}"}`)
+  }
   mkdirSync(join(workDir, 'app3', '_nuxt'), { recursive: true })
   writeFileSync(join(workDir, 'app3', '_nuxt', 'entry.abc123.js'), 'export {}')
   const port = await freePort()
@@ -144,16 +153,35 @@ const assertSecurityHeaders = (response) => {
 
 const CASES = [
   {
-    confFile: 'nginx-static-prod.conf',
+    confFile: 'nginx-static/prod/default.conf',
     html: REVALIDATE,
     asset: 'public, max-age=31536000, immutable',
   },
   {
-    confFile: 'nginx-static.conf',
+    confFile: 'nginx-static/dev/default.conf',
     html: DEV_HTML,
     asset: 'public, max-age=3600',
   },
 ]
+
+// The conf is mounted as a DIRECTORY: a single-file bind mount keeps the inode of the file at container start, and
+// `git reset` writes a new file, so `nginx -s reload` (make nginx_static_reload, run by the deploy wrapper) kept
+// rereading the old conf. Seen on 2026-12-20: runtime-config.json served as index.html after the L2 deployment.
+describe('montage de la conf de nginx_static', () => {
+  const COMPOSE = [
+    ['compose.dev.yaml', 'nginx-static/dev'],
+    ['compose.preprod.yaml', 'nginx-static/prod'],
+    ['compose.prod.yaml', 'nginx-static/prod'],
+  ]
+  for (const [composeFile, confDir] of COMPOSE) {
+    test(`${composeFile} monte le dossier ${confDir} sur conf.d, jamais un fichier`, () => {
+      const compose = readFileSync(join(DOCKER_DIR, composeFile), 'utf8')
+      assert.match(compose, new RegExp(`- \\./config/${confDir}:/etc/nginx/conf\\.d:ro\\n`))
+      assert.doesNotMatch(compose, /\.conf:\/etc\/nginx\//)
+      assert.ok(statSync(join(CONFIG_DIR, confDir, 'default.conf')).isFile())
+    })
+  }
+})
 
 for (const { confFile, html, asset } of CASES) {
   describe(confFile, { skip: nginxInfo ? false : `binaire ${NGINX} introuvable` }, () => {
@@ -203,6 +231,28 @@ for (const { confFile, html, asset } of CASES) {
         assert.doesNotMatch(missing.body, /<title>app/)
       })
 
+      test(`RTC-07 ${app} : /runtime-config.json lu dans le dossier de l'app (hors build), JSON, jamais en cache`, async () => {
+        const response = await get(`/${RUNTIME_CONFIG}`)
+        assert.equal(response.status, 200)
+        assert.equal(response.body, `{"appEnv":"${app}"}`)
+        assert.match(response.headers['content-type'], /^application\/json/)
+        assertCacheControl(response, 'no-store')
+        assertSecurityHeaders(response)
+      })
+
+      test(`RTC-07 ${app} : /runtime-config.json absent → 404 (l'app garde les valeurs du build), pas index.html`, async () => {
+        const file = join(nginx.workDir, `${app}-dir`, RUNTIME_CONFIG)
+        const content = readFileSync(file)
+        rmSync(file)
+        try {
+          const response = await get(`/${RUNTIME_CONFIG}`)
+          assert.equal(response.status, 404)
+          assert.doesNotMatch(response.body, /<title>app/)
+        } finally {
+          writeFileSync(file, content)
+        }
+      })
+
       test(`PWA-04 ${app} : en-têtes de sécurité sur 200, 403 et 404`, async () => {
         const responses = await Promise.all(['/', '/games/123', '/sw.js', '/_nuxt/v1/entry.js', '/.env', '/_nuxt/v0/gone.js'].map(get))
         assert.deepEqual(responses.map((response) => response.status), [200, 200, 200, 200, 403, 404])
@@ -210,7 +260,7 @@ for (const { confFile, html, asset } of CASES) {
       })
     }
 
-    if (confFile === 'nginx-static-prod.conf') {
+    if (confFile === 'nginx-static/prod/default.conf') {
       test('PLT-09 app3 : /_nuxt/* du site public servi par nginx sous /app3-static, en cache long, absent en 404', async () => {
         const found = await request(nginx.port, 'kpi.test', '/app3-static/_nuxt/entry.abc123.js')
         assert.equal(found.status, 200)
