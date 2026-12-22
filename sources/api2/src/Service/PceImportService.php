@@ -59,7 +59,8 @@ class PceImportService
      *   nbReqSurclassements: int,
      *   downloadTime: int,
      *   totalTime: int,
-     *   messages: string[]
+     *   messages: string[],
+     *   surclassementNotes: list<string>
      * }
      */
     public function importPce(?string $localFile = null): array
