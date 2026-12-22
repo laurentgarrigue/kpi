@@ -54,7 +54,7 @@ class PlayerEligibilityChecker
     /**
      * Evaluate a licence row against a rule set. Pure function (no DB access).
      *
-     * @param array{Origine?: ?string, Type_licence?: ?string, Etat_certificat_CK?: ?string, Pagaie_ECA?: ?string, date_surclassement?: ?string} $row
+     * @param array{Origine?: ?string, Type_licence?: ?string, Etat_certificat_CK?: ?string, Pagaie_ECA?: ?string, Naissance?: ?string, date_surclassement?: ?string, statut_surclassement?: ?string} $row
      *        Missing/null values count as not satisfied.
      * @param ?string $categ Age category for the competition season (for the overclassing check), null when unknown
      *
@@ -84,10 +84,7 @@ class PlayerEligibilityChecker
             }
         }
 
-        if ($rules['surclassement']
-            && $this->requiresSurclassement($competitionCode, $categ)
-            && empty($row['date_surclassement'])
-        ) {
+        if ($rules['surclassement'] && $this->surclassementMissing($row, $season, $competitionCode, $categ)) {
             $errors[] = Rules::ERROR_SURCLASSEMENT;
         }
 
@@ -168,7 +165,7 @@ class PlayerEligibilityChecker
     {
         $row = $this->connection->fetchAssociative(
             "SELECT lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance,
-                    s.Date AS date_surclassement
+                    s.Date AS date_surclassement, s.Statut AS statut_surclassement
              FROM kp_licence lc
              LEFT JOIN kp_surclassement s ON lc.Matric = s.Matric AND s.Saison = ?
              WHERE lc.Matric = ?",
@@ -214,7 +211,7 @@ class PlayerEligibilityChecker
         $rows = $this->connection->fetchAllAssociative(
             "SELECT cej.Matric, cej.Nom, cej.Prenom,
                     lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance,
-                    s.Date AS date_surclassement
+                    s.Date AS date_surclassement, s.Statut AS statut_surclassement
              FROM kp_competition_equipe_joueur cej
              LEFT JOIN kp_licence lc ON lc.Matric = cej.Matric
              LEFT JOIN kp_surclassement s ON s.Matric = cej.Matric AND s.Saison = ?
@@ -275,12 +272,33 @@ class PlayerEligibilityChecker
         return ['enforcement' => $enforcement, 'count' => $count];
     }
 
-    public function requiresSurclassement(string $competitionCode, ?string $categ): bool
+    /**
+     * Une demande de surclassement est-elle nécessaire pour ce joueur dans cette compétition (SurclassementRules) ?
+     *
+     * @param ?string $birthDate date de naissance (règle 2027, selon l'âge)
+     * @param ?string $categ     catégorie d'âge de la saison (règle jusqu'en 2026)
+     */
+    public function requiresSurclassement(string $season, string $competitionCode, ?string $birthDate, ?string $categ): bool
     {
-        if (in_array($categ, Rules::SURCLASSEMENT_EXEMPT_CATEGORIES, true)) {
+        $age = AgeCategoryRule::isUnknownBirthDate($birthDate) ? null : AgeCategoryRule::ageIn($birthDate, $season);
+
+        return SurclassementRules::requiresRequest($season, $competitionCode, $age, $categ);
+    }
+
+    /**
+     * Surclassement exigé mais absent : dès 2027 seule une demande à l'état validé compte, jusqu'en 2026 une date
+     * de surclassement (PCE) suffit.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function surclassementMissing(array $row, string $season, string $competitionCode, ?string $categ): bool
+    {
+        if (!$this->requiresSurclassement($season, $competitionCode, $row['Naissance'] ?? null, $categ)) {
             return false;
         }
 
-        return in_array($competitionCode, Rules::SURCLASSEMENT_COMPETITIONS, true);
+        return (int) $season >= (int) SurclassementRules::RULE_FROM_SEASON
+            ? ($row['statut_surclassement'] ?? null) !== SurclassementRules::STATUS_VALIDATED
+            : empty($row['date_surclassement']);
     }
 }

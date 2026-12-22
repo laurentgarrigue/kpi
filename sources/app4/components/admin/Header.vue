@@ -169,6 +169,14 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
       label: t('menu.athletes')
     })
   }
+  // Surclassements (PAGE_SURCLASSEMENTS.md) : consultation profils 1 à 8, gestion 1 et 2
+  if (profile <= 8) {
+    referentials.push({
+      to: '/surclassements',
+      icon: 'heroicons:arrow-trending-up',
+      label: t('menu.surclassements')
+    })
+  }
   if (profile <= 2) {
     referentials.push({
       to: '/referees-pool',

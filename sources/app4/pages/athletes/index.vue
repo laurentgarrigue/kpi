@@ -636,11 +636,12 @@ onBeforeUnmount(() => {
                 <AdminAgeCategory :code="null" />
                 <span class="text-header-900 dark:text-header-50 text-sm">({{ t('common.birth_date_unknown') }})</span>
               </div>
-              <div v-if="athlete.surclassement" class="mt-1 pt-1 border-t border-header-200 dark:border-header-700">
-                <span class="text-header-900 dark:text-header-50">{{ t('athletes.licence_bloc.surclassement') }} :</span>
-                <span class="font-medium">{{ athlete.surclassement.cat }}</span>
-                <span class="text-header-900 dark:text-header-50 text-sm ml-1">({{ formatDate(athlete.surclassement.date) }})</span>
-              </div>
+              <AdminAthleteSurclassements
+                :matric="athlete.matric"
+                :surclassements="athlete.surclassements"
+                :default-season="athlete.origine || ''"
+                @changed="loadAthlete(athlete.matric)"
+              />
             </div>
           </div>
 

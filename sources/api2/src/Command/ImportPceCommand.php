@@ -46,6 +46,9 @@ class ImportPceCommand extends Command
                 $result['nbSurclassements'], $result['nbReqSurclassements'],
                 $result['season']
             ));
+            if ($result['surclassementNotes'] !== []) {
+                $io->note($result['surclassementNotes']);
+            }
 
             $msg = sprintf(
                 "%s - PCE Import: %d licenciés (%d req.), %d arbitres (%d req.), %d surclassements (%d req.) - %ds",

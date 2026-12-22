@@ -204,6 +204,88 @@ final class ImportPceTest extends ApiTestCase
         $this->assertNothingImported();
     }
 
+    // --- Surclassements (FEATURE_SURCLASSEMENTS_CNA.md § 3, stories 7, 8, 8 bis) ---
+
+    public function testImportCreatesPceSurclassementsValidatedAndReadOnly(): void
+    {
+        $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999');
+
+        self::assertSame(
+            ['Cat' => 'CAD', 'Source' => 'PCE', 'Statut' => 'VAL'],
+            $this->connection->fetchAssociative('SELECT Cat, Source, Statut FROM kp_surclassement WHERE Matric = 8801 AND Saison = ?', ['2999']),
+        );
+    }
+
+    public function testImportUpdatesAnExistingPceSurclassement(): void
+    {
+        $this->seedSurclassement(8801, '2999', 'PCE', 'JUN');
+
+        $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999');
+
+        self::assertSame('CAD', $this->connection->fetchOne('SELECT Cat FROM kp_surclassement WHERE Matric = 8801 AND Saison = ?', ['2999']));
+    }
+
+    public function testImportNeverOverwritesAKpiSurclassementAndCountsIt(): void
+    {
+        $this->seedSurclassement(8801, '2999', 'KPI', 'SEN', 'DEM');
+
+        $tester = $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999');
+
+        self::assertSame(
+            ['Cat' => 'SEN', 'Source' => 'KPI', 'Statut' => 'DEM'],
+            $this->connection->fetchAssociative('SELECT Cat, Source, Statut FROM kp_surclassement WHERE Matric = 8801 AND Saison = ?', ['2999']),
+        );
+        self::assertStringContainsString('1 surclassement(s) KPI conservé(s)', $tester->getDisplay());
+    }
+
+    public function testPceStaysMasterOfItsSurclassementsAbsentFromTheFileAreDeleted(): void
+    {
+        $this->seedSurclassement(8801, '2999', 'PCE', 'CAD');
+        $this->seedSurclassement(8802, '2999', 'PCE', 'CAD');
+        $this->seedSurclassement(8803, '2999', 'KPI', 'CAD');
+        $this->seedSurclassement(8804, '2998', 'PCE', 'CAD');
+
+        $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999');
+
+        self::assertSame(
+            [8801, 8803],
+            $this->connection->fetchFirstColumn('SELECT Matric FROM kp_surclassement WHERE Saison = ? ORDER BY Matric', ['2999']),
+            'the PCE row absent from the file is deleted, the KPI row kept',
+        );
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM kp_surclassement WHERE Saison = ?', ['2998']), 'other seasons untouched');
+    }
+
+    public function testASurclassementSectionInErrorDeletesNothing(): void
+    {
+        $this->seedSurclassement(8802, '2999', 'PCE', 'CAD');
+
+        $tester = $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999', 'ligne;invalide');
+
+        self::assertSame(
+            [8801, 8802],
+            $this->connection->fetchFirstColumn('SELECT Matric FROM kp_surclassement WHERE Saison = ? ORDER BY Matric', ['2999']),
+        );
+        self::assertStringContainsString('aucune suppression', $tester->getDisplay());
+    }
+
+    private function seedSurclassement(int $matric, string $season, string $source, string $cat, string $status = 'VAL'): void
+    {
+        $this->connection->insert('kp_surclassement', [
+            'Matric' => $matric, 'Saison' => $season, 'Cat' => $cat, 'Date' => '2999-01-01', 'Source' => $source, 'Statut' => $status,
+        ]);
+    }
+
+    private function importSurclassements(string ...$lines): CommandTester
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'pce-');
+        file_put_contents($file, "[date_valeur]\n2999-01-15\n[surclassements]\n" . implode("\n", $lines) . "\n");
+        try {
+            return $this->import($file);
+        } finally {
+            unlink($file);
+        }
+    }
+
     private function assertNothingImported(): void
     {
         self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM kp_licence WHERE Origine = ?', ['2999']));

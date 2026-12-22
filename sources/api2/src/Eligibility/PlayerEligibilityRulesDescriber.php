@@ -41,10 +41,6 @@ final class PlayerEligibilityRulesDescriber implements RuleCatalogDescriber
                     array_keys(PlayerEligibilityRules::PAGAIE_RANKS),
                     PlayerEligibilityRules::PAGAIE_RANKS,
                 )),
-                RuleSection::pairs('Surclassement', [
-                    'Compétitions qui l\'exigent' => RuleSection::list(PlayerEligibilityRules::SURCLASSEMENT_COMPETITIONS),
-                    'Catégories qui n\'en ont jamais besoin' => RuleSection::list(PlayerEligibilityRules::SURCLASSEMENT_EXEMPT_CATEGORIES),
-                ]),
                 RuleSection::pairs('Statuts et forçage d\'un joueur non en règle', [
                     'Statuts soumis aux règles' => self::statuses(PlayerEligibilityRules::PLAYING_STATUSES),
                     'Profils autorisés à forcer un contrôle bloquant' => sprintf('profils 1 à %d', PlayerEligibilityRules::FORCE_MAX_PROFILE),

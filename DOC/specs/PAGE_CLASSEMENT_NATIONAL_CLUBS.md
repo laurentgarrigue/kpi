@@ -393,8 +393,8 @@ pas. Le paramètre `présence = composition` reste disponible pour une saison do
    (équipe, licencié, événement, classement), une ligne d'équipe renvoyant à la composition de l'équipe (CNC-38).
    Export tableur du tableau et du détail. Les alertes d'une rubrique sont regroupées sous son code (CNC-37).
 4. **Validation** (bureau CNA) : statut `Validé`, instantané figé (lignes + clubs + qualifications lus).
-5. **Publication** : PDF « Classement national des clubs — Saison AAAA » (club, N°, département, région, points,
-   rang ; top N = 40) via api2 + Gotenberg ([PDF_GOTENBERG.md](PDF_GOTENBERG.md)) ; PDF de travail complet
+5. **Publication** : PDF « Classement national des clubs — Saison AAAA » (rang, club, N°, département, région,
+   points ; top N = 40) via api2 + Gotenberg ([PDF_GOTENBERG.md](PDF_GOTENBERG.md)) ; PDF de travail complet
    (toutes rubriques, barème et notes d'interprétation en annexe).
 6. **Archive** : saison consultable en lecture seule avec son barème. Repasser en brouillon (profil 1) crée une
    nouvelle version, l'ancienne publication reste consultable.
@@ -697,8 +697,9 @@ Toutes tranchées le 16/11/2026.
 - **CNC-28b** — Étant donné un utilisateur de profil 2 ou plus, alors la page et les endpoints du classement national
   des clubs lui sont refusés (403).
 - **CNC-29** — Étant donné deux clubs à 96 pts aux rangs 24-25, alors ils sont tous deux 24e et le suivant 26e.
-- **CNC-30** — Le PDF public liste les N premiers rangs (N = 40 par défaut) avec club, numéro, département, région
-  (lus via `kp_cd` / `kp_cr`), points et rang ; le PDF de travail contient toutes les rubriques, le barème et les
+- **CNC-30** — Le PDF public liste les N premiers rangs (N = 40 par défaut), le rang en première colonne, puis club,
+  numéro, département, région (lus via `kp_cd` / `kp_cr`) et points ; en texte compact, les 40 rangs tiennent sur
+  2 pages au plus ; le PDF de travail contient toutes les rubriques, le barème et les
   notes d'interprétation.
 - **CNC-31** — Pour tout club, la somme des lignes de détail est égale au total affiché.
 - **CNC-32** — Étant donné le barème 2026 et les données 2026, le calcul KPI et le classeur 2026 (tenu en parallèle)

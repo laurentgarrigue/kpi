@@ -30,15 +30,16 @@ Détection : `PlayerEligibilityRules::levelFor()`.
 | Licence compétition | `kp_licence.Type_licence` ∈ liste | ✅ `Carte 1 an Compétition` | ✅ `Carte 1 an Compétition` | `Type_licence` |
 | Certificat compétition | `kp_licence.Etat_certificat_CK = 'OUI'` | ✅ | ✅ | `Certif` |
 | Pagaie eau calme minimum | `kp_licence.Pagaie_ECA` | ✅ verte | ✅ jaune | `Pagaie_couleur` |
-| Surclassement | `kp_surclassement` de la saison | ✅ (compétitions/catégories listées) | — | `Surclassement` |
+| Surclassement | `kp_surclassement` de la saison (état validé dès 2027) | ✅ (selon `SurclassementRules`) | — | `Surclassement` |
 
 - Échelle des pagaies (`PAGAIE_RANKS`) : blanche < jaune < verte < bleue < rouge < noire.
   Un code vide ou inconnu (ex. `PAGI`) ne satisfait jamais un minimum.
-- Surclassement : requis pour les compétitions de `SURCLASSEMENT_COMPETITIONS`, sauf pour les
-  catégories de `SURCLASSEMENT_EXEMPT_CATEGORIES` (JUN, SEN, V1 à V4). Il est donc obligatoire
-  pour les jeunes (moins de JUN) **et pour les vétérans à partir de V5**. Ces deux listes étaient auparavant dans les
-  variables d'environnement `SURCLASSEMENT_COMPETITIONS` / `SURCLASSEMENT_EXEMPT_CATEGORIES`
-  (supprimées : elles peuvent rester dans d'anciens `.env`, elles sont ignorées).
+- Surclassement : la règle (quelles compétitions, quels âges) est dans `SurclassementRules`
+  ([FEATURE_SURCLASSEMENTS_CNA.md](../../specs/FEATURE_SURCLASSEMENTS_CNA.md)), versionnée par saison.
+  Jusqu'à 2026 : compétitions listées, sauf catégories JUN, SEN, V1 à V4, une date de surclassement (PCE) suffit.
+  **Dès 2027** : demande à la CNA selon l'âge et la compétition (U18 : 14-15 ans, CFD : 15-16 ans, U21, N1, N2, N3 et CF Mixte :
+  16 ans), et seule une demande **à l'état validé** (`Statut = 'VAL'`) compte ; les vétérans ne sont plus concernés.
+  Les surclassements se gèrent dans KPI par les profils 1 et 2 (fiche athlète) ; une ligne venue de PCE est en lecture seule.
 - Les codes d'erreur sont traduits dans app4 par `presence.error_<code>`.
 
 ## 3. Statuts
@@ -113,7 +114,7 @@ Le contrôle est évalué pour la **compétition et la saison cibles**.
 | Passer le régional en bloquant | `RULES[LEVEL_REGIONAL]['enforcement'] = ENFORCEMENT_BLOCK` |
 | Changer les profils autorisés à forcer | `FORCE_MAX_PROFILE` |
 | Changer les statuts forçables | `FORCE_ADD_STATUSES`, `FORCE_STATUS_CHANGE_STATUSES` |
-| Compétitions avec surclassement | `SURCLASSEMENT_COMPETITIONS`, `SURCLASSEMENT_EXEMPT_CATEGORIES` |
+| Compétitions et âges avec surclassement | `SurclassementRules` (`REQUEST_AGES_FROM_2027`, `COMPETITIONS_UNTIL_2026`, `EXEMPT_CATEGORIES_UNTIL_2026`) |
 | Détection des niveaux | `levelFor()` |
 
 Un **nouveau type de critère** (nouvelle colonne à contrôler) nécessite en plus d'ajouter la
