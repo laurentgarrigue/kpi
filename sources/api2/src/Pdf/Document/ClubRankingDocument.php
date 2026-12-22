@@ -82,14 +82,16 @@ final class ClubRankingDocument implements PdfDocumentProvider
             filename: sprintf('%s_%s_%s.pdf', $this->document(), $request->season, $request->lang),
             variables: [
                 'columns' => [
+                    ['key' => 'rank', 'label' => $labels['club_ranking.rank'], 'class' => 'num'],
                     ['key' => 'label', 'label' => $labels['club_ranking.club']],
                     ['key' => 'club', 'label' => $labels['club_ranking.number']],
                     ['key' => 'department', 'label' => $labels['club_ranking.department']],
                     ['key' => 'region', 'label' => $labels['club_ranking.region']],
                     ['key' => 'total', 'label' => $labels['club_ranking.points'], 'class' => 'num'],
-                    ['key' => 'rank', 'label' => $labels['club_ranking.rank'], 'class' => 'num'],
                 ],
                 'sections' => [['rows' => $rows]],
+                // 40 clubs on 2 pages at most
+                'table_class' => 'pdf-club-ranking',
                 'provisional' => $publication === null,
                 'note' => $publication === null ? null : sprintf('%s : %s', $labels['club_ranking.reference_date'], substr((string) $publication['reference_date'], 0, 10)),
             ],
