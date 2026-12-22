@@ -1,6 +1,6 @@
 # Spécification - Page Surclassements (app4)
 
-## Statut : 📝 PROPOSÉE (2026-12-22) · à valider avant implémentation
+## Statut : ✅ VALIDÉE (2026-12-22) · implémentée en TDD, à recetter en dev
 
 **Fonctionnalité** : [FEATURE_SURCLASSEMENTS_CNA.md](FEATURE_SURCLASSEMENTS_CNA.md) (règle, données, droits, protection PCE)
 **Route** : `/surclassements` · **API** : `GET /admin/surclassements`, et les `POST` / `PUT` / `DELETE` existants

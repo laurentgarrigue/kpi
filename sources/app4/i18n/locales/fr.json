@@ -1,4 +1,30 @@
 {
+  "surclassements": {
+    "title": "Surclassements",
+    "intro": "Surclassements de la saison {season} : demandes à la CNA et lignes PCE.",
+    "all": "Tous",
+    "search": "Nom, licence ou club",
+    "player_placeholder": "Ajouter : nom ou licence",
+    "empty": "Aucun surclassement",
+    "decided": "Décision le {date}",
+    "delete_title": "Supprimer le surclassement",
+    "delete_message": "Supprimer le surclassement de {name} ?",
+    "error_export": "L'export a échoué",
+    "column": {
+      "player": "Joueur",
+      "club": "Club",
+      "category": "Catégorie",
+      "date": "Date",
+      "source": "Source",
+      "status": "État",
+      "actions": "Actions"
+    },
+    "action": {
+      "validate": "Valider",
+      "refuse": "Refuser",
+      "delete": "Supprimer"
+    }
+  },
   "app": {
     "title": "Kayak-Polo.Info - Administration",
     "home_title": "Kayak-Polo.Info - Gestion sportive"
@@ -73,6 +99,7 @@
     "designations": "Désignations",
     "reports": "Rapports",
     "club_ranking": "Classement des clubs",
+    "surclassements": "Surclassements",
     "card_suspensions": "Suspensions"
   },
   "profile": "Profil",
@@ -433,7 +460,6 @@
       "OfficielsJournees": "Journées avec officiels désignés : RC, R1, délégué, chef arbitre",
       "OfficielsMatchs": "Matchs avec tous les officiels : arbitres, juges de ligne, secrétaire, chrono, timeshoot",
       "ListeArbitres": "Tous les arbitres FFCK : club, niveau, saison de formation, livret",
-      "ListeSurclassements": "Surclassements à partir de la saison sélectionnée : catégorie de la saison, catégorie de surclassement, saison et date d'attribution",
       "ListeEquipes": "Équipes inscrites avec club, CD, CR et clubs actuels des joueurs",
       "ListeJoueurs": "Joueurs inscrits (hors entraîneurs) : club actuel, catégorie, club équipe",
       "ListeJoueurs2": "Joueurs ET entraîneurs inscrits : club actuel, catégorie, club équipe",
@@ -469,7 +495,6 @@
       "irregularites_presence": "Contrôle feuilles de présence",
       "irregularites": "Irrégularités (matchs)",
       "liste_arbitres": "Arbitres",
-      "liste_surclassements": "Surclassements",
       "liste_equipes": "Équipes",
       "liste_joueurs": "Joueurs",
       "liste_joueurs_coachs": "Joueurs & coachs",

@@ -1,4 +1,30 @@
 {
+  "surclassements": {
+    "title": "Age-group waivers",
+    "intro": "Waivers of the {season} season: requests to the CNA and PCE rows.",
+    "all": "All",
+    "search": "Name, licence or club",
+    "player_placeholder": "Add: name or licence",
+    "empty": "No waiver",
+    "decided": "Decided on {date}",
+    "delete_title": "Delete the waiver",
+    "delete_message": "Delete the waiver of {name}?",
+    "error_export": "Export failed",
+    "column": {
+      "player": "Player",
+      "club": "Club",
+      "category": "Category",
+      "date": "Date",
+      "source": "Source",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "action": {
+      "validate": "Approve",
+      "refuse": "Refuse",
+      "delete": "Delete"
+    }
+  },
   "app": {
     "title": "Kayak-Polo.Info - Administration",
     "home_title": "Kayak-Polo.Info - Sports management"
@@ -73,6 +99,7 @@
     "designations": "Designations",
     "reports": "Reports",
     "club_ranking": "Club ranking",
+    "surclassements": "Age-group waivers",
     "card_suspensions": "Suspensions"
   },
   "profile": "Profile",
@@ -432,7 +459,6 @@
       "OfficielsJournees": "Gamedays with assigned officials: RC, R1, delegate, head referee",
       "OfficielsMatchs": "Games with all officials: referees, line judges, secretary, timer, shot clock",
       "ListeArbitres": "All FFCK referees: club, level, training season, booklet",
-      "ListeSurclassements": "Age-group waivers from the selected season onwards: season category, waiver category, waiver season and date",
       "ListeEquipes": "Registered teams with club, CD, CR and players' current clubs",
       "ListeJoueurs": "Registered players (excl. coaches): current club, category, team club",
       "ListeJoueurs2": "Registered players AND coaches: current club, category, team club",
@@ -468,7 +494,6 @@
       "irregularites_presence": "Team roster check",
       "irregularites": "Irregularities (games)",
       "liste_arbitres": "Referees",
-      "liste_surclassements": "Age-group waivers",
       "liste_equipes": "Teams",
       "liste_joueurs": "Players",
       "liste_joueurs_coachs": "Players & coaches",

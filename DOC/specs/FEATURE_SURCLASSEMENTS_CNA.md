@@ -96,7 +96,7 @@ saison, aucune ligne `KPI` ne peut être créée (clé unique) : le message indi
 4. En tant que profil 3 et plus, je ne vois pas les boutons d'édition ; l'API refuse (403).
 5. En tant que gestionnaire, je veux voir l'origine (PCE / KPI) de chaque surclassement sur la fiche athlète et dans la feuille de présence, afin de savoir s'il est modifiable.
 5 bis. En tant que profil 2, je veux suivre l'état d'une demande (demandé, validé, refusé) et le faire évoluer à la décision de la CNA, afin de savoir quels joueurs attendent une réponse.
-   - *Critères* : création directe en `DEM` ou `VAL` ; passage `DEM` → `VAL` ou `REF` renseigne `Date_decision` ; la liste des athlètes se filtre par état.
+   - *Critères* : création directe en `DEM` ou `VAL` ; passage `DEM` → `VAL` ou `REF` renseigne `Date_decision` ; la liste des surclassements se filtre par état ([PAGE_SURCLASSEMENTS.md](PAGE_SURCLASSEMENTS.md)).
 6. En tant que gestionnaire, je veux refuser un second surclassement pour le même joueur et la même saison, avec un message clair (400), afin de respecter la clé unique.
 
 ### Protection contre l'import PCE

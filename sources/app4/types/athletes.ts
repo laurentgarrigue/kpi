@@ -135,3 +135,24 @@ export interface AthleteSurclassement {
   dateDecision: string | null
   modifiePar: string | null
 }
+
+/** One row of the surclassements list of a season (PAGE_SURCLASSEMENTS.md). */
+export interface SurclassementListRow {
+  licence: number
+  nom: string
+  prenom: string
+  sexe: string
+  codeClub: string | null
+  club: string | null
+  categorieSaison: string | null
+  categorieSurclassement: string | null
+  date: string | null
+  dateDecision: string | null
+  source: 'PCE' | 'KPI'
+  statut: 'DEM' | 'VAL' | 'REF'
+}
+
+export interface SurclassementListResponse {
+  surclassements: SurclassementListRow[]
+  counts: Record<'DEM' | 'VAL' | 'REF', number>
+}
