@@ -2,6 +2,7 @@ import type { Ref, ComputedRef } from 'vue'
 import type { PresenceMode } from '~/types/presence'
 import { canWriteTeamPresence, isScrutineerProfile } from '~/utils/scrutineering'
 import { canCopyMatchToCompetition, canCopyMatchToDay, canCopyTeamComposition, canWriteMatchPresence } from '~/utils/presencePermissions'
+import { requiresSurclassement } from '~/utils/surclassement'
 
 /**
  * Permission management for Presence Sheet
@@ -141,24 +142,6 @@ export function usePlayerValidation() {
     }
 
     return true
-  }
-
-  /**
-   * Check if competition requires surclassement
-   */
-  const requiresSurclassement = (competitionCode: string, categ: string): boolean => {
-    // Competitions requiring surclassement
-    const surclNecessaire = ['N1D', 'N1F', 'N1H', 'N2', 'N2H', 'N3H', 'N4H', 'NQH', 'CFF', 'CFH', 'MCP']
-    const surclNecessaire2 = ['N3', 'N4']
-
-    // Categories exempt from surclassement
-    const exemptCategs = ['JUN', 'SEN', 'V1', 'V2', 'V3', 'V4']
-
-    if (exemptCategs.includes(categ)) {
-      return false
-    }
-
-    return surclNecessaire.includes(competitionCode) || surclNecessaire2.includes(competitionCode)
   }
 
   /**

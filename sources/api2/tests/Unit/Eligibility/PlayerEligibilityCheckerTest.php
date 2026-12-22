@@ -70,6 +70,14 @@ final class PlayerEligibilityCheckerTest extends TestCase
         self::assertSame([Rules::ERROR_SURCLASSEMENT], $this->checker->evaluate(self::COMPLIANT, Rules::LEVEL_NATIONAL, '2026', 'N1H', 'V5'));
     }
 
+    /** Saison 2027 : CF Mixte (CFM, ex-CFH) et N2 Dames soumises au surclassement. */
+    public function testSurclassementOf2027Competitions(): void
+    {
+        foreach (['CFM', 'CFH', 'N2D'] as $competition) {
+            self::assertTrue($this->checker->requiresSurclassement($competition, 'CAD'), $competition);
+        }
+    }
+
     public function testRegionalCriteria(): void
     {
         // Pagaie jaune suffit en régional, pas en national

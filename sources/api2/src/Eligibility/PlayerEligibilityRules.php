@@ -152,6 +152,7 @@ final class PlayerEligibilityRules
     /** Competitions requiring an age overclassing (kp_surclassement) outside the exempt categories. */
     public const SURCLASSEMENT_COMPETITIONS = [
         'N1D', 'N1F', 'N1H', 'N2', 'N2H', 'N3H', 'N3', 'N4H', 'N4', 'NQH', 'CFF', 'CFH', 'CFD',
+        'CFM', 'N2D',
     ];
 
     /**
