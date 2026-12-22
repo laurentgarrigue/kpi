@@ -43,6 +43,8 @@ export interface Player {
 
   // Surclassement (age overclassing)
   dateSurclassement: string | null
+  statutSurclassement: 'DEM' | 'VAL' | 'REF' | null  // state of the request (a pending or refused request does not count)
+  sourceSurclassement: 'PCE' | 'KPI' | null
   surclassementNeeded: boolean  // true if competition requires surclassement for this category
   surclassementOk: boolean      // true if not needed, or needed and present
 

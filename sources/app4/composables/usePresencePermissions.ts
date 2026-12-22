@@ -2,7 +2,6 @@ import type { Ref, ComputedRef } from 'vue'
 import type { PresenceMode } from '~/types/presence'
 import { canWriteTeamPresence, isScrutineerProfile } from '~/utils/scrutineering'
 import { canCopyMatchToCompetition, canCopyMatchToDay, canCopyTeamComposition, canWriteMatchPresence } from '~/utils/presencePermissions'
-import { requiresSurclassement } from '~/utils/surclassement'
 
 /**
  * Permission management for Presence Sheet
@@ -90,102 +89,5 @@ export function usePresencePermissions(mode: PresenceMode, isLocked: Ref<boolean
     canSearchLicense,
     canInitializeFromTeam,
     canClearAll
-  }
-}
-
-interface ValidatedPlayer {
-  origine: string
-  certifCK: string
-  pagaieValide: number
-  pagaieECA: string
-  dateSurclassement: string | null
-  categ: string
-}
-
-/**
- * Validate player for national competitions (N* or CF*)
- * Returns true if valid, false otherwise
- */
-export function usePlayerValidation() {
-  /**
-   * Check if player is valid for national competition
-   */
-  const isPlayerValid = (
-    player: ValidatedPlayer,
-    competition: { code: string; codeSaison?: string },
-    needsSurclassement: boolean = false
-  ): boolean => {
-    // Not a national competition - no validation needed
-    const code = competition.code
-    if (!code.startsWith('N') && !code.startsWith('CF')) {
-      return true
-    }
-
-    // Check license season
-    if (competition.codeSaison && player.origine < competition.codeSaison) {
-      return false
-    }
-
-    // Check certificate
-    if (player.certifCK !== 'OUI') {
-      return false
-    }
-
-    // Check pagaie (exclude PAGJ, PAGB, or empty)
-    if (player.pagaieValide === 0 || ['', 'PAGJ', 'PAGB'].includes(player.pagaieECA)) {
-      return false
-    }
-
-    // Check surclassement if needed
-    if (needsSurclassement && !player.dateSurclassement) {
-      return false
-    }
-
-    return true
-  }
-
-  /**
-   * Get validation errors for a player
-   */
-  const getValidationErrors = (
-    player: ValidatedPlayer,
-    competition: { code: string; codeSaison?: string }
-  ): string[] => {
-    const errors: string[] = []
-
-    // Not a national competition - no errors
-    const code = competition.code
-    if (!code.startsWith('N') && !code.startsWith('CF')) {
-      return errors
-    }
-
-    // Check license season
-    if (competition.codeSaison && player.origine < competition.codeSaison) {
-      errors.push('Saison de licence invalide')
-    }
-
-    // Check certificate
-    if (player.certifCK !== 'OUI') {
-      errors.push('Certificat médical manquant')
-    }
-
-    // Check pagaie
-    if (player.pagaieValide === 0 || ['', 'PAGJ', 'PAGB'].includes(player.pagaieECA)) {
-      errors.push('Pagaie couleur invalide')
-    }
-
-    // Check surclassement if needed
-    const needsSurcl = requiresSurclassement(code, player.categ)
-    if (needsSurcl && !player.dateSurclassement) {
-      errors.push('Surclassement manquant')
-    }
-
-    return errors
-  }
-
-  return {
-    isPlayerValid,
-    requiresSurclassement,
-    getValidationErrors
   }
 }

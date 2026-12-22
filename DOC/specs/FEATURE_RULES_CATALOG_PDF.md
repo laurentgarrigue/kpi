@@ -23,6 +23,7 @@ ce que KPI contrôle réellement.
 | Code (`catalog=`) | Catalogue | Source(s) | Dépend de la saison |
 |---|---|---|---|
 | `player-eligibility` | Joueur en règle | `src/Eligibility/PlayerEligibilityRules.php` | oui (pagaie nationale signalée sans bloquer dès 2027) |
+| `surclassements` | Surclassements (demande à la CNA dès 2027) | `src/Eligibility/SurclassementRules.php` ([FEATURE_SURCLASSEMENTS_CNA.md](FEATURE_SURCLASSEMENTS_CNA.md)) | oui (règle PCE jusqu'à 2026, tableau par compétition et âge dès 2027) |
 | `age-categories` | Catégories d'âge | `src/AgeCategory/AgeCategoryRule.php`, table `kp_categorie` | oui (années de naissance) |
 | `scoring` | Règles de jeu du scoring | `src/Scoring/ScoringRules.php` | non |
 | `card-suspensions` | Cumuls de cartons et suspensions | `src/Discipline/SuspensionCatalog.php` ([FEATURE_CARD_SUSPENSIONS.md](FEATURE_CARD_SUSPENSIONS.md)) | oui (version en vigueur pour la saison) |
@@ -71,7 +72,7 @@ dans l'ordre du § 2.
 
 | Catalogue | Sections |
 |---|---|
-| Joueur en règle | Critères par niveau (contrôle bloquant ou alerte, licence de la saison, types de licence, certificat CK, pagaie minimale et son caractère bloquant pour la saison, surclassement) ; échelle des pagaies ; compétitions exigeant un surclassement et catégories exemptées ; forçage (profil maximal, statuts autorisés à l'ajout et au changement, statut donné à la copie) ; détermination du niveau |
+| Joueur en règle | Critères par niveau (contrôle bloquant ou alerte, licence de la saison, types de licence, certificat CK, pagaie minimale et son caractère bloquant pour la saison, surclassement exigé ou non) ; échelle des pagaies ; forçage (profil maximal, statuts autorisés à l'ajout et au changement, statut donné à la copie) ; détermination du niveau |
 | Catégories d'âge | Table `kp_categorie` : code, libellé, âges, **années de naissance pour la saison** (déduites de la règle) ; bornes de plausibilité ; dates conventionnelles « inconnue » |
 | Règles de jeu du scoring | Enchaînement des périodes par type de match ; durées et pauses par défaut ; codes affichés ; cartons (chrono de pénalité, levée anticipée, retour du joueur) ; matrice de progression des cartons ; pénalités simultanées par équipe ; machine d'états du shot-clock |
 | Cumuls de cartons et suspensions | Version en vigueur pour la saison (« aucune version » avant la première saison couverte) ; sections couvertes ; règles dans l'ordre de départage : cartons comptés, compté sur (match, journée, saison), seuil, redéclenchement, matchs de suspension, jury d'appel |

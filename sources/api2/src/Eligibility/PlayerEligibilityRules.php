@@ -61,7 +61,7 @@ final class PlayerEligibilityRules
      * - licenceTypes   accepted kp_licence.Type_licence values (null = any type)
      * - certificateCK  competition medical certificate (kp_licence.Etat_certificat_CK = 'OUI')
      * - minPagaieECA   minimum still-water paddle colour (kp_licence.Pagaie_ECA), see PAGAIE_RANKS
-     * - surclassement  age overclassing required for the categories/competitions listed below
+     * - surclassement  age overclassing checked (which cases need one: SurclassementRules)
      *
      * Read it through forLevel(): the declared shape keeps the false/null criteria possible.
      */
@@ -149,17 +149,7 @@ final class PlayerEligibilityRules
      */
     public const COPY_INELIGIBLE_STATUS = 'X';
 
-    /** Competitions requiring an age overclassing (kp_surclassement) outside the exempt categories. */
-    public const SURCLASSEMENT_COMPETITIONS = [
-        'N1D', 'N1F', 'N1H', 'N2', 'N2H', 'N3H', 'N3', 'N4H', 'N4', 'NQH', 'CFF', 'CFH', 'CFD',
-        'CFM', 'N2D',
-    ];
-
-    /**
-     * Categories that never need an overclassing. Young categories (below JUN) AND veterans
-     * from V5 upwards are NOT listed: both need an overclassing to play these competitions.
-     */
-    public const SURCLASSEMENT_EXEMPT_CATEGORIES = ['JUN', 'SEN', 'V1', 'V2', 'V3', 'V4'];
+    // The surclassement rule (which competitions and ages need a request, by season) lives in SurclassementRules.
 
     /** A competition has age bounds when its Age_min or Age_max is set and non-zero. */
     public static function hasAgeBounds(?int $ageMin, ?int $ageMax): bool

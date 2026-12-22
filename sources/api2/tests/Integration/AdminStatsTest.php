@@ -23,7 +23,7 @@ final class AdminStatsTest extends ApiTestCase
             'Buteurs', 'Attaque', 'Defense', 'Cartons', 'CartonsEquipe', 'CartonsCompetition', 'Fairplay', 'FairplayEquipe',
             'Arbitrage', 'ArbitrageEquipe', 'CJouees', 'CJouees2', 'CJouees3', 'CJouees3b', 'CJoueesN', 'CJoueesCF',
             'OfficielsJournees', 'OfficielsMatchs', 'ListeArbitres', 'ListeEquipes', 'ListeJoueurs', 'ListeJoueurs2',
-            'ListeSurclassements', 'LicenciesNationaux', 'CoherenceMatchs',
+            'LicenciesNationaux', 'CoherenceMatchs',
         ] as $type) {
             yield $type => [$type];
         }

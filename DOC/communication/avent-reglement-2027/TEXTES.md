@@ -68,24 +68,22 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > Les nouveaux outils et la nouvelle organisation sont en construction : ils seront expérimentés, puis mis en place
 > progressivement à partir de 2027. On vous en reparle très vite.
 
-## Vendredi 4 décembre — Santé et sécurité 🔗
+## Vendredi 4 décembre — Arbitrage
 
-**Visuel** — *Santé et sécurité* · Les *surclassements* évoluent
-- En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) : simple surclassement pour les U18 et les +40 ans,
-  double surclassement pour les U15 et les +60 ans · Conforme au règlement de la commission médicale
+**Visuel** — *Arbitrage* · Les *arbitres* en 2027
+- Une mission de service public, en toute neutralité · Chasuble CNA, chaussures fermées · Formation de janvier : directement sur le nouveau règlement
 
 **Texte**
 
-> 🩺 Case n° 4 : de nouvelles règles de surclassement.
+> 🧑‍⚖️ Case n° 4 : les arbitres, au cœur du nouveau règlement.
 >
-> Pour veiller à la santé et à la sécurité des pratiquants, la règle sportive est mise en conformité avec le règlement
-> de la commission médicale.
+> • Les arbitres exercent une mission de service public : aucun signe d'appartenance religieuse ou politique pendant
+> le service.
+> • Tenue : chasuble CNA en priorité, haut sans publicité de la même couleur pour les deux arbitres, chaussures
+> fermées (adieu les claquettes 🩴).
+> • L'arbitre peut arrêter le match à tout moment et faire quitter la zone de compétition à toute personne.
 >
-> Dans les compétitions Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :
-> • les U18 et les +40 ans doivent avoir un simple surclassement ;
-> • les U15 et les +60 ans doivent avoir un double surclassement.
->
-> Pensez à vérifier les surclassements de vos joueurs avant la reprise de la saison !
+> Les stagiaires de la formation de janvier 2027 seront les premiers formés directement sur le nouveau règlement 💪
 
 ## Samedi 5 décembre — Compétitions
 
@@ -367,22 +365,27 @@ chaque post reste au niveau du principe, sans numéro d'article ni citation, et 
 > • Les pénalités pour retard sont prélevées directement sur le compte du club.
 > • Coupe d'Europe : si la phase Élite ne peut pas être jouée, c'est le 2e de la phase régulière qui est qualifié.
 
-## Jeudi 24 décembre — Arbitrage
+## Jeudi 24 décembre — Catégories d'âge 🔗
 
-**Visuel** — *Arbitrage* · Les *arbitres* en 2027
-- Une mission de service public, en toute neutralité · Chasuble CNA, chaussures fermées · Formation de janvier : directement sur le nouveau règlement
+**Visuel** — *Catégories d'âge* · Les *surclassements* évoluent
+- Demande auprès de la CNA kayak-polo : 14 et 15 ans pour jouer en U18 · 15 et 16 ans pour jouer en CFD · 16 ans pour
+  jouer en U21H, U21D, N1H, N1D, N2, N2D, N3 et CF Mixte · Plus de demande pour les +40 ans
 
 **Texte**
 
-> 🧑‍⚖️ Case n° 24 : les arbitres, au cœur du nouveau règlement.
+> 📝 Case n° 24 : les surclassements évoluent.
 >
-> • Les arbitres exercent une mission de service public : aucun signe d'appartenance religieuse ou politique pendant
-> le service.
-> • Tenue : chasuble CNA en priorité, haut sans publicité de la même couleur pour les deux arbitres, chaussures
-> fermées (adieu les claquettes 🩴).
-> • L'arbitre peut arrêter le match à tout moment et faire quitter la zone de compétition à toute personne.
+> La demande de surclassement est désormais à effectuer auprès de la CNA kayak-polo, selon la catégorie d'âge. La
+> commission d'activité valide la participation pour la saison.
 >
-> Les stagiaires de la formation de janvier 2027 seront les premiers formés directement sur le nouveau règlement 💪
+> Pour jouer en catégorie supérieure, une demande est nécessaire :
+> • 14 et 15 ans pour jouer en U18 ;
+> • 15 et 16 ans pour jouer en CFD ;
+> • 16 ans pour jouer en U21H, U21D, N1H, N1D, N2, N2D, N3 et CF Mixte.
+>
+> Plus de demande pour les +40 ans.
+>
+> Les modalités seront communiquées avant la reprise 📩
 
 ## Vendredi 25 décembre — Récapitulatif 🎁
 
