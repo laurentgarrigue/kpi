@@ -107,7 +107,7 @@ La catégorie d'âge devient une valeur toujours déduite de l'année de naissan
 
 ## Out of Scope
 
-- Les surclassements (`kp_surclassement`) : décisions déclarées, inchangées.
+- Les surclassements (`kp_surclassement`) : décisions déclarées, inchangées (leur gestion dans KPI et la règle 2027 : [FEATURE_SURCLASSEMENTS_CNA.md](FEATURE_SURCLASSEMENTS_CNA.md)).
 - Les bornes de la table des catégories et le règlement sportif.
 - Les règles d'âge propres aux compétitions (`Age_min`/`Age_max` des compétitions) au-delà de l'avertissement pour date inconnue.
 - La collecte des dates de naissance manquantes elle-même (travail de saisie des gestionnaires).

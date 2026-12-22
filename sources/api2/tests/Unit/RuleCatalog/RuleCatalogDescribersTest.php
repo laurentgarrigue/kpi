@@ -10,6 +10,7 @@ use App\Discipline\SuspensionCatalogDescriber;
 use App\Eligibility\PlayerEligibilityRules;
 use App\Event\EventNatureRulesDescriber;
 use App\Eligibility\PlayerEligibilityRulesDescriber;
+use App\Eligibility\SurclassementRulesDescriber;
 use App\Pdf\PdfCatalog;
 use App\Pdf\PdfCatalogDescriber;
 use App\PublicSite\DisplayProfile;
@@ -38,6 +39,7 @@ final class RuleCatalogDescribersTest extends TestCase
     public static function describers(): iterable
     {
         yield 'player-eligibility' => [new PlayerEligibilityRulesDescriber(), 'player-eligibility'];
+        yield 'surclassements' => [new SurclassementRulesDescriber(), 'surclassements'];
         yield 'age-categories' => [new AgeCategoryRuleDescriber(new FfckAgeCategoryTable()), 'age-categories'];
         yield 'scoring' => [new ScoringRulesDescriber(), 'scoring'];
         yield 'card-suspensions' => [new SuspensionCatalogDescriber(), 'card-suspensions'];
@@ -91,6 +93,23 @@ final class RuleCatalogDescribersTest extends TestCase
         self::assertSame('alerte', $criteria2026['Pagaie insuffisante']['regional']);
         self::assertSame(['PAGB', 'PAGJ', 'PAGV', 'PAGBL', 'PAGR', 'PAGN'], array_keys(PlayerEligibilityRulesDescriber::PAGAIE_COLOURS), 'one colour per rank');
         self::assertSame(array_keys(PlayerEligibilityRules::PAGAIE_RANKS), array_keys(PlayerEligibilityRulesDescriber::PAGAIE_COLOURS));
+    }
+
+    public function testSurclassementsDescriptionFollowsTheSeasonAndTheRegulationTable(): void
+    {
+        $describer = new SurclassementRulesDescriber();
+        $table2027 = self::rowsByFirstColumn($describer->describe('2027'), 'Demande à la CNA kayak-polo, par compétition', 'competition');
+
+        self::assertSame('14 et 15 ans', $table2027['N18']['ages']);
+        self::assertSame('15 et 16 ans', $table2027['CFD']['ages']);
+        self::assertSame('16 ans', $table2027['N21H']['ages']);
+        self::assertSame('16 ans', $table2027['CFM']['ages']);
+        self::assertArrayNotHasKey('CFH', $table2027);
+
+        $description2026 = $describer->describe('2026');
+        $titles = array_column($description2026->sections, 'title');
+        self::assertContains('Surclassement déclaré dans PCE', $titles);
+        self::assertNotContains('Demande à la CNA kayak-polo, par compétition', $titles);
     }
 
     public function testRcat04BirthYearsOfEachAgeCategoryAreGivenByTheRule(): void

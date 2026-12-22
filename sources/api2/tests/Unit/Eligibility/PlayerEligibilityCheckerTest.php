@@ -185,4 +185,44 @@ final class PlayerEligibilityCheckerTest extends TestCase
         self::assertSame([Rules::ERROR_PAGAIE], $this->checker->describe(Rules::LEVEL_NATIONAL, '2027')['advisoryErrors']);
         self::assertSame([], $this->checker->describe(Rules::LEVEL_NATIONAL, '2026')['advisoryErrors']);
     }
+
+    /** Joueur en règle sur tous les autres critères, saison 2027. */
+    private const COMPLIANT_2027 = ['Origine' => '2027'] + self::COMPLIANT;
+
+    /** Surclassement 2027 (FEATURE_SURCLASSEMENTS_CNA.md story 10) : seule une demande validée suffit. */
+    public function testSurclassement2027RequiresAValidatedRequest(): void
+    {
+        $born2011 = ['Naissance' => '2011-05-01'] + self::COMPLIANT_2027; // 16 ans en 2027
+        $surcl = Rules::ERROR_SURCLASSEMENT;
+
+        self::assertSame([$surcl], $this->checker->evaluate($born2011, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'CAD'));
+        self::assertSame([$surcl], $this->checker->evaluate(['statut_surclassement' => 'DEM'] + $born2011, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'CAD'));
+        self::assertSame([$surcl], $this->checker->evaluate(['statut_surclassement' => 'REF'] + $born2011, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'CAD'));
+        self::assertSame([], $this->checker->evaluate(['statut_surclassement' => 'VAL'] + $born2011, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'CAD'));
+    }
+
+    public function testSurclassement2027DependsOnTheAgeNotTheCategory(): void
+    {
+        $surcl = Rules::ERROR_SURCLASSEMENT;
+        // 17 ans en N1H : aucune demande
+        self::assertSame([], $this->checker->evaluate(['Naissance' => '2010-01-01'] + self::COMPLIANT_2027, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'CAD'));
+        // 62 ans (V5 et plus) : plus de demande dès 2027
+        self::assertSame([], $this->checker->evaluate(['Naissance' => '1965-01-01'] + self::COMPLIANT_2027, Rules::LEVEL_NATIONAL, '2027', 'N1H', 'V6'));
+        // 15 ans en N18 : demande nécessaire
+        self::assertSame([$surcl], $this->checker->evaluate(['Naissance' => '2012-03-01'] + self::COMPLIANT_2027, Rules::LEVEL_NATIONAL, '2027', 'N18', 'MIN'));
+    }
+
+    public function testSurclassement2027UnknownBirthDateStaysBlockingInACoveredCompetition(): void
+    {
+        self::assertSame([Rules::ERROR_SURCLASSEMENT], $this->checker->evaluate(['Naissance' => null] + self::COMPLIANT_2027, Rules::LEVEL_NATIONAL, '2027', 'N1H', null));
+        self::assertSame([], $this->checker->evaluate(['Naissance' => null] + self::COMPLIANT_2027, Rules::LEVEL_NATIONAL, '2027', 'N15', null));
+    }
+
+    public function testSurclassementUntil2026IsUnchangedAndIgnoresTheState(): void
+    {
+        $young = ['Naissance' => '2010-01-01', 'statut_surclassement' => 'REF'] + self::COMPLIANT;
+        // règle historique : une date de surclassement suffit, l'état n'existe pas encore
+        self::assertSame([Rules::ERROR_SURCLASSEMENT], $this->checker->evaluate($young, Rules::LEVEL_NATIONAL, '2026', 'N1H', 'CAD'));
+        self::assertSame([], $this->checker->evaluate(['date_surclassement' => '2026-01-10'] + $young, Rules::LEVEL_NATIONAL, '2026', 'N1H', 'CAD'));
+    }
 }

@@ -7,6 +7,7 @@ Catalogues existants au 2026-11-22 :
 | Catalogue | Fichier | Contenu |
 |---|---|---|
 | Joueur en règle | `src/Eligibility/PlayerEligibilityRules.php` ([PLAYER_ELIGIBILITY_RULES.md](../PLAYER_ELIGIBILITY_RULES.md)) | Critères par niveau de compétition : saison et type de licence, certificat CK, pagaie couleur, surclassement ; blocage ou alerte |
+| Surclassements | `src/Eligibility/SurclassementRules.php` ([FEATURE_SURCLASSEMENTS_CNA.md](../../../specs/FEATURE_SURCLASSEMENTS_CNA.md)) | Quand une demande de surclassement à la CNA est nécessaire (compétition, âge), versionnée par saison : règle PCE jusqu'à 2026, tableau du règlement dès 2027 (ajouté le 2026-12-21) |
 | Catégorie d'âge | `src/AgeCategory/AgeCategoryRule.php` + table `kp_categorie` | Dérivation de la catégorie depuis l'année de naissance et la saison |
 | Règles de jeu du scoring | `src/Scoring/ScoringRules.php` | Périodes, prolongations, progression des cartons, exclusions, shot-clock. **Exception** : il a un miroir TypeScript `app4/utils/scoringRules.ts`, tenu à jour à la main avec des suites de tests jumelles, car la console doit marcher hors ligne |
 | Médailles | `src/MatchMedals/Catalog/MedalCatalog.php` + seuils `config/packages/match_medals.yaml` | Règles, seuils par saison, libellés éditables (`kp_medal_catalog`) |

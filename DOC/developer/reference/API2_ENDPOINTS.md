@@ -723,7 +723,10 @@ GET /admin/stats/export/pdf       Export as PDF
 - `ListeJoueurs2` - Players & coaches list
 - `LicenciesNationaux` - National licensees (profile <= 6)
 - `CoherenceMatchs` - Match consistency check (profile <= 6)
-- `ListeSurclassements` - Age-up authorizations list (from selected season)
+
+Age-group waivers are no longer a statistic: `GET /admin/surclassements?saison=` (filters `statut`, `source`, `q`) and
+`GET /admin/surclassements/export/{xlsx|pdf}`, `GET /admin/surclassements/categories` (waiver categories; `POST` / `PUT` /
+`DELETE` for profile 1), profiles 1-8 ([PAGE_SURCLASSEMENTS.md](../../specs/PAGE_SURCLASSEMENTS.md)).
 
 **Example with curl:**
 ```bash

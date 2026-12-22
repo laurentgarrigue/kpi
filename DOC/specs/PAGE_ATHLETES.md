@@ -599,7 +599,13 @@ Controleur `AdminAthletesListController` (separe de `AdminAthletesController`), 
 | Matric | int(11) | FK vers kp_licence.Matric |
 | Saison | varchar(6) | Code saison |
 | Cat | varchar(5) | Categorie |
-| Date | date | Date du surclassement |
+| Date | date | Date du surclassement (PCE) ou de la demande (KPI) |
+| Source | varchar(3) | `PCE` (import, lecture seule) ou `KPI` (saisi dans KPI) |
+| Statut | varchar(3) | `DEM` demandé, `VAL` validé, `REF` refusé ; seul `VAL` compte dès 2027 |
+| Date_decision | date | Décision de la CNA |
+| Date_modif, Modifie_par | datetime, varchar(20) | Dernière modification dans KPI |
+
+Gestion (profils 1 et 2) : [FEATURE_SURCLASSEMENTS_CNA.md](FEATURE_SURCLASSEMENTS_CNA.md). La fiche renvoie `surclassements` (toutes les saisons).
 
 ### 7.4 Tables liees aux participations
 

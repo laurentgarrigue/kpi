@@ -6,6 +6,7 @@ use App\AgeCategory\AgeCategoryRule;
 use App\AgeCategory\CompositionAgeCategories;
 use App\Discipline\SuspendedStatus;
 use App\Eligibility\PlayerEligibilityChecker;
+use App\Eligibility\PlayerEligibilityRules;
 use App\Entity\User;
 use App\Service\ActiveSeason;
 use App\Service\TeamLastUpdateService;
@@ -113,7 +114,7 @@ class AdminPresenceController extends AbstractController
                        lc.Etat_certificat_APS, lc.Date_certificat_APS,
                        lc.Type_licence,
                        arb.arbitre, arb.niveau,
-                       s.Date AS date_surclassement,
+                       s.Date AS date_surclassement, s.Statut AS statut_surclassement, s.Source AS source_surclassement,
                        lc.Reserve AS icf
                 FROM kp_competition_equipe_joueur cej
                 LEFT JOIN kp_licence lc ON cej.Matric = lc.Matric
@@ -217,7 +218,7 @@ class AdminPresenceController extends AbstractController
             // A created player has no competition licence, certificate nor paddle yet
             if ($eligibilityLevel !== null) {
                 $errors = $this->eligibility->evaluate(
-                    ['Origine' => $teamInfo['code_saison'], 'Etat_certificat_CK' => 'NON', 'Pagaie_ECA' => ''],
+                    ['Origine' => $teamInfo['code_saison'], 'Etat_certificat_CK' => 'NON', 'Pagaie_ECA' => '', 'Naissance' => $data['naissance'] ?? null],
                     $eligibilityLevel,
                     $teamInfo['code_saison'],
                     $teamInfo['code_compet'],
@@ -736,7 +737,7 @@ class AdminPresenceController extends AbstractController
                        lc.Etat_certificat_CK, lc.Date_certificat_CK,
                        lc.Etat_certificat_APS, lc.Date_certificat_APS,
                        arb.arbitre, arb.niveau,
-                       s.Date AS date_surclassement,
+                       s.Date AS date_surclassement, s.Statut AS statut_surclassement, s.Source AS source_surclassement,
                        lc.Reserve AS icf
                 FROM kp_match_joueur mj
                 LEFT JOIN kp_licence lc ON mj.Matric = lc.Matric
@@ -1378,6 +1379,8 @@ class AdminPresenceController extends AbstractController
             'arbitre' => $row['arbitre'] ?? '',
             'niveau' => $row['niveau'] ?? '',
             'dateSurclassement' => $row['date_surclassement'] ?? null,
+            'statutSurclassement' => $row['statut_surclassement'] ?? null,
+            'sourceSurclassement' => $row['source_surclassement'] ?? null,
             'icf' => ($row['icf'] ?? null) ? (int) $row['icf'] : null
         ];
     }
@@ -1407,13 +1410,14 @@ class AdminPresenceController extends AbstractController
 
         // Indicate whether surclassement is required (only where the rule set checks it) and whether it's present
         $eligibility = $this->eligibility->describe($eligibilityLevel, (string) $season);
-        $surclassementNeeded = ($eligibility['surclassement'] ?? false) && $this->eligibility->requiresSurclassement($competCode, $categ);
-        $surclassementOk = !$surclassementNeeded || !empty($row['date_surclassement']);
+        $surclassementNeeded = ($eligibility['surclassement'] ?? false)
+            && $this->eligibility->requiresSurclassement((string) $season, $competCode, $row['Naissance'] ?? null, $categ);
 
         // Compliance with the competition's eligibility rules (empty when compliant or not controlled)
         $eligibilityErrors = $eligibilityLevel !== null
             ? $this->eligibility->evaluate($row, $eligibilityLevel, $season, $competCode, $categ)
             : [];
+        $surclassementOk = !$surclassementNeeded || !in_array(PlayerEligibilityRules::ERROR_SURCLASSEMENT, $eligibilityErrors, true);
 
         return [
             'matric' => (int) $row['Matric'],
@@ -1439,6 +1443,8 @@ class AdminPresenceController extends AbstractController
             'arbitre' => $row['arbitre'] ?? '',
             'niveau' => $row['niveau'] ?? '',
             'dateSurclassement' => $row['date_surclassement'] ?? null,
+            'statutSurclassement' => $row['statut_surclassement'] ?? null,
+            'sourceSurclassement' => $row['source_surclassement'] ?? null,
             'surclassementNeeded' => $surclassementNeeded,
             'surclassementOk' => $surclassementOk,
             'typeLicence' => $row['Type_licence'] ?? null,

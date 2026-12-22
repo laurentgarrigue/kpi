@@ -10,9 +10,8 @@ window.POSTS = [
   { n: 3, theme: 'Organisation', titre: 'Objectif *zéro papier*',
     chapeau: 'Vers des matchs **sans feuilles papier**.',
     points: ['**Nouveaux outils** et nouvelle organisation en construction', '**Expérimentation**, puis mise en place progressive', 'À partir de **2027**'] },
-  { n: 4, theme: 'Santé et sécurité', titre: 'Les *surclassements* évoluent',
-    chapeau: 'En Senior et Vétérans (N1H, N2, N3, N1D, N2D, CF Mixte, CFD) :',
-    points: ['**Simple surclassement** : U18 et +40 ans', '**Double surclassement** : U15 et +60 ans', 'Conforme au règlement de la **commission médicale**'] },
+  { n: 4, theme: 'Arbitrage', titre: 'Les *arbitres* en 2027',
+    points: ['Mission de **service public**, en toute neutralité', '**Chasuble CNA**, chaussures fermées', 'Formation de janvier **sur le nouveau règlement**'] },
   { n: 5, theme: 'Compétitions', titre: 'Le programme *7 jours* avant',
     avant: '48 h avant la journée', apres: 'Au moins 7 jours avant',
     points: ['Programme de chaque journée **en ligne**', 'Plus de temps pour **organiser les déplacements**'] },
@@ -63,18 +62,19 @@ window.POSTS = [
     points: ['1 noir dans un match : **2 matchs**', '2 noirs dans une journée : **3 matchs**', '3 noirs dans la saison : **4 matchs**', 'Compté au **départage des égalités**'] },
   { n: 23, theme: 'Compétitions', titre: 'Recours et *pénalités*',
     points: ['Recours : **commission disciplinaire**, caution de 75 €', 'Amendes **prélevées sur le compte du club**', 'Coupe d\'Europe : **le 2e qualifié** si pas de phase Élite'] },
-  { n: 24, theme: 'Arbitrage', titre: 'Les *arbitres* en 2027',
-    points: ['Mission de **service public**, en toute neutralité', '**Chasuble CNA**, chaussures fermées', 'Formation de janvier **sur le nouveau règlement**'] },
+  { n: 24, theme: 'Catégories d\'âge', titre: 'Les *surclassements* évoluent',
+    chapeau: 'Demande **auprès de la CNA kayak-polo** :',
+    points: ['**14 et 15 ans** pour jouer en U18', '**15 et 16 ans** pour jouer en CFD', '**16 ans** pour jouer en U21H, U21D, N1H, N1D, N2, N2D, N3 et CF Mixte', 'Plus de demande pour les **+40 ans**'] },
   { n: 25, theme: 'Récapitulatif', titre: 'Joyeux *Noël* !', recap: true,
     chapeau: 'Les **extraits officiels** arrivent avant les premiers matchs.' },
 ]
 
 // Libellés courts de la grille récapitulative (case 25)
 window.RECAP = {
-  1: 'Nouveau règlement', 2: 'N2D, U13, CF Mixte', 3: 'Zéro papier', 4: 'Surclassements',
+  1: 'Nouveau règlement', 2: 'N2D, U13, CF Mixte', 3: 'Zéro papier', 4: 'Les arbitres',
   5: 'Programme à J-7', 6: 'Le terrain', 7: 'Le kayak', 8: 'Nouveaux noms',
   9: 'La résine', 10: 'Les protections', 11: 'Finales', 12: 'Forfait à 2',
   13: 'Météo', 14: 'Les contacts', 15: 'Carton noir', 16: 'Rouge = cumul',
   17: 'Chrono 60 / 40', 18: 'Chronométreur', 19: 'Geste du noir', 20: 'Barrière du but',
-  21: 'Suspensions', 22: 'Sanction du noir', 23: 'Recours', 24: 'Les arbitres',
+  21: 'Suspensions', 22: 'Sanction du noir', 23: 'Recours', 24: 'Surclassements',
 }
