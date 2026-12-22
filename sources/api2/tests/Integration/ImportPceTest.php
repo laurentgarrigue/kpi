@@ -213,7 +213,7 @@ final class ImportPceTest extends ApiTestCase
         $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999');
 
         self::assertSame(
-            ['8801', '8803'],
+            [8801, 8803],
             $this->connection->fetchFirstColumn('SELECT Matric FROM kp_surclassement WHERE Saison = ? ORDER BY Matric', ['2999']),
             'the PCE row absent from the file is deleted, the KPI row kept',
         );
@@ -227,7 +227,7 @@ final class ImportPceTest extends ApiTestCase
         $tester = $this->importSurclassements('8801;PCE;Anna;KAP;CAD;15/01/2999', 'ligne;invalide');
 
         self::assertSame(
-            ['8801', '8802'],
+            [8801, 8802],
             $this->connection->fetchFirstColumn('SELECT Matric FROM kp_surclassement WHERE Saison = ? ORDER BY Matric', ['2999']),
         );
         self::assertStringContainsString('aucune suppression', $tester->getDisplay());

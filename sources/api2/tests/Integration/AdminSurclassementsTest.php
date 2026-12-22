@@ -2,6 +2,9 @@
 
 namespace App\Tests\Integration;
 
+use App\Tests\Support\FakeGotenbergClient;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 /**
  * Liste des surclassements d'une saison (PAGE_SURCLASSEMENTS.md § 4) : consultation pour les profils 1 à 8, aucun accès
  * pour les profils 9 et 10. L'écriture est couverte par AthleteSurclassementTest.
@@ -49,6 +52,43 @@ final class AdminSurclassementsTest extends ApiTestCase
     public function testTheScrutineerProfileHasNoAccess(): void
     {
         $this->requestAs('TSCRUT', 'GET', '/admin/surclassements?saison=' . self::SEASON, expectedStatus: 403);
+    }
+
+    public function testTheTableOfficialProfileHasNoAccess(): void
+    {
+        $this->requestAs('TSCORE', 'GET', '/admin/surclassements?saison=' . self::SEASON, expectedStatus: 403);
+    }
+
+    public function testTheXlsxExportHoldsTheFilteredRowsWithTheirStateSpelledOut(): void
+    {
+        $this->requestAs('TADMIN', 'GET', '/admin/surclassements/export/xlsx?saison=' . self::SEASON . '&statut=DEM&locale=fr');
+
+        $file = (string) tempnam(sys_get_temp_dir(), 'surcl-');
+        file_put_contents($file, $this->client->getInternalResponse()->getContent());
+        try {
+            $rows = IOFactory::load($file)->getActiveSheet()->toArray();
+        } finally {
+            unlink($file);
+        }
+        self::assertCount(2, $rows, 'header + the single pending request');
+        self::assertSame('Licence', $rows[0][0]);
+        self::assertContains('LISTE8912', $rows[1]);
+        self::assertContains('KPI', $rows[1]);
+        self::assertContains('Demandé', $rows[1]);
+    }
+
+    public function testThePdfExportIsRenderedByGotenberg(): void
+    {
+        $this->requestAs('TADMIN', 'GET', '/admin/surclassements/export/pdf?saison=' . self::SEASON . '&locale=en');
+
+        self::assertSame(FakeGotenbergClient::PDF, $this->client->getResponse()->getContent());
+        self::assertStringContainsString('surclassements_2999.pdf', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
+    }
+
+    public function testAnExportWithoutASeasonIsRefused(): void
+    {
+        $this->requestAs('TADMIN', 'GET', '/admin/surclassements/export/xlsx', expectedStatus: 400);
+        $this->requestAs('TADMIN', 'GET', '/admin/surclassements/export/pdf', expectedStatus: 400);
     }
 
     public function testTheSurclassementStatisticNoLongerExists(): void

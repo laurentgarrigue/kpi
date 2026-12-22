@@ -61,7 +61,7 @@ class AdminAthleteSurclassementController extends AbstractController
         }
 
         $status = (string) $data['statut'];
-        $category = $this->ageCategories->categoryFor($athlete['Naissance'], $season)?->code ?? '';
+        $category = $this->ageCategories->categoryFor($athlete['Naissance'], $season)->code ?? '';
         $this->connection->insert('kp_surclassement', [
             'Matric' => $matric,
             'Saison' => $season,

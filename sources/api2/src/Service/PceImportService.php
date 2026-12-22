@@ -31,6 +31,9 @@ class PceImportService
     private string $season = '';
     private array $messages = [];
 
+    /** @var list<string> what the import did to the surclassements beyond the counts, shown by the command */
+    private array $surclassementNotes = [];
+
     public function __construct(
         private readonly Connection $connection,
         private readonly HttpClientInterface $httpClient,
@@ -62,6 +65,7 @@ class PceImportService
     public function importPce(?string $localFile = null): array
     {
         $this->messages = [];
+        $this->surclassementNotes = [];
         $startTime = time();
 
         $content = $localFile === null ? $this->downloadPceFile() : $this->readLocalPceFile($localFile);
@@ -100,6 +104,7 @@ class PceImportService
             'downloadTime' => $downloadTime,
             'totalTime' => $totalTime,
             'messages' => $this->messages,
+            'surclassementNotes' => $this->surclassementNotes,
         ];
     }
 
@@ -503,6 +508,12 @@ class PceImportService
         return [$matric, $this->season, $categorie, $dateSurclassement];
     }
 
+    private function addSurclassementNote(string $note): void
+    {
+        $this->messages[] = $note;
+        $this->surclassementNotes[] = $note;
+    }
+
     /**
      * PCE stays master of its own surclassements (FEATURE_SURCLASSEMENTS_CNA.md § 3): the PCE rows of the season are
      * replaced by the file (those absent from it disappear), the rows entered in KPI (Source = KPI) are never touched.
@@ -519,7 +530,7 @@ class PceImportService
         }
 
         if ($errors > 0) {
-            $this->messages[] = "Section surclassements en erreur ({$errors} ligne(s)) : aucune suppression.";
+            $this->addSurclassementNote("Section surclassements en erreur ({$errors} ligne(s)) : aucune suppression.");
         }
 
         $nbReq = 0;
@@ -538,7 +549,7 @@ class PceImportService
 
         $kept = $this->countKpiSurclassementsOfTheFile($rows);
         if ($kept > 0) {
-            $this->messages[] = "{$kept} surclassement(s) KPI conservé(s) (non écrasés par PCE).";
+            $this->addSurclassementNote("{$kept} surclassement(s) KPI conservé(s) (non écrasés par PCE).");
         }
 
         return $nbReq;
