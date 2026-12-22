@@ -21,8 +21,7 @@ Menu **Référentiels › Surclassements**.
 | 3 à 8 | Consultation (comme la consultation des athlètes) |
 | 9, 10 | Aucun |
 
-La version proposée ouvrait la consultation au profil 9 « comme la statistique » : c'était inexact, le menu
-Statistiques lui est masqué. Restreint à 1–8, **à confirmer par le propriétaire**.
+Le profil 9 n'a pas besoin de consulter les surclassements (confirmé par le propriétaire le 2026-12-23).
 
 ## 3. Contenu
 
@@ -68,6 +67,31 @@ Statistiques lui est masqué. Restreint à 1–8, **à confirmer par le proprié
 - [DROITS_PAR_PROFIL.md](../developer/reference/DROITS_PAR_PROFIL.md) : nouvelle ligne.
 - Le bloc surclassements de la fiche athlète reste en place (toutes les saisons d'un joueur).
 
-## 6. Hors périmètre
+## 6. Catégorie de surclassement (ajout du 2026-12-23)
 
-Formulaire de demande par les clubs, actions groupées (valider plusieurs demandes à la fois).
+Chaque demande porte une **catégorie de surclassement**, choisie dans une liste administrée. Elle est
+**informative** (décision du propriétaire du 2026-12-23) : le contrôle des compositions ne la lit pas, une demande
+validée vaut pour toutes les compétitions concernées. Une seule ligne par joueur et par saison : « U15 → SeniorD »
+couvre aussi le U18, « U16 → Senior » couvre aussi les U21.
+
+**Liste** (`kp_surclassement_categorie` : libellé unique, première saison, active) : initialisée par migration avec,
+à partir de 2027, `U14 → U18`, `U15 → U18`, `U15 → SeniorD`, `U16 → Senior`. Une catégorie est proposée pour une
+saison si elle est active et si sa première saison est antérieure ou égale.
+
+**API** : `GET /admin/surclassements/categories` (`?saison=` : celles proposées ; sans saison : toutes), profils 1 à 8 ;
+`POST`, `PUT /{id}`, `DELETE /{id}` réservés au **profil 1**. `POST` et `PUT` d'un surclassement acceptent
+`categorieId` ; la catégorie de la base s'appelle `Categorie_id` (`kp_surclassement`).
+
+**Critères** :
+11. À la création, la catégorie est obligatoire si la saison en propose ; une catégorie inconnue, inactive ou d'une
+    saison postérieure est refusée (400 `INVALID_CATEGORY`). Sans catégorie proposée (saisons ≤ 2026), elle est omise.
+12. À la modification, la catégorie peut changer ; si elle n'est pas envoyée (valider, refuser), elle est conservée.
+13. La liste, les exports et la fiche athlète affichent la catégorie demandée ; les lignes PCE n'en ont pas.
+14. Le profil 1 ajoute, renomme, active ou désactive une catégorie ; les autres n'ont pas accès à l'administration.
+15. Une catégorie utilisée ne peut pas être supprimée (409 `CATEGORY_IN_USE`) : elle se désactive. Un libellé déjà pris
+    est refusé (400 `ALREADY_EXISTS`).
+
+## 7. Hors périmètre
+
+Formulaire de demande par les clubs, actions groupées (valider plusieurs demandes à la fois), filtrage des catégories selon
+l'âge ou le sexe du joueur.

@@ -176,8 +176,10 @@ class AdminSurclassementsController extends AbstractController
     {
         $rows = $this->connection->fetchAllAssociative(
             'SELECT s.Matric, s.Cat, s.`Date`, s.Source, s.Statut, s.Date_decision, lc.Nom, lc.Prenom, lc.Sexe, lc.Naissance,
-                    lc.Numero_club, c.Libelle AS club
+                    lc.Numero_club, c.Libelle AS club,
+                    s.Categorie_id, k.Libelle AS Categorie
              FROM kp_surclassement s
+             LEFT JOIN kp_surclassement_categorie k ON k.Id = s.Categorie_id
              INNER JOIN kp_licence lc ON lc.Matric = s.Matric
              LEFT JOIN kp_club c ON c.Code = lc.Numero_club
              WHERE s.Saison = ?',
@@ -192,7 +194,8 @@ class AdminSurclassementsController extends AbstractController
             'codeClub' => $row['Numero_club'],
             'club' => $row['club'],
             'categorieSaison' => $this->ageCategories->categoryFor($row['Naissance'], $season)?->code,
-            'categorieSurclassement' => $row['Cat'],
+            'categorieId' => $row['Categorie_id'] === null ? null : (int) $row['Categorie_id'],
+            'categorieSurclassement' => $row['Categorie'],
             'date' => $row['Date'],
             'dateDecision' => $row['Date_decision'],
             'source' => $row['Source'],

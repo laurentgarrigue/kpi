@@ -725,7 +725,8 @@ GET /admin/stats/export/pdf       Export as PDF
 - `CoherenceMatchs` - Match consistency check (profile <= 6)
 
 Age-group waivers are no longer a statistic: `GET /admin/surclassements?saison=` (filters `statut`, `source`, `q`) and
-`GET /admin/surclassements/export/{xlsx|pdf}`, profiles 1-8 ([PAGE_SURCLASSEMENTS.md](../../specs/PAGE_SURCLASSEMENTS.md)).
+`GET /admin/surclassements/export/{xlsx|pdf}`, `GET /admin/surclassements/categories` (waiver categories; `POST` / `PUT` /
+`DELETE` for profile 1), profiles 1-8 ([PAGE_SURCLASSEMENTS.md](../../specs/PAGE_SURCLASSEMENTS.md)).
 
 **Example with curl:**
 ```bash

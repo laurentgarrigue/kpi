@@ -59,7 +59,9 @@ s'applique sans changement : les saisons passées et leurs compétitions verroui
 | `Date_modif` | `DATETIME NULL` | Dernière modification dans KPI. |
 | `Modifie_par` | `VARCHAR(20) NULL` | Utilisateur KPI de la dernière modification (traçabilité de la décision CNA). |
 
-`Cat` : catégorie d'âge du joueur pour la saison, à titre d'information.
+`Cat` : catégorie d'âge du joueur pour la saison, à titre d'information. La catégorie de surclassement demandée (« U15 → U18 »…),
+choisie dans une liste administrée et elle aussi informative, est décrite dans
+[PAGE_SURCLASSEMENTS.md](PAGE_SURCLASSEMENTS.md) § 6.
 
 L'import PCE (`PceImportService::insertSurclassementsBatch`) est adapté :
 - il écrit explicitement `Source = 'PCE'` (liste de colonnes explicite) ;

@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\AgeCategory\AgeCategoryRule;
 use App\Eligibility\SurclassementRules;
+use App\Surclassement\SurclassementCategories;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -30,6 +31,7 @@ class AdminAthleteSurclassementController extends AbstractController
     public function __construct(
         private readonly Connection $connection,
         private readonly AgeCategoryRule $ageCategories,
+        private readonly SurclassementCategories $categories,
     ) {
     }
 
@@ -60,6 +62,11 @@ class AdminAthleteSurclassementController extends AbstractController
             );
         }
 
+        $categoryId = $this->categoryId($data);
+        if ($categoryId === null ? $this->categories->list($season) !== [] : !$this->categories->isOffered($categoryId, $season)) {
+            return $this->invalidCategory();
+        }
+
         $status = (string) $data['statut'];
         $category = $this->ageCategories->categoryFor($athlete['Naissance'], $season)->code ?? '';
         $this->connection->insert('kp_surclassement', [
@@ -72,6 +79,7 @@ class AdminAthleteSurclassementController extends AbstractController
             'Date_decision' => $this->decisionDate($status),
             'Date_modif' => date('Y-m-d H:i:s'),
             'Modifie_par' => $this->userCode(),
+            'Categorie_id' => $categoryId,
         ]);
         $this->logActionForSeason('SURCLASSEMENT_CREATE', $season, sprintf('Surclassement %s : athlète %d (%s)', $season, $matric, $status));
 
@@ -107,6 +115,13 @@ class AdminAthleteSurclassementController extends AbstractController
             'Date_modif' => date('Y-m-d H:i:s'),
             'Modifie_par' => $this->userCode(),
         ];
+        $categoryId = $this->categoryId($data);
+        if ($categoryId !== null && $categoryId !== (int) $existing['Categorie_id']) {
+            if (!$this->categories->isOffered($categoryId, $season)) {
+                return $this->invalidCategory();
+            }
+            $changes['Categorie_id'] = $categoryId;
+        }
         if (!empty($data['date'])) {
             $changes['Date'] = $this->dateOrToday($data['date']);
         }
@@ -192,7 +207,11 @@ class AdminAthleteSurclassementController extends AbstractController
     private function find(int $matric, string $season): ?array
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT Matric, Saison, Cat, `Date`, Source, Statut, Date_decision, Date_modif, Modifie_par FROM kp_surclassement WHERE Matric = ? AND Saison = ?',
+            'SELECT s.Matric, s.Saison, s.Cat, s.`Date`, s.Source, s.Statut, s.Date_decision, s.Date_modif, s.Modifie_par,
+                    s.Categorie_id, k.Libelle AS Categorie
+             FROM kp_surclassement s
+             LEFT JOIN kp_surclassement_categorie k ON k.Id = s.Categorie_id
+             WHERE s.Matric = ? AND s.Saison = ?',
             [$matric, $season]
         );
 
@@ -209,12 +228,27 @@ class AdminAthleteSurclassementController extends AbstractController
         return [
             'saison' => $row['Saison'] ?? null,
             'cat' => $row['Cat'] ?? null,
+            'categorieId' => isset($row['Categorie_id']) ? (int) $row['Categorie_id'] : null,
+            'categorie' => $row['Categorie'] ?? null,
             'date' => $row['Date'] ?? null,
             'source' => $row['Source'] ?? null,
             'statut' => $row['Statut'] ?? null,
             'dateDecision' => $row['Date_decision'] ?? null,
             'modifiePar' => $row['Modifie_par'] ?? null,
         ];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function categoryId(array $data): ?int
+    {
+        $id = (int) ($data['categorieId'] ?? 0);
+
+        return $id > 0 ? $id : null;
+    }
+
+    private function invalidCategory(): JsonResponse
+    {
+        return $this->error('Catégorie de surclassement manquante ou non proposée pour cette saison.', 'INVALID_CATEGORY', Response::HTTP_BAD_REQUEST);
     }
 
     private function decisionDate(string $status): ?string

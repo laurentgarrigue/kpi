@@ -129,6 +129,8 @@ export interface AthleteUpdatePayload {
 export interface AthleteSurclassement {
   saison: string
   cat: string
+  categorieId: number | null
+  categorie: string | null
   date: string
   source: 'PCE' | 'KPI'
   statut: 'DEM' | 'VAL' | 'REF'
@@ -145,6 +147,7 @@ export interface SurclassementListRow {
   codeClub: string | null
   club: string | null
   categorieSaison: string | null
+  categorieId: number | null
   categorieSurclassement: string | null
   date: string | null
   dateDecision: string | null

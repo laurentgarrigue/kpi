@@ -32,7 +32,7 @@ final class AdminSurclassementsTest extends ApiTestCase
         self::assertSame(['DEM' => 1, 'VAL' => 1, 'REF' => 0], $response['counts']);
         $first = $response['surclassements'][0];
         self::assertSame(
-            ['LISTE8912', 'F', 'KPI', 'DEM', 'CAD', 'CAD', null],
+            ['LISTE8912', 'F', 'KPI', 'DEM', 'CAD', null, null],
             [$first['nom'], $first['sexe'], $first['source'], $first['statut'], $first['categorieSaison'], $first['categorieSurclassement'], $first['dateDecision']],
         );
     }

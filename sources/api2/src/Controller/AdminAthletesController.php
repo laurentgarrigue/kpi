@@ -478,7 +478,10 @@ class AdminAthletesController extends AbstractController
     private function fetchSurclassements(int $matric): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT Saison, Cat, `Date`, Source, Statut, Date_decision, Modifie_par FROM kp_surclassement WHERE Matric = ? ORDER BY Saison DESC',
+            'SELECT s.Saison, s.Cat, s.`Date`, s.Source, s.Statut, s.Date_decision, s.Modifie_par, s.Categorie_id, k.Libelle AS Categorie
+             FROM kp_surclassement s
+             LEFT JOIN kp_surclassement_categorie k ON k.Id = s.Categorie_id
+             WHERE s.Matric = ? ORDER BY s.Saison DESC',
             [$matric]
         );
 
@@ -488,6 +491,8 @@ class AdminAthletesController extends AbstractController
             'date' => $row['Date'],
             'source' => $row['Source'],
             'statut' => $row['Statut'],
+            'categorieId' => $row['Categorie_id'] === null ? null : (int) $row['Categorie_id'],
+            'categorie' => $row['Categorie'],
             'dateDecision' => $row['Date_decision'],
             'modifiePar' => $row['Modifie_par'],
         ], $rows);

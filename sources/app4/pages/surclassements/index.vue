@@ -3,6 +3,8 @@ import type { PlayerAutocomplete } from '~/types'
 import type { SurclassementListResponse, SurclassementListRow } from '~/types/athletes'
 import { canCreateSurclassement, SURCLASSEMENT_STATUSES, surclassementAccess } from '~/utils/surclassementAccess'
 import type { SurclassementStatus } from '~/utils/surclassementAccess'
+import { offeredCategories } from '~/utils/surclassementCategories'
+import type { SurclassementCategory } from '~/utils/surclassementCategories'
 import { surclassementListParams, surclassementRowActions } from '~/utils/surclassementList'
 import type { SurclassementFilters, SurclassementRowAction } from '~/utils/surclassementList'
 
@@ -40,9 +42,20 @@ const exporting = ref(false)
 const player = ref<PlayerAutocomplete | null>(null)
 const newStatus = ref<SurclassementStatus>('DEM')
 const newDate = ref('')
+const newCategory = ref<number | null>(null)
+
+const categories = ref<SurclassementCategory[]>([])
+const categoryRequired = computed(() => offeredCategories(categories.value, season.value).length > 0)
+const loadCategories = async () => {
+  categories.value = (await api.get<{ categories: SurclassementCategory[] }>('/admin/surclassements/categories')).categories
+}
 
 // Action waiting for a confirmation: any deletion, and any change of a PCE row (overwrite risk)
-const pending = ref<{ row: SurclassementListRow, action: SurclassementRowAction } | null>(null)
+const pending = ref<
+  | { row: SurclassementListRow, action: SurclassementRowAction }
+  | { row: SurclassementListRow, action: 'category', categorieId: number }
+  | null
+>(null)
 const pendingIsPce = computed(() => pending.value?.row.source === 'PCE')
 
 const load = async () => {
@@ -64,7 +77,7 @@ watch(() => filters.search, () => {
   searchTimer = setTimeout(load, SEARCH_DELAY_MS)
 })
 watch([season, () => filters.statut, () => filters.source], load)
-onMounted(load)
+onMounted(() => Promise.all([load(), loadCategories()]))
 onBeforeUnmount(() => clearTimeout(searchTimer))
 
 const toggleStatus = (status: SurclassementStatus) => {
@@ -90,9 +103,11 @@ const create = () => run(async () => {
     saison: season.value,
     statut: newStatus.value,
     ...(newDate.value ? { date: newDate.value } : {}),
+    ...(newCategory.value ? { categorieId: newCategory.value } : {}),
   })
   player.value = null
   newDate.value = ''
+  newCategory.value = null
 })
 
 function apply(row: SurclassementListRow, action: SurclassementRowAction, confirmed = false) {
@@ -109,6 +124,25 @@ function apply(row: SurclassementListRow, action: SurclassementRowAction, confir
   }
   const statut = action === 'validate' ? 'VAL' : 'REF'
   return run(() => api.put(endpoint, { saison: season.value, statut, confirmOverwriteRisk: overwrite }))
+}
+
+/** Changes the category only: the state is sent as it is. A PCE row needs the overwrite confirmation (profile 1). */
+function changeCategory(row: SurclassementListRow, categorieId: number) {
+  const overwrite = row.source === 'PCE'
+  if (overwrite) {
+    pending.value = { row, action: 'category', categorieId }
+    return
+  }
+  return run(() => api.put(`/admin/athletes/${row.licence}/surclassement`, { saison: season.value, statut: row.statut, categorieId, confirmOverwriteRisk: overwrite }))
+}
+
+const confirmPending = () => {
+  const current = pending.value
+  if (!current) return
+  if (current.action !== 'category') return apply(current.row, current.action, true)
+  return run(() => api.put(`/admin/athletes/${current.row.licence}/surclassement`, {
+    saison: season.value, statut: current.row.statut, categorieId: current.categorieId, confirmOverwriteRisk: true,
+  }))
 }
 
 const exportList = async (format: 'xlsx' | 'pdf') => {
@@ -192,8 +226,9 @@ const statusClass = (statut: SurclassementStatus) => ({
       <select v-model="newStatus" :aria-label="t('athletes.surclassements.status')" :class="FIELD_CLASS">
         <option v-for="status in NEW_STATUSES" :key="status" :value="status">{{ t(`athletes.surclassements.status_${status}`) }}</option>
       </select>
+      <AdminSurclassementCategorySelect v-if="categoryRequired" v-model="newCategory" :categories="categories" :season="season" />
       <input v-model="newDate" type="date" :aria-label="t('surclassements.column.date')" :class="FIELD_CLASS">
-      <button type="submit" :disabled="busy || !player" class="rounded bg-primary-600 px-3 py-1 text-white hover:bg-primary-700 disabled:opacity-50">
+      <button type="submit" :disabled="busy || !player || (categoryRequired && !newCategory)" class="rounded bg-primary-600 px-3 py-1 text-white hover:bg-primary-700 disabled:opacity-50">
         {{ t('athletes.surclassements.add') }}
       </button>
     </form>
@@ -218,7 +253,18 @@ const statusClass = (statut: SurclassementStatus) => ({
               {{ row.club ?? '—' }}
               <span class="block text-xs text-header-500">{{ row.codeClub }}</span>
             </td>
-            <td class="px-2 py-1">{{ row.categorieSaison ?? '—' }}<template v-if="row.categorieSurclassement"> → {{ row.categorieSurclassement }}</template></td>
+            <td class="px-2 py-1">
+              <AdminSurclassementCategorySelect
+                v-if="surclassementAccess(authStore.profile, row.source) !== 'read' && offeredCategories(categories, season, row.categorieId).length"
+                :model-value="row.categorieId"
+                :categories="categories"
+                :season="season"
+                :disabled="busy"
+                @update:model-value="changeCategory(row, $event)"
+              />
+              <span v-else>{{ row.categorieSurclassement ?? '—' }}</span>
+              <span class="block text-xs text-header-500">{{ row.categorieSaison }}</span>
+            </td>
             <td class="px-2 py-1">
               {{ row.date }}
               <span v-if="row.dateDecision" class="block text-xs text-header-500">{{ t('surclassements.decided', { date: row.dateDecision }) }}</span>
@@ -243,16 +289,18 @@ const statusClass = (statut: SurclassementStatus) => ({
       </table>
     </div>
 
+    <AdminSurclassementCategoriesManager v-if="authStore.profile === 1" :categories="categories" @changed="Promise.all([load(), loadCategories()])" />
+
     <AdminConfirmModal
       :open="pending !== null"
       variant="warning"
       :title="pendingIsPce ? t('athletes.surclassements.pce_alert_title') : t('surclassements.delete_title')"
       :message="pendingIsPce ? t('athletes.surclassements.pce_alert') : t('surclassements.delete_message', { name: `${pending?.row.nom} ${pending?.row.prenom}` })"
-      :confirm-text="pending ? t(`surclassements.action.${pending.action}`) : ''"
+      :confirm-text="pendingIsPce ? t('athletes.surclassements.pce_alert_confirm') : t('surclassements.action.delete')"
       :cancel-text="t('common.cancel')"
       :loading="busy"
       @close="pending = null"
-      @confirm="pending && apply(pending.row, pending.action, true)"
+      @confirm="confirmPending"
     />
   </div>
 </template>

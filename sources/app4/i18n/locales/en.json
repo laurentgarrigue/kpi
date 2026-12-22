@@ -1,5 +1,12 @@
 {
   "surclassements": {
+    "category": {
+      "label": "Waiver category",
+      "choose": "Category…",
+      "manage": "Waiver categories",
+      "from": "from season",
+      "active": "Active"
+    },
     "title": "Age-group waivers",
     "intro": "Waivers of the {season} season: requests to the CNA and PCE rows.",
     "all": "All",

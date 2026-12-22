@@ -21,6 +21,8 @@ final class AthleteSurclassementTest extends ApiTestCase
     {
         parent::setUp();
         $this->connection = $this->beginWrites();
+        // Saison sans catégorie de surclassement proposée : la catégorie est testée par AdminSurclassementCategoriesTest.
+        $this->connection->executeStatement('DELETE FROM kp_surclassement_categorie');
         $this->connection->insert('kp_licence', ['Matric' => self::MATRIC, 'Origine' => self::SEASON, 'Nom' => 'SURCL', 'Prenom' => 'Test', 'Sexe' => 'M', 'Naissance' => '2983-05-01']);
     }
 

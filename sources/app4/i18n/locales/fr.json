@@ -1,5 +1,12 @@
 {
   "surclassements": {
+    "category": {
+      "label": "Catégorie de surclassement",
+      "choose": "Catégorie…",
+      "manage": "Catégories de surclassement",
+      "from": "à partir de",
+      "active": "Active"
+    },
     "title": "Surclassements",
     "intro": "Surclassements de la saison {season} : demandes à la CNA et lignes PCE.",
     "all": "Tous",
