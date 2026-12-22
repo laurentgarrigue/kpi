@@ -27,6 +27,8 @@ class PceImportService
 
     private string $season = '';
     private array $messages = [];
+    /** @var array<string, string> KPI club code → PCE club code, for the file being imported. */
+    private array $federalClubCodes = [];
 
     public function __construct(
         private readonly Connection $connection,
@@ -59,6 +61,7 @@ class PceImportService
     public function importPce(?string $localFile = null): array
     {
         $this->messages = [];
+        $this->federalClubCodes = [];
         $startTime = time();
 
         $content = $localFile === null ? $this->downloadPceFile() : $this->readLocalPceFile($localFile);
@@ -71,6 +74,7 @@ class PceImportService
         $this->updateComiteReg($this->season);
         $this->updateComiteDept($this->season);
         $this->updateClub($this->season);
+        $this->updateClubFederalCodes();
         $this->updateLicencies();
 
         $totalTime = time() - $startTime;
@@ -299,6 +303,7 @@ class PceImportService
 
         $club = str_replace($replaceSearch, 'CK', $arrayToken[5]);
         $numClub = $this->convertirCodeClub($arrayToken[6]);
+        $this->rememberFederalClubCode($numClub, $arrayToken[6]);
         $comiteDept = str_replace($replaceSearch, 'CK', $arrayToken[7]);
         $numComiteDept = $this->convertirDepartement($arrayToken[8]);
         $comiteReg = str_replace($replaceSearch, 'CK', $arrayToken[9]);
@@ -318,6 +323,16 @@ class PceImportService
             $pagaieEvi, $pagaieMer, $pagaieEca, null, null, null,
             $etatCertificatAps, $etatCertificatCk, $typeLicence,
         ];
+    }
+
+    /** When several PCE codes give the same KPI code, the smallest one is kept. */
+    private function rememberFederalClubCode(string $clubCode, string $federalCode): void
+    {
+        $known = $this->federalClubCodes[$clubCode] ?? null;
+
+        if ($federalCode !== '' && ($known === null || strcmp($federalCode, $known) < 0)) {
+            $this->federalClubCodes[$clubCode] = $federalCode;
+        }
     }
 
     private function insertLicenciesBatch(int $count, array $params): void
@@ -567,6 +582,17 @@ class PceImportService
             GROUP BY lc.Numero_club
             ON DUPLICATE KEY UPDATE Libelle = VALUES(Libelle), Code_comite_dep = VALUES(Code_comite_dep)";
         $this->connection->executeStatement($sql, [$season]);
+    }
+
+    private function updateClubFederalCodes(): void
+    {
+        foreach ($this->federalClubCodes as $clubCode => $federalCode) {
+            $this->connection->executeStatement(
+                'UPDATE kp_club SET Code_federal = ? WHERE Code = ?',
+                [$federalCode, (string) $clubCode]
+            );
+        }
+        $this->debugDataHolder?->reset();
     }
 
     private function updateLicencies(): void

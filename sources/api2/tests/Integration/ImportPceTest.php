@@ -146,6 +146,41 @@ final class ImportPceTest extends ApiTestCase
         self::assertSame(['CLUB HORS PCE', '3300'], array_values((array) $this->connection->fetchAssociative("SELECT Libelle, Code_comite_dep FROM kp_club WHERE Code = '3501'")));
     }
 
+    public function testRecordsThePceCodeOnNewAndExistingClubsWithoutChangingTheKpiCode(): void
+    {
+        $this->connection->insert('kp_club', ['Code' => '3301', 'Libelle' => 'ANCIEN NOM', 'Code_comite_dep' => '3300']);
+
+        $this->import(self::FIXTURE_FILE);
+
+        self::assertSame(
+            ['3301' => '033001', '3302' => '033002', '6401' => '064001'],
+            $this->connection->fetchAllKeyValue("SELECT Code, Code_federal FROM kp_club WHERE Code IN ('3301', '3302', '6401') ORDER BY Code"),
+        );
+    }
+
+    public function testKeepsTheFederalCodeOfAClubAbsentFromTheFile(): void
+    {
+        $this->connection->insert('kp_club', ['Code' => '3501', 'Libelle' => 'CONNU', 'Code_comite_dep' => '3300', 'Code_federal' => '035001']);
+        $this->connection->insert('kp_club', ['Code' => '3502', 'Libelle' => 'INCONNU', 'Code_comite_dep' => '3300']);
+
+        $this->import(self::FIXTURE_FILE);
+
+        self::assertSame(
+            ['3501' => '035001', '3502' => null],
+            $this->connection->fetchAllKeyValue("SELECT Code, Code_federal FROM kp_club WHERE Code IN ('3501', '3502') ORDER BY Code"),
+        );
+    }
+
+    public function testKeepsTheSmallestPceCodeWhenSeveralGiveTheSameKpiCode(): void
+    {
+        $this->importLicensees(
+            $this->licenseeLine(8831, '03301', 'CD033'),
+            $this->licenseeLine(8832, '033001', 'CD033'),
+        );
+
+        self::assertSame('033001', $this->connection->fetchOne("SELECT Code_federal FROM kp_club WHERE Code = '3301'"));
+    }
+
     public function testAMissingFileFailsWithAnExplicitMessageAndWritesNothing(): void
     {
         $tester = $this->import(__DIR__ . '/../Fixtures/pce/absent.txt');
