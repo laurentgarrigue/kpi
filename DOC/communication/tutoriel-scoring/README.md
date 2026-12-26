@@ -27,7 +27,9 @@ npm run enregistrer -- ../../../sources/app4/.output/public 4 71   # ou certaine
 
 # 4. Montage
 npm run dev      # aperçu
-npm run render   # out/tutoriel-scoring-fr.mp4
+npm run render   # out/tutoriel-brut.mp4
+ffmpeg -i out/tutoriel-brut.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 \
+  -c:a aac -b:a 160k -movflags +faststart out/tutoriel-scoring-fr.mp4   # volume égalisé
 ```
 
 Changer le script décale la voix : refaire l'étape 2, puis filmer à nouveau les scènes touchées.

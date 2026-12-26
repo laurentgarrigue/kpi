@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "remotion studio",
     "enregistrer": "tsx scripts/enregistrer.ts",
-    "render": "remotion render TutorielScoring out/tutoriel-scoring-fr.mp4 --crf=18",
+    "render": "remotion render TutorielScoring out/tutoriel-brut.mp4 --crf=18",
     "lint": "eslint src && tsc"
   },
   "dependencies": {
