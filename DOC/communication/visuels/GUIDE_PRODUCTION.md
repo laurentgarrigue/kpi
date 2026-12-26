@@ -82,6 +82,8 @@ Nommage des captures : `bord-de-terrain-<sujet>.png`, `site-public-<sujet>.png`,
 
 ## 6. Reel monté avec Remotion (modèle `reels/frise-match`)
 
+> Tutoriel long, en paysage et avec voix de synthèse : voir [tutoriel-scoring](../tutoriel-scoring/README.md).
+
 Projet : Remotion 4.0.543, 1080×1920, 30 i/s, trois scènes enchaînées par `<Sequence>` : **accroche** (3 s), **capture dévoilée** (6 s), **appel à l'action** avec QR code (4 s).
 
 ```bash

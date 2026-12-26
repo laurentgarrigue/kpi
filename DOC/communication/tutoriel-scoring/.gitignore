@@ -1,0 +1,5 @@
+# Tout ce qui se régénère : voix, enregistrements, minutage (voir README.md)
+public/genere/
+recordings/
+out/
+node_modules/
