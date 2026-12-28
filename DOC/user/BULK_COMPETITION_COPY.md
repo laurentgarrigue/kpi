@@ -14,10 +14,10 @@ Le comportement décrit ici est vérifié par `sources/api2/tests/Integration/Ad
 2. Choisir la saison source puis la saison cible (différente).
 3. Cocher les compétitions (une case par compétition ou par section, ou « tout sélectionner »).
 4. Cocher ou non **Copier les matchs (compétitions CP)** — décochée par défaut.
-5. Cliquer sur **Copier les compétitions**. La copie part immédiatement, sans demande de confirmation.
+5. Cliquer sur **Copier les compétitions**, puis confirmer.
 
-Le message final n'indique que le nombre de compétitions copiées. Une compétition déjà présente dans la saison
-cible est ignorée **sans avertissement** (et n'est pas modifiée).
+Le message final donne le nombre de compétitions, de journées et de matchs créés. Une compétition déjà présente dans
+la saison cible est ignorée (et n'est pas modifiée) : son code est signalé dans un avertissement.
 
 ## Journées et matchs selon le type
 
@@ -26,7 +26,7 @@ cible est ignorée **sans avertissement** (et n'est pas modifiée).
 | CP (phases) | **une seule** journée/phase, aucun match | toutes les journées/phases et leurs matchs |
 | Autres (CHPT, etc.) | toutes les journées, aucun match | toutes les journées, **aucun match** |
 
-Avec la case décochée, la journée CP conservée n'est pas forcément la première dans le temps.
+Avec la case décochée, la journée CP conservée est la première dans le temps (date de début, puis niveau).
 
 ## Compétition
 
@@ -48,12 +48,11 @@ contenir l'ancienne saison).
 
 | Copié | Vidé ou réinitialisé |
 |---|---|
-| Nom, libellé | Lieu, département, plan d'eau |
+| Nom, libellé, affichage au calendrier public | Lieu, département, plan d'eau |
 | Phase, niveau, étape, type, nombre d'équipes, état | Organisateur (club et adresse) |
 | Dates de début et de fin, **décalées** (voir plus bas) | Responsable inscriptions (et adresse), responsable R1 |
 | | Délégué, chef arbitre, représentant des athlètes, arbitres de la journée |
 | | Publication → non publiée, validation → non, consolidation → aucune |
-| | Affichage au calendrier public : **toujours réactivé**, même s'il était désactivé à la source |
 
 ## Matchs (CP, case cochée)
 
@@ -82,5 +81,4 @@ changent pas ; une date vide reste vide.
 1. Inscrire les équipes (le nombre d'équipes est à 0).
 2. Vérifier les dates, puis compléter lieux, organisateurs et officiels.
 3. Vérifier logos et bandeaux.
-4. Vérifier le réglage d'affichage au calendrier des journées qui étaient masquées.
-5. Publier.
+4. Publier.

@@ -118,6 +118,47 @@ final class AdminSeasonCopyCompetitionsTest extends ApiTestCase
         self::assertSame([0, 1, 0], [$second['copied'], $second['skipped'], $second['journeesCopied']]);
     }
 
+    public function testHiddenGamedayStaysHiddenFromThePublicCalendar(): void
+    {
+        $this->db->update('kp_journee', ['Public_prin' => 'N', 'Public_sec' => 'N'], ['Id' => 99001]);
+
+        $this->copy([self::CP], false);
+
+        $this->assertColumns(['Public_prin' => 'N', 'Public_sec' => 'N'], $this->copiedGamedays(self::CP)[0]);
+    }
+
+    public function testCpCopyWithoutMatchesKeepsTheEarliestGameday(): void
+    {
+        // La journée d'Id le plus petit est la finale ; la poule, créée après, se joue avant
+        $this->db->update('kp_journee', ['Date_debut' => '2025-04-06', 'Phase' => 'Finale'], ['Id' => 99001]);
+        $this->db->update('kp_journee', ['Phase' => 'Poule'], ['Id' => 99002]);
+
+        $this->copy([self::CP], false);
+
+        self::assertSame('Poule', $this->copiedGamedays(self::CP)[0]['Phase']);
+    }
+
+    public function testUnknownSeasonIsRefusedAndNothingIsWritten(): void
+    {
+        foreach ([[self::SOURCE, '1234'], ['1234', self::TARGET]] as [$source, $target]) {
+            $this->requestAs('TSUPER', 'POST', '/admin/operations/seasons/copy-competitions', [
+                'sourceCode' => $source, 'targetCode' => $target, 'competitionCodes' => [self::CP],
+            ], 400);
+        }
+
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM kp_competition WHERE Code_saison = ?', ['1234']));
+    }
+
+    public function testEachCompetitionReportsItsOwnCounts(): void
+    {
+        $this->db->update('kp_competition', ['Code_typeclt' => 'CP'], ['Code' => self::CHPT, 'Code_saison' => self::SOURCE]);
+
+        $result = $this->copy([self::CP, self::CHPT], true);
+
+        self::assertSame([2, 1], array_column($result['details'], 'matches'));
+        self::assertSame(3, $result['matchesCopied']);
+    }
+
     /**
      * @param list<string> $codes
      *
