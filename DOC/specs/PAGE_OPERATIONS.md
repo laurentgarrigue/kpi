@@ -325,15 +325,15 @@ le PDF `rules-catalog` des valeurs des catalogues de règles d'api2. Spec :
 - Compétitions à copier (multi-select)
 - Checkbox "Copier les matchs des compétitions CP"
 
-**Données copiées:**
+**Données copiées:** détail colonne par colonne dans
+[BULK_COMPETITION_COPY.md](../user/BULK_COMPETITION_COPY.md), vérifié par `AdminSeasonCopyCompetitionsTest`.
 
 | Élément | Copié | Notes |
 |---------|-------|-------|
-| Compétition | ✅ | Statut ATT, non publique, sans équipes |
-| Journées | ✅ | Dates décalées selon même jour de semaine |
-| Matchs (CP) | ✅/❌ | Si checkbox cochée, sans équipes/scores/arbitres |
-| Équipes | ❌ | Non copiées |
-| Joueurs | ❌ | Non copiées |
+| Compétition | ✅ | Statut ATT, non publique, nombre d'équipes à 0 |
+| Journées | ✅ | Dates décalées au même jour de semaine, lieu et officiels vidés ; CP sans matchs : une seule journée |
+| Matchs (CP) | ✅/❌ | Si case cochée, sans équipes/scores/arbitres ; jamais pour les autres types |
+| Équipes, joueurs, désignations, liens événement | ❌ | Non copiés |
 
 ---
 
