@@ -494,7 +494,7 @@ const profileOptions = computed(() => {
       </template>
       <template #right>
         <!-- CSV export -->
-        <RightsBadge perm="users.export" />
+        <RightsBadge v-if="canExport" perm="users.export" />
         <button
           v-if="canExport"
           :disabled="!exportEnabled || exporting"

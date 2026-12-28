@@ -768,7 +768,7 @@ const pdfLinks = computed(() => {
 
       <template #right>
         <!-- Init starters button -->
-        <RightsBadge perm="presence.initStarters" />
+        <RightsBadge v-if="canInitStarters" perm="presence.initStarters" />
         <button
           v-if="canInitStarters"
           class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm flex items-center gap-1"

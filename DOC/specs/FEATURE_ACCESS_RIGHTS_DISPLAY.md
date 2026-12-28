@@ -1,6 +1,6 @@
 # Spécification — Affichage des droits dans admin2 (mode droits et matrice)
 
-**Statut : brouillon à valider** (rédigé le 2026-12-28). Aucun code tant que les questions du § 9 ne sont pas tranchées.
+**Statut : validée le 2026-12-28, implémentée (lots 1 à 3)** ; [tests utilisateurs](../developer/in-progress/ACCESS_RIGHTS_USER_TESTS.md) à passer.
 
 Documents liés : [DROITS_PAR_PROFIL.md](DROITS_PAR_PROFIL.md), [PROFILE_ROLES.md](../developer/reference/PROFILE_ROLES.md).
 
@@ -30,8 +30,11 @@ Exclus :
 - la modification des droits depuis l'interface (la matrice est en lecture seule) ;
 - l'export de la matrice.
 
-**Aucun droit ne change** : la migration vers la table est un refactoring à comportement constant. Les écarts
-constatés (§ 8) sont reproduits tels quels tant qu'ils ne sont pas arbitrés.
+La migration vers la table est un refactoring à comportement constant, **sauf** les deux corrections décidées au
+§ 8 (E4 et E5).
+
+**Règle permanente** : toute nouvelle fonctionnalité, ou toute modification d'un droit, met à jour la table et
+vérifie la concordance avec le contrôle d'api2 de la même action (reprise dans `CLAUDE.md` et la Definition of Done).
 
 ## 3. Table des permissions
 
@@ -46,9 +49,10 @@ Chaque entrée a :
 | `capability` | capacité qui ouvre aussi le droit (`editor`), facultatif |
 | `mainProfile` | `true` si le droit se lit sur le profil **principal** et non sur le mandat actif (cas actuel de `isSuperAdmin`) |
 | `condition` | clé i18n d'une condition d'état (ex. « compétition au statut ON »), facultatif |
-| `labelKey`, `group` | libellé et page, pour la matrice |
 
-La fonction `can(clé)` (composable sur `authStore`) remplace les comparaisons de profil écrites dans les pages et
+Le libellé (`rights.perm.<clé>`) et la page (`rights.group.<page>`) se déduisent de la clé.
+
+La fonction `authStore.can(clé)` remplace les comparaisons de profil écrites dans les pages et
 composants. Elle ne décide que du profil : les conditions d'état (verrou, statut, saison passée) restent dans la page.
 
 Quand un état change la liste des profils (ex. statut d'une compétition en saison passée), la table porte **deux
@@ -62,6 +66,8 @@ valeur par défaut (2).
 - Désactivé par défaut ; le choix est mémorisé sur l'appareil (`localStorage`).
 - Activé : une pastille accompagne chaque élément protégé affiché (entrées de menu, tuiles d'accueil, titres de
   page, boutons, actions en masse, en-têtes de colonne, blocs). Une seule pastille par colonne, pas une par ligne.
+- Les actions placées dans un menu déroulant, une fenêtre modale ou une carte mobile ne portent pas de pastille :
+  un bloc dépliable en tête de page, « Droits de cette page », les liste toutes.
 - Désactivé : aucune différence de rendu avec aujourd'hui.
 
 ### 4.1 Libellé des pastilles
@@ -107,7 +113,7 @@ lien (la toucher ne déclenche pas l'action).
 | ADM-RGT-02 | Une entrée `mainProfile` est évaluée sur le profil principal, même sous mandat. |
 | ADM-RGT-03 | Le libellé respecte chaque ligne du § 4.1. |
 | ADM-RGT-04 | Toute entrée a un libellé et un groupe traduits en FR et EN, et toute condition a sa traduction. |
-| ADM-RGT-05 | Aucune comparaison de profil ne subsiste dans `pages/`, `components/`, `layouts/`, `middleware/` pour les pages migrées (test qui parcourt les sources, avec liste d'exceptions justifiées : règles sur les valeurs). |
+| ADM-RGT-05 | Aucune comparaison de profil ne subsiste hors de la table (test qui parcourt les sources, avec liste d'exceptions justifiées : règles sur les valeurs). |
 | ADM-RGT-06 | Pour chaque entrée, la liste des profils est égale à celle qu'appliquait le code avant migration (table de référence dans le test). |
 
 ### Mode droits (Vitest `nuxt`)
@@ -137,50 +143,34 @@ lien (la toucher ne déclenche pas l'action).
 | 2 | Compétitions, Documents, Équipes, Journées, Matchs, Classements, Statistiques : actions dans la table et pastilles | oui |
 | 3 | Présence, Scoring, Scrutineering, pages d'administration et éditorial | oui |
 
-La matrice se remplit au fil des lots ; tant que le lot 3 n'est pas livré, elle affiche la mention « inventaire
-partiel ».
+Les trois lots sont livrés ensemble ; la matrice est complète.
 
-### Inventaire du lot 1 (état du code au 2026-12-28)
+L'inventaire des droits est la table elle-même (`sources/app4/utils/permissions.ts`), lisible dans la page matrice.
 
-| Page | Profils (menu) | Redirection si accès direct |
-|---|---|---|
-| Compétitions, Journées, Classements, Statistiques | ≤8 | non |
-| Documents | ≤8 −7 | non |
-| Équipes | ≤8 +10 | non |
-| Matchs | ≤9 | non |
-| Groupes, Événements | ≤2 | non |
-| Clubs, Athlètes, Surclassements, Rapports | ≤8 | non |
-| Pool arbitres | ≤2 | non |
-| Désignations | ≤3 | ≤3 |
-| Suspensions | ≤2 | non |
-| Copie de système de jeu | ≤2 | contenu masqué au-delà de 2 |
-| Opérations | ≤2 | ≤2 |
-| Médailles, Classement national des clubs | 1 (profil effectif) | 1 |
-| TV | ≤2 | ≤2 |
-| Cache événements | ≤2 | ≤2 |
-| Utilisateurs | ≤4 | ≤4 |
-| Journal | ≤2 | ≤2 |
-| Éditorial : articles, pages, médiathèque, formulaires | ≤2 +R | middleware `editorial` |
-| Éditorial : menu, accueil, redirections, catégories | 1 (profil principal) | middleware `editorial` |
+## 8. Écarts entre documentation et code, arbitrés le 2026-12-28
 
-La colonne « Redirection » est relevée par recherche dans les pages et middlewares ; « non » signifie qu'aucune redirection liée au profil n'y a été trouvée.
-
-## 8. Écarts constatés (à arbitrer, non corrigés par cette fonctionnalité)
-
-Relevés entre [DROITS_PAR_PROFIL.md](DROITS_PAR_PROFIL.md), d'autres specs et le code (relevé non exhaustif) :
-
-| # | Sujet | Documentation | Code |
+| # | Sujet | Décision | Fait |
 |---|---|---|---|
-| E1 | Profil 9 : consultation Compétitions, Équipes, Documents, Clubs | autorisée | entrées de menu masquées |
-| E2 | Verrouiller un match | PAGE_MATCHS : ≤4 | ≤6 |
-| E3 | Classements : changer le type / le statut | ≤3 | type ≤2 ; statut ≤3 (≤2 en saison passée) |
-| E4 | Événements | page ≤2 | menu ≤2, mais boutons de la page en ≤3 et ≤2, sans redirection |
-| E5 | Profil 1 sous mandat : suppression d'événements, structure du site | — | app4 lit le profil principal (boutons visibles), api2 lit le mandat (`ROLE_SUPER_ADMIN`) : 403 probable, à vérifier |
+| E1 | Profil 9 : consultation Compétitions, Équipes, Documents, Clubs | le code a raison (menus masqués) | DROITS_PAR_PROFIL corrigé |
+| E2 | Verrouiller un match : ≤4 (PAGE_MATCHS) ou ≤6 (code) | le code a raison | PAGE_MATCHS corrigé |
+| E3 | Classements : changer le type / le statut | le code a raison (type ≤2 ; statut ≤3, ≤2 en saison passée) | DROITS_PAR_PROFIL corrigé |
+| E4 | Page Événements : boutons ≤3, sans redirection | la documentation a raison (page ≤2) | redirection ajoutée ; `/events/{id}/gamedays` reste ≤3, avec redirection au-delà |
+| E5 | Profil 1 sous mandat : suppressions, structure du site | lire le mandat, comme api2 | app4 corrigé |
 
-## 9. Questions à trancher
+## 9. Questions tranchées
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
-| Q-1 | Devenir du tableau manuel DROITS_PAR_PROFIL.md ? | Le garder pour les règles d'api2 et de périmètre ; un test vérifie que ses lignes d'interface concordent avec la table, à partir du lot 3. |
-| Q-2 | Quand arbitrer E1 à E5 ? | Avant le lot concerné, chaque correction dans son propre changement. |
-| Q-3 | Vérifier aussi la concordance avec api2 ? | Hors de cette fonctionnalité ; à ouvrir comme chantier distinct si souhaité. |
+| Q-1 | Devenir du tableau manuel DROITS_PAR_PROFIL.md ? | Le garder. |
+| Q-2 | Quand arbitrer E1 à E5 ? | Arbitrés le 2026-12-28 (§ 8). |
+| Q-3 | Vérifier la concordance de tout l'existant avec api2 ? | Chantier distinct, plus tard. |
+
+## 10. Écarts découverts à l'implémentation (non corrigés, à arbitrer)
+
+| # | Constat | Effet |
+|---|---|---|
+| D1 | Supprimer une compétition : app4 et DROITS_PAR_PROFIL disent ≤2 ; api2 exige `ROLE_SUPER_ADMIN` (profil 1) | le profil 2 voit le bouton et reçoit 403 |
+| D2 | Classement par phases, retirer une équipe sans match : app4 ≤6 ; api2 ≤4 | les profils 5 et 6 reçoivent 403 |
+| D3 | Association journées ↔ événement (≤3) : l'entrée est sur la page Événements (≤2) et `GET /admin/events/{id}` exige `ROLE_ADMIN` | le profil 3 n'a plus d'entrée ; par URL, l'événement ne se charge pas |
+| D4 | Feuille de présence d'équipe : DROITS_PAR_PROFIL exclut le profil 9 de la consultation ; app4 l'autorise (≤10) | — |
+| D5 | Journées, Classements (publié), Statistiques : DROITS_PAR_PROFIL autorise le profil 9 ; menus masqués (≤8) | même cas que E1, non compris dans la décision |

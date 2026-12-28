@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ═══ Filter Panel ═══ -->
-    <RightsBadge perm="athletes.filter" />
+    <RightsBadge v-if="canFilter" perm="athletes.filter" />
     <div v-if="canFilter" class="mb-4">
       <button
         type="button"

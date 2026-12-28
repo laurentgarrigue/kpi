@@ -460,7 +460,7 @@ onBeforeUnmount(() => {
     </h1>
 
     <!-- ═══ Toolbar ═══ -->
-    <RightsBadge perm="clubs.edit" />
+    <RightsBadge v-if="canEdit" perm="clubs.edit" />
     <div v-if="canEdit" class="p-3 mb-4 flex justify-end gap-3">
       <!-- Admin action buttons -->
       <div class="flex justify-end gap-2">

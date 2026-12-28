@@ -755,7 +755,7 @@ const instancesPrintOpen = ref(false)
     >
       <template #left>
         <!-- Bulk actions dropdown -->
-        <RightsBadge perm="gamedays.select" />
+        <RightsBadge v-if="canSelect && selectedIds.length > 0" perm="gamedays.select" />
         <div v-if="canSelect && selectedIds.length > 0" ref="bulkActionsRef" class="relative">
           <button
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950 border border-primary-200 dark:border-primary-700 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-800"

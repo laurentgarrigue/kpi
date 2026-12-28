@@ -2041,7 +2041,7 @@ const openScoring = (gameId: number) => {
         </button>
 
         <!-- Bulk actions dropdown -->
-        <RightsBadge perm="games.select" />
+        <RightsBadge v-if="canSelect && selectedIds.length > 0" perm="games.select" />
         <div v-if="canSelect && selectedIds.length > 0" ref="bulkActionsRef" class="relative">
           <button
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-700 dark:text-primary-200 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-800"

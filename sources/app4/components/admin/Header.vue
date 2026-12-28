@@ -249,7 +249,7 @@ onMounted(() => {
         <!-- Center: Horizontal menu (desktop only) -->
         <nav ref="navRef" data-tour="menu" class="hidden lg:flex items-center space-x-1">
           <!-- Section: Competition Management -->
-          <span v-for="item in competitionMenuItems" :key="item.label" class="flex items-center">
+          <span v-for="item in competitionMenuItems" :key="item.label" class="relative flex items-center">
             <NuxtLink
               :to="item.to!"
               :class="[
@@ -262,7 +262,7 @@ onMounted(() => {
               <UIcon :name="item.icon" class="w-4 h-4" />
               <span>{{ item.label }}</span>
             </NuxtLink>
-            <RightsBadge :perm="routePermission(item.to!)!" />
+            <RightsBadge :perm="routePermission(item.to!)!" class="absolute -bottom-3 left-1/2 -translate-x-1/2" />
           </span>
 
           <!-- Separator between sections -->

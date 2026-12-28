@@ -205,7 +205,7 @@ const fieldLabel = (field: string) => {
     </div>
 
     <!-- Toolbar -->
-    <RightsBadge perm="rankings.initialEdit" />
+    <RightsBadge v-if="canEdit" perm="rankings.initialEdit" />
     <div v-if="canEdit" class="mb-4 bg-white dark:bg-header-900 rounded-lg shadow p-4 flex flex-wrap items-center gap-2">
       <button
         class="px-3 py-1.5 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm"

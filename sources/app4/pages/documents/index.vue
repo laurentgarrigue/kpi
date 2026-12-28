@@ -630,7 +630,7 @@ onMounted(async () => {
             <UIcon name="heroicons:document-text" class="w-6 h-6 text-header-900 dark:text-header-50" />
             {{ t('documents.control.presence_u21') }}
           </a>
-          <RightsBadge perm="documents.birthdateSheet" />
+          <RightsBadge v-if="authStore.can('documents.birthdateSheet')" perm="documents.birthdateSheet" />
           <a
             v-if="authStore.can('documents.birthdateSheet')"
             :href="pdfUrl('FeuillePresenceNaissance.php')"

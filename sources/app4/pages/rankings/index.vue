@@ -804,7 +804,7 @@ const editValueForField = (field: string, value: number): string => {
     >
       <template #filters>
         <!-- Type selector (profil ≤ 2) -->
-        <RightsBadge perm="rankings.changeType" />
+        <RightsBadge v-if="canChangeType && rankingTypes.length > 0" perm="rankings.changeType" />
         <div v-if="canChangeType && rankingTypes.length > 0">
           <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('rankings.type.label') }}</label>
           <select
@@ -870,7 +870,7 @@ const editValueForField = (field: string, value: number): string => {
 
     <template v-if="workContext.pageCompetitionCode && competitionInfo">
       <!-- Two-column layout for admins (stacked on mobile, side-by-side on desktop) -->
-      <RightsBadge perm="rankings.computed" />
+      <RightsBadge v-if="canViewComputed" perm="rankings.computed" />
       <div v-if="canViewComputed" class="mb-4 flex flex-col lg:flex-row gap-4 lg:items-start">
 
         <!-- ═══ LEFT: COMPUTED COLUMN ═══ -->
@@ -958,7 +958,7 @@ const editValueForField = (field: string, value: number): string => {
               </button>
             </template>
 
-            <RightsBadge perm="rankings.publish" />
+            <RightsBadge v-if="canPublish" perm="rankings.publish" />
             <button
               v-if="canPublish"
               class="px-3 py-1.5 bg-success-500 text-white rounded-lg hover:bg-success-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1546,7 +1546,7 @@ const editValueForField = (field: string, value: number): string => {
               </button>
             </div>
 
-            <RightsBadge perm="rankings.unpublish" />
+            <RightsBadge v-if="canUnpublish" perm="rankings.unpublish" />
             <button
               v-if="canUnpublish"
               class="px-3 py-1.5 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1724,7 +1724,7 @@ const editValueForField = (field: string, value: number): string => {
               </div>
 
               <!-- Assign checked teams (right below the table, no scroll needed after selecting) -->
-              <RightsBadge perm="rankings.transfer" />
+              <RightsBadge v-if="canTransfer" perm="rankings.transfer" />
               <div v-if="canTransfer" class="mt-2 flex justify-end">
                 <button
                   class="px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"

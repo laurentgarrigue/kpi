@@ -1119,7 +1119,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           <!-- Common actions (right) -->
 
           <!-- Init starters (all teams) -->
-          <RightsBadge perm="teams.specialOps" />
+          <RightsBadge v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0" perm="teams.specialOps" />
           <button
             v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0"
             class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm flex items-center gap-1"
@@ -1130,7 +1130,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Update logos -->
-          <RightsBadge perm="teams.properties" />
+          <RightsBadge v-if="canEditProperties" perm="teams.properties" />
           <button
             v-if="canEditProperties"
             class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm"
@@ -1140,7 +1140,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Scrutineering overview of the event -->
-          <RightsBadge perm="scrutineering.manage" />
+          <RightsBadge v-if="canScrutineer" perm="scrutineering.manage" />
           <NuxtLink
             v-if="canScrutineer"
             to="/scrutineering"
@@ -1163,7 +1163,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Duplicate button -->
-          <RightsBadge perm="teams.addDelete" />
+          <RightsBadge v-if="canAddDelete" perm="teams.addDelete" />
           <button
             v-if="canAddDelete"
             class="px-3 py-2 bg-header-600 text-white rounded-lg hover:bg-header-700 transition-colors text-sm flex items-center gap-1"
@@ -1174,7 +1174,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
           </button>
 
           <!-- Add button -->
-          <RightsBadge perm="teams.addDelete" />
+          <RightsBadge v-if="canAddDelete" perm="teams.addDelete" />
           <button
             v-if="canAddDelete"
             class="px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm flex items-center gap-1"
