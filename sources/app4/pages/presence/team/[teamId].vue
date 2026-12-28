@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { maxProfileOf } from '~/utils/permissions'
 import type { Player, AddPlayerFormData, CopyCompositionFormData, AvailableComposition } from '~/types/presence'
 import type { PlayerAutocomplete } from '~/types'
 import { canGetAdminPdf } from '~/utils/pdf'
@@ -32,7 +33,7 @@ const authStore = useAuthStore()
 const { errorLabels, notifyWarnings, notifyIneligible } = useEligibilityMessages()
 const eligibility = computed(() => presenceStore.eligibility)
 const minPagaie = computed(() => eligibility.value?.minPagaieECA ?? null)
-const canOverride = computed(() => authStore.profile <= (eligibility.value?.forceMaxProfile ?? 2))
+const canOverride = computed(() => authStore.profile <= (eligibility.value?.forceMaxProfile ?? maxProfileOf('presence.override')))
 
 // Errors that block: the advisory ones of the season (2027: paddle colour) are only reported
 const blockingErrors = (player: Player): string[] =>
@@ -45,7 +46,7 @@ const isPlayingStatusLocked = (player: Player): boolean =>
 // Forced status change (profile <= forceMaxProfile) for a non-compliant player
 const forceStatusTarget = ref<{ matric: number; value: string; name: string; errors: string[] } | null>(null)
 const forceStatusSaving = ref(false)
-const canInitStarters = computed(() => authStore.profile <= 6)
+const canInitStarters = computed(() => authStore.can('presence.initStarters'))
 
 // Init starters state
 const initStartersModalOpen = ref(false)
@@ -734,6 +735,8 @@ const pdfLinks = computed(() => {
       v-model:search="search"
       :search-placeholder="t('presence.search_player')"
       :add-label="t('presence.add_player')"
+      add-perm="presence.teamWrite"
+      bulk-delete-perm="presence.teamWrite"
       :show-add="canEdit"
       :show-bulk-delete="canEdit"
       :bulk-delete-label="t('common.delete_selected')"
@@ -765,6 +768,7 @@ const pdfLinks = computed(() => {
 
       <template #right>
         <!-- Init starters button -->
+        <RightsBadge perm="presence.initStarters" />
         <button
           v-if="canInitStarters"
           class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm flex items-center gap-1"

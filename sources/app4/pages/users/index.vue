@@ -15,14 +15,14 @@ const competitionsSearchUrl = computed(() => `${config.public.api2BaseUrl}/admin
 
 
 // Profile guard: only profiles <= 4 can access
-if (authStore.profile > 4) {
+if (!authStore.can('users.view')) {
   navigateTo('/')
 }
 
 // Permissions
-const canEdit = computed(() => authStore.hasProfile(3))
-const canManageMandates = computed(() => authStore.hasProfile(4))
-const canDelete = computed(() => authStore.hasProfile(2))
+const canEdit = computed(() => authStore.can('users.edit'))
+const canManageMandates = computed(() => authStore.can('users.mandates'))
+const canDelete = computed(() => authStore.can('users.delete'))
 
 // Per-row permission: an admin can only edit/delete users with a strictly higher profile number (lower privilege)
 // Exception: profile 1 can edit/delete anyone
@@ -416,7 +416,7 @@ async function confirmBulkAddSeason() {
 
 // CSV export
 const exporting = ref(false)
-const canExport = computed(() => authStore.hasProfile(2))
+const canExport = computed(() => authStore.can('users.export'))
 const exportEnabled = computed(() => !!filterProfile.value || !!filterSeason.value || filterCompetitions.value.length > 0)
 
 async function exportCsv() {
@@ -472,6 +472,8 @@ const profileOptions = computed(() => {
       v-model:search="searchQuery"
       :search-placeholder="t('users.search_placeholder')"
       :add-label="t('users.add')"
+      add-perm="users.edit"
+      bulk-delete-perm="users.delete"
       :show-add="canEdit && viewMode === 'users'"
       :show-bulk-delete="canDelete && viewMode === 'users'"
       :bulk-delete-label="t('common.delete_selected')"
@@ -492,6 +494,7 @@ const profileOptions = computed(() => {
       </template>
       <template #right>
         <!-- CSV export -->
+        <RightsBadge perm="users.export" />
         <button
           v-if="canExport"
           :disabled="!exportEnabled || exporting"
@@ -579,7 +582,7 @@ const profileOptions = computed(() => {
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.competitions') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.clubs') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.view_mode_mandates') }}</th>
-            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }}</th>
+            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }} <RightsBadge perm="users.edit" /><RightsBadge perm="users.mandates" /><RightsBadge perm="users.delete" /></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-header-200 dark:divide-header-700">
@@ -669,7 +672,7 @@ const profileOptions = computed(() => {
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.competitions') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.events_gamedays') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.clubs') }}</th>
-            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }}</th>
+            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }} <RightsBadge perm="users.edit" /><RightsBadge perm="users.mandates" /><RightsBadge perm="users.delete" /></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-header-200 dark:divide-header-700">

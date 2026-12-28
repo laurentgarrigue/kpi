@@ -89,15 +89,15 @@ const tiesDropdownOpen = ref(false)
 const tiesDropdownStyle = ref<Record<string, string>>({})
 
 // Permission checks
-const canViewComputed = computed(() => authStore.profile <= 6)
-const canCompute = computed(() => authStore.profile <= 6)
-const canEditInline = computed(() => authStore.profile <= 6 && competitionInfo.value?.statut === 'ON')
-const canPublish = computed(() => authStore.profile <= 6 && competitionInfo.value?.statut === 'ON')
-const canUnpublish = computed(() => authStore.profile <= 3 && competitionInfo.value?.statut === 'ON')
-const canConsolidate = computed(() => authStore.profile <= 6 && competitionInfo.value?.statut === 'ON')
+const canViewComputed = computed(() => authStore.can('rankings.computed'))
+const canCompute = computed(() => authStore.can('rankings.computed'))
+const canEditInline = computed(() => authStore.can('rankings.edit') && competitionInfo.value?.statut === 'ON')
+const canPublish = computed(() => authStore.can('rankings.publish') && competitionInfo.value?.statut === 'ON')
+const canUnpublish = computed(() => authStore.can('rankings.unpublish') && competitionInfo.value?.statut === 'ON')
+const canConsolidate = computed(() => authStore.can('rankings.consolidate') && competitionInfo.value?.statut === 'ON')
 // Assigning teams from a ranking is only meaningful once the competition is over
-const canTransfer = computed(() => authStore.profile <= 4 && competitionInfo.value?.statut === 'END')
-const canChangeType = computed(() => authStore.profile <= 2)
+const canTransfer = computed(() => authStore.can('rankings.transfer') && competitionInfo.value?.statut === 'END')
+const canChangeType = computed(() => authStore.can('rankings.changeType'))
 // Past seasons (older than the active one) are read-only for profiles > 2, so
 // only profiles <= 2 may change a competition status there (PROMPTS.md).
 const isPastSeason = computed(() => {
@@ -105,9 +105,9 @@ const isPastSeason = computed(() => {
   return !!active && !!workContext.season && workContext.season < active
 })
 const canChangeStatus = computed(() =>
-  isPastSeason.value ? authStore.profile <= 2 : authStore.profile <= 3
+  authStore.can(isPastSeason.value ? 'rankings.changeStatusPastSeason' : 'rankings.changeStatus')
 )
-const canAccessInitial = computed(() => authStore.profile <= 6)
+const canAccessInitial = computed(() => authStore.can('rankings.initial'))
 const isStatusOn = computed(() => competitionInfo.value?.statut === 'ON')
 
 // Current effective type
@@ -804,6 +804,7 @@ const editValueForField = (field: string, value: number): string => {
     >
       <template #filters>
         <!-- Type selector (profil ≤ 2) -->
+        <RightsBadge perm="rankings.changeType" />
         <div v-if="canChangeType && rankingTypes.length > 0">
           <label class="block text-sm font-medium text-header-900 dark:text-header-50 mb-1">{{ t('rankings.type.label') }}</label>
           <select
@@ -869,6 +870,7 @@ const editValueForField = (field: string, value: number): string => {
 
     <template v-if="workContext.pageCompetitionCode && competitionInfo">
       <!-- Two-column layout for admins (stacked on mobile, side-by-side on desktop) -->
+      <RightsBadge perm="rankings.computed" />
       <div v-if="canViewComputed" class="mb-4 flex flex-col lg:flex-row gap-4 lg:items-start">
 
         <!-- ═══ LEFT: COMPUTED COLUMN ═══ -->
@@ -956,6 +958,7 @@ const editValueForField = (field: string, value: number): string => {
               </button>
             </template>
 
+            <RightsBadge perm="rankings.publish" />
             <button
               v-if="canPublish"
               class="px-3 py-1.5 bg-success-500 text-white rounded-lg hover:bg-success-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1543,6 +1546,7 @@ const editValueForField = (field: string, value: number): string => {
               </button>
             </div>
 
+            <RightsBadge perm="rankings.unpublish" />
             <button
               v-if="canUnpublish"
               class="px-3 py-1.5 bg-danger-600 text-white rounded-lg hover:bg-danger-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1720,6 +1724,7 @@ const editValueForField = (field: string, value: number): string => {
               </div>
 
               <!-- Assign checked teams (right below the table, no scroll needed after selecting) -->
+              <RightsBadge perm="rankings.transfer" />
               <div v-if="canTransfer" class="mt-2 flex justify-end">
                 <button
                   class="px-3 py-1.5 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors text-sm flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"

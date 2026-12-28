@@ -21,12 +21,12 @@ const toast = useToast()
 const authStore = useAuthStore()
 const workContext = useWorkContextStore()
 
-if (authStore.profile > 3) {
+if (!authStore.can('designations.view')) {
   navigateTo('/')
 }
 
 /** Récapitulatif, relevé des faits et copie des RC : profils 1 et 2 seulement (le profil 3 a le suivi). */
-const canSeeStatements = computed(() => authStore.profile <= 2)
+const canSeeStatements = computed(() => authStore.can('designations.statements'))
 const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'summary', 'facts'] : ['matrix']))
 const tab = ref<Tab>('matrix')
 /** Colonnes et tableaux masqués par le menu Affichage (rien de masqué par défaut). */
