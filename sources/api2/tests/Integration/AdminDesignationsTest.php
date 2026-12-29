@@ -186,6 +186,18 @@ final class AdminDesignationsTest extends ApiTestCase
         $this->requestAs('TADMIN', 'GET', '/admin/designations', expectedStatus: 400);
     }
 
+    public function testCna04TheListTellsWhetherAHolderHasAnEmail(): void
+    {
+        $this->create('TADMIN', ['role' => 'MEMBRE_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9811], 201);
+        $this->create('TADMIN', ['role' => 'MEMBRE_CNA', 'scopeType' => 'NIVEAU', 'scopeId' => 'NATIONAL', 'matric' => 9813], 201);
+        $this->connection->executeStatement("UPDATE kp_user SET Mail = 'delegue@example.org' WHERE Code = '9811'");
+        $this->connection->executeStatement("DELETE FROM kp_user WHERE Code = '9813'");
+
+        $listed = $this->requestAs('TADMIN', 'GET', '/admin/designations?season=2998&role=MEMBRE_CNA');
+
+        self::assertSame([true, false], self::column($listed['items'], 'hasEmail'));
+    }
+
     public function testADesignationIsDeletedAndJournalised(): void
     {
         $this->requestAs('TADMIN', 'DELETE', '/admin/designations/9801', expectedStatus: 204);

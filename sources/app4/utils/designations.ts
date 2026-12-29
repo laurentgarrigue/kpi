@@ -85,7 +85,7 @@ export interface RoleDefinition {
   designableByMaxProfile: number
 }
 
-export type RowKind = 'competition' | 'gameday' | 'team' | 'event'
+export type RowKind = 'competition' | 'gameday' | 'team' | 'event' | 'level'
 
 const STATUS_CLASSES: Record<CoverageStatus, string> = {
   red: 'bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-100',
@@ -108,7 +108,7 @@ export const statusClasses = (status: CoverageStatus): string => STATUS_CLASSES[
 
 /** Périmètre d'une Désignation posée depuis une ligne de la matrice. */
 export const scopeOfRow = (kind: RowKind, id: string | number): { scopeType: ScopeType, scopeId: string } => ({
-  scopeType: ({ competition: 'COMPETITION', gameday: 'JOURNEE', team: 'EQUIPE', event: 'EVENEMENT' } as const)[kind],
+  scopeType: ({ competition: 'COMPETITION', gameday: 'JOURNEE', team: 'EQUIPE', event: 'EVENEMENT', level: 'NIVEAU' } as const)[kind],
   scopeId: String(id),
 })
 
@@ -291,7 +291,7 @@ export interface DesignationTarget {
 export const scopeCells = (
   scopeType: ScopeType,
   roles: RoleDefinition[],
-  items: { id: number, role: string, order?: number, matric: number, lastName: string | null, firstName: string | null, club: string | null }[],
+  items: { id: number, role: string, order?: number, matric: number, lastName: string | null, firstName: string | null, club: string | null, hasEmail?: boolean }[],
 ): Record<string, CoverageCell> => Object.fromEntries(roles
   .filter(role => role.scopes.includes(scopeType))
   .map((role) => {
@@ -302,14 +302,17 @@ export const scopeCells = (
       club: item.club,
       origin: scopeType,
       order: item.order,
-      warnings: [],
+      warnings: item.hasEmail === false ? [WARNING_NO_EMAIL] : [],
     }))
     return [role.code, { requirement: 'optional', status: holders.length ? 'green' : 'empty', holders }]
   }))
 
 /** Ligne de suivi correspondant à un périmètre (pour savoir quels titulaires sont hérités). */
-export const rowKindOf = (scopeType: ScopeType): RowKind | null =>
-  ({ COMPETITION: 'competition', JOURNEE: 'gameday', EQUIPE: 'team', EVENEMENT: 'event' } as Partial<Record<ScopeType, RowKind>>)[scopeType] ?? null
+export const rowKindOf = (scopeType: ScopeType): RowKind =>
+  ({ COMPETITION: 'competition', JOURNEE: 'gameday', EQUIPE: 'team', EVENEMENT: 'event', NIVEAU: 'level' } as const)[scopeType]
+
+/** `perimetre_id` des Désignations du niveau national : bureau et membres de la CNA (D16, D21). */
+export const NATIONAL_LEVEL = 'NATIONAL'
 
 /** Périmètre ouvert dans la fenêtre « Désignations » d'une page compétitions, événements ou équipes. */
 export interface ScopeModalTarget { season: string, scopeType: ScopeType, scopeId: string | number, label: string }

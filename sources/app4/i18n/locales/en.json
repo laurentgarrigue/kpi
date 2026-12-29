@@ -4019,7 +4019,12 @@
     "tab": {
       "matrix": "Coverage",
       "summary": "Summary",
-      "facts": "Facts statement"
+      "facts": "Facts statement",
+      "cna": "CNA"
+    },
+    "cna": {
+      "line": "CNA",
+      "help": "The CNA board receives the notifications (suspensions, official reports) and a profile 2 mandate (unless the base profile is 1 or 2). Members receive neither. Designations apply to the displayed season only."
     },
     "level": {
       "label": "Competitions",

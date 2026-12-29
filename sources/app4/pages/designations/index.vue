@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPETITION_STATUS_CLASSES, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
+import { COMPETITION_STATUS_CLASSES, NATIONAL_LEVEL, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
 
 /**
  * Suivi des Désignations, profils 1 et 2 (DOC/specs/FEATURE_DESIGNATIONS.md § 4, ticket designations/07) : matrice de
@@ -11,7 +11,7 @@ definePageMeta({
   middleware: ['auth'],
 })
 
-type Tab = 'matrix' | 'summary' | 'facts'
+type Tab = 'matrix' | 'summary' | 'facts' | 'cna'
 interface SummaryPerson { matric: number, name: string, club: string | null, clubLabel: string, designations: Record<string, number>, gamedays: Record<string, number> }
 interface SummaryClub { club: string | null, clubLabel: string, people: number, designations: Record<string, number>, gamedays: Record<string, number> }
 
@@ -27,7 +27,7 @@ if (authStore.profile > 3) {
 
 /** Récapitulatif, relevé des faits et copie des RC : profils 1 et 2 seulement (le profil 3 a le suivi). */
 const canSeeStatements = computed(() => authStore.profile <= 2)
-const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'summary', 'facts'] : ['matrix']))
+const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'summary', 'facts', 'cna'] : ['matrix', 'cna']))
 const tab = ref<Tab>('matrix')
 /** Colonnes et tableaux masqués par le menu Affichage (rien de masqué par défaut). */
 const DISPLAY_STORAGE_KEY = 'app4_designations_display'
@@ -464,6 +464,11 @@ onMounted(async () => {
         </div>
       </section>
     </template>
+
+    <!-- Bureau et membres de la CNA de la saison (CNA-01 à CNA-05) -->
+    <div v-else-if="tab === 'cna'" class="max-w-3xl">
+      <DesignationsScopePanel v-if="season" :season="season" scope-type="NIVEAU" :scope-id="NATIONAL_LEVEL" :label="t('designations.cna.line')" />
+    </div>
 
     <!-- Relevé des faits pour les rétributions (REL-01 à REL-05) -->
     <DesignationsFactsStatement v-else-if="tab === 'facts'" :season="season" />

@@ -19,6 +19,7 @@ use App\Designation\RoleDefinition;
 use App\Designation\ScopeType;
 use App\Entity\User;
 use App\Trait\AdminLoggableTrait;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -284,9 +285,31 @@ final class AdminDesignationsController extends AbstractController
             'matric' => $request->query->has('matric') ? $request->query->getInt('matric') : null,
             'club' => $request->query->get('club'),
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
-        $items = array_map(self::rowToArray(...), $this->repository->search($season, $filters));
+        $items = $this->withEmailFlag(array_map(self::rowToArray(...), $this->repository->search($season, $filters)));
 
         return $this->json(['items' => $items, 'total' => count($items)]);
+    }
+
+    /**
+     * `hasEmail` : le titulaire a un compte KPI avec une adresse ; sans elle il ne reçoit aucune notification (CNA-04).
+     *
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function withEmailFlag(array $items): array
+    {
+        $codes = array_values(array_unique(array_map(static fn (array $item): string => (string) $item['matric'], $items)));
+        $reachable = $codes === [] ? [] : $this->connection->fetchFirstColumn(
+            "SELECT Code FROM kp_user WHERE Code IN (?) AND Mail <> ''",
+            [$codes],
+            [ArrayParameterType::STRING],
+        );
+
+        return array_map(
+            static fn (array $item): array => $item + ['hasEmail' => in_array((string) $item['matric'], $reachable, true)],
+            $items,
+        );
     }
 
     #[Route('', name: 'admin_designations_create', methods: ['POST'])]

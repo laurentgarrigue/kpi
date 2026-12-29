@@ -4031,7 +4031,12 @@
     "tab": {
       "matrix": "Couverture",
       "summary": "Récapitulatif",
-      "facts": "Relevé des faits"
+      "facts": "Relevé des faits",
+      "cna": "CNA"
+    },
+    "cna": {
+      "line": "CNA",
+      "help": "Le bureau de la CNA reçoit les notifications (suspensions, rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2). Les membres ne reçoivent ni notification ni mandat. Les désignations valent pour la saison affichée."
     },
     "level": {
       "label": "Compétitions",

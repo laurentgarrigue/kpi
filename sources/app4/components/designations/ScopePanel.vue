@@ -22,7 +22,8 @@ const target = ref<DesignationTarget | null>(null)
 /** Niveau de la compétition de la journée (libellés DES-12) ; inconnu pour un événement, qui peut en mêler plusieurs. */
 const national = ref<boolean | undefined>(undefined)
 const removing = ref<CoverageHolder | null>(null)
-const kind = computed(() => rowKindOf(props.scopeType)!)
+const kind = computed(() => rowKindOf(props.scopeType))
+const helpKey = computed(() => (props.scopeType === 'NIVEAU' ? 'designations.cna.help' : 'designations.block.help'))
 /** Rôles que l'utilisateur peut désigner ou retirer sur ce périmètre (DES-15), calculés par api2. */
 const designable = ref<string[]>([])
 /** Compétition terminée : lecture seule, quel que soit le profil (DES-16). */
@@ -101,7 +102,7 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
         </tr>
       </tbody>
     </table>
-    <p class="text-xs text-header-500 mt-2">{{ t('designations.block.help') }}</p>
+    <p class="text-xs text-header-500 mt-2">{{ t(helpKey) }}</p>
 
     <DesignationsAddModal :target="target" :season="season" :roles="roles" @close="target = null" @saved="saved" />
     <AdminConfirmModal

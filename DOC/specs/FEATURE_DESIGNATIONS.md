@@ -190,6 +190,8 @@ Pour le camping, on note sa **disponibilité** (oui / non) en plus de la note de
 
 - **Admin › Désignations** : matrice de couverture (filtres saison, niveau, compétition, « seulement les manques »),
   ajout ou retrait d'une Désignation depuis une case, récapitulatif par personne et par club, relevé des faits.
+  Onglet **CNA** (profils 1 à 3) : bureau (`BUREAU_CNA`) et membres (`MEMBRE_CNA`) de la saison du contexte de travail,
+  sur le niveau national ; c'est le bloc « Désignations » de ce périmètre (CNA-01 à CNA-05).
 - **Compétitions, Événements, Journées, Équipes** : bloc « Désignations » du périmètre (remplace l'onglet RC et la
   section Officiels de la modale journée, en lecture des champs legacy).
 - **Rapports** : liste filtrable (type, état, saison, périmètre, hors délai), formulaire, aperçu PDF ; accès
@@ -329,6 +331,20 @@ Les tests portent le code du critère dans leur nom. « National » = compétiti
   toucher aux Désignations existantes ; le choisir de nouveau par « Désigner » fait de même.
 - **SUI-06** — Le récapitulatif donne, par personne et par club, le nombre de Désignations par rôle et le nombre de
   journées couvertes, sur la saison ou une période.
+
+**Bureau et membres de la CNA (onglet « CNA »)**
+
+- **CNA-01** — Étant donné un profil 1 à 3 sur la page Désignations, quand il ouvre l'onglet « CNA », alors il voit les
+  titulaires du bureau et les membres de la CNA de la saison du contexte de travail (périmètre `NIVEAU` / `NATIONAL`).
+- **CNA-02** — Étant donné l'onglet « CNA », quand un utilisateur qui le peut désigne un licencié, alors la Désignation
+  est créée sur `NIVEAU` / `NATIONAL` pour cette saison ; le retrait se confirme avant d'être appliqué.
+- **CNA-03** — Étant donné les droits du catalogue (DES-15), alors « Désigner » et « Retirer » ne sont proposés que pour
+  les rôles désignables : le bureau par les profils 1 et 2, les membres par les profils 1 à 3 sans mandat limité à des
+  compétitions.
+- **CNA-04** — Étant donné un titulaire sans e-mail (pas de compte, ou compte sans adresse), alors le bloc affiche
+  l'alerte « sans email » : il ne reçoit aucune notification (`GET /admin/designations` renvoie `hasEmail`).
+- **CNA-05** — L'aide de l'onglet rappelle l'effet de la désignation : le bureau reçoit les notifications (suspensions,
+  rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2).
 
 **Rapports officiels (D12–D18, D28, D29)**
 
