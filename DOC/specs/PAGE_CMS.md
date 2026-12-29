@@ -81,8 +81,8 @@ utilisé). Albums : créer, renommer, choisir la couverture. Le sélecteur de m�
 dans une fenêtre modale.
 
 **Mots clés (06/12/2026)** : étiquettes libres d'un média (« international », « jeunes », « arbitres », « situation
-de jeu »…), saisies à l'envoi, dans la fiche et sur une sélection. Le champ propose les mots clés déjà utilisés et
-une liste de départ (international, national, régional, jeunes, féminines, arbitres, coachs, bénévoles, gardiens,
+de jeu »…), saisies à l'envoi, dans la fiche et sur une sélection. Le champ propose **tous** les mots clés déjà utilisés
+et ceux d'une liste de départ (international, national, régional, jeunes, féminines, arbitres, coachs, bénévoles, gardiens,
 situation de jeu, table de marque, supporters) ; on peut en créer d'autres (Entrée ou virgule). Ils sont enregistrés
 en minuscules, sans espaces superflus ni doublons. Ils servent à retrouver les médias, ils ne sont pas publiés. Ce
 ne sont pas les « étiquettes » écartées pour les articles (FEATURE_CMS.md § 3.1).
@@ -154,7 +154,13 @@ modifiable par le profil 2, qui garde les contenus, les suppressions et l'attrib
 ## 4 bis. Albums (`/cms/albums`)
 
 Entrée de menu **Éditorial › Albums**, entre Médiathèque et Formulaires (Rédacteur ou profil ≤ 2). Tableau des
-albums : titre, adresse, nombre d'**images** et de **documents**, « Public », « Photo du jour », renommer. Règles
+albums : titre, adresse, nombre d'**images** et de **documents**, « Public », « Photo du jour ».
+
+**Renommer un album** : le bouton crayon au bout de sa ligne ouvre une fenêtre avec le titre français (obligatoire) et
+le titre anglais (facultatif) ; « Enregistrer » met à jour le tableau, la médiathèque et la galerie publique. L'adresse
+de l'album ne change pas (ADM-CMS-37).
+
+Règles
 publiques : [PAGE_PHOTOS.md](public/PAGE_PHOTOS.md).
 
 ## 6. Formulaires
@@ -310,3 +316,8 @@ publiques : [PAGE_PHOTOS.md](public/PAGE_PHOTOS.md).
   (`in_photo_of_day: not_public`) ; rendre privé retire de la photo du jour. L'interrupteur « Photo du jour » est
   inactif pour un album privé ou un utilisateur qui ne peut pas le changer.
 - **ADM-CMS-39** — La cible de menu « Galerie photos » (`target_kind: photos`) n'a pas de destination.
+- **ADM-CMS-40** — Le filtre « Album » (médiathèque et fenêtre de choix d'un média) affiche le **nom complet** de chaque
+  album et son nombre d'éléments : la liste et le champ s'élargissent, un nom très long passe à la ligne, rien n'est
+  tronqué.
+- **ADM-CMS-41** — À l'envoi, dans la fiche et sur une sélection, le champ des mots clés propose en un clic **tous** les
+  mots clés connus non encore choisis (la liste défile si elle est longue).
