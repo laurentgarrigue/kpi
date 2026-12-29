@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import fr from '../../i18n/locales/fr.json'
 import en from '../../i18n/locales/en.json'
-import { isAllowed, PERMISSION_KEYS, permissionRule, profilesLabel, routePermission, type PermissionKey } from '../../utils/permissions'
+import { canTargetUser, isAllowed, PERMISSION_KEYS, permissionRule, profilesLabel, routePermission, type PermissionKey } from '../../utils/permissions'
 import { filterPermissions, groupOf } from '../../utils/rightsMatrix'
 
 const subject = (profile: number, extra: { mainProfile?: number, capabilities?: string[] } = {}) =>
@@ -64,6 +64,7 @@ const EXPECTED: Record<string, string> = {
   'clubs.view': '≤8', 'clubs.edit': '≤2', 'athletes.view': '≤8', 'athletes.edit': '≤2', 'athletes.filter': '≤4',
   'surclassements.view': '≤8', 'surclassements.manage': '≤2', 'surclassements.editPce': '1', 'surclassements.categories': '1',
   'refereesPool.view': '≤2', 'refereesPool.manage': '≤2', 'designations.view': '≤3', 'designations.statements': '≤2',
+  'designations.designate': '≤3', 'designations.designateRc': '≤2', 'designations.designateCna': '1',
   'reports.view': '≤8', 'cardSuspensions.view': '≤2', 'cardSuspensions.manage': '≤2',
   'presence.teamView': '≤8 +10', 'presence.matchView': '≤8 +9', 'presence.teamWrite': '≤7 +10*', 'presence.matchWrite': '≤7 +9*', 'presence.copyMatchDay': '≤6*',
   'presence.copyMatchCompetition': '≤4*', 'presence.createPlayer': '≤4 +10*', 'presence.searchLicense': '≤2 +10',
@@ -71,15 +72,33 @@ const EXPECTED: Record<string, string> = {
   'scoring.access': '≤6 +9', 'scoring.validate': '≤6', 'scrutineering.manage': '≤2 +5 +10',
   'copy.view': '≤2', 'operations.view': '≤2', 'operations.mercure': '1', 'medals.view': '1', 'clubRanking.view': '1',
   'tv.view': '≤2', 'eventCache.view': '≤2',
-  'users.view': '≤4', 'users.edit': '≤3', 'users.mandates': '≤4', 'users.delete': '≤2', 'users.export': '≤2', 'users.events': '≤2',
+  'users.view': '≤4', 'users.edit': '≤3', 'users.mandates': '≤4', 'users.delete': '≤2', 'users.export': '≤2', 'users.anyTarget': '1', 'users.events': '≤2',
   'users.editorCapability': '≤2', 'users.forcedPassword': '1', 'journal.view': '≤2',
-  'cms.view': '≤2 +R', 'cms.delete': '≤2', 'cms.site': '1', 'rights.view': '1P',
+  'cms.view': '≤2 +R', 'cms.delete': '≤2', 'cms.photoOfDay': '≤2', 'cms.site': '1', 'rights.view': '1P',
   'pdf.teams-groups': '≤8', 'pdf.presence': '≤8 +10', 'pdf.scrutineering-control': '≤2 +5 +10', 'pdf.referees-pool': '≤2',
   'pdf.instances': '≤8', 'pdf.games-list': '≤8 +9', 'pdf.scoresheet': '≤8 +9', 'pdf.ranking': '≤6', 'pdf.ranking-team-detail': '≤6',
   'pdf.ranking-gameday-detail': '≤6', 'pdf.ranking-phases': '≤6', 'pdf.ranking-tiebreak': '≤6', 'pdf.stats': '≤8', 'pdf.cards': '≤6',
   'pdf.schema': '≤8', 'pdf.club-ranking': '1', 'pdf.rules-catalog': '1',
   'pdfOption.visa': '≤6', 'pdfOption.u21': '≤6', 'pdfOption.birthdate': '≤2',
 }
+
+describe('users page targets', () => {
+  it('lets profile 1 act on any account, the others on a strictly higher level number', () => {
+    expect(canTargetUser('edit', 1, 1)).toBe(true)
+    expect(canTargetUser('delete', 2, 2)).toBe(false)
+    expect(canTargetUser('delete', 2, 3)).toBe(true)
+    expect(canTargetUser('edit', 3, 4)).toBe(true)
+    expect(canTargetUser('edit', 4, 5)).toBe(false)
+  })
+
+  it('opens the mandates on the same level, and from level 3 for profiles 3 and 4', () => {
+    expect(canTargetUser('mandates', 2, 2)).toBe(true)
+    expect(canTargetUser('mandates', 2, 1)).toBe(false)
+    expect(canTargetUser('mandates', 4, 3)).toBe(true)
+    expect(canTargetUser('mandates', 4, 2)).toBe(false)
+    expect(canTargetUser('mandates', 5, 7)).toBe(false)
+  })
+})
 
 describe('table', () => {
   it('ADM-RGT-06: holds the expected rights, one by one (update this list with every change of a right)', () => {

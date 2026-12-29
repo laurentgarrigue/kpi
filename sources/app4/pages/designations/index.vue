@@ -89,7 +89,7 @@ const contextCodes = computed(() => workContext.competitionCodes)
 const hasContext = computed(() => contextCodes.value.length > 0)
 const counts = computed(() => (matrix.value ? countStatuses(matrix.value) : { red: 0, noEmail: 0 }))
 /** Verrou d'une ligne : compétition terminée, ou rôle que le profil connecté ne peut pas désigner (consultation seule). */
-const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.profile)
+const isReadonly = (competition: { statut: string }, role: string) => isCompetitionEnded(competition) || !canEditRole(roles.value[role], authStore.can)
 /** Libellé du rôle dans la langue de l'interface ; sans niveau (menus, récapitulatif), ceux des deux niveaux (DES-12). */
 const roleLabel = (code: string, national?: boolean) => roleLabelOf(roles.value[code], locale.value, national, code)
 const summaryRoles = computed(() => Object.keys(roles.value))

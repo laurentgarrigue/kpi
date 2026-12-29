@@ -4611,7 +4611,10 @@
       },
       "designations": {
         "view": "Follow appointments",
-        "statements": "Summary and statement of facts"
+        "statements": "Summary and statement of facts",
+        "designate": "Designate the usual roles",
+        "designateRc": "Designate competition managers",
+        "designateCna": "Designate the CNA (board and project officers)"
       },
       "reports": {
         "view": "View official reports"
@@ -4664,6 +4667,7 @@
         "mandates": "Manage mandates",
         "delete": "Delete a user",
         "export": "Export users",
+        "anyTarget": "Act on any account, whatever its profile",
         "events": "Restrict a user to events",
         "editorCapability": "Grant the Editor capability",
         "forcedPassword": "Force a password"
@@ -4674,6 +4678,7 @@
       "cms": {
         "view": "Public website content",
         "delete": "Delete content for good",
+        "photoOfDay": "Choose the home page photo of the day",
         "site": "Public website structure"
       },
       "rights": {

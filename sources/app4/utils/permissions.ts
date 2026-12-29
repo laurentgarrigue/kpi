@@ -110,6 +110,9 @@ export const PERMISSIONS = {
   'refereesPool.manage': rule(ADMINS),
   'designations.view': rule(upTo(3)),
   'designations.statements': rule(ADMINS),
+  'designations.designate': rule(upTo(3)),
+  'designations.designateRc': rule(ADMINS),
+  'designations.designateCna': rule(SUPER_ADMIN),
   'reports.view': rule(upTo(8)),
   'cardSuspensions.view': rule(ADMINS),
   'cardSuspensions.manage': rule(ADMINS),
@@ -142,6 +145,7 @@ export const PERMISSIONS = {
   'users.mandates': rule(upTo(4)),
   'users.delete': rule(ADMINS),
   'users.export': rule(ADMINS),
+  'users.anyTarget': rule(SUPER_ADMIN),
   'users.events': rule(ADMINS),
   'users.editorCapability': rule(ADMINS),
   'users.forcedPassword': rule(SUPER_ADMIN),
@@ -149,6 +153,7 @@ export const PERMISSIONS = {
 
   'cms.view': rule(ADMINS, { capability: 'editor' }),
   'cms.delete': rule(ADMINS),
+  'cms.photoOfDay': rule(ADMINS),
   'cms.site': rule(SUPER_ADMIN),
 
   'rights.view': rule(SUPER_ADMIN, { mainProfile: true }),
@@ -222,6 +227,19 @@ function hierarchyLabel(levels: readonly number[]): string[] {
   if (missing.length === 1) return [range(max), `−${missing[0]}`]
   const prefix = missing[0]! - 1
   return [range(prefix), ...levels.filter(level => level > prefix).map(level => `+${level}`)]
+}
+
+/**
+ * Account a user may act on in the users page (api2 AdminUsersController): profile 1 reaches any account, the others
+ * only the accounts of a strictly higher level number (edit, delete). Mandates also open on the accounts of the same
+ * level, and profiles 3 and 4 reach the accounts from level 3.
+ */
+const MANDATE_FLOOR: Readonly<Record<number, number>> = { 3: 3, 4: 3 }
+
+export function canTargetUser(action: 'edit' | 'delete' | 'mandates', profile: number, targetProfile: number): boolean {
+  if (!allowsProfile(`users.${action}`, profile)) return false
+  if (allowsProfile('users.anyTarget', profile)) return true
+  return action === 'mandates' ? targetProfile >= (MANDATE_FLOOR[profile] ?? profile) : targetProfile > profile
 }
 
 /** Page access of each route, the longest prefix first: badge of the page and rights matrix order. */

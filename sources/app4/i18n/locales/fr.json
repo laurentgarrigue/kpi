@@ -4623,7 +4623,10 @@
       },
       "designations": {
         "view": "Suivre les désignations",
-        "statements": "Récapitulatif et relevé des faits"
+        "statements": "Récapitulatif et relevé des faits",
+        "designate": "Désigner les rôles courants",
+        "designateRc": "Désigner les responsables de compétition",
+        "designateCna": "Désigner la CNA (bureau et chargés de mission)"
       },
       "reports": {
         "view": "Consulter les rapports officiels"
@@ -4676,6 +4679,7 @@
         "mandates": "Gérer les mandats",
         "delete": "Supprimer un utilisateur",
         "export": "Exporter les utilisateurs",
+        "anyTarget": "Agir sur tout compte, quel que soit son profil",
         "events": "Limiter un utilisateur à des événements",
         "editorCapability": "Attribuer la capacité Rédacteur",
         "forcedPassword": "Forcer un mot de passe"
@@ -4686,6 +4690,7 @@
       "cms": {
         "view": "Contenus du site public",
         "delete": "Supprimer définitivement un contenu",
+        "photoOfDay": "Choisir la photo du jour de l’accueil",
         "site": "Structure du site public"
       },
       "rights": {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PROFILE_LEVELS, canTargetUser } from '~/utils/permissions'
 import type { UserListItem, UsersResponse, MandateScope, MandateScopesResponse } from '~/types/users'
 
 definePageMeta({
@@ -21,26 +22,12 @@ if (!authStore.can('users.view')) {
 
 // Permissions
 const canEdit = computed(() => authStore.can('users.edit'))
-const canManageMandates = computed(() => authStore.can('users.mandates'))
 const canDelete = computed(() => authStore.can('users.delete'))
 
-// Per-row permission: an admin can only edit/delete users with a strictly higher profile number (lower privilege)
-// Exception: profile 1 can edit/delete anyone
-function canEditUser(userNiveau: number): boolean {
-  if (!canEdit.value) return false
-  return authStore.profile === 1 || userNiveau > authStore.profile
-}
-function canOpenMandatesModal(userNiveau: number): boolean {
-  if (!canManageMandates.value) return false
-  if (authStore.profile === 1) return true
-  // Profiles 3 and 4 can open the mandates modal for users with niveau >= 3
-  const minVisible = (authStore.profile === 3 || authStore.profile === 4) ? 3 : authStore.profile
-  return userNiveau >= minVisible
-}
-function canDeleteUser(userNiveau: number): boolean {
-  if (!canDelete.value) return false
-  return authStore.profile === 1 || userNiveau > authStore.profile
-}
+// Per-row permission: the accounts an admin may act on depend on the profile (canTargetUser, utils/permissions.ts)
+const canEditUser = (userNiveau: number) => canTargetUser('edit', authStore.profile, userNiveau)
+const canOpenMandatesModal = (userNiveau: number) => canTargetUser('mandates', authStore.profile, userNiveau)
+const canDeleteUser = (userNiveau: number) => canTargetUser('delete', authStore.profile, userNiveau)
 
 // State
 const loading = ref(false)
@@ -441,12 +428,9 @@ async function exportCsv() {
 
 // Profile options for the filter dropdown — only profiles the current admin can see
 const profileOptions = computed(() => {
-  const minProfile = authStore.profile > 1 ? authStore.profile : 1
-  const options = []
-  for (let i = minProfile; i <= 10; i++) {
-    options.push({ value: String(i), label: t(`users.profiles.${i}`) })
-  }
-  return options
+  return PROFILE_LEVELS
+    .filter(level => canTargetUser('mandates', authStore.profile, level))
+    .map(level => ({ value: String(level), label: t(`users.profiles.${level}`) }))
 })
 </script>
 
