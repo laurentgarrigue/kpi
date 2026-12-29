@@ -69,7 +69,8 @@
     "latestResults": "Latest results",
     "fullCalendar": "Full calendar",
     "weekendMedals": "Medals of the weekend",
-    "allMedals": "All the medals"
+    "allMedals": "All the medals",
+    "allAlbums": "Browse the photo albums"
   },
   "error": {
     "notFoundTitle": "Page not found",
@@ -791,5 +792,16 @@
       "empty": "No medal yet.",
       "seeLatest": "See the latest medals"
     }
+  },
+  "photos": {
+    "title": "Photos",
+    "description": "Canoe polo photo albums.",
+    "empty": "No photo album yet.",
+    "unavailable": "The albums are temporarily unavailable.",
+    "count": "{n} photo | {n} photos",
+    "open": "Enlarge photo {index} of {count}",
+    "slideshowPlay": "Start the slideshow",
+    "slideshowPause": "Pause the slideshow",
+    "thumbnails": "Thumbnails"
   }
 }
