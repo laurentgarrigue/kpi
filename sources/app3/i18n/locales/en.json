@@ -804,6 +804,8 @@
     "open": "Enlarge photo {index} of {count}",
     "slideshowPlay": "Start the slideshow",
     "slideshowPause": "Pause the slideshow",
+    "backToAlbum": "Back to the album",
+    "backToAlbums": "All albums",
     "thumbnails": "Thumbnails"
   }
 }

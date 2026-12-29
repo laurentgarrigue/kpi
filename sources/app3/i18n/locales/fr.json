@@ -804,6 +804,8 @@
     "open": "Agrandir la photo {index} sur {count}",
     "slideshowPlay": "Lancer le diaporama",
     "slideshowPause": "Mettre le diaporama en pause",
+    "backToAlbum": "Retour à l'album",
+    "backToAlbums": "Tous les albums",
     "thumbnails": "Miniatures"
   }
 }

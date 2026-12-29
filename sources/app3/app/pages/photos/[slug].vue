@@ -50,6 +50,7 @@ useSeoMeta({
     <SiteBreadcrumb :items="breadcrumb" />
     <p v-if="error || !album" class="text-kpi-red-600" data-testid="albums-unavailable">{{ $t('photos.unavailable') }}</p>
     <template v-else>
+      <UButton :to="localePath(PHOTOS_PATH)" color="neutral" variant="link" icon="i-heroicons-arrow-left" :label="$t('photos.backToAlbums')" class="px-0" data-testid="albums-back" />
       <SitePageHeading :title="album.title" :intro="$t('photos.count', { n: album.media.length }, album.media.length)" />
       <SiteShare :url="albumUrl()" :title="album.title" />
       <p v-if="album.media.length === 0" data-testid="albums-empty">{{ $t('photos.empty') }}</p>

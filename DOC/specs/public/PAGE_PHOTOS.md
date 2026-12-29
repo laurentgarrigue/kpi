@@ -16,7 +16,7 @@ photo du jour.
 
 | Route | Contenu |
 |---|---|
-| `/photos` | les albums publics qui ont au moins une image, du plus récent au plus ancien : couverture (celle de l'album, sinon sa première image), titre FR / EN, nombre de photos |
+| `/photos` | les albums publics qui ont au moins une image, par titre décroissant (titres préfixés par la date) : couverture (celle de l'album, sinon sa première image), titre FR / EN, nombre de photos |
 | `/photos/{slug}` | les miniatures de l'album, dans l'ordre d'envoi ; un clic ouvre la visionneuse |
 
 **Visionneuse** : image en grand, légende (texte alternatif) et crédit, position « n sur total », précédente /
@@ -47,8 +47,8 @@ un slug réservé (aucune page éditoriale ne peut le prendre).
 
 ## 6. Critères d'acceptation
 
-- **PHO-01** — `GET /albums` ne liste que les albums publics ayant au moins une image, du plus récent au plus
-  ancien, avec titre localisé, nombre d'images et couverture.
+- **PHO-01** — `GET /albums` ne liste que les albums publics ayant au moins une image, par titre décroissant (titres préfixés par
+  la date), avec titre localisé, nombre d'images et couverture.
 - **PHO-02** — `GET /albums/{slug}` répond 404 pour un album privé ou inconnu ; sinon ses seules images, chacune
   avec son `id`.
 - **PHO-03** — `/photos` affiche une carte par album (couverture, titre, nombre de photos) avec un lien vers

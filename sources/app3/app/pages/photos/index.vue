@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { albumPath, albumsApiPath, type AlbumSummary } from '~/utils/photos'
 
-// Public photo albums, newest first (PAGE_PHOTOS.md § 2, PHO-03).
+// Public photo albums, by title, descending (PAGE_PHOTOS.md § 2, PHO-03).
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const api2 = useApi2()

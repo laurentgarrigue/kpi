@@ -249,13 +249,13 @@ final class MediaRepository
         );
     }
 
-    /** @return list<array<string, mixed>> albums publics ayant une image, du plus récent au plus ancien */
+    /** @return list<array<string, mixed>> albums publics ayant une image, par titre décroissant (les titres sont préfixés par la date) */
     public function publicAlbums(): array
     {
         return $this->connection->fetchAllAssociative(
             "SELECT a.*, COUNT(m.id) AS image_count
             FROM kp_cms_album a JOIN kp_cms_media m ON m.album_id = a.id AND m.mime LIKE 'image/%'
-            WHERE a.is_public = 1 GROUP BY a.id ORDER BY a.created_at DESC, a.id DESC",
+            WHERE a.is_public = 1 GROUP BY a.id ORDER BY a.title_fr DESC, a.id DESC",
         );
     }
 

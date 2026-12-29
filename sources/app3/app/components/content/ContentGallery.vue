@@ -113,7 +113,17 @@ function onKeydown(event: KeyboardEvent) {
       <p class="text-sm" aria-live="polite">{{ $t('news.galleryPosition', { index: (index ?? 0) + 1, count: images.length }) }}</p>
       <div class="flex gap-2">
         <UButton v-if="images.length > 1" color="neutral" variant="subtle" icon="i-heroicons-arrow-left" :aria-label="$t('news.galleryPrevious')" data-testid="gallery-previous" @click="move(-1)" />
-        <UButton color="neutral" variant="subtle" icon="i-heroicons-x-mark" :aria-label="$t('news.galleryClose')" autofocus data-testid="gallery-close" @click="close" />
+        <UButton
+          v-if="album"
+          color="neutral"
+          variant="subtle"
+          icon="i-heroicons-squares-2x2"
+          :label="$t('photos.backToAlbum')"
+          autofocus
+          data-testid="gallery-close"
+          @click="close"
+        />
+        <UButton v-else color="neutral" variant="subtle" icon="i-heroicons-x-mark" :aria-label="$t('news.galleryClose')" autofocus data-testid="gallery-close" @click="close" />
         <UButton v-if="images.length > 1" color="neutral" variant="subtle" icon="i-heroicons-arrow-right" :aria-label="$t('news.galleryNext')" data-testid="gallery-next" @click="move(1)" />
         <UButton
           v-if="album && images.length > 1"
