@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { COMPETITION_STATUS_CLASSES, NATIONAL_LEVEL, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind } from '~/utils/designations'
+import { COMPETITION_STATUS_CLASSES, NATIONAL_LEVEL, canAddHolder, canEditRole, contextCompetitionCodes, isCompetitionEnded, countStatuses, initialFilters, phaseExtension, designationIdsOf, gamedayDates, gamedayRows, holderLabel, roleLabel as roleLabelOf, statusClasses, visibleRoles, type CoverageCell, type CoverageHolder, type CoverageMatrix, type DesignationTarget, type RoleDefinition, type RowKind, designationOfPrevious, scopeOfRow, type PreviousHolder } from '~/utils/designations'
 
 /**
  * Suivi des Désignations, profils 1 et 2 (DOC/specs/FEATURE_DESIGNATIONS.md § 4, ticket designations/07) : matrice de
@@ -185,6 +185,18 @@ const copyRc = async () => {
 const saved = async () => {
   target.value = null
   await loadMatrix()
+}
+
+/** Reprise d'un titulaire de la saison précédente depuis une case (REP-01). */
+const takePrevious = async (kind: RowKind, id: string | number, holder: PreviousHolder) => {
+  try {
+    const { account } = await api.post<{ account: 'created' | 'existing' | 'none' }>('/admin/designations', designationOfPrevious(season.value!, scopeOfRow(kind, id), holder))
+    toast.add({ title: t(`designations.account.${account}`), color: account === 'none' ? 'warning' : 'success' })
+  } catch {
+    // useApi affiche déjà l'erreur
+  } finally {
+    await loadMatrix()
+  }
 }
 
 const confirmRemove = async () => {
@@ -387,6 +399,7 @@ onMounted(async () => {
                       :can-add="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC)"
                       :readonly="isReadonly(competition, 'RC')"
                       @add="openAdd('competition', [competition.code], 'RC', competition.label, competition.national, $event)"
+                      @take="takePrevious('competition', competition.code, $event)"
                       @remove="removing = $event"
                     />
                   </td>
@@ -401,6 +414,7 @@ onMounted(async () => {
                         :can-add="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE)"
                         :readonly="isReadonly(competition, 'RESP_EQUIPE')"
                         @add="openAdd('team', [team.id], 'RESP_EQUIPE', team.label, competition.national, $event)"
+                        @take="takePrevious('team', team.id, $event)"
                         @remove="removing = $event"
                       />
                     </td>

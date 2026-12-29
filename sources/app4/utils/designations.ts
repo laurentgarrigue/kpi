@@ -21,10 +21,22 @@ export interface CoverageHolder {
   quality?: string | null
 }
 
+/** Titulaire de la saison précédente, pas encore désigné sur le périmètre équivalent (D33). */
+export interface PreviousHolder {
+  role: string
+  matric: number
+  name: string
+  club: string | null
+  authority: string
+  order: number
+  quality: string | null
+}
+
 export interface CoverageCell {
   requirement: 'required' | 'optional' | 'not_applicable'
   status: CoverageStatus
   holders: CoverageHolder[]
+  previous?: PreviousHolder[]
 }
 
 export interface CoverageGameday {
@@ -149,7 +161,7 @@ const FOREIGN_CLUB = /^([A-Z]{3})\d+$/
 /** Club d'un officiel tel qu'affiché : le pays seul pour un club étranger (ITA01 → ITA), le code sinon. */
 export const clubLabel = (club: string): string => FOREIGN_CLUB.exec(club)?.[1] ?? club
 
-export const holderLabel = (holder: CoverageHolder): string => (holder.club ? `${holder.name} (${clubLabel(holder.club)})` : holder.name)
+export const holderLabel = (holder: Pick<CoverageHolder, 'name' | 'club'>): string => (holder.club ? `${holder.name} (${clubLabel(holder.club)})` : holder.name)
 
 /** Rang proposé pour la prochaine Désignation d'une case : dernier rang des titulaires propres + 1 (1 si aucun). */
 export const nextHolderOrder = (cell: CoverageCell, kind: RowKind): number =>
@@ -313,6 +325,17 @@ export const rowKindOf = (scopeType: ScopeType): RowKind =>
 
 /** `perimetre_id` des Désignations du niveau national : bureau et membres de la CNA (D16, D21). */
 export const NATIONAL_LEVEL = 'NATIONAL'
+
+/** Corps de la Désignation qui reprend un titulaire de la saison précédente, sur un périmètre de la saison. */
+export const designationOfPrevious = (season: string, scope: { scopeType: ScopeType, scopeId: string }, holder: PreviousHolder) => ({
+  season,
+  role: holder.role,
+  ...scope,
+  matric: holder.matric,
+  authority: holder.authority,
+  order: holder.order,
+  quality: holder.quality,
+})
 
 /** Périmètre ouvert dans la fenêtre « Désignations » d'une page compétitions, événements ou équipes. */
 export interface ScopeModalTarget { season: string, scopeType: ScopeType, scopeId: string | number, label: string }

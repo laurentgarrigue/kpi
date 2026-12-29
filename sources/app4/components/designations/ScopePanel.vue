@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { canAddHolder, holderLabel, roleLabel, rowKindOf, scopeCells, statusClasses, type CoverageCell, type CoverageHolder, type DesignationTarget, type RoleDefinition, type ScopeType } from '~/utils/designations'
+import { canAddHolder, designationOfPrevious, holderLabel, roleLabel, rowKindOf, scopeCells, statusClasses, type CoverageCell, type CoverageHolder, type DesignationTarget, type PreviousHolder, type RoleDefinition, type ScopeType } from '~/utils/designations'
 
 /**
  * Bloc « Désignations » d'un périmètre (FEATURE_DESIGNATIONS.md § 8.4, ticket designations/08) : compétition,
@@ -45,10 +45,46 @@ const load = async () => {
     } else {
       const list = await api.get<{ items: Parameters<typeof scopeCells>[2] }>('/admin/designations', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })
       cells.value = scopeCells(props.scopeType, Object.values(roles.value), list.items)
+      await loadPrevious()
     }
   } finally {
     loading.value = false
   }
+}
+
+/** Périmètres qui existent d'une saison à l'autre (D33) : ni les événements ni les journées. */
+const PREVIOUS_SCOPES: ScopeType[] = ['NIVEAU', 'COMPETITION', 'EQUIPE']
+const loadPrevious = async () => {
+  if (!PREVIOUS_SCOPES.includes(props.scopeType)) return
+  const { items } = await api.get<{ items: PreviousHolder[] }>('/admin/designations/previous', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })
+  for (const [role, cell] of Object.entries(cells.value)) {
+    cell.previous = items.filter(item => item.role === role)
+  }
+}
+
+/** Reprend des titulaires de la saison précédente ; le premier refus arrête la série (useApi l'affiche). */
+const take = async (holders: PreviousHolder[]) => {
+  try {
+    for (const holder of holders) {
+      await api.post('/admin/designations', designationOfPrevious(props.season, { scopeType: props.scopeType, scopeId: String(props.scopeId) }, holder))
+    }
+    toast.add({ title: t('designations.previous.done', { n: holders.length }), color: 'success' })
+  } catch {
+    // useApi affiche déjà l'erreur
+  } finally {
+    await load()
+    emit('changed')
+  }
+}
+
+/** « Tout reprendre » : réservé au bureau et aux chargés de mission ; RC et responsables d'équipe un par un. */
+const takeable = computed(() => (props.scopeType === 'NIVEAU'
+  ? Object.entries(cells.value).filter(([role]) => designable.value.includes(role)).flatMap(([, cell]) => cell.previous ?? [])
+  : []))
+const confirmingAll = ref(false)
+const takeAll = async () => {
+  confirmingAll.value = false
+  await take(takeable.value)
 }
 
 const openAdd = (role: string, nextOrder: number) => {
@@ -97,11 +133,31 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
               :readonly="!designable.includes(String(role))"
               @add="openAdd(String(role), $event)"
               @remove="removing = $event"
+              @take="take([$event])"
             />
           </td>
         </tr>
       </tbody>
     </table>
+    <button
+      v-if="!loading && takeable.length > 1"
+      type="button"
+      class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50"
+      @click="confirmingAll = true"
+    >
+      <UIcon name="heroicons:document-duplicate" class="w-5 h-5" />
+      {{ t('designations.previous.take_all', { n: takeable.length }) }}
+    </button>
+    <AdminConfirmModal
+      :open="confirmingAll"
+      variant="warning"
+      :title="t('designations.previous.take_all', { n: takeable.length })"
+      :message="t('designations.previous.take_all_message', { names: takeable.map(holderLabel).join(', ') })"
+      :confirm-text="t('designations.previous.take_all_confirm')"
+      :cancel-text="t('common.cancel')"
+      @confirm="takeAll"
+      @close="confirmingAll = false"
+    />
     <p class="text-xs text-header-500 mt-2">{{ t(helpKey) }}</p>
 
     <DesignationsAddModal :target="target" :season="season" :roles="roles" @close="target = null" @saved="saved" />

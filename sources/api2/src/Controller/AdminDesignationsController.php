@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Designation\PreviousHolders;
 use App\Designation\Authority;
 use App\Designation\CoverageService;
 use App\Designation\Facts\FactsAggregator;
@@ -54,6 +55,7 @@ final class AdminDesignationsController extends AbstractController
         private readonly Connection $connection,
         private readonly CoverageService $coverage,
         private readonly FactsCollector $facts,
+        private readonly PreviousHolders $previousHolders,
     ) {
     }
 
@@ -157,6 +159,30 @@ final class AdminDesignationsController extends AbstractController
             'roles' => $this->service->designableRoles($this->currentUser(), $season, $scopeType, $scopeId),
             'ended' => $this->repository->isEnded($season, $scopeType, $scopeId),
         ]);
+    }
+
+    /** Titulaires de la saison précédente à reprendre sur un périmètre (D33) : niveau CNA, compétition ou équipe. */
+    #[Route('/previous', name: 'admin_designations_previous', methods: ['GET'])]
+    #[OA\Get(path: '/admin/designations/previous', summary: "Titulaires de la saison précédente pas encore désignés sur ce périmètre")]
+    public function previous(Request $request): JsonResponse
+    {
+        $season = (string) $request->query->get('season', '');
+        $scopeType = ScopeType::tryFrom((string) $request->query->get('scopeType', ''));
+        $scopeId = (string) $request->query->get('scopeId', '');
+        if (!preg_match(self::SEASON_PATTERN, $season) || $scopeType === null || !preg_match(self::SCOPE_ID_PATTERN, $scopeId)) {
+            return $this->error(DesignationRejected::INVALID, Response::HTTP_BAD_REQUEST);
+        }
+        if (!$this->canRead()) {
+            return $this->error(DesignationRejected::FORBIDDEN, Response::HTTP_FORBIDDEN);
+        }
+        $items = [];
+        foreach ($this->previousHolders->of($season) as $key => $holders) {
+            if (str_ends_with($key, "|{$scopeType->value}|$scopeId")) {
+                array_push($items, ...$holders);
+            }
+        }
+
+        return $this->json(['season' => PreviousHolders::previousSeason($season), 'items' => $items]);
     }
 
     /** Désignations effectives d'une journée, héritage compris (bloc « Désignations » d'app4, ticket 08). */
