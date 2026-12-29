@@ -4523,6 +4523,7 @@
         "view": "View rankings",
         "computed": "View and compute the computed ranking",
         "edit": "Edit the ranking inline",
+        "removePhaseTeam": "Remove a team without any match from a phase",
         "publish": "Publish the ranking",
         "unpublish": "Unpublish the ranking",
         "consolidate": "Consolidate the ranking",

@@ -4535,6 +4535,7 @@
         "view": "Consulter les classements",
         "computed": "Voir et calculer le classement calculé",
         "edit": "Modifier le classement en ligne",
+        "removePhaseTeam": "Retirer une équipe sans match d'une phase",
         "publish": "Publier le classement",
         "unpublish": "Dépublier le classement",
         "consolidate": "Consolider le classement",

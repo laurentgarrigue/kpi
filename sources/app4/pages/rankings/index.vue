@@ -92,6 +92,7 @@ const tiesDropdownStyle = ref<Record<string, string>>({})
 const canViewComputed = computed(() => authStore.can('rankings.computed'))
 const canCompute = computed(() => authStore.can('rankings.computed'))
 const canEditInline = computed(() => authStore.can('rankings.edit') && competitionInfo.value?.statut === 'ON')
+const canRemovePhaseTeam = computed(() => authStore.can('rankings.removePhaseTeam') && competitionInfo.value?.statut === 'ON')
 const canPublish = computed(() => authStore.can('rankings.publish') && competitionInfo.value?.statut === 'ON')
 const canUnpublish = computed(() => authStore.can('rankings.unpublish') && competitionInfo.value?.statut === 'ON')
 const canConsolidate = computed(() => authStore.can('rankings.consolidate') && competitionInfo.value?.statut === 'ON')
@@ -505,7 +506,7 @@ const toggleConsolidation = async (phase: RankingPhase) => {
 
 // Remove team from phase
 const removePhaseTeam = async (phase: RankingPhase, team: RankingPhaseTeam) => {
-  if (!canEditInline.value) return
+  if (!canRemovePhaseTeam.value) return
 
   try {
     await api.del(`/admin/rankings/phase-team/${phase.idJournee}/${team.id}`)
@@ -1265,7 +1266,9 @@ const editValueForField = (field: string, value: number): string => {
                     <table class="font-ops min-w-full divide-y divide-header-200 dark:divide-header-700 bg-primary-100 dark:bg-primary-900">
                       <thead class="bg-header-50 dark:bg-header-900">
                         <tr class="bg-primary-200 dark:bg-primary-800">
-                          <th v-if="canEditInline && !phase.consolidation" class="px-2 py-2"/>
+                          <th v-if="canRemovePhaseTeam && !phase.consolidation" class="px-2 py-2">
+                            <RightsBadge perm="rankings.removePhaseTeam" />
+                          </th>
                           <th class="px-2 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('rankings.table.rank') }}</th>
                           <th class="px-2 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('rankings.table.team') }}</th>
                           <th class="px-2 py-2 text-center text-sm font-medium text-header-900 dark:text-header-50 uppercase">{{ t('rankings.table.pts') }}</th>
@@ -1282,7 +1285,7 @@ const editValueForField = (field: string, value: number): string => {
                       <tbody class="divide-y divide-header-200 dark:divide-header-700">
                         <tr v-for="pTeam in phase.teams" :key="pTeam.id" class="hover:bg-header-50 dark:hover:bg-header-800">
                           <!-- Delete button (if J=0 and editable) -->
-                          <td v-if="canEditInline && !phase.consolidation" class="px-2 py-1.5">
+                          <td v-if="canRemovePhaseTeam && !phase.consolidation" class="px-2 py-1.5">
                             <button
                               v-if="pTeam.j === 0"
                               class="p-0.5 text-danger-600 hover:text-danger-600 dark:hover:text-danger-300 rounded"
@@ -1465,7 +1468,7 @@ const editValueForField = (field: string, value: number): string => {
                           <span class="text-sm text-header-900 dark:text-header-50 w-20">—</span>
                           <span class="text-sm text-header-900 dark:text-header-50">{{ pTeam.libelle }}</span>
                           <button
-                            v-if="canEditInline && !phase.consolidation && pTeam.j === 0"
+                            v-if="canRemovePhaseTeam && !phase.consolidation && pTeam.j === 0"
                             class="p-0.5 text-danger-600 hover:text-danger-600 dark:hover:text-danger-300 rounded ml-auto"
                             @click="showConfirm(t('common.delete'), t('rankings.confirm_delete_phase_team'), () => removePhaseTeam(phase, pTeam))"
                           >

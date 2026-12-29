@@ -73,6 +73,7 @@ export const PERMISSIONS = {
   'rankings.view': rule(upTo(8)),
   'rankings.computed': rule(upTo(6)),
   'rankings.edit': rule(upTo(6), { condition: 'statusOn' }),
+  'rankings.removePhaseTeam': rule(upTo(4), { condition: 'statusOn' }),
   'rankings.publish': rule(upTo(6), { condition: 'statusOn' }),
   'rankings.unpublish': rule(upTo(3), { condition: 'statusOn' }),
   'rankings.consolidate': rule(upTo(6), { condition: 'statusOn' }),
@@ -90,7 +91,7 @@ export const PERMISSIONS = {
   'groups.delete': rule(SUPER_ADMIN, { condition: 'emptyGroup' }),
 
   'events.view': rule(ADMINS),
-  'events.associate': rule(upTo(3)),
+  'events.associate': rule(ADMINS),
   'events.designations': rule(ADMINS),
   'events.delete': rule(SUPER_ADMIN),
 

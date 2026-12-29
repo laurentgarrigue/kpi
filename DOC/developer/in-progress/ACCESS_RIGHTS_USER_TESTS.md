@@ -37,3 +37,12 @@ Une fois les tests passés, déplacer ce fichier dans `archive/features/`.
 - [ ] T16 — Profil 3 : `/admin2/events` renvoie à l'accueil ; profil 2 : la page fonctionne.
 - [ ] T17 — Profil 1 sous mandat 2 : pas de suppression d'événement ni de groupe, pas de « Menu / Accueil /
       Redirections / Catégories » du site, pas de mot de passe forcé. Sans mandat : tout revient.
+
+## Arbitrages D1 à D3
+
+- [ ] T18 — Profil 2 : supprimer une compétition vide (bouton, puis suppression en masse) réussit.
+- [ ] T19 — Classement par phases, compétition en cours : profil 4 peut retirer une équipe sans match ; profils 5
+      et 6 n'ont pas le bouton.
+- [ ] T20 — Profil 3 : aucune entrée vers l'association des journées, `/admin2/events/{id}/gamedays` renvoie à
+      l'accueil ; profil 2 : association et dissociation réussissent.
+

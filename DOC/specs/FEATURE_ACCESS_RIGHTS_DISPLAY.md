@@ -30,8 +30,8 @@ Exclus :
 - la modification des droits depuis l'interface (la matrice est en lecture seule) ;
 - l'export de la matrice.
 
-La migration vers la table est un refactoring à comportement constant, **sauf** les deux corrections décidées au
-§ 8 (E4 et E5).
+La migration vers la table est un refactoring à comportement constant, **sauf** les corrections décidées aux
+§ 8 (E4, E5) et § 10 (D1 à D3).
 
 **Règle permanente** : toute nouvelle fonctionnalité, ou toute modification d'un droit, met à jour la table et
 vérifie la concordance avec le contrôle d'api2 de la même action (reprise dans `CLAUDE.md` et la Definition of Done).
@@ -165,12 +165,12 @@ L'inventaire des droits est la table elle-même (`sources/app4/utils/permissions
 | Q-2 | Quand arbitrer E1 à E5 ? | Arbitrés le 2026-12-28 (§ 8). |
 | Q-3 | Vérifier la concordance de tout l'existant avec api2 ? | Chantier distinct, plus tard. |
 
-## 10. Écarts découverts à l'implémentation (non corrigés, à arbitrer)
+## 10. Écarts découverts à l'implémentation, arbitrés le 2026-12-29
 
-| # | Constat | Effet |
-|---|---|---|
-| D1 | Supprimer une compétition : app4 et DROITS_PAR_PROFIL disent ≤2 ; api2 exige `ROLE_SUPER_ADMIN` (profil 1) | le profil 2 voit le bouton et reçoit 403 |
-| D2 | Classement par phases, retirer une équipe sans match : app4 ≤6 ; api2 ≤4 | les profils 5 et 6 reçoivent 403 |
-| D3 | Association journées ↔ événement (≤3) : l'entrée est sur la page Événements (≤2) et `GET /admin/events/{id}` exige `ROLE_ADMIN` | le profil 3 n'a plus d'entrée ; par URL, l'événement ne se charge pas |
-| D4 | Feuille de présence d'équipe : DROITS_PAR_PROFIL exclut le profil 9 de la consultation ; app4 l'autorise (≤10) | — |
-| D5 | Journées, Classements (publié), Statistiques : DROITS_PAR_PROFIL autorise le profil 9 ; menus masqués (≤8) | même cas que E1, non compris dans la décision |
+| # | Constat | Décision | Fait |
+|---|---|---|---|
+| D1 | Supprimer une compétition : app4 ≤2, api2 profil 1 seul | profils 1 et 2 | api2 passe à `ROLE_ADMIN` (unitaire et en masse) |
+| D2 | Retirer une équipe d'une phase : app4 ≤6, api2 ≤4 | profils 1 à 4 | droit `rankings.removePhaseTeam` dans app4 |
+| D3 | Association journées ↔ événement (≤3) sans entrée pour le profil 3 | profils 1 et 2 | `events.associate` ≤2, api2 passe à `ROLE_ADMIN` |
+| D4 | Feuille de présence d'équipe et profil 9 : app4 l'affiche, **api2 la refuse (403)**, PAGE_PRESENCE § 1.2 l'exclut | réponse « jusqu'à 10 », **à confirmer** : elle ouvre aux tables de marque une page qu'api2 et la spec leur ferment | rien |
+| D5 | Journées, Classements (publié), Statistiques et profil 9 | profils jusqu'à 8 | DROITS_PAR_PROFIL corrigé (menus déjà masqués) |
