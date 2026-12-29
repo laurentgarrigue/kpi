@@ -85,6 +85,8 @@ d'Ariane `BreadcrumbList` ; sommaire dans un `<nav aria-label="Sommaire">`.
 - **CNT-11** — Dans le corps d'une page ou d'un article, un lien vers un fichier `.pdf`, `.doc(x)`, `.odt`,
   `.xls(x)`, `.ods`, `.csv`, `.ppt(x)` ou `.odp` est précédé d'une icône décorative de sa famille (PDF, texte, tableur,
   présentation) qui porte l'extension ; aucun « (PDF) » n'est ajouté après (PAGE_CMS.md ADM-CMS-32).
+- **CNT-12** — Une page publiée propose sous son contenu le bouton « Partager » des articles (NEWS-05), avec son
+  adresse et son titre ; une prévisualisation ne le propose pas.
 - **CNT-07** — `sitemap.xml` contient les pages et articles publiés, pas les brouillons.
 
 ## 8. Hors périmètre

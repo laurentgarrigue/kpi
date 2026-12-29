@@ -506,6 +506,17 @@
     "past": "Déjà joués",
     "noMatch": "Aucun événement ne correspond. Essayez un autre nom ou une autre saison."
   },
+  "share": {
+    "button": "Partager",
+    "on": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié"
+  },
   "news": {
     "title": "Actualités",
     "description": "Actualités du kayak-polo : résultats, sélections, annonces et vie fédérale.",
@@ -531,15 +542,6 @@
     "previous": "Article précédent",
     "next": "Article suivant",
     "siblings": "Autres articles",
-    "share": "Partager",
-    "shareOn": {
-      "facebook": "Facebook",
-      "x": "X",
-      "whatsapp": "WhatsApp",
-      "email": "E-mail"
-    },
-    "copyLink": "Copier le lien",
-    "copied": "Lien copié",
     "preview": "Prévisualisation : cet article n'est pas publié.",
     "video": "Lire la vidéo ({provider})",
     "gallery": "Visionneuse d'images",

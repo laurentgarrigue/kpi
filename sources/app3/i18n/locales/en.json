@@ -506,6 +506,17 @@
     "past": "Already played",
     "noMatch": "No event matches. Try another name or season."
   },
+  "share": {
+    "button": "Share",
+    "on": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "copyLink": "Copy link",
+    "copied": "Link copied"
+  },
   "news": {
     "title": "News",
     "description": "Kayak polo news: results, selections, announcements and federation life.",
@@ -531,15 +542,6 @@
     "previous": "Previous article",
     "next": "Next article",
     "siblings": "Other articles",
-    "share": "Share",
-    "shareOn": {
-      "facebook": "Facebook",
-      "x": "X",
-      "whatsapp": "WhatsApp",
-      "email": "Email"
-    },
-    "copyLink": "Copy link",
-    "copied": "Link copied",
     "preview": "Preview: this article is not published.",
     "video": "Play the video ({provider})",
     "gallery": "Image viewer",

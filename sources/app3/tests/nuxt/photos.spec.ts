@@ -102,4 +102,35 @@ describe('album and viewer', () => {
     await flushPromises()
     expect(shown(wrapper)).toBe('Photo b')
   })
+
+  const BASE = 'https://kpi.localhost/photos/cdf-2026'
+  const facebook = (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURI(url).replaceAll('/', '%2F')}`
+
+  it('PHO-09: the album is shared with its address', async () => {
+    const wrapper = await mountRoute('/photos/cdf-2026')
+    expect(wrapper.find('[data-testid="share"] [data-share="facebook"]').attributes('href')).toBe(facebook(BASE))
+  })
+
+  it('PHO-09: the viewer shares the photo on screen, and sharing stops the slideshow', async () => {
+    const share = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, share })
+    const wrapper = await openAt(0)
+    await viewer(wrapper).trigger('keydown', { key: 'ArrowRight' })
+    vi.useFakeTimers()
+    await viewer(wrapper).find('[data-testid="gallery-slideshow"]').trigger('click')
+    await viewer(wrapper).find('[data-testid="share"] summary').trigger('click')
+    expect(share).toHaveBeenCalledWith({ url: `${BASE}?photo=2`, title: 'Photo b' })
+    await vi.advanceTimersByTimeAsync(15000)
+    expect(shown(wrapper)).toBe('Photo b')
+    vi.unstubAllGlobals()
+  })
+
+  it('PHO-10: a shared photo link previews that photo', async () => {
+    await mountRoute('/photos/cdf-2026?photo=2')
+    await flushPromises()
+    const meta = (property: string) => document.head.querySelector(`meta[property="${property}"]`)?.getAttribute('content')
+    await vi.waitFor(() => expect(meta('og:url')).toBe(`${BASE}?photo=2`))
+    expect(meta('og:image')).toBe('https://kpi.localhost/media/content/b.jpg')
+    expect(meta('og:title')).toBe('Photo b')
+  })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PHOTOS_PATH, albumApiPath, galleryOfAlbum, photoIndex, type Album } from '~/utils/photos'
+import { PHOTOS_PATH, albumApiPath, albumPath, galleryOfAlbum, photoIndex, type Album } from '~/utils/photos'
 
 // Thumbnails of a public album and its viewer (PAGE_PHOTOS.md § 2, PHO-04 to PHO-06).
 const route = useRoute()
@@ -26,7 +26,23 @@ const breadcrumb = computed(() => [
   { label: album.value?.title ?? '' },
 ])
 
-useSeoMeta({ title: () => album.value?.title, description: () => t('photos.description') })
+const absoluteUrl = useAbsoluteUrl()
+const albumUrl = (photoId?: number) => absoluteUrl(albumPath(slug.value, photoId))
+const photoTitle = (position: number) => album.value?.media[position]?.alt || album.value?.title || ''
+
+// A shared link previews the photo it points at, else the first one of the album (PHO-10).
+const linked = computed(() => photoIndex(album.value?.media ?? [], route.query.photo))
+const preview = computed(() => album.value?.media[linked.value ?? 0])
+
+useSeoMeta({
+  title: () => album.value?.title,
+  description: () => t('photos.description'),
+  ogTitle: () => photoTitle(linked.value ?? -1),
+  ogUrl: () => albumUrl(linked.value === null ? undefined : preview.value?.id),
+  ogImage: () => images.value[linked.value ?? 0]?.src,
+  ogImageAlt: () => preview.value?.alt,
+  twitterCard: 'summary_large_image',
+})
 </script>
 
 <template>
@@ -35,6 +51,7 @@ useSeoMeta({ title: () => album.value?.title, description: () => t('photos.descr
     <p v-if="error || !album" class="text-kpi-red-600" data-testid="albums-unavailable">{{ $t('photos.unavailable') }}</p>
     <template v-else>
       <SitePageHeading :title="album.title" :intro="$t('photos.count', { n: album.media.length }, album.media.length)" />
+      <SiteShare :url="albumUrl()" :title="album.title" />
       <p v-if="album.media.length === 0" data-testid="albums-empty">{{ $t('photos.empty') }}</p>
       <ul v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <li v-for="(photo, index) in album.media" :key="photo.id">
@@ -49,7 +66,11 @@ useSeoMeta({ title: () => album.value?.title, description: () => t('photos.descr
           </button>
         </li>
       </ul>
-      <ContentGallery v-model="opened" :images="images" album />
+      <ContentGallery v-model="opened" :images="images" album>
+        <template #actions="{ index }">
+          <SiteShare :key="album.media[index]?.id" :url="albumUrl(album.media[index]?.id)" :title="photoTitle(index)" in-viewer />
+        </template>
+      </ContentGallery>
     </template>
   </div>
 </template>

@@ -24,6 +24,10 @@ suivante (boutons, flèches du clavier, balayage tactile), bande de miniatures, 
 une image toutes les 5 s, arrêté à la fermeture et jamais lancé d'office), Échap pour fermer.
 `/photos/{slug}?photo={id}` ouvre la visionneuse sur cette photo.
 
+**Partage** : le bouton « Partager » des articles ([PAGE_NEWS.md](PAGE_NEWS.md) § 2.2.6) est repris sous le titre de
+l'album (adresse de l'album) et dans la visionneuse (adresse de la photo affichée, `?photo={id}`). L'aperçu d'un lien
+partagé (Open Graph) montre la photo désignée, sinon la première de l'album.
+
 ## 3. Depuis la photo du jour
 
 Sur l'accueil, la photo du jour est un lien vers son album, visionneuse ouverte sur elle ; un bouton
@@ -57,3 +61,7 @@ un slug réservé (aucune page éditoriale ne peut le prendre).
 - **PHO-07** — La photo du jour mène à son album (`?photo=` la photo) et un bouton mène à `/photos`.
 - **PHO-08** — L'entrée de menu « Galerie photos » mène à `/photos` en lien interne ; sans album public avec
   image, elle est masquée.
+- **PHO-09** — L'album et la visionneuse proposent « Partager », comme un article (NEWS-05) ; dans la visionneuse,
+  l'adresse partagée est celle de la photo affichée, le titre sa légende (sinon le titre de l'album), et ouvrir le
+  partage arrête le diaporama.
+- **PHO-10** — `og:title`, `og:url` et `og:image` d'un album décrivent la photo de `?photo=`, sinon la première.

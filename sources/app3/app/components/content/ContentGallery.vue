@@ -125,6 +125,10 @@ function onKeydown(event: KeyboardEvent) {
           data-testid="gallery-slideshow"
           @click="toggleSlideshow"
         />
+        <!-- Actions on the image on screen: using one stops the slideshow. -->
+        <div v-if="$slots.actions" @click.capture="stopSlideshow">
+          <slot name="actions" :index="index ?? 0" />
+        </div>
       </div>
       <ul v-if="album && images.length > 1" class="flex max-w-full shrink-0 gap-2 overflow-x-auto p-1" :aria-label="$t('photos.thumbnails')">
         <li v-for="(image, position) in images" :key="position" class="shrink-0">
