@@ -93,6 +93,7 @@
     "cms_articles": "Articles",
     "cms_pages": "Pages",
     "cms_media": "Médiathèque",
+    "cms_albums": "Albums",
     "cms_forms": "Formulaires",
     "cms_menu": "Menu du site",
     "cms_home": "Accueil du site",
@@ -904,7 +905,11 @@
       "success_add": "Saison ajoutée avec succès",
       "success_activate": "Saison activée",
       "success_copy_rc": "{copied} RC copiés ({skipped} ignorés)",
-      "success_copy_competitions": "{copied} compétition(s) copiée(s)",
+      "success_copy_competitions": "{copied} compétition(s) copiée(s), {journees} journée(s), {matches} match(s)",
+      "skipped_copy_competitions": "Ignorées (déjà présentes ou introuvables) : {codes}",
+      "confirm_copy_competitions_message": "Copier {count} compétition(s) de la saison {source} vers la saison {target} ?",
+      "copy_with_matches": "Avec les matchs des compétitions CP",
+      "copy_without_matches": "Sans les matchs (CP : une seule journée)",
       "error_add": "Erreur lors de l'ajout",
       "error_activate": "Erreur lors de l'activation",
       "error_copy_rc": "Erreur lors de la copie des RC",
@@ -3322,6 +3327,20 @@
     "replay": "Rejouer"
   },
   "cms": {
+    "albums": {
+      "title": "Albums",
+      "help": "Un album public apparaît sur la page Photos du site, avec ses images seulement. La photo du jour de l'accueil est tirée des albums cochés.",
+      "images": "Images",
+      "documents": "Documents",
+      "public": "Public",
+      "photo_of_day": "Photo du jour",
+      "rename": "Renommer",
+      "rename_of": "Renommer : {title}",
+      "public_of": "Rendre public : {title}",
+      "photo_of_day_of": "Photo du jour : {title}",
+      "title_en": "Titre (anglais)",
+      "empty": "Aucun album. Créez-en dans la médiathèque."
+    },
     "back_to": "Retour : {label}",
     "all_categories": "Toutes les catégories",
     "all_statuses": "Tous les statuts",
@@ -3555,8 +3574,10 @@
         "page": "Page",
         "article": "Article",
         "url": "Adresse",
-        "group": "Sous-menu seul"
+        "group": "Sous-menu seul",
+        "photos": "Galerie photos"
       },
+      "photos_help": "Mène à la page Photos du site ; montrée s'il existe un album public.",
       "group_help": "Simple libellé sans destination : il déroule les entrées du niveau suivant (sans entrée en dessous, il n'apparaît pas).",
       "published": "Publiée",
       "published_help": "Décochée, l'entrée et tout son sous-menu sont masqués sur le site.",
@@ -3592,11 +3613,7 @@
       "logo_pick": "Choisir le logo",
       "logo_change": "Changer le logo",
       "add_partner": "Ajouter un partenaire",
-      "logo_of": "Logo de {name}",
-      "photo_albums": "Albums utilisés",
-      "photo_help": "Chaque jour, une photo est tirée au hasard parmi les images de ces albums et affichée sous les dernières actualités, avec sa légende (texte alternatif) et son crédit. Rien n'est affiché sans album ou sans image.",
-      "pick_albums": "Choisir des albums de la médiathèque",
-      "album_item": "{title} ({count} médias)"
+      "logo_of": "Logo de {name}"
     },
     "redirects": {
       "title": "Redirections",
@@ -4033,7 +4050,20 @@
     "tab": {
       "matrix": "Couverture",
       "summary": "Récapitulatif",
-      "facts": "Relevé des faits"
+      "facts": "Relevé des faits",
+      "cna": "CNA"
+    },
+    "previous": {
+      "title": "Saison précédente",
+      "take": "Reprendre {name}",
+      "done": "{n} désignation(s) reprise(s)",
+      "take_all": "Tout reprendre ({n})",
+      "take_all_message": "Désigner pour cette saison : {names} ? Le bureau reçoit un mandat de profil 2.",
+      "take_all_confirm": "Tout reprendre"
+    },
+    "cna": {
+      "line": "CNA",
+      "help": "Le bureau de la CNA reçoit les notifications (suspensions, rapports officiels) et un mandat de profil 2 (sauf profil de base 1 ou 2). Les chargés de mission ne reçoivent ni notification ni mandat. Les désignations valent pour la saison affichée ; seul le profil 1 les modifie."
     },
     "level": {
       "label": "Compétitions",
