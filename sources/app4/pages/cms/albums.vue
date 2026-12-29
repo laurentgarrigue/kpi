@@ -56,7 +56,7 @@ onMounted(async () => {
   <div>
     <h1 class="mb-2 text-2xl font-bold text-header-900 dark:text-header-50">{{ t('cms.albums.title') }}</h1>
     <p class="mb-6 text-sm text-header-600 dark:text-header-300">{{ t('cms.albums.help') }}</p>
-    <div class="sticky-thead overflow-x-auto rounded-lg bg-white dark:bg-header-900 shadow">
+    <div class="sticky-thead rounded-lg bg-white dark:bg-header-900 shadow">
       <table class="min-w-full divide-y divide-header-200 dark:divide-header-700 text-sm">
         <thead class="bg-header-50 dark:bg-header-900">
           <tr>
@@ -78,16 +78,18 @@ onMounted(async () => {
             </td>
             <td class="px-4 py-2 text-right tabular-nums" data-testid="album-images">{{ album.image_count }}</td>
             <td class="px-4 py-2 text-right tabular-nums" data-testid="album-documents">{{ album.document_count }}</td>
-            <td class="px-4 py-2 text-center">
+            <td class="px-4 py-2">
               <USwitch
+                class="justify-center"
                 :model-value="album.is_public"
                 :aria-label="t('cms.albums.public_of', { title: album.title_fr })"
                 data-testid="album-public"
                 @update:model-value="publish(album, { is_public: $event })"
               />
             </td>
-            <td class="px-4 py-2 text-center">
+            <td class="px-4 py-2">
               <USwitch
+                class="justify-center"
                 :model-value="album.in_photo_of_day"
                 :disabled="!album.is_public || !authStore.canAdministerContent"
                 :aria-label="t('cms.albums.photo_of_day_of', { title: album.title_fr })"
