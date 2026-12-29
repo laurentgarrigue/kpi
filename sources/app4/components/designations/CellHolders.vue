@@ -4,7 +4,9 @@ import { holderLabel, isInherited, nextHolderOrder, type CoverageCell, type Cove
 /** Titulaires d'une case du suivi : hérités en italique (SUI-03), alertes (SUI-04), retrait des titulaires propres. */
 const props = defineProps<{ cell: CoverageCell, kind: RowKind, canAdd: boolean, readonly?: boolean,
   /** Nombre de phases regroupées dans la ligne (tournoi). */
-  phases?: number }>()
+  phases?: number,
+  /** Reprises affichées hors de la case (colonne dédiée du panneau). */
+  previousApart?: boolean }>()
 const emit = defineEmits<{ add: [order: number], remove: [holder: CoverageHolder], extend: [holder: CoverageHolder], take: [holder: PreviousHolder] }>()
 const partialLabel = (holder: CoverageHolder) => t('designations.partial', { n: props.phases! - holder.missingIds!.length, total: props.phases! })
 const { t } = useI18n()
@@ -54,20 +56,6 @@ const warningsOf = (holder: CoverageHolder) => holder.warnings.map(w => t(`desig
       {{ t('designations.add.button') }}
     </button>
     <!-- Saison précédente : reprise en un clic, une personne à la fois (REP-01) -->
-    <template v-if="props.canAdd && props.cell.previous?.length">
-      <span class="mt-1 text-xs opacity-80">{{ t('designations.previous.title') }}</span>
-      <button
-        v-for="previous in props.cell.previous"
-        :key="`previous-${previous.matric}`"
-        type="button"
-        class="self-start inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded border border-dashed border-current hover:bg-white/30 dark:hover:bg-black/20"
-        :aria-label="t('designations.previous.take', { name: holderLabel(previous) })"
-        :title="t('designations.previous.take', { name: holderLabel(previous) })"
-        @click="emit('take', previous)"
-      >
-        <UIcon name="heroicons:arrow-uturn-right" class="w-3.5 h-3.5" />
-        {{ holderLabel(previous) }}
-      </button>
-    </template>
+    <DesignationsPreviousList v-if="props.canAdd && !props.previousApart && props.cell.previous?.length" :previous="props.cell.previous" @take="emit('take', $event)" />
   </div>
 </template>

@@ -27,7 +27,7 @@ if (authStore.profile > 3) {
 
 /** Récapitulatif, relevé des faits et copie des RC : profils 1 et 2 seulement (le profil 3 a le suivi). */
 const canSeeStatements = computed(() => authStore.profile <= 2)
-const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'summary', 'facts', 'cna'] : ['matrix', 'cna']))
+const tabs = computed<Tab[]>(() => (canSeeStatements.value ? ['matrix', 'cna', 'summary', 'facts'] : ['matrix', 'cna']))
 const tab = ref<Tab>('matrix')
 /** Colonnes et tableaux masqués par le menu Affichage (rien de masqué par défaut). */
 const DISPLAY_STORAGE_KEY = 'app4_designations_display'
@@ -387,6 +387,7 @@ onMounted(async () => {
                 <tr class="bg-header-50 dark:bg-header-800">
                   <th scope="col" class="px-2 py-1 text-left">{{ t('designations.column.line') }}</th>
                   <th scope="col" class="px-2 py-1 text-left">{{ t('designations.column.holders') }}</th>
+                  <th scope="col" class="px-2 py-1 text-left">{{ t('designations.previous.title') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -398,9 +399,18 @@ onMounted(async () => {
                       kind="competition"
                       :can-add="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC)"
                       :readonly="isReadonly(competition, 'RC')"
+                      previous-apart
                       @add="openAdd('competition', [competition.code], 'RC', competition.label, competition.national, $event)"
                       @take="takePrevious('competition', competition.code, $event)"
                       @remove="removing = $event"
+                    />
+                  </td>
+                  <td class="px-2 py-1 align-top">
+                    <DesignationsPreviousList
+                      v-if="!isReadonly(competition, 'RC') && canAddHolder(competition.cells.RC, 'competition', roles.RC) && competition.cells.RC.previous?.length"
+                      :previous="competition.cells.RC.previous"
+                      :titled="false"
+                      @take="takePrevious('competition', competition.code, $event)"
                     />
                   </td>
                 </tr>
@@ -413,9 +423,18 @@ onMounted(async () => {
                         kind="team"
                         :can-add="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE)"
                         :readonly="isReadonly(competition, 'RESP_EQUIPE')"
+                        previous-apart
                         @add="openAdd('team', [team.id], 'RESP_EQUIPE', team.label, competition.national, $event)"
                         @take="takePrevious('team', team.id, $event)"
                         @remove="removing = $event"
+                      />
+                    </td>
+                    <td class="px-2 py-1 align-top">
+                      <DesignationsPreviousList
+                        v-if="!isReadonly(competition, 'RESP_EQUIPE') && canAddHolder(team.cells.RESP_EQUIPE, 'team', roles.RESP_EQUIPE) && team.cells.RESP_EQUIPE.previous?.length"
+                        :previous="team.cells.RESP_EQUIPE.previous"
+                        :titled="false"
+                        @take="takePrevious('team', team.id, $event)"
                       />
                     </td>
                   </tr>
@@ -480,7 +499,7 @@ onMounted(async () => {
     </template>
 
     <!-- Bureau et membres de la CNA de la saison (CNA-01 à CNA-05) -->
-    <div v-else-if="tab === 'cna'" class="max-w-3xl">
+    <div v-else-if="tab === 'cna'" class="max-w-5xl">
       <DesignationsScopePanel v-if="season" :season="season" scope-type="NIVEAU" :scope-id="NATIONAL_LEVEL" :label="t('designations.cna.line')" />
     </div>
 

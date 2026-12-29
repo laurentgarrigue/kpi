@@ -262,6 +262,7 @@ describe('ScopePanel on the national level (CNA board and members)', () => {
     BUREAU_CNA: role('BUREAU_CNA', { scopes: ['NIVEAU'], mandateProfile: 2, maxPerScope: null }),
     MEMBRE_CNA: role('MEMBRE_CNA', { scopes: ['NIVEAU'], maxPerScope: null }),
     R1: role('R1'),
+    RC: role('RC', { scopes: ['COMPETITION', 'NIVEAU'] }),
   }
   const items = [
     { id: 21, role: 'BUREAU_CNA', matric: 5, lastName: 'MARTIN', firstName: 'Luc', club: 'C002', hasEmail: true },
@@ -280,6 +281,12 @@ describe('ScopePanel on the national level (CNA board and members)', () => {
     expect(wrapper.text()).toContain('MARTIN Luc (C002)')
     expect(wrapper.text()).toContain('DURAND Anne')
     expect(wrapper.text()).not.toContain('Rôle R1')
+  })
+
+  it('CNA-07: shows no competition manager (RC) line', async () => {
+    const wrapper = await mountCna()
+    expect(wrapper.text()).not.toContain('Rôle RC')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 
   it('CNA-02: designates on the national level', async () => {

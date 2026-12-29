@@ -28,6 +28,9 @@ const helpKey = computed(() => (props.scopeType === 'NIVEAU' ? 'designations.cna
 const designable = ref<string[]>([])
 /** Compétition terminée : lecture seule, quel que soit le profil (DES-16). */
 const ended = ref(false)
+/** Niveau national (onglet CNA) : les reprises vont dans une troisième colonne et le RC n'y figure pas. */
+const isNational = computed(() => props.scopeType === 'NIVEAU')
+const NATIONAL_EXCLUDED_ROLE = 'RC'
 
 const load = async () => {
   loading.value = true
@@ -44,7 +47,8 @@ const load = async () => {
       national.value = effective.gameday?.national
     } else {
       const list = await api.get<{ items: Parameters<typeof scopeCells>[2] }>('/admin/designations', { season: props.season, scopeType: props.scopeType, scopeId: String(props.scopeId) })
-      cells.value = scopeCells(props.scopeType, Object.values(roles.value), list.items)
+      const scoped = Object.values(roles.value).filter(role => !(isNational.value && role.code === NATIONAL_EXCLUDED_ROLE))
+      cells.value = scopeCells(props.scopeType, scoped, list.items)
       await loadPrevious()
     }
   } finally {
@@ -78,9 +82,10 @@ const take = async (holders: PreviousHolder[]) => {
 }
 
 /** « Tout reprendre » : réservé au bureau et aux chargés de mission ; RC et responsables d'équipe un par un. */
-const takeable = computed(() => (props.scopeType === 'NIVEAU'
+const takeable = computed(() => (isNational.value
   ? Object.entries(cells.value).filter(([role]) => designable.value.includes(role)).flatMap(([, cell]) => cell.previous ?? [])
   : []))
+const TAKE_ALL_CLASSES = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50'
 const confirmingAll = ref(false)
 const takeAll = async () => {
   confirmingAll.value = false
@@ -124,25 +129,40 @@ watch(() => [props.scopeType, props.scopeId, props.season], load, { immediate: t
       <caption class="sr-only">{{ t('designations.block.caption', { line: label }) }}</caption>
       <tbody>
         <tr v-for="(cell, role) in cells" :key="role">
-          <th scope="row" class="px-2 py-1 text-left font-medium w-1/3">{{ roleLabel(roles[role], locale, national, String(role)) }}</th>
+          <th scope="row" class="px-2 py-1 text-left font-medium w-1/3 align-middle">{{ roleLabel(roles[role], locale, national, String(role)) }}</th>
           <td class="px-2 py-1" :class="statusClasses(cell.status)">
             <DesignationsCellHolders
               :cell="cell"
               :kind="kind"
               :can-add="designable.includes(String(role)) && canAddHolder(cell, kind, roles[role])"
               :readonly="!designable.includes(String(role))"
+              :previous-apart="isNational"
               @add="openAdd(String(role), $event)"
               @remove="removing = $event"
               @take="take([$event])"
             />
           </td>
+          <td v-if="isNational" class="px-2 py-1 align-top">
+            <DesignationsPreviousList v-if="designable.includes(String(role)) && cell.previous?.length" :previous="cell.previous" @take="take([$event])" />
+          </td>
         </tr>
       </tbody>
+      <tfoot v-if="isNational && takeable.length > 1">
+        <tr>
+          <td colspan="2" />
+          <td class="px-2 py-1">
+            <button type="button" :class="TAKE_ALL_CLASSES" @click="confirmingAll = true">
+              <UIcon name="heroicons:document-duplicate" class="w-5 h-5" />
+              {{ t('designations.previous.take_all', { n: takeable.length }) }}
+            </button>
+          </td>
+        </tr>
+      </tfoot>
     </table>
     <button
-      v-if="!loading && takeable.length > 1"
+      v-if="!loading && !isNational && takeable.length > 1"
       type="button"
-      class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50"
+      :class="`mt-2 ${TAKE_ALL_CLASSES}`"
       @click="confirmingAll = true"
     >
       <UIcon name="heroicons:document-duplicate" class="w-5 h-5" />
