@@ -172,5 +172,5 @@ L'inventaire des droits est la table elle-même (`sources/app4/utils/permissions
 | D1 | Supprimer une compétition : app4 ≤2, api2 profil 1 seul | profils 1 et 2 | api2 passe à `ROLE_ADMIN` (unitaire et en masse) |
 | D2 | Retirer une équipe d'une phase : app4 ≤6, api2 ≤4 | profils 1 à 4 | droit `rankings.removePhaseTeam` dans app4 |
 | D3 | Association journées ↔ événement (≤3) sans entrée pour le profil 3 | profils 1 et 2 | `events.associate` ≤2, api2 passe à `ROLE_ADMIN` |
-| D4 | Feuille de présence d'équipe et profil 9 : app4 l'affiche, **api2 la refuse (403)**, PAGE_PRESENCE § 1.2 l'exclut | réponse « jusqu'à 10 », **à confirmer** : elle ouvre aux tables de marque une page qu'api2 et la spec leur ferment | rien |
+| D4 | Feuille de présence d'équipe et profil 9 : app4 l'affiche, api2 la refuse, PAGE_PRESENCE § 1.2 l'exclut | l'API ne sert au profil 9 qu'à recharger les compositions de match ; pas d'interface | `presence.view` remplacé par `presence.teamView` (≤8, 10) et `presence.matchView` (≤9) ; api2 inchangé, les routes de match suffisent |
 | D5 | Journées, Classements (publié), Statistiques et profil 9 | profils jusqu'à 8 | DROITS_PAR_PROFIL corrigé (menus déjà masqués) |

@@ -4601,7 +4601,8 @@
         "manage": "Gérer les suspensions"
       },
       "presence": {
-        "view": "Consulter les feuilles de présence",
+        "teamView": "Consulter la feuille de présence d’une équipe",
+        "matchView": "Consulter la feuille de présence d’un match",
         "teamWrite": "Modifier la feuille de présence d’une équipe",
         "matchWrite": "Modifier la feuille de présence d’un match",
         "copyMatchDay": "Copier la composition vers les matchs du jour",

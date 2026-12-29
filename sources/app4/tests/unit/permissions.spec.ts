@@ -65,7 +65,7 @@ const EXPECTED: Record<string, string> = {
   'surclassements.view': '≤8', 'surclassements.manage': '≤2', 'surclassements.editPce': '1', 'surclassements.categories': '1',
   'refereesPool.view': '≤2', 'refereesPool.manage': '≤2', 'designations.view': '≤3', 'designations.statements': '≤2',
   'reports.view': '≤8', 'cardSuspensions.view': '≤2', 'cardSuspensions.manage': '≤2',
-  'presence.view': '≤8 +9 +10', 'presence.teamWrite': '≤7 +10*', 'presence.matchWrite': '≤7 +9*', 'presence.copyMatchDay': '≤6*',
+  'presence.teamView': '≤8 +10', 'presence.matchView': '≤8 +9', 'presence.teamWrite': '≤7 +10*', 'presence.matchWrite': '≤7 +9*', 'presence.copyMatchDay': '≤6*',
   'presence.copyMatchCompetition': '≤4*', 'presence.createPlayer': '≤4 +10*', 'presence.searchLicense': '≤2 +10',
   'presence.override': '≤2*', 'presence.initStarters': '≤6',
   'scoring.access': '≤6 +9', 'scoring.validate': '≤6', 'scrutineering.manage': '≤2 +5 +10',
@@ -102,6 +102,8 @@ describe('table', () => {
   it('gives the right of a page from its route', () => {
     expect(routePermission('/competitions/copy')).toBe('copy.view')
     expect(routePermission('/competitions')).toBe('competitions.view')
+    expect(routePermission('/presence/team/12')).toBe('presence.teamView')
+    expect(routePermission('/presence/match/12/team/A')).toBe('presence.matchView')
     expect(routePermission('/events/12/gamedays')).toBe('events.associate')
     expect(routePermission('/games/4/scoring')).toBe('scoring.access')
     expect(routePermission('/')).toBeNull()

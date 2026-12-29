@@ -45,4 +45,6 @@ Une fois les tests passés, déplacer ce fichier dans `archive/features/`.
       et 6 n'ont pas le bouton.
 - [ ] T20 — Profil 3 : aucune entrée vers l'association des journées, `/admin2/events/{id}/gamedays` renvoie à
       l'accueil ; profil 2 : association et dissociation réussissent.
+- [ ] T21 — Profil 9 : sur la feuille de match, « Initialiser depuis la feuille d'équipe » et l'ajout d'un joueur
+      fonctionnent ; pas de lien vers la feuille d'équipe, et son URL renvoie à l'accueil.
 

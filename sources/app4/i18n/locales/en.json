@@ -4589,7 +4589,8 @@
         "manage": "Manage suspensions"
       },
       "presence": {
-        "view": "View presence sheets",
+        "teamView": "View a team presence sheet",
+        "matchView": "View a match presence sheet",
         "teamWrite": "Edit a team presence sheet",
         "matchWrite": "Edit a game presence sheet",
         "copyMatchDay": "Copy the line-up to the games of the day",

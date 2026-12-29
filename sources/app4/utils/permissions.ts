@@ -114,7 +114,8 @@ export const PERMISSIONS = {
   'cardSuspensions.view': rule(ADMINS),
   'cardSuspensions.manage': rule(ADMINS),
 
-  'presence.view': rule(upTo(10)),
+  'presence.teamView': rule([...upTo(8), 10]),
+  'presence.matchView': rule(upTo(9)),
   'presence.teamWrite': rule([...upTo(7), 10], { condition: 'perimeter' }),
   'presence.matchWrite': rule([...upTo(7), 9], { condition: 'notLocked' }),
   'presence.copyMatchDay': rule(upTo(6), { condition: 'notLocked' }),
@@ -255,7 +256,8 @@ const ROUTE_PERMISSIONS: ReadonlyArray<readonly [string, PermissionKey]> = [
   ['/cms/redirects', 'cms.site'],
   ['/cms/categories', 'cms.site'],
   ['/cms', 'cms.view'],
-  ['/presence', 'presence.view'],
+  ['/presence/team', 'presence.teamView'],
+  ['/presence/match', 'presence.matchView'],
   ['/scrutineering', 'scrutineering.manage'],
   ['/access-rights', 'rights.view'],
 ]

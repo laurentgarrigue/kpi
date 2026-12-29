@@ -29,6 +29,10 @@ const { canEdit, canCopy } = usePresencePermissions(
   computed(() => presenceStore.isLocked)
 )
 const authStore = useAuthStore()
+// The score table (profile 9) works from the match sheets only (PAGE_PRESENCE.md § 1.2)
+if (!authStore.can('presence.teamView')) {
+  navigateTo('/')
+}
 // Eligibility rules ("joueur en règle") come from api2 (PlayerEligibilityRules.php)
 const { errorLabels, notifyWarnings, notifyIneligible } = useEligibilityMessages()
 const eligibility = computed(() => presenceStore.eligibility)

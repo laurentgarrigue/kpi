@@ -12,7 +12,7 @@ export function usePresencePermissions(mode: PresenceMode, isLocked: Ref<boolean
   const presenceStore = usePresenceStore()
 
   // View permission (all modes)
-  const canView = computed(() => authStore.can('presence.view'))
+  const canView = computed(() => authStore.can(mode === 'match' ? 'presence.matchView' : 'presence.teamView'))
 
   // Edit permission (inline edit, add, delete)
   // Niveau 8 "Consultation" is read-only in both modes; editing starts at niveau 7 (club/team manager), plus the
