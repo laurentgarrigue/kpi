@@ -23,6 +23,10 @@ _Avoid_: comité dép
 **Club**:
 Structure affiliée qui délivre des licences, rattachée à exactement un CD. On garde un Club absent du PCE tant que l'historique le référence.
 
+**Entente** :
+Association déclarée, pour une équipe et une saison, entre le club de l'équipe et un ou plusieurs clubs associés (équipe bi-club ou multi-clubs). Elle autorise les licenciés des clubs associés à jouer dans l'équipe et leur ouvre les points du classement des clubs. Déclarée par les profils 1 et 2 ([PAGE_ENTENTES.md](DOC/specs/PAGE_ENTENTES.md)).
+_Avoid_ : équipe mixte, partenariat
+
 **Sélection régionale**:
 Pseudo-club unique par CR, codé avec le Code CR, qui porte les équipes représentant une région. Il remplace les pseudo-clubs des Anciennes ligues.
 _Avoid_: club ligue, pseudo-club ligue

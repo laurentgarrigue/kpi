@@ -13,6 +13,8 @@ use App\ClubRanking\Data\SeasonData;
 use App\ClubRanking\Data\TeamEntry;
 use App\ClubRanking\Data\TeamPlayer;
 use App\ClubRanking\Model\Scale;
+use App\Entente\EntenteRepository;
+use App\Entente\SelectionClubs;
 use App\Gameday\GamedayOrder;
 use App\PublicResults\SqlFilters;
 use Doctrine\DBAL\Connection;
@@ -38,6 +40,8 @@ final class SeasonDataLoader
     public function __construct(
         private readonly Connection $connection,
         private readonly ClubRankingRepository $repository,
+        private readonly EntenteRepository $ententes,
+        private readonly SelectionClubs $selections,
     ) {
     }
 
@@ -69,7 +73,7 @@ final class SeasonDataLoader
             $gamedays,
             $managers,
             $referees,
-            $this->repository->ententes($season),
+            $this->ententes->partnersByTeam($season),
             $this->repository->aliases(),
             $entries,
         );
@@ -78,8 +82,7 @@ final class SeasonDataLoader
     /** @return list<Club> */
     private function clubs(): array
     {
-        $regions = array_flip($this->connection->fetchFirstColumn('SELECT Code FROM kp_cr'));
-        $departments = array_flip($this->connection->fetchFirstColumn('SELECT Code FROM kp_cd'));
+        $structures = $this->selections->structureCodes();
         $clubs = [];
         foreach ($this->connection->fetchAllAssociative(
             'SELECT c.Code, c.Libelle, cd.Code AS cd_code, cd.Libelle AS cd_label, cd.Code_comite_reg, cr.Libelle AS cr_label
@@ -88,7 +91,7 @@ final class SeasonDataLoader
              LEFT JOIN kp_cr cr ON cr.Code = cd.Code_comite_reg',
         ) as $row) {
             $code = (string) $row['Code'];
-            $selection = isset($regions[$code]) || isset($departments[$code]) || preg_match('/^CR\d|CD$/', $code) === 1;
+            $selection = SelectionClubs::isSelection($code, $structures);
             $foreign = $row['cd_code'] === null || (string) $row['Code_comite_reg'] === self::FOREIGN_REGION;
             $clubs[] = new Club($code, (string) $row['Libelle'], !$selection && !$foreign, (string) ($row['cd_label'] ?? ''), (string) ($row['cr_label'] ?? ''), $selection);
         }

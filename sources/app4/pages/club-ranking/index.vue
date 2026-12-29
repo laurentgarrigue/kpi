@@ -28,7 +28,6 @@ interface SeasonInfo {
 }
 interface Entry { id: number, rule: string, matric: number | null, name: string, club: string | null, club_label: string | null, detail: string, created_by: string | null, created_at: string }
 interface AdjustmentRow { id: number, rule: string, club: string, points: number, reason: string, created_by: string | null, created_at: string }
-interface Entente { team_number: number, label: string, club: string, partners: string[], clubs: { code: string, label: string }[] }
 interface Publication { version: number, published_at: string, published_by: string | null }
 interface Overview {
   season: SeasonInfo
@@ -41,7 +40,6 @@ interface Overview {
   standings: StandingRow[]
   entries: Entry[]
   adjustments: AdjustmentRow[]
-  ententes: Entente[]
   publications: Publication[]
   competitions: string[]
 }
@@ -204,15 +202,6 @@ async function addEntry(rule: string) {
   }
 }
 const deleteEntry = (id: number) => run(() => api.del(`${base()}/entries/${id}`))
-
-// Ententes (N-7)
-const ententeForm = reactive<{ team: number | null, club: string }>({ team: null, club: '' })
-async function addEntente() {
-  if (await run(() => api.post(`${base()}/ententes`, { team_number: ententeForm.team, club: ententeForm.club }), t('club_ranking.entente_added'))) {
-    Object.assign(ententeForm, { team: null, club: '' })
-  }
-}
-const deleteEntente = (team: number, club: string) => run(() => api.del(`${base()}/ententes/${team}/${club}`))
 
 // Adjustments, reason required (CNC-26)
 const adjustmentForm = reactive({ rule: '', club: '', points: 0, reason: '' })
@@ -419,7 +408,7 @@ onMounted(async () => {
         </div>
       </section>
 
-      <!-- Manual entries and ententes (§ 7) -->
+      <!-- Manual entries (§ 7); the ententes have their own page (PAGE_ENTENTES.md) -->
       <section v-else-if="tab === 'entries'" class="space-y-6 rounded-lg bg-white p-5 shadow dark:bg-header-900">
         <div v-for="rule in manualRules" :key="rule.code" class="border-b border-header-100 pb-5 dark:border-header-800">
           <h2 class="text-lg font-bold">{{ rule.code }} · {{ rule.label }} <span class="text-sm font-normal text-header-500">({{ rule.points }} pts)</span></h2>
@@ -445,19 +434,7 @@ onMounted(async () => {
         <div>
           <h2 class="text-lg font-bold">{{ t('club_ranking.ententes_title') }}</h2>
           <p class="mb-2 text-sm text-header-500">{{ t('club_ranking.ententes_help') }}</p>
-          <ul class="mb-3 space-y-1 text-sm">
-            <li v-for="entente in data.ententes" :key="entente.team_number">
-              <b>{{ entente.label }}</b> :
-              <span v-for="club in entente.clubs" :key="club.code" class="mr-2">
-                {{ club.label }} <span class="text-header-500">{{ club.code }}</span><span v-if="club.code === entente.club" class="text-header-500"> ({{ t('club_ranking.team_club') }})</span><UButton v-if="actions?.editable && club.code !== entente.club" size="xs" variant="ghost" color="error" icon="i-heroicons-x-mark" :aria-label="t('common.delete')" @click="deleteEntente(entente.team_number, club.code)" />
-              </span>
-            </li>
-          </ul>
-          <form v-if="actions?.editable" class="grid gap-3 md:grid-cols-[12rem_1fr_auto]" @submit.prevent="addEntente">
-            <AdminTeamAutocomplete v-model="ententeForm.team" :placeholder="t('club_ranking.team_search')" />
-            <AdminClubAutocomplete v-model="ententeForm.club" :placeholder="t('club_ranking.partner_club')" />
-            <UButton type="submit" :disabled="!ententeForm.team || !ententeForm.club">{{ t('common.add') }}</UButton>
-          </form>
+          <NuxtLink to="/ententes" class="text-sm font-semibold text-primary-700 underline dark:text-primary-300">{{ t('menu.ententes') }}</NuxtLink>
         </div>
       </section>
 

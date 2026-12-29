@@ -177,6 +177,14 @@ const adminMenuGroups = computed<MenuGroup[]>(() => {
       label: t('menu.surclassements')
     })
   }
+  // Ententes entre clubs (PAGE_ENTENTES.md) : profils 1 et 2
+  if (profile <= 2) {
+    referentials.push({
+      to: '/ententes',
+      icon: 'heroicons:link',
+      label: t('menu.ententes')
+    })
+  }
   if (profile <= 2) {
     referentials.push({
       to: '/referees-pool',

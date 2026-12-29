@@ -916,13 +916,7 @@ const pdfLinks = computed(() => {
               <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" :min-pagaie="minPagaie" :advisory-errors="eligibility?.advisoryErrors" field="licence" />
             </td>
             <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center">
-              <NuxtLink
-                :to="`/clubs?code=${player.numeroClub}`"
-                class="link-value"
-                :title="t('teams_page.columns.club')"
-              >
-                {{ player.numeroClub }}
-              </NuxtLink>
+              <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" field="club" />
             </td>
             <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center"><AdminAgeCategory :code="player.categ" :sexe="player.sexe" :warnings="player.eligibilityWarnings" /></td>
 
@@ -1029,13 +1023,7 @@ const pdfLinks = computed(() => {
                 <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" :min-pagaie="minPagaie" :advisory-errors="eligibility?.advisoryErrors" field="licence" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center">
-                <NuxtLink
-                  :to="`/clubs?code=${player.numeroClub}`"
-                  class="link-value"
-                  :title="t('teams_page.columns.club')"
-                >
-                  {{ player.numeroClub }}
-                </NuxtLink>
+                <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" field="club" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center"><AdminAgeCategory :code="player.categ" :sexe="player.sexe" :warnings="player.eligibilityWarnings" /></td>
               <td v-if="presenceStore.isNationalCompetition" class="px-3 py-1 text-sm text-center">
@@ -1130,13 +1118,7 @@ const pdfLinks = computed(() => {
                 <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" :min-pagaie="minPagaie" :advisory-errors="eligibility?.advisoryErrors" field="licence" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center">
-                <NuxtLink
-                  :to="`/clubs?code=${player.numeroClub}`"
-                  class="link-value"
-                  :title="t('teams_page.columns.club')"
-                >
-                  {{ player.numeroClub }}
-                </NuxtLink>
+                <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" field="club" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center"><AdminAgeCategory :code="player.categ" :sexe="player.sexe" :warnings="player.eligibilityWarnings" /></td>
               <td v-if="presenceStore.isNationalCompetition" class="px-3 py-1 text-sm text-center">
@@ -1231,13 +1213,7 @@ const pdfLinks = computed(() => {
                 <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" :min-pagaie="minPagaie" :advisory-errors="eligibility?.advisoryErrors" field="licence" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center">
-                <NuxtLink
-                  :to="`/clubs?code=${player.numeroClub}`"
-                  class="link-value"
-                  :title="t('teams_page.columns.club')"
-                >
-                  {{ player.numeroClub }}
-                </NuxtLink>
+                <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" field="club" />
               </td>
               <td class="px-3 py-1 text-sm text-header-600 dark:text-header-300 text-center"><AdminAgeCategory :code="player.categ" :sexe="player.sexe" :warnings="player.eligibilityWarnings" /></td>
               <td v-if="presenceStore.isNationalCompetition" class="px-3 py-1 text-sm text-center">
@@ -1365,7 +1341,7 @@ const pdfLinks = computed(() => {
         <div class="space-y-1 text-sm">
           <div class="flex items-center gap-2">
             <span class="text-header-600 dark:text-header-300">{{ t('common.club') }}:</span>
-            <span>{{ player.numeroClub }}</span>
+            <AdminPresenceComplianceCell :player="player" :season="presenceStore.team?.codeSaison ?? ''" :enforcement="eligibility?.enforcement" field="club" />
           </div>
           <div class="flex items-center gap-2">
             <span class="text-header-600 dark:text-header-300">{{ t('common.category') }}:</span>

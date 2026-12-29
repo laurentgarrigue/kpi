@@ -224,27 +224,6 @@ final class ClubRankingRepository
         return $this->connection->delete('kp_club_ranking_adjustment', ['id' => $id, 'season' => $season]);
     }
 
-    /** @return array<int, list<string>> team number → partner clubs */
-    public function ententes(string $season): array
-    {
-        $ententes = [];
-        foreach ($this->connection->fetchAllAssociative('SELECT team_number, club_code FROM kp_club_ranking_entente WHERE season = ? ORDER BY team_number, club_code', [$season]) as $row) {
-            $ententes[(int) $row['team_number']][] = (string) $row['club_code'];
-        }
-
-        return $ententes;
-    }
-
-    public function addEntente(string $season, int $teamNumber, string $clubCode): void
-    {
-        $this->connection->executeStatement('INSERT IGNORE INTO kp_club_ranking_entente (season, team_number, club_code) VALUES (?, ?, ?)', [$season, $teamNumber, $clubCode]);
-    }
-
-    public function deleteEntente(string $season, int $teamNumber, string $clubCode): int
-    {
-        return $this->connection->delete('kp_club_ranking_entente', ['season' => $season, 'team_number' => $teamNumber, 'club_code' => $clubCode]);
-    }
-
     /** @return array<string, int> normalised name → matric */
     public function aliases(): array
     {

@@ -95,7 +95,6 @@ final class AdminClubRankingController extends AbstractController
                     'id' => $adjustment->id, 'rule' => $adjustment->ruleCode, 'club' => $adjustment->clubCode, 'points' => $adjustment->points,
                     'reason' => $adjustment->reason, 'created_by' => $adjustment->author, 'created_at' => $adjustment->createdAt,
                 ], $this->repository->adjustments($season)),
-                'ententes' => $this->ententes($season),
                 'publications' => $this->repository->publications($season),
                 'competitions' => $this->connection->fetchFirstColumn('SELECT Code FROM kp_competition WHERE Code_saison = ? ORDER BY Code', [$season]),
             ]);
@@ -243,27 +242,6 @@ final class AdminClubRankingController extends AbstractController
         });
     }
 
-    #[Route('/{season}/ententes', name: 'admin_club_ranking_entente_create', methods: ['POST'], requirements: ['season' => self::SEASON])]
-    public function addEntente(string $season, Request $request): JsonResponse
-    {
-        return $this->handle(function () use ($season, $request): JsonResponse {
-            $body = self::body($request);
-            $this->service->addEntente($season, (int) ($body['team_number'] ?? 0), (string) ($body['club'] ?? ''));
-
-            return $this->json(['success' => true], Response::HTTP_CREATED);
-        });
-    }
-
-    #[Route('/{season}/ententes/{teamNumber}/{club}', name: 'admin_club_ranking_entente_delete', methods: ['DELETE'], requirements: ['season' => self::SEASON, 'teamNumber' => '\d+'])]
-    public function deleteEntente(string $season, int $teamNumber, string $club): JsonResponse
-    {
-        return $this->handle(function () use ($season, $teamNumber, $club): JsonResponse {
-            $this->service->deleteEntente($season, $teamNumber, $club);
-
-            return $this->json(null, Response::HTTP_NO_CONTENT);
-        });
-    }
-
     #[Route('/{season}/aliases', name: 'admin_club_ranking_alias_create', methods: ['POST'], requirements: ['season' => self::SEASON])]
     #[OA\Post(path: '/admin/club-ranking/{season}/aliases', summary: 'Match a free-text official name of a gameday to a licensee')]
     public function saveAlias(string $season, Request $request): JsonResponse
@@ -308,28 +286,6 @@ final class AdminClubRankingController extends AbstractController
         $payload = $this->repository->publication($season, $version);
 
         return $payload === null ? $this->json(['message' => 'Publication introuvable.'], Response::HTTP_NOT_FOUND) : $this->json($payload);
-    }
-
-    /**
-     * A team may have any number of partner clubs (derogations: more than two clubs); `clubs` lists the club of the
-     * team then its partners, with their names.
-     *
-     * @return list<array{team_number: int, label: string, club: string, partners: list<string>, clubs: list<array{code: string, label: string}>}>
-     */
-    private function ententes(string $season): array
-    {
-        $ententes = [];
-        foreach ($this->repository->ententes($season) as $teamNumber => $partners) {
-            $team = $this->connection->fetchAssociative('SELECT Libelle, Code_club FROM kp_equipe WHERE Numero = ?', [$teamNumber]) ?: ['Libelle' => '?', 'Code_club' => ''];
-            $codes = array_values(array_unique(array_filter([(string) $team['Code_club'], ...$partners], static fn (string $code): bool => $code !== '')));
-            $labels = $codes === [] ? [] : $this->connection->fetchAllKeyValue('SELECT Code, Libelle FROM kp_club WHERE Code IN (' . implode(',', array_fill(0, count($codes), '?')) . ')', $codes);
-            $ententes[] = [
-                'team_number' => $teamNumber, 'label' => (string) $team['Libelle'], 'club' => (string) $team['Code_club'], 'partners' => $partners,
-                'clubs' => array_map(static fn (string $code): array => ['code' => $code, 'label' => (string) ($labels[$code] ?? $code)], $codes),
-            ];
-        }
-
-        return $ententes;
     }
 
     /** @param callable(): JsonResponse $action */

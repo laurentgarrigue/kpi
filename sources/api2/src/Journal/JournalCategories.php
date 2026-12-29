@@ -75,6 +75,7 @@ final class JournalCategories
             '% mandat',
             '%saison%',
             '%club%',
+            '%entente%',
             'CD_CREATE',
             'Ajout CD',
             'ATHLETE_%',

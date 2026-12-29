@@ -72,7 +72,7 @@ App2 (application bord de terrain) : [APP2_RATING.md](specs/APP2_RATING.md) (not
 État PDF des valeurs des catalogues de règles métier (profil 1, validation bureau CNA) :
 [FEATURE_RULES_CATALOG_PDF.md](specs/FEATURE_RULES_CATALOG_PDF.md).
 Calcul annuel du classement national des clubs (barème par saison, annexes art. 7) :
-[PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon).
+[PAGE_CLASSEMENT_NATIONAL_CLUBS.md](specs/PAGE_CLASSEMENT_NATIONAL_CLUBS.md) (brouillon) ; ententes entre clubs : [PAGE_ENTENTES.md](specs/PAGE_ENTENTES.md).
 Carton noir et carton rouge simple (règlement 2027) sur toutes les surfaces non legacy :
 [FEATURE_CARTON_NOIR.md](specs/FEATURE_CARTON_NOIR.md).
 Statistiques de jeu étendues (possession, tirs, arrêts), calculées après le match à partir de la console Scoring :

@@ -2,9 +2,6 @@
 
 namespace App\ClubRanking\Calculator;
 
-use App\ClubRanking\Data\TeamEntry;
-use App\ClubRanking\Model\Alert;
-use App\ClubRanking\Model\Category;
 use App\ClubRanking\Model\Line;
 use App\ClubRanking\Model\Rule;
 use App\ClubRanking\Model\RuleType;
@@ -22,8 +19,6 @@ final class LicenseeInTeamCalculator implements RuleCalculator
 {
     public const PRESENCE_ROSTER = 'roster';
     public const TEAMS_SELECTIONS = 'selections';
-    /** Players of another club from which a team is reported as a possible undeclared entente. */
-    private const MIN_PLAYERS_OF_ANOTHER_CLUB = 1;
 
     public function type(): RuleType
     {
@@ -48,18 +43,11 @@ final class LicenseeInTeamCalculator implements RuleCalculator
         $withSelections = $rule->bool('selections', true);
         $withEntentes = $rule->bool('ententes', false);
         $lines = [];
-        $alerts = [];
         foreach (CategoryParam::resolve($rule, $context->scale) as $category) {
             foreach ($context->teamsOf($category) as $teamNumber => $entries) {
                 $team = $entries[0];
                 $isSelection = $context->data->isSelection($team->clubCode);
                 $declaredEntente = $context->data->ententeClubs($teamNumber) !== [];
-                if (!$isSelection && !$declaredEntente) {
-                    $alert = $this->undeclaredEntente($team, $category, $context->playersByClub($entries, $rosterIsEnough));
-                    if ($alert !== null) {
-                        $alerts[] = $alert;
-                    }
-                }
                 if (($selectionsOnly && !$isSelection) || (!$withSelections && $isSelection)) {
                     continue;
                 }
@@ -75,24 +63,6 @@ final class LicenseeInTeamCalculator implements RuleCalculator
             }
         }
 
-        return new CalculationResult($lines, $alerts);
-    }
-
-    /**
-     * An entente is only known when declared (N-7). Several players of another club in a club team look like one
-     * that was forgotten: to check by hand. One player alone is more likely a transfer.
-     *
-     * @param array<string, int> $playersByClub
-     */
-    private function undeclaredEntente(TeamEntry $team, Category $category, array $playersByClub): ?Alert
-    {
-        $others = array_filter($playersByClub, static fn (int $players, string $club): bool => $club !== $team->clubCode && $players >= self::MIN_PLAYERS_OF_ANOTHER_CLUB, ARRAY_FILTER_USE_BOTH);
-        if ($others === []) {
-            return null;
-        }
-
-        return new Alert(Alert::MULTI_CLUB_TEAM, sprintf('%s (%s) : joueurs de %s, aucune entente déclarée.', $team->label, $category->code,
-            implode(', ', array_map(static fn (string $club, int $players): string => sprintf('%s (%d)', $club, $players), array_keys($others), $others))),
-            context: ['team' => $team->teamNumber, 'club' => $team->clubCode, 'clubs' => $others]);
+        return new CalculationResult($lines);
     }
 }
