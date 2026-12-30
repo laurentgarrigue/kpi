@@ -31,17 +31,17 @@ serait ouverte.
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | `make ci_scripts_test` | Vert. `release.test.mjs` couvre `package`, `verify` et `install` (ART-01, ART-03) ; `ssh-deploy.test.mjs` couvre la copie des archives et les options expérimentales | ☐ |
-| 2 | Relire `git diff main` dans KPI et `git diff main` dans `~/Documents/dev/vps-manager` | Workflows (`build-releases.yml` nouveau, `deploy-preprod*.yml`, `deploy-prod.yml`), `scripts/deploy/`, doc ; wrapper : option `--artifacts` | ☐ |
+| 1 | `make ci_scripts_test` | Vert. `release.test.mjs` couvre `package`, `verify` et `install` (ART-01, ART-03) ; `ssh-deploy.test.mjs` couvre la copie des archives et les options expérimentales | ☑ |
+| 2 | Relire `git diff main` dans KPI et `git diff main` dans `~/Documents/dev/vps-manager` | Workflows (`build-releases.yml` nouveau, `deploy-preprod*.yml`, `deploy-prod.yml`), `scripts/deploy/`, doc ; wrapper : option `--artifacts` | ☑ |
 
 ## 2. 📦 🖥 `vps-manager` d'abord
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | 📦 Commit, push et PR `feat/github-builds-l3` → `main` dans `vps-manager`, puis merge | — | ☐ |
-| 2 | 🖥 `cd /data/vps-manager && git pull` puis `grep -n -- '--artifacts)' deploy-wrapper.sh` | Une ligne (analyse des options) | ☐ |
-| 3 | 🖥 `df -h /home/deploy` | Au moins 1 Go libre (les archives d'un commit pèsent quelques dizaines de Mo, supprimées après chaque déploiement) | ☐ |
-| 4 | 🖥 Un déploiement sans `--artifacts` marche toujours : 🌐 Actions › « Deploy preprod » › *Run workflow* (`main`) | Vert. Même SHA que la version en place, donc diff vide : « rebuild COMPLET par précaution », puis « Apps Nuxt : build preprod à côté de la version servie » (les workflows de `main` n'envoient pas encore d'archives). Quelques minutes, sans coupure | ☐ |
+| 1 | 📦 Commit, push et PR `feat/github-builds-l3` → `main` dans `vps-manager`, puis merge | — | ☑ |
+| 2 | 🖥 `cd /data/vps-manager && git pull` puis `grep -n -- '--artifacts)' deploy-wrapper.sh` | Une ligne (analyse des options) | ☑ |
+| 3 | 🖥 `df -h /home/deploy` | Au moins 1 Go libre (les archives d'un commit pèsent quelques dizaines de Mo, supprimées après chaque déploiement) | ☑ |
+| 4 | 🖥 Un déploiement sans `--artifacts` marche toujours : 🌐 Actions › « Deploy preprod » › *Run workflow* (`main`) | Vert. Même SHA que la version en place, donc diff vide : « rebuild COMPLET par précaution », puis « Apps Nuxt : build preprod à côté de la version servie » (les workflows de `main` n'envoient pas encore d'archives). Quelques minutes, sans coupure | ☑ |
 
 ## 3. ⌨️ 🌐 PR KPI et merge
 
