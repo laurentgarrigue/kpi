@@ -58,13 +58,13 @@ final class DesignationCoverageTest extends ApiTestCase
         self::assertSame(['ORGANISATEUR', 'Stagiaire'], [$holder['authority'], $holder['quality']]);
     }
 
-    public function testSui04OfficialsOfTheClubOfAnEngagedTeamOrWithoutEmailAreGreenButWarned(): void
+    public function testSui04OfficialsWithoutEmailAreGreenButWarnedWhateverTheirClub(): void
     {
         $this->designate(['role' => 'JUGE_ARBITRE', 'scopeType' => 'JOURNEE', 'scopeId' => '9801', 'matric' => 9813]);
         $matrix = $this->matrix();
 
         $delegate = $this->gamedayCell($matrix, 'NDES', 9801, 'DELEGUE_CNA');
-        self::assertSame(['green', ['same_club']], [$delegate['status'], $delegate['holders'][0]['warnings']]);
+        self::assertSame(['green', []], [$delegate['status'], $delegate['holders'][0]['warnings']]);
         $judge = $this->gamedayCell($matrix, 'NDES', 9801, 'JUGE_ARBITRE');
         self::assertSame(['green', ['no_email']], [$judge['status'], $judge['holders'][0]['warnings']]);
     }
