@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PROFILE_LEVELS, canTargetUser } from '~/utils/permissions'
 import type { UserListItem, UsersResponse, MandateScope, MandateScopesResponse } from '~/types/users'
 
 definePageMeta({
@@ -15,32 +16,18 @@ const competitionsSearchUrl = computed(() => `${config.public.api2BaseUrl}/admin
 
 
 // Profile guard: only profiles <= 4 can access
-if (authStore.profile > 4) {
+if (!authStore.can('users.view')) {
   navigateTo('/')
 }
 
 // Permissions
-const canEdit = computed(() => authStore.hasProfile(3))
-const canManageMandates = computed(() => authStore.hasProfile(4))
-const canDelete = computed(() => authStore.hasProfile(2))
+const canEdit = computed(() => authStore.can('users.edit'))
+const canDelete = computed(() => authStore.can('users.delete'))
 
-// Per-row permission: an admin can only edit/delete users with a strictly higher profile number (lower privilege)
-// Exception: profile 1 can edit/delete anyone
-function canEditUser(userNiveau: number): boolean {
-  if (!canEdit.value) return false
-  return authStore.profile === 1 || userNiveau > authStore.profile
-}
-function canOpenMandatesModal(userNiveau: number): boolean {
-  if (!canManageMandates.value) return false
-  if (authStore.profile === 1) return true
-  // Profiles 3 and 4 can open the mandates modal for users with niveau >= 3
-  const minVisible = (authStore.profile === 3 || authStore.profile === 4) ? 3 : authStore.profile
-  return userNiveau >= minVisible
-}
-function canDeleteUser(userNiveau: number): boolean {
-  if (!canDelete.value) return false
-  return authStore.profile === 1 || userNiveau > authStore.profile
-}
+// Per-row permission: the accounts an admin may act on depend on the profile (canTargetUser, utils/permissions.ts)
+const canEditUser = (userNiveau: number) => canTargetUser('edit', authStore.profile, userNiveau)
+const canOpenMandatesModal = (userNiveau: number) => canTargetUser('mandates', authStore.profile, userNiveau)
+const canDeleteUser = (userNiveau: number) => canTargetUser('delete', authStore.profile, userNiveau)
 
 // State
 const loading = ref(false)
@@ -53,6 +40,21 @@ const searchQuery = ref('')
 const filterProfile = ref<string>('')
 const filterSeason = ref<string>('')
 const filterCompetitions = ref<string[]>([])
+const filterClub = ref('')
+const filterGameday = ref('')
+
+// Query parameters shared by the users list, the mandates list and the CSV export
+function filterParams(): Record<string, string> {
+  const filters = {
+    search: searchQuery.value,
+    profile: filterProfile.value,
+    season: filterSeason.value,
+    competition: filterCompetitions.value.join(','),
+    club: filterClub.value.trim(),
+    gameday: filterGameday.value.trim(),
+  }
+  return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''))
+}
 
 // Seasons for the filter dropdown
 const seasons = ref<{ code: string; active: boolean }[]>([])
@@ -83,14 +85,7 @@ async function loadSeasons() {
 async function loadUsers() {
   loading.value = true
   try {
-    const params: Record<string, string | number> = {
-      page: page.value,
-      limit: limit.value,
-    }
-    if (searchQuery.value) params.search = searchQuery.value
-    if (filterProfile.value) params.profile = filterProfile.value
-    if (filterSeason.value) params.season = filterSeason.value
-    if (filterCompetitions.value.length > 0) params.competition = filterCompetitions.value.join(',')
+    const params = { page: page.value, limit: limit.value, ...filterParams() }
 
     const data = await api.get<UsersResponse>('/admin/users', params)
     users.value = data.items
@@ -104,7 +99,7 @@ async function loadUsers() {
 
 // Debounced search
 let searchTimeout: ReturnType<typeof setTimeout> | null = null
-watch(searchQuery, () => {
+watch([searchQuery, filterClub, filterGameday], () => {
   if (searchTimeout) clearTimeout(searchTimeout)
   searchTimeout = setTimeout(() => {
     page.value = 1
@@ -305,14 +300,7 @@ const scopesAllSelected = computed(() =>
 async function loadScopes() {
   loading.value = true
   try {
-    const params: Record<string, string | number> = {
-      page: scopesPage.value,
-      limit: limit.value,
-    }
-    if (searchQuery.value) params.search = searchQuery.value
-    if (filterProfile.value) params.profile = filterProfile.value
-    if (filterSeason.value) params.season = filterSeason.value
-    if (filterCompetitions.value.length > 0) params.competition = filterCompetitions.value.join(',')
+    const params = { page: scopesPage.value, limit: limit.value, ...filterParams() }
     const data = await api.get<MandateScopesResponse>('/admin/users/mandate-scopes', params)
     scopes.value = data.items
     scopesTotal.value = data.total
@@ -416,18 +404,15 @@ async function confirmBulkAddSeason() {
 
 // CSV export
 const exporting = ref(false)
-const canExport = computed(() => authStore.hasProfile(2))
-const exportEnabled = computed(() => !!filterProfile.value || !!filterSeason.value || filterCompetitions.value.length > 0)
+const canExport = computed(() => authStore.can('users.export'))
+// A search alone does not enable the export: at least one filter is required
+const exportEnabled = computed(() => Object.keys(filterParams()).some(key => key !== 'search'))
 
 async function exportCsv() {
   if (!exportEnabled.value) return
   exporting.value = true
   try {
-    const qs = new URLSearchParams()
-    if (searchQuery.value) qs.set('search', searchQuery.value)
-    if (filterProfile.value) qs.set('profile', filterProfile.value)
-    if (filterSeason.value) qs.set('season', filterSeason.value)
-    if (filterCompetitions.value.length > 0) qs.set('competition', filterCompetitions.value.join(','))
+    const qs = new URLSearchParams(filterParams())
 
     const buffer = await api.getBlob(`/admin/users/export?${qs.toString()}`)
     const blob = new Blob([buffer], { type: 'text/csv;charset=utf-8;' })
@@ -443,12 +428,9 @@ async function exportCsv() {
 
 // Profile options for the filter dropdown — only profiles the current admin can see
 const profileOptions = computed(() => {
-  const minProfile = authStore.profile > 1 ? authStore.profile : 1
-  const options = []
-  for (let i = minProfile; i <= 10; i++) {
-    options.push({ value: String(i), label: t(`users.profiles.${i}`) })
-  }
-  return options
+  return PROFILE_LEVELS
+    .filter(level => canTargetUser('mandates', authStore.profile, level))
+    .map(level => ({ value: String(level), label: t(`users.profiles.${level}`) }))
 })
 </script>
 
@@ -472,6 +454,8 @@ const profileOptions = computed(() => {
       v-model:search="searchQuery"
       :search-placeholder="t('users.search_placeholder')"
       :add-label="t('users.add')"
+      add-perm="users.edit"
+      bulk-delete-perm="users.delete"
       :show-add="canEdit && viewMode === 'users'"
       :show-bulk-delete="canDelete && viewMode === 'users'"
       :bulk-delete-label="t('common.delete_selected')"
@@ -492,6 +476,7 @@ const profileOptions = computed(() => {
       </template>
       <template #right>
         <!-- CSV export -->
+        <RightsBadge v-if="canExport" perm="users.export" />
         <button
           v-if="canExport"
           :disabled="!exportEnabled || exporting"
@@ -553,6 +538,25 @@ const profileOptions = computed(() => {
           :auth-token="authStore.token ?? undefined"
           :mandate-id="authStore.activeMandate?.id"
         />
+
+        <!-- Club and gameday filters -->
+        <input
+          v-model="filterClub"
+          data-testid="users-filter-club"
+          type="text"
+          :placeholder="t('users.filter_club_placeholder')"
+          :aria-label="t('users.filter_club_placeholder')"
+          class="w-32 px-3 py-2 text-sm border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        >
+        <input
+          v-model="filterGameday"
+          data-testid="users-filter-gameday"
+          type="text"
+          inputmode="numeric"
+          :placeholder="t('users.filter_gameday_placeholder')"
+          :aria-label="t('users.filter_gameday_placeholder')"
+          class="w-32 px-3 py-2 text-sm border border-header-300 dark:border-header-700 rounded-lg bg-white dark:bg-header-900 text-header-900 dark:text-header-50 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        >
       </template>
     </AdminToolbar>
 
@@ -579,7 +583,7 @@ const profileOptions = computed(() => {
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.competitions') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.clubs') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.view_mode_mandates') }}</th>
-            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }}</th>
+            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }} <RightsBadge perm="users.edit" /><RightsBadge perm="users.mandates" /><RightsBadge perm="users.delete" /></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-header-200 dark:divide-header-700">
@@ -669,7 +673,7 @@ const profileOptions = computed(() => {
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.competitions') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.events_gamedays') }}</th>
             <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.clubs') }}</th>
-            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }}</th>
+            <th class="px-3 py-3 text-left text-sm font-medium text-header-600 dark:text-header-300 uppercase">{{ t('users.table.actions') }} <RightsBadge perm="users.edit" /><RightsBadge perm="users.mandates" /><RightsBadge perm="users.delete" /></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-header-200 dark:divide-header-700">

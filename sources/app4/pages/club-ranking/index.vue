@@ -55,7 +55,7 @@ const workContext = useWorkContextStore()
 const { openDocument } = usePdf()
 
 // Profile guard: profile 1 only (CNC-28b), api2 refuses the others anyway
-if (authStore.profile > 1) {
+if (!authStore.can('clubRanking.view')) {
   navigateTo('/')
 }
 

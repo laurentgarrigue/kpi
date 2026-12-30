@@ -11,7 +11,6 @@ definePageMeta({
 })
 
 const ENDPOINT = '/admin/ententes'
-const MAX_PROFILE = 2
 
 const { t } = useI18n()
 const api = useApi()
@@ -19,7 +18,9 @@ const toast = useToast()
 const authStore = useAuthStore()
 const workContext = useWorkContextStore()
 
-if (authStore.profile > MAX_PROFILE) {
+const allowed = computed(() => authStore.can('ententes.view'))
+
+if (!allowed.value) {
   navigateTo('/')
 }
 
@@ -32,7 +33,7 @@ const toRenew = ref<number[]>([])
 const pendingRemoval = ref<{ entente: Entente, club: EntenteClub } | null>(null)
 
 async function load() {
-  if (!season.value || authStore.profile > MAX_PROFILE) return
+  if (!season.value || !allowed.value) return
   loading.value = true
   try {
     data.value = await api.get<EntentesResponse>(ENDPOINT, { season: season.value })
