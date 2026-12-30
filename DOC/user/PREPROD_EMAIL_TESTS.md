@@ -15,10 +15,12 @@ Si votre compte préprod vient d'être créé, son mot de passe arrive aussi dan
 
 ### La page affiche « Unauthorized. » sans demander d'identifiant
 
-Ouvrez la même adresse dans une **fenêtre de navigation privée** : la fenêtre de saisie doit apparaître. Utilisez
-Firefox, Chrome, Edge ou Safari : un navigateur intégré à une autre application peut ne pas l'afficher.
+Forcez le rechargement de la page avec **Ctrl + F5** (Mac : **Cmd + Maj + R**) : la fenêtre de saisie doit
+apparaître.
 
-Si elle n'apparaît toujours pas, prévenez l'administrateur.
+Sinon, ouvrez la même adresse dans une **fenêtre de navigation privée**, avec Firefox, Chrome, Edge ou Safari : un
+navigateur intégré à une autre application peut ne pas afficher la saisie. En dernier recours, prévenez
+l'administrateur.
 
 ## Scénario : notification de cumul de cartons
 
