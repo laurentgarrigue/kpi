@@ -63,7 +63,8 @@ valeur par défaut (2).
 - Interrupteur « Afficher les droits » dans le menu utilisateur, visible du seul profil 1 **effectif** : sous un
   mandat d'un autre niveau, ni interrupteur, ni pastille, ni matrice (retour de recette du 2026-12-30 ; ils restaient
   auparavant disponibles pour le profil principal 1).
-- Les blocs « Accès à cette page » et « Droits de cette page » reprennent la couleur violette des pastilles.
+- Les blocs « Accès à cette page » et « Droits de cette page » reprennent la couleur violette des pastilles, comme
+  l'interrupteur « Afficher les droits » quand il est activé (bureau et mobile).
 - Désactivé par défaut ; le choix est mémorisé sur l'appareil (`localStorage`).
 - Activé : une pastille accompagne chaque élément protégé affiché (entrées de menu, tuiles d'accueil, titres de
   page, boutons, actions en masse, en-têtes de colonne, blocs). Une seule pastille par colonne, pas une par ligne.
