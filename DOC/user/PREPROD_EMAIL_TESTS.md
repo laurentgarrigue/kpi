@@ -13,6 +13,13 @@ La boîte est partagée entre tous les testeurs : repérez vos mails par l'objet
 
 Si votre compte préprod vient d'être créé, son mot de passe arrive aussi dans cette boîte, pas dans votre messagerie.
 
+### La page affiche « Unauthorized. » sans demander d'identifiant
+
+Ouvrez la même adresse dans une **fenêtre de navigation privée** : la fenêtre de saisie doit apparaître. Utilisez
+Firefox, Chrome, Edge ou Safari : un navigateur intégré à une autre application peut ne pas l'afficher.
+
+Si elle n'apparaît toujours pas, prévenez l'administrateur.
+
 ## Scénario : notification de cumul de cartons
 
 Un carton noir suffit à déclencher une notification (2 matchs de suspension et jury d'appel).
