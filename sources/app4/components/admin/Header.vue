@@ -203,12 +203,7 @@ onMounted(() => {
 
 <template>
   <header
-    class="sticky top-0 z-30 bg-header-950 text-header-50 shadow-lg"
-    :class="runtimeConfig.public.appEnv === 'production'
-      ? 'border-b border-header-800'
-      : runtimeConfig.public.appEnv === 'preprod'
-        ? 'border-t-4 border-orange-500'
-        : 'border-t-4 border-yellow-400'"
+    class="sticky top-0 z-30 border-b border-header-800 bg-header-950 text-header-50 shadow-lg"
   >
     <!-- Top bar -->
     <div class="px-4 lg:px-6">
@@ -225,7 +220,7 @@ onMounted(() => {
               :class="[
                 'absolute -bottom-0.5 right-0 -rotate-12 px-2 py-0.5 text-xs font-black uppercase tracking-widest rounded pointer-events-none select-none leading-none',
                 runtimeConfig.public.appEnv === 'preprod'
-                  ? 'bg-orange-500 text-white'
+                  ? 'bg-preprod text-white'
                   : 'bg-yellow-400 text-yellow-900'
               ]"
               style="box-shadow: 0 1px 4px 0 #0004"

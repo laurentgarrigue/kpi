@@ -1,4 +1,12 @@
 {
+  "env": {
+    "preprod": "Environnement de préprod",
+    "dev": "Environnement de développement"
+  },
+  "experimental": {
+    "title": "PRÉPROD — Feature expérimentale :",
+    "expiresIn": "retour à main dans {hours} h"
+  },
   "site": {
     "name": "kayak-polo.info",
     "tagline": "Commission Nationale d'Activité Kayak-Polo",

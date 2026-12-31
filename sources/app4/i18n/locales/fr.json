@@ -1,4 +1,9 @@
 {
+  "env_banner": {
+    "preprod": "Environnement de préprod",
+    "dev": "Environnement de développement",
+    "new_tab": "(nouvel onglet)"
+  },
   "ententes": {
     "title": "Ententes entre clubs",
     "intro": "Équipes bi-club ou multi-clubs de la saison {season}. En compétition nationale, dès 2027, un joueur d'un autre club ne peut être inscrit que si son club fait partie de l'entente de l'équipe.",

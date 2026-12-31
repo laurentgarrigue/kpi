@@ -2,10 +2,8 @@
   <UApp :toaster="{ position: 'bottom-right', progress: true }">
     <!-- Injects <link rel="manifest"> (@vite-pwa/nuxt does not add it on its own), as in app4. -->
     <NuxtPwaManifest />
-    <!-- Bandeau « préprod expérimentale » (Phase 7 CI/CD) : ne s'affiche que si
-         une branche feature est déployée en préprod à la place de main.
-         Hors préprod, le composant ne fait aucune requête et ne rend rien. -->
-    <ExperimentalBanner />
+    <!-- Bandeau d'environnement (dev / préprod), absent en production. -->
+    <EnvBanner />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

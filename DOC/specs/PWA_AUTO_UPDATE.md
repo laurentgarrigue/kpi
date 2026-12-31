@@ -118,11 +118,10 @@ fichier de conf avec des fixtures (`make ci_scripts_test`, job CI `lint-docker`)
   ligne et toutes les 60 min ; `updateApp()` → `updateServiceWorker(true)` (envoie `SKIP_WAITING` puis recharge)
   quand un worker attend et que la page est contrôlée, sinon simple rechargement (PWA-06b, `utils/pwaUpdate.ts`).
 - **`sources/app2/components/UpdatePrompt.vue`** (existant, réutilisé — pas de second composant) : affiché sur
-  `needRefresh`, bouton « Appliquer maintenant ! » → `updateApp()`. « Plus tard » et la croix masquent le
-  bandeau pour la page en cours : le worker reste en attente et s'active de lui-même quand tous les onglets
-  sont fermés. Reste monté dans `layouts/default.vue` (seul layout d'app2).
-- **i18n** : clés `Update.*` existantes (`Message`, `Description`, `Button`, `Later`), convention PascalCase
-  d'app2 — aucune clé nouvelle.
+  `needRefresh`, même présentation que le bandeau d'app4 : message, bouton « Recharger » → `updateApp()`, **sans
+  « Plus tard » ni croix** (décision du 2026-12-31). Il reste affiché tant que la mise à jour n'est pas appliquée.
+  Reste monté dans `layouts/default.vue` (seul layout d'app2).
+- **i18n** : clés `Update.Message` et `Update.Button`, convention PascalCase d'app2.
 - **`sources/app2/app.vue`** : `<NuxtPwaManifest />` dans `<UApp>`.
 - **Tests** : projet Vitest `nuxt` ajouté à app2 (comme app4) pour le composant.
 
@@ -208,7 +207,7 @@ Automatisés (test d'intégration Nginx `scripts/ci/nginx-static.test.mjs`, test
 - **PWA-05** — le `sw.js` d'app2 et celui d'app4 générés n'appellent `skipWaiting()` que dans le gestionnaire
   du message `SKIP_WAITING`, et jamais `clientsClaim()`.
 - **PWA-06** — le bandeau d'app2 n'est affiché que si `needRefresh` est vrai ; le bouton appelle `updateApp()` ;
-  « Plus tard » le masque.
+  c'est le seul bouton du bandeau.
 - **PWA-06b** — si aucun worker n'attend, ou si la page n'est contrôlée par aucun worker (première visite :
   sans `clientsClaim`, le worker du build suivant s'active directement, mais `vite-plugin-pwa` lève quand même
   `needRefresh`), le bouton **recharge la page** au lieu d'envoyer `SKIP_WAITING` dans le vide (constat

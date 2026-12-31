@@ -53,6 +53,8 @@ export default defineNuxtConfig({
     app3PurgeToken: '',
     public: {
       beta: true,
+      // 'development' | 'preprod' | 'production' (NUXT_PUBLIC_APP_ENV, set by each compose file): env badge (LAY-15).
+      appEnv: process.env.NODE_ENV === 'development' ? 'development' : 'production',
       legacyBaseUrl: 'https://kpi.localhost',
       app2BaseUrl: 'https://app.kpi.localhost',
       version,

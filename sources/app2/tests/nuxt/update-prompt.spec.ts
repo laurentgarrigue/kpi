@@ -39,10 +39,8 @@ describe('UpdatePrompt', () => {
     expect(updateApp).toHaveBeenCalledOnce()
   })
 
-  it('hides the banner on « later » without applying the update', async () => {
+  it('offers no way to postpone the update: the only button applies it', async () => {
     const wrapper = await mountBanner(true)
-    await wrapper.get('[data-test="update-later"]').trigger('click')
-    expect(wrapper.find('[role="status"]').exists()).toBe(false)
-    expect(updateApp).not.toHaveBeenCalled()
+    expect(wrapper.findAll('button')).toHaveLength(1)
   })
 })

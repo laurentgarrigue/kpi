@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="min-h-screen bg-header-200 dark:bg-header-950">
+  <div class="relative min-h-screen bg-header-200 dark:bg-header-950">
     <slot />
   </div>
 </template>

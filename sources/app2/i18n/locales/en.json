@@ -1,4 +1,8 @@
 {
+  "Env": {
+    "Preprod": "Preprod environment",
+    "Dev": "Development environment"
+  },
   "message": "Welcome on KPI-App !",
   "status": {
     "Online": "Online",
@@ -217,10 +221,8 @@
     "Thanks": "Thank you!"
   },
   "Update": {
-    "Message": "An update is available",
-    "Description": "A new version of the app is ready.",
-    "Button": "Update now!",
-    "Later": "Later"
+    "Message": "Update available",
+    "Button": "Reload"
   },
   "GameReports": {
     "NewGame": "New game (offline)",

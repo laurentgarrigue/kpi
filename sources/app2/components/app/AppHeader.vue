@@ -1,9 +1,10 @@
 <template>
   <header class="bg-bar-strong text-white shadow-md">
     <div class="flex items-center justify-between px-4 py-2">
-      <NuxtLink to="/" class="flex items-center space-x-2">
+      <NuxtLink to="/" class="relative flex items-center space-x-2 py-1">
         <img src="/img/logo_kp.png" width="30" height="30" alt="logo" class="inline-block align-middle" >
-        <span class="font-bold text-lg">KPI App</span>
+        <span class="whitespace-nowrap font-bold text-lg">KPI App</span>
+        <EnvBadge class="absolute -bottom-2 left-6" />
         <ClientOnly>
           <UTooltip :text="isOnline ? t('status.Online') : t('status.Offline')">
             <span :class="isOnline ? 'ml-2 text-green-400' : 'ml-2 text-red-500 animate-pulse'">

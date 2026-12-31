@@ -1,4 +1,12 @@
 {
+  "env": {
+    "preprod": "Preprod environment",
+    "dev": "Development environment"
+  },
+  "experimental": {
+    "title": "PREPROD — Experimental feature:",
+    "expiresIn": "back to main in {hours} h"
+  },
   "site": {
     "name": "kayak-polo.info",
     "tagline": "French Canoe Polo National Commission",

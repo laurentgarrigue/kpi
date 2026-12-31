@@ -1,4 +1,9 @@
 {
+  "env_banner": {
+    "preprod": "Preprod environment",
+    "dev": "Development environment",
+    "new_tab": "(new tab)"
+  },
   "ententes": {
     "title": "Agreements between clubs",
     "intro": "Teams shared by two or more clubs in season {season}. In national competitions, from 2027, a player of another club can only be registered if that club is part of the team's agreement.",

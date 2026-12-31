@@ -30,12 +30,13 @@ watch(() => route.fullPath, () => closeTools())
 <template>
   <header class="bg-surface">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 lg:px-8">
-      <NuxtLink :to="localePath('/')" class="flex min-w-0 items-center gap-2 sm:gap-3" :aria-label="$t('site.homeLinkLabel')" data-testid="home-link">
+      <NuxtLink :to="localePath('/')" class="relative flex min-w-0 items-center gap-2 sm:gap-3" :aria-label="$t('site.homeLinkLabel')" data-testid="home-link">
         <img src="/img/brand/ffck.png" :alt="$t('site.ffckLogoAlt')" width="67" height="48" class="h-10 w-auto shrink-0 rounded bg-white sm:h-12 dark:p-1">
         <span class="flex min-w-0 flex-col">
           <span class="whitespace-nowrap font-display text-2xl leading-none text-kpi-blue-500 sm:text-3xl">{{ $t('site.name') }}</span>
           <span class="hidden text-sm text-ink sm:block">{{ $t('site.tagline') }}</span>
         </span>
+        <SiteEnvBadge class="absolute -bottom-2 left-8" />
       </NuxtLink>
       <div ref="tools" class="relative flex shrink-0 items-center gap-1 md:gap-3" @keydown.esc="closeTools(true)">
         <a

@@ -102,6 +102,11 @@
 /* Register Tailwind utility tokens (bg-header-*, text-primary-*, etc.).
    These point to the --ui-color-* vars above so both Tailwind classes and
    Nuxt UI components stay in sync with the same palette values. */
+/* Fluorescent violet of the preprod marks (badge, header rule, experimental banner): same value in every app. */
+@theme {
+  --color-preprod: #b000ff;
+}
+
 @theme {
   /* Families of the match medals (FEATURE_MATCH_MEDALS.md § 7), same values as kpi-layer (app3) */
   --color-fam-elan: #2f6f8f;

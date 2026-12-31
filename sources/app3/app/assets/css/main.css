@@ -3,6 +3,11 @@
 @import "../../../../kpi-layer/app/assets/css/kpi-theme.css";
 @import "../../../../kpi-layer/app/assets/css/document-links.css";
 
+/* Fluorescent violet of the preprod marks (badge, header rule, experimental banner): same value in every app. */
+@theme {
+  --color-preprod: #b000ff;
+}
+
 /*
  * Column headers stay visible while the page scrolls (SITE_LAYOUT.md § 2, LAY-12), like the `.sticky-thead`
  * tables of app4. `position: sticky` needs every ancestor up to the page to be `overflow: visible`: the

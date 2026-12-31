@@ -59,7 +59,9 @@ export default defineNuxtConfig({
       publicSiteUrl,
       matomoUrl,
       matomoSiteId,
-      appEnv
+      appEnv,
+      // Dev only: Mailpit of the workstation (MAILPIT_URL in docker/.env). The preprod one has a fixed path.
+      mailpitUrl: process.env.MAILPIT_URL ?? ''
     }
   },
 
