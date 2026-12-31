@@ -435,6 +435,8 @@ services:
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr
             - LC_ALL=fr_FR.UTF-8
+            # Mailpit du poste (projet distinct) : lien du bandeau dev d'app4 ; vide = pas de lien.
+            - MAILPIT_URL=${MAILPIT_URL:-}
         networks:
             - network_kpi
             - traefiknetwork

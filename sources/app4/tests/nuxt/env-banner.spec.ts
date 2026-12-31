@@ -39,10 +39,20 @@ describe('EnvBanner', () => {
     expect(text).not.toContain('abcdef12')
   })
 
-  it('opens Mailpit in a new tab, in preprod only', async () => {
+  it('opens the preprod Mailpit in a new tab', async () => {
     const link = (await mountBanner('preprod')).get('[data-testid="mailpit-link"]')
     expect(link.attributes('href')).toBe('/mailpit/')
     expect(link.attributes('target')).toBe('_blank')
+  })
+
+  it('opens the workstation Mailpit in dev, from MAILPIT_URL', async () => {
+    useRuntimeConfig().public.mailpitUrl = 'https://mailpit.example.test'
+    const link = (await mountBanner('development')).get('[data-testid="mailpit-link"]')
+    expect(link.attributes('href')).toBe('https://mailpit.example.test')
+  })
+
+  it('has no Mailpit link in dev without MAILPIT_URL', async () => {
+    useRuntimeConfig().public.mailpitUrl = ''
     expect((await mountBanner('development')).find('[data-testid="mailpit-link"]').exists()).toBe(false)
   })
 })

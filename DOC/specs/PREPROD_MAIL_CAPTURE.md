@@ -9,7 +9,10 @@ doivent pouvoir y tester les notifications (cumuls de cartons, rapports officiel
 
 - **aucun mail ne sort** de la préprod ;
 - tous les mails sont **consultables dans le navigateur**, avec leurs destinataires ;
-- la prod et la dev ne changent pas.
+- la prod ne change pas.
+
+En dev, un Mailpit tourne sur le poste, dans un projet distinct : ce dépôt n'en démarre aucun. Il donne seulement
+un raccourci vers lui (§ 2.1).
 
 ## 2. Fonctionnement
 
@@ -19,15 +22,24 @@ doivent pouvoir y tester les notifications (cumuls de cartons, rapports officiel
 | Mails du legacy et d'api2 passant par `sendmail` | `docker/config/msmtprc.preprod-mailpit`, montée sur `/etc/msmtprc` à la place du relais de l'hôte |
 | Symfony Mailer (api2) | `MAILER_DSN=smtp://mailpit_preprod:1025` imposé par compose : il prime sur `sources/api2/.env` |
 | Interface | `https://preprod.kayak-polo.info/mailpit/` |
-| Raccourci | bouton « Mailpit » du bandeau préprod d'app4 (nouvel onglet) |
 | Accès | `MAILPIT_UI_AUTH=utilisateur:motdepasse` dans `docker/.env` ; vide = interface fermée (mot de passe aléatoire), capture active quand même |
 | Conservation | 1000 derniers messages, volume `mailpit_preprod_data` |
 
 Mailpit n'a aucun relais configuré : il ne peut pas réexpédier un message.
 
+### 2.1 Raccourci dans app4
+
+Le bandeau d'environnement d'app4 porte un bouton « Mailpit », ouvert dans un nouvel onglet :
+
+| Environnement | Adresse |
+|---|---|
+| Préprod | `/mailpit/` (même hôte) |
+| Dev | `MAILPIT_URL` de `docker/.env` ; vide = pas de bouton. Appliquer avec `make docker_dev_up` |
+| Prod | pas de bandeau |
+
 ## 3. Critères d'acceptation
 
-`scripts/ci/preprod-mail-capture.test.mjs` (`make compose_mail_test`, job CI `lint-docker`).
+`scripts/ci/preprod-mail-capture.test.mjs` (`make compose_mail_test`, job CI `lint-docker`), pour MAIL-01 à 07.
 
 - **MAIL-01** — Les conteneurs `kpi` et `api2` de préprod montent la configuration `msmtp` du dépôt, pas celle de l'hôte.
 - **MAIL-02** — Cette configuration envoie tout à `mailpit_preprod:1025`.
@@ -36,6 +48,8 @@ Mailpit n'a aucun relais configuré : il ne peut pas réexpédier un message.
 - **MAIL-05** — L'interface est servie sous `/mailpit/`, devant les routeurs du site.
 - **MAIL-06** — Sans `MAILPIT_UI_AUTH`, l'interface reste protégée.
 - **MAIL-07** — La prod garde le relais de l'hôte et n'a pas de Mailpit.
+- **MAIL-08** — Le bouton d'app4 pointe sur `/mailpit/` en préprod et sur `MAILPIT_URL` en dev ; sans
+  `MAILPIT_URL`, il n'y a pas de bouton en dev (test `sources/app4/tests/nuxt/env-banner.spec.ts`).
 
 ## 4. Mise en service
 

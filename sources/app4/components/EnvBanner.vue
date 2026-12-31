@@ -8,8 +8,9 @@ const appEnv = computed(() => useRuntimeConfig().public.appEnv)
 const isPreprod = computed(() => appEnv.value === 'preprod')
 const { flag, isExperimental, hoursLeft } = useExperimentalFlag()
 
-// Mail capture of the preprod, on the same host (PREPROD_MAIL_CAPTURE.md). Dev has no Mailpit.
-const MAILPIT_PATH = '/mailpit/'
+// Mail capture (PREPROD_MAIL_CAPTURE.md): same host in preprod; in dev, a separate project given by MAILPIT_URL.
+const PREPROD_MAILPIT_PATH = '/mailpit/'
+const mailpitUrl = computed(() => isPreprod.value ? PREPROD_MAILPIT_PATH : useRuntimeConfig().public.mailpitUrl)
 </script>
 
 <template>
@@ -28,8 +29,8 @@ const MAILPIT_PATH = '/mailpit/'
     </template>
     <span v-else>{{ isPreprod ? $t('env_banner.preprod') : $t('env_banner.dev') }}</span>
     <a
-      v-if="isPreprod"
-      :href="MAILPIT_PATH"
+      v-if="mailpitUrl"
+      :href="mailpitUrl"
       target="_blank"
       rel="noopener"
       class="ml-2 inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-black hover:bg-gray-100"

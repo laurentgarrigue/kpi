@@ -56,8 +56,8 @@ accessible comme un site à part. `NUXT_PUBLIC_BETA` ne pilote plus que la non-i
   haut de page, violet fluo `#b000ff` en préprod et jaune en dev, et un badge « Préprod » / « Dev » de la même
   couleur à côté du nom du site. Pas de filet. L'environnement vient de `NUXT_PUBLIC_APP_ENV` (compose). En
   préprod expérimentale, le bandeau donne la branche, l'échéance et le SHA ; app3 lit le marqueur
-  `/admin2/experimental-flag.json` (même hôte). Le bandeau d'app4 ajoute en préprod un lien « Mailpit »
-  ([PREPROD_MAIL_CAPTURE.md](../PREPROD_MAIL_CAPTURE.md)).
+  `/admin2/experimental-flag.json` (même hôte). Le bandeau d'app4 ajoute en préprod et en dev un lien
+  « Mailpit » ([PREPROD_MAIL_CAPTURE.md](../PREPROD_MAIL_CAPTURE.md) § 2.1).
 
 ### 2.3 Zone de contenu
 - `<main id="content">`, conteneur centré, largeur maximale 80 rem, marges latérales 1 rem (mobile) à 2 rem.
