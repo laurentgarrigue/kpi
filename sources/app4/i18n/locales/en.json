@@ -1,4 +1,25 @@
 {
+  "ententes": {
+    "title": "Agreements between clubs",
+    "intro": "Teams shared by two or more clubs in season {season}. In national competitions, from 2027, a player of another club can only be registered if that club is part of the team's agreement.",
+    "declared": "Agreements declared for {season}",
+    "none": "No agreement declared for this season.",
+    "team_club": "club of the team",
+    "team_search": "Team (name)",
+    "partner_club": "Partner club",
+    "added": "Agreement added",
+    "removed": "Club removed from the agreement",
+    "renewed": "Agreements renewed",
+    "remove": "Remove {club} from the agreement of {team}",
+    "remove_title": "Remove a club from the agreement",
+    "remove_message": "Remove {club} from the agreement of {team}? Its registered players stay on the presence sheets, but are no longer eligible in national competitions.",
+    "to_check": "Teams with a player of another club and no agreement",
+    "to_check_help": "National competitions, players and captains of the presence sheets. It may be an agreement to declare, a transfer or a mistake.",
+    "declare": "Declare the agreement",
+    "renewable": "Agreements of {season} to renew",
+    "renewable_help": "Tick those renewed for this season. The others are not carried over.",
+    "renew": "Renew the selection"
+  },
   "surclassements": {
     "category": {
       "label": "Waiver category",
@@ -108,6 +129,7 @@
     "reports": "Reports",
     "club_ranking": "Club ranking",
     "surclassements": "Age-group waivers",
+    "ententes": "Club agreements",
     "card_suspensions": "Suspensions",
     "access_rights": "Access rights matrix"
   },
@@ -1524,6 +1546,7 @@
     "error_Certif": "Medical certificate missing",
     "error_Pagaie_couleur": "Still-water paddle level too low ({min} minimum)",
     "error_Surclassement": "Age overclassing missing",
+    "error_Autre_club": "Licensed in another club, with no agreement declared for this team",
     "error_Naissance_inconnue": "Unknown birth date, age category cannot be checked",
     "override_allowed_title": "Add despite failed validation",
     "override_allowed_notice": "As an administrator, you may add this player only as a non-playing referee (A) or staff (E).",
@@ -4410,11 +4433,7 @@
     "detail": "Detail (e.g. U21 W)",
     "entry_added": "Entry added",
     "ententes_title": "Joint teams (two or more clubs)",
-    "ententes_help": "Partner clubs of an engaged team (searched by its label): each earns the « club team » points. For a joint team of more than two clubs (derogation), add the partner clubs one by one.",
-    "team_club": "club of the team",
-    "team_search": "Team (label)",
-    "partner_club": "Partner club",
-    "entente_added": "Joint team added",
+    "ententes_help": "Agreements are declared on their own page. Each partner club earns the \"club team\" points. Changing an agreement requires a new calculation.",
     "adjustments_help": "Adds or removes points for a club and an item, reason required. Adjustments are kept by recalculations and show in the detail.",
     "adjustment_added": "Adjustment added",
     "top_n": "Published clubs",
@@ -4603,6 +4622,9 @@
         "editPce": "Edit a PCE upgrade",
         "categories": "Manage upgrade categories"
       },
+      "ententes": {
+        "view": "View, declare, remove and renew club agreements"
+      },
       "refereesPool": {
         "view": "View the referee pool",
         "manage": "Manage the referee pool"
@@ -4720,6 +4742,7 @@
       "clubs": "Clubs",
       "athletes": "Athletes",
       "surclassements": "Upgrades",
+      "ententes": "Club agreements",
       "refereesPool": "Referee pool",
       "designations": "Appointments",
       "reports": "Official reports",

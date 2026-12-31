@@ -4,6 +4,7 @@ namespace App\Eligibility;
 
 use App\AgeCategory\AgeCategoryRule;
 use App\Eligibility\PlayerEligibilityRules as Rules;
+use App\Entente\TeamClubs;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -18,7 +19,14 @@ class PlayerEligibilityChecker
     public function __construct(
         private readonly Connection $connection,
         private readonly AgeCategoryRule $ageCategories,
+        private readonly TeamClubs $teamClubs,
     ) {
+    }
+
+    /** @return list<string>|null clubs whose licensees may play in the team, to give to evaluate() (null: every club) */
+    public function teamClubs(string $season, int $teamNumber, string $clubCode): ?array
+    {
+        return $this->teamClubs->of($season, $teamNumber, $clubCode);
     }
 
     public function levelFor(string $competitionCode, ?string $codeNiveau): ?string
@@ -54,13 +62,14 @@ class PlayerEligibilityChecker
     /**
      * Evaluate a licence row against a rule set. Pure function (no DB access).
      *
-     * @param array{Origine?: ?string, Type_licence?: ?string, Etat_certificat_CK?: ?string, Pagaie_ECA?: ?string, Naissance?: ?string, date_surclassement?: ?string, statut_surclassement?: ?string} $row
+     * @param array{Origine?: ?string, Type_licence?: ?string, Etat_certificat_CK?: ?string, Pagaie_ECA?: ?string, Naissance?: ?string, date_surclassement?: ?string, statut_surclassement?: ?string, Numero_club?: ?string} $row
      *        Missing/null values count as not satisfied.
      * @param ?string $categ Age category for the competition season (for the overclassing check), null when unknown
+     * @param list<string>|null $teamClubs Output of teamClubs(), null when players of every club are accepted
      *
      * @return string[] Error codes (Rules::ERROR_*), empty when the player is compliant
      */
-    public function evaluate(array $row, string $level, string $season, string $competitionCode, ?string $categ): array
+    public function evaluate(array $row, string $level, string $season, string $competitionCode, ?string $categ, ?array $teamClubs = null): array
     {
         $rules = Rules::forLevel($level);
         $errors = [];
@@ -86,6 +95,10 @@ class PlayerEligibilityChecker
 
         if ($rules['surclassement'] && $this->surclassementMissing($row, $season, $competitionCode, $categ)) {
             $errors[] = Rules::ERROR_SURCLASSEMENT;
+        }
+
+        if ($teamClubs !== null && Rules::checksTeamClub($level, $season) && !in_array((string) ($row['Numero_club'] ?? ''), $teamClubs, true)) {
+            $errors[] = Rules::ERROR_OTHER_CLUB;
         }
 
         return $errors;
@@ -115,6 +128,8 @@ class PlayerEligibilityChecker
      *   playing status is refused unless forced by a profile <= FORCE_MAX_PROFILE into
      *   one of FORCE_STATUS_CHANGE_STATUSES.
      *
+     * Errors limited to the playing statuses (Rules::errorsForStatus) are ignored for the others.
+     *
      * Advisory errors of the season (Rules::advisoryErrors) never block: they only come back as warnings, on a
      * playing status or an add.
      *
@@ -124,6 +139,7 @@ class PlayerEligibilityChecker
      */
     public function decide(string $level, array $errors, string $operation, string $status, bool $force, int $profile, string $season = ''): array
     {
+        $errors = Rules::errorsForStatus($errors, $status);
         $advisory = array_values(array_intersect($errors, Rules::advisoryErrors($level, $season)));
         $errors = array_values(array_diff($errors, $advisory));
         if ($errors === []) {
@@ -159,12 +175,14 @@ class PlayerEligibilityChecker
     /**
      * Evaluate a licensed player (by matric) for a competition.
      *
+     * @param list<string>|null $teamClubs Output of teamClubs()
+     *
      * @return string[] Error codes, empty when compliant
      */
-    public function checkPlayer(int $matric, string $level, string $season, string $competitionCode): array
+    public function checkPlayer(int $matric, string $level, string $season, string $competitionCode, ?array $teamClubs): array
     {
         $row = $this->connection->fetchAssociative(
-            "SELECT lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance,
+            "SELECT lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance, lc.Numero_club,
                     s.Date AS date_surclassement, s.Statut AS statut_surclassement
              FROM kp_licence lc
              LEFT JOIN kp_surclassement s ON lc.Matric = s.Matric AND s.Saison = ?
@@ -177,7 +195,8 @@ class PlayerEligibilityChecker
             $level,
             $season,
             $competitionCode,
-            $this->ageCategories->categoryFor($row['Naissance'] ?? null, $season)?->code
+            $this->ageCategories->categoryFor($row['Naissance'] ?? null, $season)?->code,
+            $teamClubs,
         );
     }
 
@@ -192,7 +211,7 @@ class PlayerEligibilityChecker
     public function enforceOnCopiedRoster(int $teamId): array
     {
         $team = $this->connection->fetchAssociative(
-            "SELECT ce.Code_compet, ce.Code_saison, comp.Code_niveau
+            "SELECT ce.Code_compet, ce.Code_saison, ce.Code_club, ce.Numero, comp.Code_niveau
              FROM kp_competition_equipe ce
              LEFT JOIN kp_competition comp ON comp.Code = ce.Code_compet AND comp.Code_saison = ce.Code_saison
              WHERE ce.Id = ?",
@@ -206,11 +225,12 @@ class PlayerEligibilityChecker
         $season = $team['Code_saison'];
         $competitionCode = $team['Code_compet'];
         $enforcement = Rules::RULES[$level]['enforcement'];
+        $teamClubs = $this->teamClubs((string) $season, (int) $team['Numero'], (string) $team['Code_club']);
 
         $placeholders = implode(',', array_fill(0, count(Rules::PLAYING_STATUSES), '?'));
         $rows = $this->connection->fetchAllAssociative(
             "SELECT cej.Matric, cej.Nom, cej.Prenom,
-                    lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance,
+                    lc.Origine, lc.Type_licence, lc.Etat_certificat_CK, lc.Pagaie_ECA, lc.Naissance, lc.Numero_club,
                     s.Date AS date_surclassement, s.Statut AS statut_surclassement
              FROM kp_competition_equipe_joueur cej
              LEFT JOIN kp_licence lc ON lc.Matric = cej.Matric
@@ -222,7 +242,7 @@ class PlayerEligibilityChecker
         $ineligible = [];
         foreach ($rows as $row) {
             $categ = $this->ageCategories->categoryFor($row['Naissance'], $season)?->code;
-            $errors = $this->evaluate($row, $level, $season, $competitionCode, $categ);
+            $errors = $this->evaluate($row, $level, $season, $competitionCode, $categ, $teamClubs);
             if ($errors === []) {
                 continue;
             }

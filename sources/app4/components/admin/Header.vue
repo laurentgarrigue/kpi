@@ -92,6 +92,7 @@ const adminMenuGroups = computed<MenuGroup[]>(() => [
       { to: '/clubs', icon: 'heroicons:building-office-2', label: t('menu.clubs') },
       { to: '/athletes', icon: 'heroicons:user', label: t('menu.athletes') },
       { to: '/surclassements', icon: 'heroicons:arrow-trending-up', label: t('menu.surclassements') },
+      { to: '/ententes', icon: 'heroicons:link', label: t('menu.ententes') },
       { to: '/referees-pool', icon: 'heroicons:flag', label: t('menu.referees_pool') },
       { to: '/designations', icon: 'heroicons:user-group', label: t('menu.designations') },
       { to: '/reports', icon: 'heroicons:document-text', label: t('menu.reports') },

@@ -141,8 +141,9 @@ class AdminPresenceController extends AbstractController
         $competCode = $teamRow['Code_compet'];
         $eligibilityLevel = $this->eligibility->levelFor($competCode, $teamRow['Code_niveau']);
         $ageBounds = self::ageBounds($teamRow);
-        $players = array_map(function ($row) use ($season, $competCode, $eligibilityLevel, $ageBounds) {
-            return $this->formatPlayer($row, $season, $competCode, $eligibilityLevel, $ageBounds);
+        $teamClubs = $this->eligibility->teamClubs((string) $season, (int) $teamRow['Numero'], (string) $teamRow['Code_club']);
+        $players = array_map(function ($row) use ($season, $competCode, $eligibilityLevel, $ageBounds, $teamClubs) {
+            return $this->formatPlayer($row, $season, $competCode, $eligibilityLevel, $ageBounds, $teamClubs);
         }, $playerRows);
 
         $lastUpdate = $this->teamLastUpdate->presence($teamId);
@@ -204,6 +205,7 @@ class AdminPresenceController extends AbstractController
         $matric = null;
         $capitaine = $data['capitaine'] ?? '-';
         $eligibilityLevel = $this->eligibility->levelFor($teamInfo['code_compet'], $teamInfo['code_niveau']);
+        $teamClubs = $this->eligibility->teamClubs((string) $teamInfo['code_saison'], $teamInfo['numero'], (string) $teamInfo['code_club']);
         $warnings = [];
         if (SuspendedStatus::denies($user->getEffectiveNiveau(), SuspendedStatus::DEFAULT_STATUS, (string) $capitaine)) {
             return $this->json(['message' => 'Profile <= 2 required for the suspended status'], Response::HTTP_FORBIDDEN);
@@ -218,11 +220,12 @@ class AdminPresenceController extends AbstractController
             // A created player has no competition licence, certificate nor paddle yet
             if ($eligibilityLevel !== null) {
                 $errors = $this->eligibility->evaluate(
-                    ['Origine' => $teamInfo['code_saison'], 'Etat_certificat_CK' => 'NON', 'Pagaie_ECA' => '', 'Naissance' => $data['naissance'] ?? null],
+                    ['Origine' => $teamInfo['code_saison'], 'Etat_certificat_CK' => 'NON', 'Pagaie_ECA' => '', 'Naissance' => $data['naissance'] ?? null, 'Numero_club' => $teamInfo['code_club']],
                     $eligibilityLevel,
                     $teamInfo['code_saison'],
                     $teamInfo['code_compet'],
-                    $this->ageCategories->categoryFor($data['naissance'] ?? null, $teamInfo['code_saison'])?->code
+                    $this->ageCategories->categoryFor($data['naissance'] ?? null, $teamInfo['code_saison'])?->code,
+                    $teamClubs,
                 );
                 $rejection = $this->applyEligibilityDecision($eligibilityLevel, $errors, PlayerEligibilityChecker::OPERATION_ADD, $capitaine, !empty($data['forceAdd']), $user, $warnings, (string) $teamInfo['code_saison']);
                 if ($rejection) {
@@ -277,7 +280,7 @@ class AdminPresenceController extends AbstractController
 
             // Eligibility rules ("joueur en règle"), see App\Eligibility\PlayerEligibilityRules
             if ($eligibilityLevel !== null) {
-                $errors = $this->eligibility->checkPlayer((int) $matric, $eligibilityLevel, $teamInfo['code_saison'], $teamInfo['code_compet']);
+                $errors = $this->eligibility->checkPlayer((int) $matric, $eligibilityLevel, $teamInfo['code_saison'], $teamInfo['code_compet'], $teamClubs);
                 $rejection = $this->applyEligibilityDecision($eligibilityLevel, $errors, PlayerEligibilityChecker::OPERATION_ADD, $capitaine, !empty($data['forceAdd']), $user, $warnings, (string) $teamInfo['code_saison']);
                 if ($rejection) {
                     return $rejection;
@@ -386,7 +389,8 @@ class AdminPresenceController extends AbstractController
                 return $this->json(['message' => 'Player not in composition'], Response::HTTP_NOT_FOUND);
             }
             if ($currentStatus !== $updateData['Capitaine']) {
-                $errors = $this->eligibility->checkPlayer($matric, $eligibilityLevel, $teamInfo['code_saison'], $teamInfo['code_compet']);
+                $teamClubs = $this->eligibility->teamClubs((string) $teamInfo['code_saison'], $teamInfo['numero'], (string) $teamInfo['code_club']);
+                $errors = $this->eligibility->checkPlayer($matric, $eligibilityLevel, $teamInfo['code_saison'], $teamInfo['code_compet'], $teamClubs);
                 $rejection = $this->applyEligibilityDecision($eligibilityLevel, $errors, PlayerEligibilityChecker::OPERATION_STATUS_CHANGE, $updateData['Capitaine'], !empty($data['force']), $user, $warnings, (string) $teamInfo['code_saison']);
                 if ($rejection) {
                     return $rejection;
@@ -1387,8 +1391,9 @@ class AdminPresenceController extends AbstractController
 
     /**
      * @param array{0: ?int, 1: ?int} $ageBounds Age_min and Age_max of the competition, see self::ageBounds()
+     * @param list<string>|null $teamClubs see PlayerEligibilityChecker::teamClubs()
      */
-    private function formatPlayer(array $row, string $season, string $competCode, ?string $eligibilityLevel, array $ageBounds): array
+    private function formatPlayer(array $row, string $season, string $competCode, ?string $eligibilityLevel, array $ageBounds, ?array $teamClubs): array
     {
         // Determine pagaie validity and label
         $pagaieValide = 0;
@@ -1415,7 +1420,7 @@ class AdminPresenceController extends AbstractController
 
         // Compliance with the competition's eligibility rules (empty when compliant or not controlled)
         $eligibilityErrors = $eligibilityLevel !== null
-            ? $this->eligibility->evaluate($row, $eligibilityLevel, $season, $competCode, $categ)
+            ? $this->eligibility->evaluate($row, $eligibilityLevel, $season, $competCode, $categ, $teamClubs)
             : [];
         $surclassementOk = !$surclassementNeeded || !in_array(PlayerEligibilityRules::ERROR_SURCLASSEMENT, $eligibilityErrors, true);
 
@@ -1589,7 +1594,7 @@ class AdminPresenceController extends AbstractController
 
         return $this->json([
             'message' => 'Player not eligible for this competition',
-            'errors' => $errors,
+            'errors' => PlayerEligibilityRules::errorsForStatus($errors, $status),
             'canForce' => $decision['canForce'],
         ], Response::HTTP_BAD_REQUEST);
     }

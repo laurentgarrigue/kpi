@@ -258,23 +258,6 @@ final class ClubRankingService
         $this->repository->deleteAdjustment($season, $id) > 0 || throw new ClubRankingError('Ajustement introuvable.', 404);
     }
 
-    public function addEntente(string $season, int $teamNumber, string $clubCode): void
-    {
-        $this->requireEditable($season);
-        if ($this->connection->fetchOne('SELECT Code FROM kp_club WHERE Code = ?', [$clubCode]) === false) {
-            throw new ClubRankingError(sprintf('Club %s inconnu.', $clubCode), 422);
-        }
-        $this->repository->addEntente($season, $teamNumber, $clubCode);
-        $this->repository->markStale($season);
-    }
-
-    public function deleteEntente(string $season, int $teamNumber, string $clubCode): void
-    {
-        $this->requireEditable($season);
-        $this->repository->deleteEntente($season, $teamNumber, $clubCode);
-        $this->repository->markStale($season);
-    }
-
     /** N-5: a free-text name of a gameday is this licensee, for this season and the next ones. */
     public function saveAlias(string $season, string $name, int $matric): void
     {

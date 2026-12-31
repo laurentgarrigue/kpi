@@ -31,7 +31,11 @@ Détection : `PlayerEligibilityRules::levelFor()`.
 | Certificat compétition | `kp_licence.Etat_certificat_CK = 'OUI'` | ✅ | ✅ | `Certif` |
 | Pagaie eau calme minimum | `kp_licence.Pagaie_ECA` | ✅ verte | ✅ jaune | `Pagaie_couleur` |
 | Surclassement | `kp_surclassement` de la saison (état validé dès 2027) | ✅ (selon `SurclassementRules`) | — | `Surclassement` |
+| Club de l'équipe ou de son entente | `kp_licence.Numero_club`, `kp_entente` | ✅ dès 2027 | — | `Autre_club` |
 
+- Club : **dès 2027**, un Joueur ou Capitaine doit être licencié au club de l'équipe ou dans un club de son entente
+  déclarée ([PAGE_ENTENTES.md](../../specs/PAGE_ENTENTES.md)). Les sélections CR / CD sont exemptées. Ce critère ne
+  s'applique ni aux encadrants, ni aux arbitres non joueurs (`PLAYING_ONLY_ERRORS`), même à l'ajout.
 - Échelle des pagaies (`PAGAIE_RANKS`) : blanche < jaune < verte < bleue < rouge < noire.
   Un code vide ou inconnu (ex. `PAGI`) ne satisfait jamais un minimum.
 - Surclassement : la règle (quelles compétitions, quels âges) est dans `SurclassementRules`
@@ -115,6 +119,8 @@ Le contrôle est évalué pour la **compétition et la saison cibles**.
 | Changer les profils autorisés à forcer | `FORCE_MAX_PROFILE` |
 | Changer les statuts forçables | `FORCE_ADD_STATUSES`, `FORCE_STATUS_CHANGE_STATUSES` |
 | Compétitions et âges avec surclassement | `SurclassementRules` (`REQUEST_AGES_FROM_2027`, `COMPETITIONS_UNTIL_2026`, `EXEMPT_CATEGORIES_UNTIL_2026`) |
+| Contrôle du club : niveaux, première saison | `RULES[<niveau>]['teamClub']`, `CLUB_CHECK_FROM_SEASON` |
+| Critères limités aux statuts joueurs | `PLAYING_ONLY_ERRORS` |
 | Détection des niveaux | `levelFor()` |
 
 Un **nouveau type de critère** (nouvelle colonne à contrôler) nécessite en plus d'ajouter la

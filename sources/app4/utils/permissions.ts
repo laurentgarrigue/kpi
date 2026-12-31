@@ -104,6 +104,8 @@ export const PERMISSIONS = {
   'surclassements.editPce': rule(SUPER_ADMIN),
   'surclassements.categories': rule(SUPER_ADMIN),
 
+  'ententes.view': rule(ADMINS),
+
   'refereesPool.view': rule(ADMINS),
   'refereesPool.manage': rule(ADMINS),
   'designations.view': rule(upTo(3)),
@@ -269,6 +271,7 @@ const ROUTE_PERMISSIONS: ReadonlyArray<readonly [string, PermissionKey]> = [
   ['/clubs', 'clubs.view'],
   ['/athletes', 'athletes.view'],
   ['/surclassements', 'surclassements.view'],
+  ['/ententes', 'ententes.view'],
   ['/referees-pool', 'refereesPool.view'],
   ['/designations', 'designations.view'],
   ['/reports', 'reports.view'],

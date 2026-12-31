@@ -24,7 +24,7 @@ final class RuleParamSpecs
                 'params' => [
                     self::CATEGORIES,
                     self::flag('team_club', true, 'Le club de l\'équipe reçoit les points. false : seuls les clubs partenaires d\'une entente déclarée les reçoivent.'),
-                    self::flag('ententes', true, 'Les clubs partenaires d\'une entente déclarée (onglet Saisies) reçoivent aussi les points. false : pas de bi-club.'),
+                    self::flag('ententes', true, 'Les clubs partenaires d\'une entente déclarée (page Ententes) reçoivent aussi les points. false : pas de bi-club.'),
                     self::flag('selections', false, 'Les équipes de sélection CD / CR rapportent les points à la sélection elle-même. false : aucun point au titre de l\'équipe (I-6).'),
                     self::flag('require_played', true, 'L\'équipe doit avoir disputé au moins un match validé.'),
                 ],

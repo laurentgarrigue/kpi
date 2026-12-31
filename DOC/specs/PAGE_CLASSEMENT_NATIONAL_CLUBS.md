@@ -91,7 +91,7 @@ Projet d'annexe 7 2027, complété par les réponses du rédacteur. Elles s'appl
 | **Catégorie** | Libellé de l'annexe (N1D, U15, CFH, Play Off H…) associé, pour la saison, à une liste de **codes de compétition KPI** (N15, N15A, N15B, N15_2…). |
 | **Club bénéficiaire** | Club qui reçoit les points d'une ligne. Seuls les **clubs** comptent : pas les sélections régionales/départementales ni les clubs étrangers (§ 5.3). |
 | **Équipe de club** | Équipe engagée dont le `Code_club` est un club (pas une sélection). |
-| **Entente (bi-club)** | Équipe représentant officiellement plusieurs clubs. KPI ne porte qu'un `Code_club` par équipe : les clubs associés sont **déclarés à la main** (§ 7). |
+| **Entente (bi-club)** | Équipe représentant officiellement plusieurs clubs. KPI ne porte qu'un `Code_club` par équipe : les clubs associés sont **déclarés à la main** ([PAGE_ENTENTES.md](PAGE_ENTENTES.md)). |
 | **Date de référence** | Date à laquelle on lit le club des licenciés et les qualifications d'arbitre (§ 5.1). |
 | **Ligne de détail** | Un point attribué : club, rubrique, nombre d'unités, points, motif, référence de l'objet source, origine (`auto` ou `manuel`). |
 | **Instantané** | Copie figée des lignes de détail et du classement au moment du calcul. |
@@ -144,17 +144,14 @@ La source unique est `RuleParamSpecs` (api2), servie dans `param_specs` de la vu
 paramètre inconnu rend le barème invalide (une faute de frappe, ex. `entente`, n'aurait sinon aucun effet).
 
 **Ententes de plus de deux clubs** (dérogations) : une équipe peut avoir autant de clubs partenaires que nécessaire (une ligne
-par club dans `kp_club_ranking_entente`) ; chacun reçoit les points « équipe du club » (7.1.1) et, avec
+par club dans `kp_entente`) ; chacun reçoit les points « équipe du club » (7.1.1) et, avec
 `beneficiary: team_club`, ceux de 7.4. ✅ **Décidé (2026-12-20)** : tous les clubs de l'entente reçoivent tous les
 points, sans limite à deux clubs ; la mention « pas d'entente à 3 clubs » du projet d'annexe 2027 (7.4) n'est pas
 appliquée.
 
-**Alerte « entente non déclarée »** : une équipe de club (hors sélection) sans entente déclarée, ayant au moins 1 joueur
-d'un autre club (seuil `MIN_PLAYERS_OF_ANOTHER_CLUB`), est signalée à l'onglet Alertes (`multi_club_team`) ; elle ne
-change aucun point. ✅ **Décidé (2026-12-21)** : seuil abaissé de 2 à 1 joueur, pour voir aussi les mutations et prêts
-(un joueur seul) ; remplace la décision initiale « un seul joueur étant plutôt une mutation ».
-L'alerte ne dépend pas des paramètres `teams`, `selections` et `ententes` de la règle : une équipe de club est contrôlée
-même quand elle ne rapporte pas de points 7.1.2 (par exemple avec `teams: selections`).
+**Ententes et alerte « joueurs d'un autre club »** : ✅ **Décidé (2026-12-29)** : elles quittent le classement pour la page
+Ententes (profils 1 et 2, [PAGE_ENTENTES.md](PAGE_ENTENTES.md)), qui sert aussi à la règle « joueur en règle ». Le
+classement lit `kp_entente` et n'émet plus l'alerte `multi_club_team`.
 
 **Périmètre des données (2026-12)** : seules les compétitions **publiques** (publiées, hors section Privé) et leurs
 journées **publiées** sont lues ; matchs, joueurs, responsables et organisateurs des autres ne rapportent aucun point.
@@ -373,7 +370,7 @@ pas. Le paramètre `présence = composition` reste disponible pour une saison do
   [PAGE_RC.md](PAGE_RC.md) § 4.2) → club lu à la date de référence ; ou club saisi directement pour un staff non
   licencié/non trouvé. Champ « précision » (ex. « U21 F », « chargé de mission »).
 - **Liste de clubs** (7.2.5 formations, 7.2.1 compétitions internationales) : club + libellé + date.
-- **Ententes** : pour une équipe engagée, clubs associés. Utilisé par `TEAM_OF_CLUB` (`ententes = oui`) et
+- **Ententes** : gérées sur la page [Ententes](PAGE_ENTENTES.md), lues ici. Utilisé par `TEAM_OF_CLUB` (`ententes = oui`) et
   `RANKING` (`beneficiaire = club_de_l_equipe`).
 - **Rapprochements** (7.3.1) : pour chaque nom de délégué ou de juge arbitre
   non rapproché automatiquement, choisir le licencié (mémorisé pour les saisons suivantes).
@@ -407,7 +404,7 @@ pas. Le paramètre `présence = composition` reste disponible pour une saison do
 | `kp_club_ranking_rule` | barème : saison, article, rang, libellé, libellé court, points, type, paramètres (JSON), unité, source, note d'interprétation |
 | `kp_club_ranking_category` | saison, catégorie, codes d'engagement, code de classement final, codes saison régulière / play-off |
 | `kp_club_ranking_line` | saison, rubrique, club, unités, points, motif, type et id de l'objet source, Matric éventuel, origine (`auto`/`manuel`/`ajustement`), auteur |
-| `kp_club_ranking_entente` | saison, équipe (`Numero`), club associé |
+| `kp_entente` | saison, équipe (`Numero`), club associé ([PAGE_ENTENTES.md](PAGE_ENTENTES.md)) |
 | `kp_club_ranking_alias` | nom saisi (délégué / juge arbitre) → Matric |
 
 Endpoints `/api2/admin/club-ranking/{saison}/…` : barème (CRUD + copie), catégories, calcul, lignes, saisies,
@@ -457,7 +454,7 @@ C'est la partie à arbitrer avant d'implémenter, et à faire remonter pour la r
 | N-4 | Organisation de **compétitions internationales** (ECA Cup, Europe, Monde) | Pré-remplissage si la compétition `INT` et son organisateur sont dans KPI, sinon saisie | — |
 | N-5 | **Délégué** et **juge arbitre** des journées : noms en **texte libre** (`kp_journee.Delegue`, `ChefArbitre`), rapprochés par nom/prénom (homonymes, fautes, ordre nom-prénom) | Rapprochement automatique + validation manuelle mémorisée (§ 7) | Saisir un licencié (Matric) dans l'admin des journées ; renommer « Chef arbitre » en « Juge arbitre » (vocabulaire 2026) |
 | N-6 | Notion de **finale** et d'**événement** (week-end organisé) | Heuristique § 5.7 + liste « à vérifier » | Marqueur « finale » sur la journée/phase ; rattachement systématique des journées à un événement |
-| N-7 | **Ententes** (équipes bi-club) : un seul `Code_club` par équipe | Déclaration manuelle (§ 7) | Clubs associés sur l'équipe |
+| N-7 | **Ententes** (équipes bi-club) : un seul `Code_club` par équipe | Déclaration manuelle ([PAGE_ENTENTES.md](PAGE_ENTENTES.md)) | Clubs associés sur l'équipe |
 | N-8 | **Historique** du club d'un licencié et de sa qualification d'arbitre | Date de référence + instantané (§ 5.1) | Historiser club et qualification par saison |
 | N-9 | Données jamais saisies dans KPI (compositions incomplètes, `kp_rc` non tenue, organisateur vide) | Alertes du calcul (§ 8) | — |
 
@@ -680,7 +677,7 @@ Toutes tranchées le 16/11/2026.
 - **CNC-37** — Étant donné des alertes « équipes de sélection » émises par la rubrique 7.1.1, alors l'onglet Alertes
   les regroupe sous un titre qui nomme la rubrique (« 7.1.1 Équipe N1D, U15… — Équipes de sélection CD / CR : aucun
   point au titre de l'équipe (7) ») ; les alertes de deux rubriques différentes forment deux groupes. Une alerte sans
-  rubrique (entente non déclarée, délégué, saison…) garde un titre sans rubrique.
+  rubrique (délégué, saison…) garde un titre sans rubrique.
 - **CNC-38** — Étant donné une ligne de détail au titre d'une équipe (7.1.1, 7.1.2, 7.4), alors le justificatif
   affiche un lien vers la composition de l'équipe (`/presence/team/{id}`) pour chacun de ses engagements de la saison
   dans les compétitions de la catégorie (ex. N18 et N18A), libellé du code de la compétition. Une ligne qui ne vient

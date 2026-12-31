@@ -2,13 +2,13 @@
 import type { Player } from '~/types/presence'
 
 /**
- * Licence / paddle / certificate value of a presence-sheet player, with a uniform
+ * Licence / paddle / certificate / club value of a presence-sheet player, with a uniform
  * issue badge when the competition's eligibility rules flag it ("joueur en règle").
  * Rules come from api2 (PlayerEligibilityRules.php) through player.eligibilityErrors.
  */
 interface Props {
   player: Player
-  field: 'licence' | 'pagaie' | 'certif'
+  field: 'licence' | 'pagaie' | 'certif' | 'club'
   season: string
   enforcement?: 'block' | 'warn' | null
   advisoryErrors?: string[]
@@ -30,6 +30,10 @@ const warnClass = 'bg-amber-500 text-white dark:bg-amber-500 dark:text-header-95
 const issueClass = computed(() => props.enforcement === 'warn'
   ? warnClass
   : 'bg-danger-600 text-white dark:bg-danger-500')
+const neutralClass = 'bg-header-200 text-header-800 dark:bg-header-700 dark:text-header-100'
+
+// Another club only matters for a player: a coach or a referee may come from anywhere (PAGE_ENTENTES.md D2)
+const isPlaying = computed(() => ['-', 'C'].includes(props.player.capitaine))
 
 const licenceNumber = computed(() => props.player.icf ? `ICF-${props.player.icf}` : props.player.matric.toString())
 const isOldLicence = computed(() => !!props.player.origine && !!props.season && props.player.origine < props.season)
@@ -45,7 +49,7 @@ const isOldLicence = computed(() => !!props.player.origine && !!props.season && 
       <span
         v-if="isOldLicence"
         class="issue-pill"
-        :class="hasError('Saison_licence') ? issueClass : 'bg-header-200 text-header-800 dark:bg-header-700 dark:text-header-100'"
+        :class="hasError('Saison_licence') ? issueClass : neutralClass"
         :title="hasError('Saison_licence') ? errorLabel('Saison_licence') : undefined"
       >{{ player.origine }}</span>
       <span
@@ -71,6 +75,17 @@ const isOldLicence = computed(() => !!props.player.origine && !!props.season && 
       >({{ player.pagaieLabel }})</span>
       <span v-else class="text-header-900 dark:text-header-50">{{ player.pagaieLabel }}</span>
     </template>
+
+    <!-- Club -->
+    <NuxtLink v-else-if="field === 'club'" :to="`/clubs?code=${player.numeroClub}`" class="link-value" :title="t('teams_page.columns.club')">
+      <span
+        v-if="hasError('Autre_club')"
+        class="issue-pill"
+        :class="isPlaying ? issueClass : neutralClass"
+        :title="errorLabel('Autre_club')"
+      >{{ player.numeroClub || '—' }}</span>
+      <template v-else>{{ player.numeroClub }}</template>
+    </NuxtLink>
 
     <!-- Competition certificate -->
     <template v-else>
