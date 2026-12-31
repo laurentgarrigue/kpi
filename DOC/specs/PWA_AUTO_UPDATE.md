@@ -167,6 +167,11 @@ bascule d'un coup sur la nouvelle. À la bascule, les fichiers `/_nuxt/v<timesta
 sont reportés dans la nouvelle (liens physiques) : un onglet resté sur l'ancien build trouve encore ses chunks.
 Le report se limite à une version en arrière.
 
+Depuis le lot L3 (builds sur GitHub, § 6 de la même spec), la prod installe **le même build** que la préprod
+pour un même SHA. Une app n'est réinstallée que si `sources/<app>/` a changé depuis la version servie ; mais chaque
+build réinstallé apporte un nouveau `sw.js` (empreintes du précache), donc l'invite « nouvelle version » apparaît
+même si le numéro de version et le code de l'app sont inchangés (ex. retour d'une préprod expérimentale sur `main`).
+
 Avant L1, `nuxt generate` tournait **sur place** et l'ancien `/_nuxt/v<timestamp>/` disparaissait à chaque build.
 Les protections d'origine restent utiles au-delà d'une version de retard :
 

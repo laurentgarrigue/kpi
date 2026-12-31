@@ -132,29 +132,13 @@ init_env: ## Initialise le fichier docker/.env depuis docker/.env.dist
 		echo "Le fichier docker/.env existe déjà"; \
 	fi
 
-init_env_app2: ## Initialise les fichiers .env.development, .env.preprod et .env.production pour app2
+init_env_app2: ## Initialise sources/app2/.env.development (préprod/prod : config d'exécution, sans fichier .env)
 	@if [ ! -f sources/app2/.env.development ]; then \
-		cp sources/app2/.env.development.example sources/app2/.env.development; \
-		echo "Fichier .env.development créé pour app2"; \
 		cp sources/app2/.env.dist sources/app2/.env.development; \
 		echo "✅ Fichier .env.development créé pour app2"; \
 		echo "⚠️  N'oubliez pas de configurer les variables dans .env.development"; \
 	else \
 		echo "Le fichier .env.development existe déjà pour app2"; \
-	fi
-	@if [ ! -f sources/app2/.env.preprod ]; then \
-		cp sources/app2/.env.dist sources/app2/.env.preprod; \
-		echo "✅ Fichier .env.preprod créé pour app2"; \
-		echo "⚠️  N'oubliez pas de configurer les variables dans .env.preprod"; \
-	else \
-		echo "Le fichier .env.preprod existe déjà pour app2"; \
-	fi
-	@if [ ! -f sources/app2/.env.production ]; then \
-		cp sources/app2/.env.dist sources/app2/.env.production; \
-		echo "✅ Fichier .env.production créé pour app2"; \
-		echo "⚠️  N'oubliez pas de configurer les variables dans .env.production"; \
-	else \
-		echo "Le fichier .env.production existe déjà pour app2"; \
 	fi
 
 init_env_app4: ## Initialise le fichier .env pour app4 (admin) depuis .env.dist
@@ -236,14 +220,14 @@ check_env: ## Vérifie que les fichiers d'environnement existent et sont configu
 	fi; \
 	echo ""; \
 	\
-	echo "📁 sources/app2/.env.* (depuis sources/app2/.env.dist)"; \
+	echo "📁 sources/app2/.env.development (depuis sources/app2/.env.dist ; préprod/prod : runtime-config.json)"; \
 	if [ ! -f sources/app2/.env.dist ]; then \
 		echo "  ❌ Fichier modèle manquant: sources/app2/.env.dist"; \
 		errors=$$((errors + 1)); \
 	else \
 		echo "  ✅ Fichier modèle existe"; \
 	fi; \
-	for env in development preprod production; do \
+	for env in development; do \
 		if [ ! -f sources/app2/.env.$$env ]; then \
 			echo "  ❌ Fichier manquant: sources/app2/.env.$$env"; \
 			echo "     → Exécutez: make init_env_app2"; \
