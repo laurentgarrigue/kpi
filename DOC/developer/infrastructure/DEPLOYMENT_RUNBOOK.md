@@ -160,7 +160,7 @@ db_migrate` pour un changement de schéma livré avec le code (convention : [SQL
 Ce que ça implique, à savoir **avant** de cliquer :
 
 - la préprod **ne reflète plus `main`** jusqu'à expiration ;
-- un **bandeau violet fluo** s'affiche dans app2 et app4 (nom de branche, SHA court,
+- un **bandeau violet fluo** (le bandeau préprod habituel, complété) s'affiche dans app2, app3 et app4 (nom de branche, SHA court,
   heures restantes) — impossible de croire à une préprod normale ;
 - passé le TTL, le **cron du VPS redéploie `main`** tout seul (à HH:15) ;
 - un merge sur `main` pendant ce temps **reprend la main** (déploiement normal)

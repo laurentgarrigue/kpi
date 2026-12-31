@@ -1,4 +1,8 @@
 {
+  "Env": {
+    "Preprod": "Preprod environment",
+    "Dev": "Development environment"
+  },
   "message": "Welcome on KPI-App !",
   "status": {
     "Online": "Online",

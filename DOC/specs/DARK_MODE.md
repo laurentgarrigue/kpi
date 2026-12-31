@@ -207,7 +207,7 @@ de classes à la fois) : `bg-<c>-50/100/200` → `dark:bg-<c>-950/900/800`, `bor
 ### 7.2 Reste (facultatif)
 - `games/index.vue` l. ~2261-2442 : petites pastilles/légendes `bg-info-100`, `bg-danger-100/200`,
   `bg-warning-200` — lisibles (texte foncé sur pastille claire), conversion facultative.
-- Sans `dark:` et sans besoin : `ScrollToTop`, `ExperimentalBanner`, `scoring/StatusBadge`
+- Sans `dark:` et sans besoin : `ScrollToTop`, `EnvBanner`, `scoring/StatusBadge`
   (fonds pleins + texte clair), `cms/Pager`, `cms/MenuItemRow`, `cms/StatusBadge`,
   `scoring/PeriodSelector`, `schema/SchemaChptLayout` (pas de couleur propre).
 - Volontaire : surlignage de survol `bg-warning-200 text-black` dans `schema/*`.

@@ -9,7 +9,6 @@ import { ADMIN_PATH } from '~/utils/links'
 const localePath = useLocalePath()
 const adminUrl = joinURL(useRuntimeConfig().public.legacyBaseUrl, ADMIN_PATH)
 const route = useRoute()
-const appEnv = computed(() => useRuntimeConfig().public.appEnv)
 // The magnifier is a link to the search page without JavaScript, the toggle of the search block with it (SRC-06).
 const { open: searchOpen, toggle: toggleSearch } = useSearchBlock()
 
@@ -29,10 +28,7 @@ watch(() => route.fullPath, () => closeTools())
 </script>
 
 <template>
-  <header
-    class="bg-surface"
-    :class="{ 'border-t-4 border-preprod': appEnv === 'preprod', 'border-t-4 border-yellow-400': appEnv === 'development' }"
-  >
+  <header class="bg-surface">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 lg:px-8">
       <NuxtLink :to="localePath('/')" class="relative flex min-w-0 items-center gap-2 sm:gap-3" :aria-label="$t('site.homeLinkLabel')" data-testid="home-link">
         <img src="/img/brand/ffck.png" :alt="$t('site.ffckLogoAlt')" width="67" height="48" class="h-10 w-auto shrink-0 rounded bg-white sm:h-12 dark:p-1">

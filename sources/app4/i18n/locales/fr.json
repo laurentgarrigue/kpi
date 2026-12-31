@@ -1,4 +1,9 @@
 {
+  "env_banner": {
+    "preprod": "Environnement de préprod",
+    "dev": "Environnement de développement",
+    "new_tab": "(nouvel onglet)"
+  },
   "surclassements": {
     "category": {
       "label": "Catégorie de surclassement",

@@ -19,6 +19,7 @@ doivent pouvoir y tester les notifications (cumuls de cartons, rapports officiel
 | Mails du legacy et d'api2 passant par `sendmail` | `docker/config/msmtprc.preprod-mailpit`, montée sur `/etc/msmtprc` à la place du relais de l'hôte |
 | Symfony Mailer (api2) | `MAILER_DSN=smtp://mailpit_preprod:1025` imposé par compose : il prime sur `sources/api2/.env` |
 | Interface | `https://preprod.kayak-polo.info/mailpit/` |
+| Raccourci | bouton « Mailpit » du bandeau préprod d'app4 (nouvel onglet) |
 | Accès | `MAILPIT_UI_AUTH=utilisateur:motdepasse` dans `docker/.env` ; vide = interface fermée (mot de passe aléatoire), capture active quand même |
 | Conservation | 1000 derniers messages, volume `mailpit_preprod_data` |
 

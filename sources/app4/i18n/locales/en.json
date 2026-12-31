@@ -1,4 +1,9 @@
 {
+  "env_banner": {
+    "preprod": "Preprod environment",
+    "dev": "Development environment",
+    "new_tab": "(new tab)"
+  },
   "surclassements": {
     "category": {
       "label": "Waiver category",

@@ -87,7 +87,7 @@ const handleSubmit = async () => {
 <template>
   <div class="min-h-screen flex items-center justify-center px-4">
     <!-- Language switcher -->
-    <div class="fixed top-4 right-4 flex gap-2">
+    <div class="absolute top-4 right-4 flex gap-2">
       <button
         v-for="lang in languages"
         :key="lang.code"
