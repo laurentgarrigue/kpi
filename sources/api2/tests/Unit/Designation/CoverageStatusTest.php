@@ -25,28 +25,17 @@ final class CoverageStatusTest extends TestCase
         self::assertSame(CoverageStatus::Empty, CoverageStatus::of(Requirement::Optional, []));
     }
 
-    public function testAHolderWithAnEmailFromNoTeamClubIsGreen(): void
+    public function testAHolderWithAnEmailIsGreenWithoutWarning(): void
     {
-        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(true, false)]));
-        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true, false)]));
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(true)]));
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true)]));
+        self::assertSame([], (new CoverageHolder(true))->warnings());
     }
 
     public function testSui04AHolderWithoutEmailIsGreenButWarned(): void
     {
-        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(false, false)]));
-        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true, false), new CoverageHolder(false, false)]));
-        self::assertSame(['no_email'], (new CoverageHolder(false, false))->warnings());
-    }
-
-    public function testSui04AHolderFromTheClubOfAnEngagedTeamStaysGreenButIsWarned(): void
-    {
-        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(true, true)]));
-        self::assertSame(['same_club'], (new CoverageHolder(true, true))->warnings());
-    }
-
-    public function testTheWarningsOfAHolderAreNamed(): void
-    {
-        self::assertSame(['no_email', 'same_club'], (new CoverageHolder(false, true))->warnings());
-        self::assertSame([], (new CoverageHolder(true, false))->warnings());
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Required, [new CoverageHolder(false)]));
+        self::assertSame(CoverageStatus::Green, CoverageStatus::of(Requirement::Optional, [new CoverageHolder(true), new CoverageHolder(false)]));
+        self::assertSame(['no_email'], (new CoverageHolder(false))->warnings());
     }
 }
