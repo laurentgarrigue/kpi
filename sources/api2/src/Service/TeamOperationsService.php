@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entente\EntenteRepository;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -13,7 +14,8 @@ use Doctrine\DBAL\Connection;
 class TeamOperationsService
 {
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
+        private readonly EntenteRepository $ententes,
     ) {
     }
 
@@ -138,6 +140,8 @@ class TeamOperationsService
             throw new \Exception('Teams entered in a competition cannot be deleted: ' . implode(', ', $engaged));
         }
 
+        array_walk($teamIds, fn (int $teamId) => $this->ententes->deleteTeam($teamId));
+
         return (int) $this->connection->executeStatement("DELETE FROM kp_equipe WHERE Numero IN ($in)", $teamIds);
     }
 
@@ -181,6 +185,8 @@ class TeamOperationsService
                 $targetTeam['Libelle'],
                 $sourceId
             ]);
+
+            $this->ententes->moveToTeam($sourceId, $targetId);
 
             // Delete source team from main table
             $sql = "DELETE FROM kp_equipe WHERE Numero = ?";

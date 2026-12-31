@@ -91,6 +91,9 @@ final class RuleCatalogDescribersTest extends TestCase
         self::assertSame('signalée sans bloquer', $criteria2027['Pagaie insuffisante']['national']);
         self::assertSame('bloquante', $criteria2026['Pagaie insuffisante']['national']);
         self::assertSame('alerte', $criteria2026['Pagaie insuffisante']['regional']);
+        self::assertSame('oui', $criteria2027["Licencié du club de l'équipe ou de son entente"]['national']);
+        self::assertSame('non', $criteria2026["Licencié du club de l'équipe ou de son entente"]['national']);
+        self::assertSame('non', $criteria2027["Licencié du club de l'équipe ou de son entente"]['regional']);
         self::assertSame(['PAGB', 'PAGJ', 'PAGV', 'PAGBL', 'PAGR', 'PAGN'], array_keys(PlayerEligibilityRulesDescriber::PAGAIE_COLOURS), 'one colour per rank');
         self::assertSame(array_keys(PlayerEligibilityRules::PAGAIE_RANKS), array_keys(PlayerEligibilityRulesDescriber::PAGAIE_COLOURS));
     }

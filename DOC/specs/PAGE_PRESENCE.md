@@ -216,7 +216,7 @@ l'équipe peut être ajouté.
 
 | Niveau | Détection | Critères | Application |
 |---|---|---|---|
-| National | code `N*` ou `CF*` | saison de licence, certificat CK, pagaie ECA verte min., surclassement | Bloquant |
+| National | code `N*` ou `CF*` | saison de licence, certificat CK, pagaie ECA verte min., surclassement, club de l'équipe ou de son entente dès 2027 ([PAGE_ENTENTES.md](PAGE_ENTENTES.md), joueurs et capitaines seulement) | Bloquant |
 | Régional | `Code_niveau = 'REG'` | saison de licence, licence « Carte 1 an Compétition », certificat CK, pagaie ECA jaune min. | Alertes |
 
 **National** :

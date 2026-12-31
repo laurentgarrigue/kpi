@@ -43,6 +43,7 @@ final class PlayerEligibilityRulesDescriber implements RuleCatalogDescriber
                 )),
                 RuleSection::pairs('Statuts et forçage d\'un joueur non en règle', [
                     'Statuts soumis aux règles' => self::statuses(PlayerEligibilityRules::PLAYING_STATUSES),
+                    'Critère limité à ces statuts' => "licencié du club de l'équipe ou de son entente (sélections CR / CD exemptées)",
                     'Profils autorisés à forcer un contrôle bloquant' => sprintf('profils 1 à %d', PlayerEligibilityRules::FORCE_MAX_PROFILE),
                     'Statuts possibles en forçant un ajout' => self::statuses(PlayerEligibilityRules::FORCE_ADD_STATUSES),
                     'Statuts possibles en forçant un changement de statut' => self::statuses(PlayerEligibilityRules::FORCE_STATUS_CHANGE_STATUSES),
@@ -68,6 +69,7 @@ final class PlayerEligibilityRulesDescriber implements RuleCatalogDescriber
             'minPagaieECA' => 'Pagaie minimale',
             'pagaieEffect' => 'Pagaie insuffisante',
             'surclassement' => 'Surclassement exigé',
+            'teamClub' => "Licencié du club de l'équipe ou de son entente",
         ];
         $table = [];
         foreach ($rows as $criterion => $label) {
@@ -95,6 +97,7 @@ final class PlayerEligibilityRulesDescriber implements RuleCatalogDescriber
                 $blocking => 'bloquante',
                 default => 'alerte',
             },
+            'teamClub' => RuleSection::yesNo(PlayerEligibilityRules::checksTeamClub($level, $season)),
             default => RuleSection::yesNo((bool) $rule[$criterion]),
         };
     }

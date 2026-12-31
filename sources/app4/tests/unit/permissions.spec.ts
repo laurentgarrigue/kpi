@@ -64,6 +64,7 @@ const EXPECTED: Record<string, string> = {
   'surclassements.view': '≤8', 'surclassements.manage': '≤2', 'surclassements.editPce': '1', 'surclassements.categories': '1',
   'refereesPool.view': '≤2', 'refereesPool.manage': '≤2', 'designations.view': '≤3', 'designations.statements': '≤2',
   'designations.designate': '≤3', 'designations.designateRc': '≤2', 'designations.designateCna': '1',
+  'ententes.view': '≤2',
   'reports.view': '≤8', 'cardSuspensions.view': '≤2', 'cardSuspensions.manage': '≤2',
   'presence.teamView': '≠9', 'presence.matchView': '≤9', 'presence.teamWrite': '≤7 +10*', 'presence.matchWrite': '≤7 +9*', 'presence.copyMatchDay': '≤6*',
   'presence.copyMatchCompetition': '≤4*', 'presence.createPlayer': '≤4 +10*', 'presence.searchLicense': '≤2 +10',

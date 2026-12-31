@@ -46,6 +46,8 @@ final class PlayerEligibilityRules
     public const ERROR_CERTIFICATE = 'Certif';
     public const ERROR_PAGAIE = 'Pagaie_couleur';
     public const ERROR_SURCLASSEMENT = 'Surclassement';
+    /** Licensed in a club that is neither the club of the team nor a partner of its entente (PAGE_ENTENTES.md § 3). */
+    public const ERROR_OTHER_CLUB = 'Autre_club';
 
     /**
      * Warning codes (same `presence.error_<code>` translation). Unlike the errors they never block, whatever the
@@ -62,6 +64,7 @@ final class PlayerEligibilityRules
      * - certificateCK  competition medical certificate (kp_licence.Etat_certificat_CK = 'OUI')
      * - minPagaieECA   minimum still-water paddle colour (kp_licence.Pagaie_ECA), see PAGAIE_RANKS
      * - surclassement  age overclassing checked (which cases need one: SurclassementRules)
+     * - teamClub       licensed in the club of the team or in a partner club of its entente, from CLUB_CHECK_FROM_SEASON
      *
      * Read it through forLevel(): the declared shape keeps the false/null criteria possible.
      */
@@ -73,6 +76,7 @@ final class PlayerEligibilityRules
             'certificateCK' => true,
             'minPagaieECA' => 'PAGV',
             'surclassement' => true,
+            'teamClub' => true,
         ],
         self::LEVEL_REGIONAL => [
             'enforcement' => self::ENFORCEMENT_WARN,
@@ -81,13 +85,14 @@ final class PlayerEligibilityRules
             'certificateCK' => true,
             'minPagaieECA' => 'PAGJ',
             'surclassement' => false,
+            'teamClub' => false,
         ],
     ];
 
     /**
      * Criteria of a level (see RULES).
      *
-     * @return array{enforcement: string, licenceSeason: bool, licenceTypes: ?list<string>, certificateCK: bool, minPagaieECA: ?string, surclassement: bool}
+     * @return array{enforcement: string, licenceSeason: bool, licenceTypes: ?list<string>, certificateCK: bool, minPagaieECA: ?string, surclassement: bool, teamClub: bool}
      */
     public static function forLevel(string $level): array
     {
@@ -123,6 +128,32 @@ final class PlayerEligibilityRules
         return $level === self::LEVEL_NATIONAL && $season >= self::NATIONAL_PAGAIE_ADVISORY_FROM_SEASON
             ? [self::ERROR_PAGAIE]
             : [];
+    }
+
+    /**
+     * First season where the club of the players is checked: KPI only knows the current club of a licensee, so an older
+     * season would flag every player transferred since.
+     */
+    public const CLUB_CHECK_FROM_SEASON = '2027';
+
+    public static function checksTeamClub(string $level, string $season): bool
+    {
+        return self::RULES[$level]['teamClub'] && $season >= self::CLUB_CHECK_FROM_SEASON;
+    }
+
+    /** Errors that only matter for a playing status: a coach or a referee may come from another club, even when added. */
+    public const PLAYING_ONLY_ERRORS = [self::ERROR_OTHER_CLUB];
+
+    /**
+     * Errors that matter for a status.
+     *
+     * @param string[] $errors
+     *
+     * @return list<string>
+     */
+    public static function errorsForStatus(array $errors, string $status): array
+    {
+        return array_values(in_array($status, self::PLAYING_STATUSES, true) ? $errors : array_diff($errors, self::PLAYING_ONLY_ERRORS));
     }
 
     /** Statuses counted as "playing": the only ones subject to the rules on a status change. */

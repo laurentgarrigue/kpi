@@ -48,19 +48,11 @@ final class CoverageService
         $designations = $this->designations->ofSeason($season);
         $people = $this->coverage->people(array_values(array_unique(array_map(static fn (Designation $d): int => $d->matric, $designations))));
 
-        $teamClubs = [];
-        foreach ($teams as $team) {
-            if ($team['club'] !== null) {
-                $teamClubs[$team['competition']][$team['club']] = true;
-            }
-        }
-
         $previous = $this->previousHolders->of($season);
         $rows = [];
         foreach ($competitions as $competition) {
             $code = $competition['code'];
             $national = CompetitionLevel::isNational($code);
-            $clubs = $teamClubs[$code] ?? [];
             $competitionHolders = array_values(array_filter($designations, static fn (Designation $d): bool => $d->role === self::COMPETITION_ROLE
                 && $d->scopeType === ScopeType::Competition && $d->scopeId === $code));
 
@@ -72,7 +64,7 @@ final class CoverageService
                 $effective = EffectiveDesignations::of(new GamedayScope($gameday['id'], $season, $code, $gameday['eventIds']), $designations);
                 $cells = [];
                 foreach (self::GAMEDAY_ROLES as $role) {
-                    $cells[$role] = $this->cell($role, $national, $effective->holders($role), $people, $clubs);
+                    $cells[$role] = $this->cell($role, $national, $effective->holders($role), $people);
                 }
                 $gamedayRows[] = $gameday + ['cells' => $cells];
             }
@@ -82,8 +74,7 @@ final class CoverageService
                 if ($team['competition'] === $code) {
                     $holders = array_values(array_filter($designations, static fn (Designation $d): bool => $d->role === self::TEAM_ROLE
                         && $d->scopeType === ScopeType::Equipe && $d->scopeId === (string) $team['id']));
-                    // un responsable d'équipe est normalement du club de son équipe : pas d'alerte de club
-                    $teamCell = $this->cell(self::TEAM_ROLE, $national, $holders, $people, [])
+                    $teamCell = $this->cell(self::TEAM_ROLE, $national, $holders, $people)
                         + ['previous' => $previous[PreviousHolders::key(self::TEAM_ROLE, ScopeType::Equipe, (string) $team['id'])] ?? []];
                     $teamRows[] = $team + ['cells' => [self::TEAM_ROLE => $teamCell]];
                 }
@@ -91,7 +82,7 @@ final class CoverageService
 
             $row = $competition + [
                 'national' => $national,
-                'cells' => [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $competitionHolders, $people, $clubs)
+                'cells' => [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $competitionHolders, $people)
                     + ['previous' => $previous[PreviousHolders::key(self::COMPETITION_ROLE, ScopeType::Competition, $code)] ?? []]],
                 'gamedays' => $gamedayRows,
                 'teams' => $teamRows,
@@ -123,16 +114,10 @@ final class CoverageService
         $national = CompetitionLevel::isNational($scope->competitionCode);
         $designations = $this->designations->ofSeason($scope->season);
         $people = $this->coverage->people(array_values(array_unique(array_map(static fn (Designation $d): int => $d->matric, $designations))));
-        $clubs = [];
-        foreach ($this->coverage->teams($scope->season, [$scope->competitionCode]) as $team) {
-            if ($team['club'] !== null) {
-                $clubs[$team['club']] = true;
-            }
-        }
         $effective = EffectiveDesignations::of($scope, $designations);
-        $cells = [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $effective->holders(self::COMPETITION_ROLE), $people, $clubs)];
+        $cells = [self::COMPETITION_ROLE => $this->cell(self::COMPETITION_ROLE, $national, $effective->holders(self::COMPETITION_ROLE), $people)];
         foreach (self::GAMEDAY_ROLES as $role) {
-            $cells[$role] = $this->cell($role, $national, $effective->holders($role), $people, $clubs);
+            $cells[$role] = $this->cell($role, $national, $effective->holders($role), $people);
         }
 
         return [
@@ -224,19 +209,15 @@ final class CoverageService
     /**
      * @param list<Designation>                                $holders
      * @param array<int, array{name: string, hasEmail: bool}> $people
-     * @param array<string, true>                              $engagedClubs
      *
      * @return array<string, mixed>
      */
-    private function cell(string $role, bool $national, array $holders, array $people, array $engagedClubs): array
+    private function cell(string $role, bool $national, array $holders, array $people): array
     {
         $coverageHolders = [];
         $rows = [];
         foreach ($holders as $designation) {
-            $holder = new CoverageHolder(
-                $people[$designation->matric]['hasEmail'] ?? false,
-                $designation->club !== null && isset($engagedClubs[$designation->club]),
-            );
+            $holder = new CoverageHolder($people[$designation->matric]['hasEmail'] ?? false);
             $coverageHolders[] = $holder;
             $rows[] = [
                 'designationId' => $designation->id,

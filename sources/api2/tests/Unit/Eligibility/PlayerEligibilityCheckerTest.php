@@ -5,6 +5,9 @@ namespace App\Tests\Unit\Eligibility;
 use App\AgeCategory\AgeCategoryRule;
 use App\Eligibility\PlayerEligibilityChecker;
 use App\Eligibility\PlayerEligibilityRules as Rules;
+use App\Entente\EntenteRepository;
+use App\Entente\SelectionClubs;
+use App\Entente\TeamClubs;
 use App\Tests\Support\FfckAgeCategoryTable;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
@@ -22,7 +25,12 @@ final class PlayerEligibilityCheckerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->checker = new PlayerEligibilityChecker($this->createStub(Connection::class), new AgeCategoryRule(new FfckAgeCategoryTable()));
+        $connection = $this->createStub(Connection::class);
+        $this->checker = new PlayerEligibilityChecker(
+            $connection,
+            new AgeCategoryRule(new FfckAgeCategoryTable()),
+            new TeamClubs(new EntenteRepository($connection), new SelectionClubs($connection)),
+        );
     }
 
     private const COMPLIANT = [
@@ -57,6 +65,34 @@ final class PlayerEligibilityCheckerTest extends TestCase
         );
         // Licence compétition exigée en national aussi
         self::assertSame([Rules::ERROR_LICENCE_TYPE], $this->checker->evaluate(['Type_licence' => null] + self::COMPLIANT, Rules::LEVEL_NATIONAL, '2026', 'N1H', 'SEN'));
+    }
+
+    /** PAGE_ENTENTES.md § 3: club of the team or of its entente, national only, from 2027. */
+    public function testThePlayerBelongsToAClubOfTheTeam(): void
+    {
+        $evaluate = fn (?string $club, string $level = Rules::LEVEL_NATIONAL, string $season = '2027', ?array $teamClubs = ['5006', '3512']): array => $this->checker->evaluate(
+            ['Origine' => $season, 'Numero_club' => $club] + self::COMPLIANT, $level, $season, 'NPO', 'SEN', $teamClubs,
+        );
+
+        self::assertSame([], $evaluate('5006'));
+        self::assertSame([], $evaluate('3512'), 'partner club of the entente');
+        self::assertSame([Rules::ERROR_OTHER_CLUB], $evaluate('1412'));
+        self::assertSame([Rules::ERROR_OTHER_CLUB], $evaluate(null));
+        self::assertSame([], $evaluate('1412', season: '2026'));
+        self::assertSame([], $evaluate('1412', level: Rules::LEVEL_REGIONAL));
+        self::assertSame([], $evaluate('1412', teamClubs: null), 'selection');
+    }
+
+    public function testAnotherClubOnlyMattersForAPlayingStatus(): void
+    {
+        $add = PlayerEligibilityChecker::OPERATION_ADD;
+        $decide = fn (array $errors, string $status): bool => $this->checker->decide(Rules::LEVEL_NATIONAL, $errors, $add, $status, false, 7, '2027')['allowed'];
+
+        self::assertFalse($decide([Rules::ERROR_OTHER_CLUB], '-'));
+        self::assertFalse($decide([Rules::ERROR_OTHER_CLUB], 'C'));
+        self::assertTrue($decide([Rules::ERROR_OTHER_CLUB], 'E'));
+        self::assertTrue($decide([Rules::ERROR_OTHER_CLUB], 'A'));
+        self::assertFalse($decide([Rules::ERROR_OTHER_CLUB, Rules::ERROR_CERTIFICATE], 'E'), 'the other criteria still apply');
     }
 
     public function testSurclassement(): void
