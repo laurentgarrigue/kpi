@@ -412,6 +412,7 @@ services:
             - NUXT_PUBLIC_I18N_BASE_URL=https://${KPI_DOMAIN_NAME}
             # La préprod n'est jamais indexée : robots.txt et X-Robots-Tag restent bloquants.
             - NUXT_PUBLIC_BETA=true
+            - NUXT_PUBLIC_APP_ENV=preprod
             - NUXT_API2_INTERNAL_URL=http://${APPLICATION_NAME}_api2
             - NUXT_PUBLIC_API2_BASE_URL=https://${KPI_DOMAIN_NAME}/api2
             - NUXT_PUBLIC_LEGACY_BASE_URL=https://${KPI_DOMAIN_NAME}

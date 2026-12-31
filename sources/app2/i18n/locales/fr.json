@@ -217,10 +217,8 @@
     "Thanks": "Merci !"
   },
   "Update": {
-    "Message": "Une mise à jour est disponible",
-    "Description": "Une nouvelle version de l'application est prête.",
-    "Button": "Appliquer maintenant !",
-    "Later": "Plus tard"
+    "Message": "Une nouvelle version est disponible",
+    "Button": "Recharger"
   },
   "GameReports": {
     "NewGame": "Nouveau match (hors ligne)",

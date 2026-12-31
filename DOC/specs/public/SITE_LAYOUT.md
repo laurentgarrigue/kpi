@@ -52,6 +52,10 @@ accessible comme un site à part. `NUXT_PUBLIC_BETA` ne pilote plus que la non-i
   langue. Le panneau se ferme par Échap (le focus revient au bouton), par un clic à l'extérieur ou par une
   navigation. À partir de 768 px, ces actions restent alignées dans l'en-tête et le bouton est masqué.
 
+- **Repère d'environnement** (hors production), comme dans l'administration : badge « Préprod » (violet fluo
+  `#b000ff`) ou « Dev » (jaune) à côté du nom du site, et filet de 4 px de la même couleur en haut de l'en-tête.
+  Même règle dans app2. L'environnement vient de `NUXT_PUBLIC_APP_ENV` (compose).
+
 ### 2.3 Zone de contenu
 - `<main id="content">`, conteneur centré, largeur maximale 80 rem, marges latérales 1 rem (mobile) à 2 rem.
 - Chaque page fournit **un seul `<h1>`**, en Agency FB.
@@ -147,6 +151,7 @@ Jetons définis dans `kpi-layer` d'après la charte FFCK, univers Compétition
 - **LAY-14** — Sous 768 px, l'administration, le thème et la langue sont regroupés dans un panneau ouvert par le
   bouton « Réglages » (`aria-expanded`), fermé par Échap ; aucune action de l'en-tête ne déborde de l'écran.
 - **LAY-12** — Les en-têtes de colonnes des tableaux restent visibles au défilement ; aucun tableau n'est dans un conteneur à défilement horizontal sur grand écran.
+- **LAY-15** — En préprod, un badge « Préprod » violet fluo ; en dev, un badge « Dev » jaune ; en production, rien.
 - **LAY-08** — Aucun composant d'app3 ne contient de couleur hexadécimale (contrôle en revue / lint).
 
 ## 7. Hors périmètre / questions ouvertes

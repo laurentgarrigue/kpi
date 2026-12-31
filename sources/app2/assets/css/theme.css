@@ -15,6 +15,11 @@
 /* `dark:` follows the class set by @nuxtjs/color-mode instead of the system preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Fluorescent violet of the preprod marks (badge, header rule, experimental banner): same value in every app. */
+@theme {
+  --color-preprod: #b000ff;
+}
+
 /*
  * The `color-scheme: light dark` meta (app.vue) lets the browser follow the system when nothing else is said: with
  * a dark system and the light theme chosen, uncoloured text, icons and native selects turned white on white.

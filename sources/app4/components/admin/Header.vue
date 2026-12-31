@@ -206,7 +206,7 @@ onMounted(() => {
     :class="runtimeConfig.public.appEnv === 'production'
       ? 'border-b border-header-800'
       : runtimeConfig.public.appEnv === 'preprod'
-        ? 'border-t-4 border-orange-500'
+        ? 'border-t-4 border-preprod'
         : 'border-t-4 border-yellow-400'"
   >
     <!-- Top bar -->
@@ -224,7 +224,7 @@ onMounted(() => {
               :class="[
                 'absolute -bottom-0.5 right-0 -rotate-12 px-2 py-0.5 text-xs font-black uppercase tracking-widest rounded pointer-events-none select-none leading-none',
                 runtimeConfig.public.appEnv === 'preprod'
-                  ? 'bg-orange-500 text-white'
+                  ? 'bg-preprod text-white'
                   : 'bg-yellow-400 text-yellow-900'
               ]"
               style="box-shadow: 0 1px 4px 0 #0004"
