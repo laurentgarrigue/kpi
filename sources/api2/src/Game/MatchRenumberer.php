@@ -32,6 +32,7 @@ final class MatchRenumberer
         'kp_medal_share' => 'match_id',
         'kp_card_suspension' => 'match_id',
         'kp_stats' => 'game',
+        'scoring_direct_display' => 'id_match',
         'scoring_live_clock' => 'id_match',
         'scoring_live_event' => 'id_match',
         'scoring_live_shotclock_log' => 'id_match',

@@ -38,6 +38,7 @@ class ScoringLiveService
 
     public function __construct(
         private readonly Connection $connection,
+        private readonly ScoringDirectDisplayNotifier $directDisplays,
     ) {
     }
 
@@ -677,6 +678,7 @@ class ScoringLiveService
             'UPDATE scoring_live_state SET tick = tick + 1 WHERE id_match = ?',
             [$matchId]
         );
+        $this->directDisplays->matchChanged($matchId);
 
         return (int) $this->connection->fetchOne(
             'SELECT tick FROM scoring_live_state WHERE id_match = ?',

@@ -13,6 +13,8 @@
  *    reload of program + state. A missed message can never leave a wrong score on air;
  *  - **no interaction** (P1): everything comes from the URL and the server.
  */
+import type { OverlaySource } from '~/utils/directOverlay'
+
 export interface OverlayProgramMatch {
   id: number
   numero: number | null
@@ -79,7 +81,10 @@ const REVALIDATE: RequestInit = { cache: 'no-cache' }
 /** Full reload period when SSE may have died silently (proxy, sleeping wall). */
 const SAFETY_RELOAD_MS = 5 * 60 * 1000
 
-export function useOverlayProgram(event: number, pitch: string, apiBase: string, token: string) {
+/** Shorter in direct mode: its signal is best effort (no outbox behind it) and a channel expires silently. */
+const DIRECT_RELOAD_MS = 10 * 1000
+
+export function useOverlayProgram(from: OverlaySource, apiBase: string) {
   const program = ref<{
     current: OverlayProgramMatch | null
     next: OverlayProgramMatch | null
@@ -100,9 +105,9 @@ export function useOverlayProgram(event: number, pitch: string, apiBase: string,
   let safetyNet: ReturnType<typeof setInterval> | null = null
 
   // The display token authorizes every read and scopes the Mercure subscription.
-  const auth = `token=${encodeURIComponent(token)}`
+  const auth = from.kind === 'event' ? `token=${encodeURIComponent(from.token)}` : ''
 
-  const fetchProgram = async () => {
+  const fetchProgram = async (event: number, pitch: string) => {
     const res = await fetch(`${apiBase}/scoring/program/${event}/${encodeURIComponent(pitch)}?${auth}`, REVALIDATE)
     if (!res.ok) {
       // 401/403: the token is missing, expired or revoked — say so instead of showing
@@ -126,10 +131,32 @@ export function useOverlayProgram(event: number, pitch: string, apiBase: string,
     currentMatchId = id
   }
 
+  /** Direct channel: program and state come together, and every message is a « reload » signal. */
+  const fetchDirect = async (channel: string) => {
+    try {
+      const res = await fetch(`${apiBase}/scoring/direct/${encodeURIComponent(channel)}`, REVALIDATE)
+      if (!res.ok) {
+        status.value = 'blind'
+        return
+      }
+      const { state: liveState, ...channelProgram } = await res.json()
+      state.value = liveState
+      program.value = channelProgram
+      currentMatchId = channelProgram.current?.id ?? null
+    } catch {
+      // Network blackout: keep the last display, the next reload catches up.
+      status.value = 'blind'
+    }
+  }
+
   /** Full resynchronisation — the safety net of P2. */
   const reload = async () => {
-    await fetchProgram()
-    await fetchState()
+    if (from.kind === 'direct') {
+      await fetchDirect(from.channel)
+    } else {
+      await fetchProgram(from.event, from.pitch)
+      await fetchState()
+    }
     // The match may have changed: re-point the subscription if needed.
     subscribe()
   }
@@ -193,7 +220,7 @@ export function useOverlayProgram(event: number, pitch: string, apiBase: string,
     // Long safety net: if SSE dies silently (proxy, sleeping wall), a full reload every
     // 5 min guarantees the screen can never stay wrong for long.
     // (cleared in the onUnmounted below: a hook registered after `await` is never bound)
-    safetyNet = setInterval(() => void reload(), SAFETY_RELOAD_MS)
+    safetyNet = setInterval(() => void reload(), from.kind === 'direct' ? DIRECT_RELOAD_MS : SAFETY_RELOAD_MS)
   })
 
   onUnmounted(() => {

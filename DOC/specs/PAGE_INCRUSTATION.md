@@ -81,7 +81,7 @@ L'URL est **le seul contrat** de la page. Tout ce qui varie d'une incrustation �
 
 | Paramètre | Obligatoire | Valeurs / défaut | Rôle |
 |---|---|---|---|
-| `event` | ✅ | id d'événement KPI | 1ᵉʳ niveau d'abonnement (isolation multi-événements, plan §3.3) |
+| `event` | ✅ (absent = [incrustation directe](FEATURE_DIRECT_OVERLAY.md)) | id d'événement KPI | 1ᵉʳ niveau d'abonnement (isolation multi-événements, plan §3.3) |
 | `pitch` | ✅ | numéro de terrain | 2ᵉ niveau d'abonnement |
 | `blocks` | — | liste parmi `score`, `clock`, `shotclock`, `penalty`, `fact`, `teams`, `next` ; défaut `score,clock` | blocs affichés **et** topics souscrits (rien de plus) |
 | `skin` | — | `inter` (alias `nations`) \| `club` (alias `clubs`) ; défaut `inter` | format du bandeau score : `club` = noms d'équipes complets ; `inter` = nations, **3 premiers caractères** du nom en majuscules (comme `live/score.php`). Logos/drapeaux : plus tard (logo d'équipe d'abord, drapeau dérivé du code club en fallback — cf. PAGE_SCORING §0.9) |
@@ -272,6 +272,9 @@ solide :
 | Vérification `Origin`/`Sec-Fetch-Site` | un `fetch` **cross-site** évident depuis un autre site | un script, `curl`, un scraper (en-têtes falsifiables) |
 | **CORS** (pas de `*`) | la lecture de la réponse par le **JavaScript d'un site tiers** | un appel serveur à serveur |
 | **Jeton d'affichage** ✅ | **tout appel non autorisé** : portée, expiration, révocation | rien (c'est le vrai verrou) |
+
+> **Exception (2027-01-01)** : l'[incrustation directe](FEATURE_DIRECT_OVERLAY.md), sans `event` dans l'URL, n'a pas de
+> jeton. Elle ne montre que le match envoyé par la console.
 
 **Décision : jeton d'affichage** (`scoring_display_token`), porté par l'URL configurée une
 fois dans OBS — coût d'exploitation nul :

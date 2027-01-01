@@ -178,6 +178,9 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
         </div>
       </section>
 
+      <!-- Blocks that own their API calls (direct overlay, FEATURE_DIRECT_OVERLAY.md) -->
+      <slot name="aside" />
+
       <!-- Officials (spec §7.2) — edited here, saved in one call -->
       <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-4">
         <h2 class="text-xl">{{ t('scoring.settings.officials') }}</h2>

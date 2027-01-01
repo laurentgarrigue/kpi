@@ -177,7 +177,8 @@ export const useApi = () => {
   // Generic fetch wrapper with timeout, silent refresh on 401, and error handling
   const apiFetch = async <T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    silentStatuses: number[] = []
   ): Promise<T> => {
     const url = `${baseUrl}${endpoint}`
     let response: Response | null = null
@@ -213,7 +214,7 @@ export const useApi = () => {
         }
 
         // Show toast for other errors
-        if (errorType) {
+        if (errorType && !silentStatuses.includes(response.status)) {
           showErrorToast(errorType, response.status)
         }
 
@@ -275,12 +276,12 @@ export const useApi = () => {
     })
   }
 
-  // PUT request
-  const put = <T>(endpoint: string, data?: unknown): Promise<T> => {
+  // PUT request (silentStatuses: no automatic toast, the caller handles them, as for upload)
+  const put = <T>(endpoint: string, data?: unknown, silentStatuses: number[] = []): Promise<T> => {
     return apiFetch<T>(endpoint, {
       method: 'PUT',
       body: data ? JSON.stringify(data) : undefined
-    })
+    }, silentStatuses)
   }
 
   // PATCH request

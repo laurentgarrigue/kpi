@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Service;
+
+use App\Scoring\DirectChannel;
+use Doctrine\DBAL\Connection;
+
+/**
+ * Direct overlay channels (FEATURE_DIRECT_OVERLAY.md): the scoring table decides which match a channel shows. No
+ * event, date or publication is involved, unlike ScoringProgramService which computes the match of an event's pitch.
+ */
+class ScoringDirectDisplayService
+{
+    /** A forgotten link goes dark this long after the last sending (R5). */
+    private const LIFETIME = '+12 hours';
+
+    private const DATETIME = 'Y-m-d H:i:s';
+    private const WAITING = 'ATT';
+    private const ENDED = 'END';
+
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly ScoringLiveService $live,
+        private readonly ScoringProgramService $program,
+        private readonly ScoringDirectDisplayNotifier $notifier,
+    ) {
+    }
+
+    /**
+     * Channel proposed for a match: the one it is on air on, else `<place>-<pitch>`. Null when the match is unknown.
+     */
+    public function channelFor(int $matchId): ?string
+    {
+        $match = $this->connection->fetchAssociative(
+            'SELECT j.Lieu place, m.Terrain pitch FROM kp_match m INNER JOIN kp_journee j ON j.Id = m.Id_journee WHERE m.Id = ?',
+            [$matchId]
+        );
+        if ($match === false) {
+            return null;
+        }
+
+        $onAir = $this->connection->fetchOne(
+            'SELECT channel FROM scoring_direct_display
+             WHERE id_match = ? AND active = 1 AND expires_at > ? ORDER BY sent_at DESC LIMIT 1',
+            [$matchId, date(self::DATETIME)]
+        );
+
+        return $onAir !== false ? (string) $onAir : DirectChannel::defaultFor($match['place'], $match['pitch']);
+    }
+
+    /**
+     * What the channel is showing, for the console. Null when nothing is on air.
+     *
+     * @return array{matchId:int,numero:?int,equipeA:?string,equipeB:?string,statut:string,sentAt:string,expiresAt:string}|null
+     */
+    public function onAir(string $channel): ?array
+    {
+        $row = $this->activeRow($channel);
+        $match = $row === null ? null : $this->program->matchById((int) $row['id_match']);
+        if ($row === null || $match === null) {
+            return null;
+        }
+
+        return [
+            'matchId' => $match['id'],
+            'numero' => $match['numero'],
+            'equipeA' => $match['equipeA'],
+            'equipeB' => $match['equipeB'],
+            'statut' => $match['statut'],
+            'sentAt' => (new \DateTimeImmutable($row['sent_at']))->format(\DateTimeInterface::ATOM),
+            'expiresAt' => (new \DateTimeImmutable($row['expires_at']))->format(\DateTimeInterface::ATOM),
+        ];
+    }
+
+    /** True when sending this match would take another one, not ended, off the air (R3). */
+    public function wouldReplaceARunningMatch(string $channel, int $matchId): bool
+    {
+        $onAir = $this->onAir($channel);
+
+        return $onAir !== null && $onAir['matchId'] !== $matchId && $onAir['statut'] !== self::ENDED;
+    }
+
+    public function send(string $channel, int $matchId, string $userCode): void
+    {
+        // The overlay reads the live state: create it for a match never opened in the console.
+        $this->live->ensureState($matchId);
+
+        $now = new \DateTimeImmutable();
+        $this->connection->executeStatement(
+            'INSERT INTO scoring_direct_display (channel, id_match, active, sent_by, sent_at, expires_at)
+             VALUES (?, ?, 1, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE id_match = VALUES(id_match), active = 1, sent_by = VALUES(sent_by),
+                sent_at = VALUES(sent_at), expires_at = VALUES(expires_at)',
+            [$channel, $matchId, $userCode, $now->format(self::DATETIME), $now->modify(self::LIFETIME)->format(self::DATETIME)]
+        );
+        $this->notifier->channelChanged($channel);
+    }
+
+    /** Takes this match off the air; another one sent meanwhile on the same channel is left alone. */
+    public function stop(string $channel, int $matchId): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE scoring_direct_display SET active = 0 WHERE channel = ? AND id_match = ?',
+            [$channel, $matchId]
+        );
+        $this->notifier->channelChanged($channel);
+    }
+
+    /**
+     * Program AND state of the channel in one answer, with the shapes of /scoring/program and /scoring/state. A
+     * waiting match is its own « next » one, so that the overlay presents it before kick-off.
+     *
+     * @return array<string,mixed>
+     */
+    public function getProgram(string $channel): array
+    {
+        $row = $this->activeRow($channel);
+        $current = $row === null ? null : $this->program->matchById((int) $row['id_match']);
+        $state = $current === null ? null : $this->live->getState($current['id']);
+
+        return [
+            'channel' => $channel,
+            'current' => $current,
+            'next' => $current !== null && $current['statut'] === self::WAITING ? $current : null,
+            'state' => $state === null ? null : ['exists' => true] + $state,
+            'settings' => ScoringProgramService::DEFAULTS,
+            'topicBase' => ScoringDirectDisplayNotifier::topicBase($channel),
+        ];
+    }
+
+    /** @return array{id_match:int|string,sent_at:string,expires_at:string}|null */
+    private function activeRow(string $channel): ?array
+    {
+        /** @var array{id_match:int|string,sent_at:string,expires_at:string}|false $row */
+        $row = $this->connection->fetchAssociative(
+            'SELECT id_match, sent_at, expires_at FROM scoring_direct_display
+             WHERE channel = ? AND active = 1 AND expires_at > ?',
+            [$channel, date(self::DATETIME)]
+        );
+
+        return $row === false ? null : $row;
+    }
+}

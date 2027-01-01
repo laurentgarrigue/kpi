@@ -2846,6 +2846,23 @@
     }
   },
   "scoring": {
+    "direct": {
+      "title": "Direct overlay",
+      "channel": "Channel",
+      "channel_hint": "The link only depends on the channel: it stays the same from one game to the next.",
+      "nothing": "Nothing on air",
+      "this_match": "This game is on air",
+      "other_match": "On air: {match}",
+      "match": "game {number}, {teamA} - {teamB} (sent at {time})",
+      "send": "Send this game",
+      "stop": "Stop",
+      "open": "Open the overlay",
+      "copy": "Copy the link",
+      "sent": "Game sent to the overlay",
+      "replace_title": "Replace the game on air?",
+      "replace_message": "A game that has not ended is on air on this channel: {match}.",
+      "replace": "Replace"
+    },
     "title": "Scoring",
     "link": "Scoring",
     "link_title": "Online scoring",
@@ -4662,7 +4679,8 @@
       },
       "scoring": {
         "access": "Scoring console",
-        "validate": "Validate and lock from scoring"
+        "validate": "Validate and lock from scoring",
+        "directOverlay": "Send a game to the direct overlay"
       },
       "scrutineering": {
         "manage": "Scrutineering"

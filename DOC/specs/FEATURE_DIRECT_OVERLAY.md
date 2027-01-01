@@ -1,6 +1,6 @@
 # Spécification - Incrustation directe (sans événement ni worker)
 
-> **Statut : 📝 PROPOSITION (2027-01-01)**, à valider avant tout code. Points à trancher : § 9.
+> **Statut : lot 1 codé (2027-01-01), à valider en dev** ; lots 2 et 3 non commencés. Décisions : § 9.
 > Complète [PAGE_INCRUSTATION.md](PAGE_INCRUSTATION.md) et [PAGE_SCORING.md](PAGE_SCORING.md), sans modifier le
 > fonctionnement par événement.
 
@@ -19,7 +19,7 @@ l'incrustation affiche ce qu'elle contient.
 
 | | Par événement (existant, inchangé) | Canal direct (nouveau) |
 |---|---|---|
-| URL | `/live/overlay?event=236&pitch=2&token=…` | `/live/overlay?pitch=2` |
+| URL | `/live/overlay?event=236&pitch=2&token=…` | `/live/overlay?pitch=corbeil-essonnes-1` |
 | Choix du match | calculé : date, heure, statut | **décidé** par la table |
 | Conditions sur le match | événement, date du jour, publié, terrain | aucune |
 | Verrou | jeton d'affichage | canal **actif** + envoi explicite + expiration |
@@ -32,10 +32,11 @@ en service ne change de sens.
 
 | # | Règle |
 |---|---|
-| R1 | Le nom du canal vaut par défaut le terrain du match (`1` si vide). Il est modifiable : 1 à 20 caractères parmi `a-z`, `0-9`, `-`. `bastia-1` évite donc une collision entre deux rencontres simultanées. |
+| R1 | Le nom du canal vaut par défaut **`<lieu>-<terrain>`** (lieu de la journée), en minuscules, sans accents, mots séparés par des tirets : `corbeil-essonnes-1`. Sans lieu : le terrain seul ; sans terrain : `1`. Il est modifiable (100 caractères au plus), et toute écriture est ramenée à cette forme. |
+| R1bis | Le nom est une **clé opaque** : il est construit à partir du lieu et du terrain, mais **jamais redécoupé**. Un tiret dans le lieu n'a donc aucun effet. |
 | R2 | Un canal porte **un seul match**. Envoyer un autre match le remplace, sans changer le lien. |
 | R3 | Si le canal porte un **autre match non terminé**, l'envoi demande confirmation en nommant ce match et l'heure d'envoi. |
-| R4 | **Arrêter** rend le canal inactif : l'incrustation devient vide, le lien reste valable pour le prochain envoi. |
+| R4 | **Arrêter** rend le canal inactif : l'incrustation devient vide, le lien reste valable pour le prochain envoi. Un match envoyé entre-temps par une autre table reste à l'antenne. |
 | R5 | Un canal **expire 12 h** après le dernier envoi : un lien oublié ne diffuse pas indéfiniment. |
 | R6 | Date, publication, événement et terrain du match ne sont **jamais** contrôlés. |
 | R7 | Match « En attente » : présentation du match. « En cours » : score et chronos. « Terminé » : score final, jusqu'à l'envoi suivant ou l'arrêt. |
@@ -44,7 +45,7 @@ en service ne change de sens.
 ## 4. Droits et activation
 
 - Nouveau droit `scoring.directOverlay` dans `sources/app4/utils/permissions.ts` : **profil 1**. Même règle côté api2
-  (voter dédié), en plus de l'accès au match déjà contrôlé par la console.
+  (`ROLE_SUPER_ADMIN`). Le profil 1 a accès à toutes les journées ; le lot 2 devra contrôler l'accès au match.
 - **Lot 1** : pour le profil 1, envoyer **active** le canal. Aucune action préalable.
 - **Lot 2, ouverture à d'autres profils** : le profil 1 active un canal (TV → Incrustations) pour une durée choisie ; les
   profils autorisés envoient leurs matchs **uniquement vers un canal déjà actif**. L'activation devient l'interrupteur
@@ -54,14 +55,14 @@ en service ne change de sens.
 
 Bloc **« Incrustation directe »**, visible avec `scoring.directOverlay`, accompagné de `<RightsBadge>` :
 
-- champ **Canal**, pré-rempli avec le terrain ;
+- champ **Canal**, pré-rempli avec `<lieu>-<terrain>`, ou avec le canal où ce match est déjà à l'antenne ;
 - état : « Rien à l'antenne », « Ce match est à l'antenne », ou « À l'antenne : match 12, A - B » ;
 - boutons **Envoyer ce match** / **Arrêter** ;
 - **Ouvrir l'incrustation** (nouvel onglet, fond `magenta` pour la visualiser) et **Copier le lien** (fond transparent,
   pour OBS).
 
-En mode direct, `blocks` vaut par défaut `score,clock,shotclock,penalty,next` : le lien court suffit. Les autres paramètres
-(`skin`, `bg`, `lang`…) restent utilisables.
+En mode direct, `blocks` vaut par défaut `score,clock,shotclock,penalty,next` et `skin` vaut `club` (noms complets) : le
+lien court suffit. Tous les paramètres (`blocks`, `skin`, `bg`, `lang`…) restent utilisables.
 
 ## 6. Conception technique
 
@@ -72,9 +73,10 @@ En mode direct, `blocks` vaut par défaut `score,clock,shotclock,penalty,next` :
 
 | Route | Accès | Rôle |
 |---|---|---|
+| `GET /admin/scoring/direct/match/{matchId}` | droit § 4 | canal proposé pour ce match, et son occupation |
 | `GET /admin/scoring/direct/{channel}` | droit § 4 | occupation du canal |
 | `PUT /admin/scoring/direct/{channel}` | droit § 4 | envoi `{matchId, force}` ; **409** avec l'occupant (R3) |
-| `DELETE /admin/scoring/direct/{channel}` | droit § 4 | arrêt |
+| `DELETE /admin/scoring/direct/{channel}?matchId=` | droit § 4 | arrêt de ce match |
 | `GET /scoring/direct/{channel}` | public | programme **et** état en une réponse, avec `ETag` et JWT d'abonné limité à ce canal |
 
 La réponse publique garde la forme de `/scoring/program` et `/scoring/state` : `overlay.vue` ne change que sa source de
@@ -84,7 +86,7 @@ Envois et arrêts sont journalisés.
 **Temps réel sans worker** : l'incrustation recharge déjà l'état complet à chaque message. Un **signal sans contenu**
 suffit donc :
 
-1. `ScoringLiveService` note les matchs modifiés pendant la requête ;
+1. `ScoringLiveService` signale à `ScoringDirectDisplayNotifier` les matchs modifiés pendant la requête ;
 2. après la réponse (`kernel.terminate`), si le match est sur un canal actif, api2 publie un message `program` sur
    `/scoring/direct/{channel}/program` ;
 3. un échec est journalisé et n'affecte jamais la saisie. L'incrustation directe se resynchronise aussi toutes les 10 s
@@ -97,7 +99,7 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 
 | # | Étant donné | Quand | Alors |
 |---|---|---|---|
-| DIR-01 | un match sans événement, non publié, daté de l'an dernier | le profil 1 l'envoie sur le canal `2` | `/live/overlay?pitch=2` l'affiche |
+| DIR-01 | un match sans événement, non publié, daté de l'an dernier | le profil 1 l'envoie sur un canal | `/live/overlay?pitch=<canal>` l'affiche |
 | DIR-02 | le conteneur `event-cache-worker` arrêté | un but est saisi | le score change en 2 s au plus |
 | DIR-03 | l'incrustation ouverte sur un canal vide | un match y est envoyé | il apparaît sans rechargement |
 | DIR-04 | un match à l'antenne | un autre est envoyé sur le même canal | le lien inchangé affiche le nouveau |
@@ -107,6 +109,7 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 | DIR-08 | deux canaux actifs | un but sur l'un | l'autre ne reçoit rien ; son JWT ne permet pas d'écouter le premier |
 | DIR-09 | le hub Mercure arrêté | je saisis à la console | la saisie réussit ; l'incrustation suit en 10 s environ |
 | DIR-10 | une URL avec `event` | avec, puis sans jeton valide | comportement actuel inchangé (affichage, puis 401) |
+| DIR-11 | un match à « Corbeil-Essonnes », terrain 1 | j'ouvre Paramètres | le canal proposé est `corbeil-essonnes-1` |
 
 ## 8. Lots
 
@@ -114,8 +117,9 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 2. **Lot 2** : activation en amont par le profil 1, ouverture à d'autres profils.
 3. **Lot 3, si utile** : « suivre cette console », qui envoie automatiquement chaque match chargé.
 
-## 9. Points à trancher
+## 9. Décisions du propriétaire
 
-| # | Question | Proposition |
+| # | Décision | Date |
 |---|---|---|
-| Q1 | Un lien **sans jeton** contredit la décision de [PAGE_INCRUSTATION.md § 11bis](PAGE_INCRUSTATION.md) (« le jeton est le vrai verrou »). | L'accepter **pour le canal direct seulement**. Le lien étant devinable, quiconque le connaît voit le match à l'antenne, même non publié, mais jamais un match qui n'a pas été envoyé. Le mode événement garde son jeton. |
+| D1 | **Lien sans jeton, pour l'incrustation directe seulement** : exception à [PAGE_INCRUSTATION.md § 11bis](PAGE_INCRUSTATION.md). Le lien est devinable : quiconque le connaît voit le match à l'antenne, même non publié, mais jamais un match qui n'a pas été envoyé. Le mode événement garde son jeton. | 2027-01-01 |
+| D2 | Canal nommé par défaut `<lieu>-<terrain>`, pour limiter les collisions entre rencontres simultanées. | 2027-01-01 |

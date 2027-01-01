@@ -2858,6 +2858,23 @@
     }
   },
   "scoring": {
+    "direct": {
+      "title": "Incrustation directe",
+      "channel": "Canal",
+      "channel_hint": "Le lien ne dépend que du canal : il reste le même d'un match à l'autre.",
+      "nothing": "Rien à l'antenne",
+      "this_match": "Ce match est à l'antenne",
+      "other_match": "À l'antenne : {match}",
+      "match": "match {number}, {teamA} - {teamB} (envoyé à {time})",
+      "send": "Envoyer ce match",
+      "stop": "Arrêter",
+      "open": "Ouvrir l'incrustation",
+      "copy": "Copier le lien",
+      "sent": "Match envoyé vers l'incrustation",
+      "replace_title": "Remplacer le match à l'antenne ?",
+      "replace_message": "Un match non terminé est à l'antenne sur ce canal : {match}.",
+      "replace": "Remplacer"
+    },
     "title": "Scoring",
     "link": "Scoring",
     "link_title": "Scoring en ligne",
@@ -4674,7 +4691,8 @@
       },
       "scoring": {
         "access": "Console de scoring",
-        "validate": "Valider et verrouiller depuis le scoring"
+        "validate": "Valider et verrouiller depuis le scoring",
+        "directOverlay": "Envoyer un match vers l'incrustation directe"
       },
       "scrutineering": {
         "manage": "Contrôle équipement"
