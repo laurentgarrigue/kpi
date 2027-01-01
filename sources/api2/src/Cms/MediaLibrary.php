@@ -142,25 +142,6 @@ final class MediaLibrary
         return $this->card($id);
     }
 
-    /**
-     * Ajoute un fichier local (reprise WordPress) ; réutilise le média déjà importé depuis la même URL.
-     *
-     * @param array<string, mixed> $meta
-     *
-     * @return array<string, mixed> fiche du média
-     */
-    public function importFile(string $localPath, string $originalName, string $legacyUrl, array $meta, string $userCode): array
-    {
-        $existing = $this->media->findByLegacyUrl($legacyUrl);
-        if ($existing !== null) {
-            return $this->card((int) $existing['id']);
-        }
-        $media = $this->upload(new UploadedFile($localPath, $originalName, null, null, true), $meta, $userCode);
-        $this->media->update((int) $media['id'], ['legacy_url' => $legacyUrl]);
-
-        return $media;
-    }
-
     /** Remplace le fichier en gardant l'URL (même chemin, même type). */
     public function replace(int $id, UploadedFile $file): ?array
     {
@@ -409,10 +390,7 @@ final class MediaLibrary
         return [self::EXTENSION_TYPES[$extension], $extension];
     }
 
-    /**
-     * Extension sous laquelle la médiathèque accepterait ce fichier, d'après son contenu ; null s'il est refusé.
-     * Sert aussi à la simulation de la reprise WordPress, qui doit annoncer les mêmes refus que l'import.
-     */
+    /** Extension sous laquelle la médiathèque accepte ce fichier, d'après son contenu ; null s'il est refusé. */
     public static function acceptedExtension(string $path, string $originalName): ?string
     {
         return self::extension((string) (new \finfo(FILEINFO_MIME_TYPE))->file($path), $originalName);
@@ -583,8 +561,8 @@ final class MediaLibrary
     }
 
     /**
-     * PHP refuse (avertissement, changé en exception) une limite inférieure à la mémoire déjà utilisée : un long
-     * import (WordPress, des centaines de photos) ou un worker qui a grossi garde alors la limite du traitement.
+     * PHP refuse (avertissement, changé en exception) une limite inférieure à la mémoire déjà utilisée : une longue
+     * série d'envois ou un worker qui a grossi garde alors la limite du traitement.
      */
     private static function canRestoreMemoryLimit(string|false $limit): bool
     {

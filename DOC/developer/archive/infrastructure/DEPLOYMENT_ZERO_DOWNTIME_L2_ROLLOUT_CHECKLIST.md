@@ -5,7 +5,7 @@
 **Bilan** : lot L2 en service en préprod et en prod (#526, #527, vps-manager #7 et #8 ; prod v3.0.14 le 30/12) ;
 RTC-01 à RTC-07 vérifiés. RTC-08 (même build en préprod et en prod) et la clôture (suppression des `.env.*` des apps
 sur les serveurs) sont repris par la checklist du lot L3 :
-[DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](../../in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md).
+[DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md).
 
 > **Convention** (comme le [runbook](../../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).

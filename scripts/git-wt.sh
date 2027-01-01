@@ -106,7 +106,7 @@ propagate_files() {
   point_db_to_main_repo "$dest"
 }
 
-# HOST_DB_PATH/HOST_DBWP_PATH sont relatifs au dossier docker/ : tel quel, chaque
+# HOST_DB_PATH est relatif au dossier docker/ : tel quel, chaque
 # worktree initialiserait une base MariaDB VIDE (« Table kp_user doesn't exist »
 # au login). On les réécrit en absolu vers le repo principal pour partager les
 # données de dev.
@@ -121,7 +121,7 @@ point_db_to_main_repo() {
   [ -f "$env_file" ] || return 0
 
   local changed=0
-  for var in HOST_DB_PATH HOST_DBWP_PATH; do
+  for var in HOST_DB_PATH; do
     local cur
     cur="$(grep -E "^${var}=" "$env_file" | head -1 | cut -d= -f2-)"
     # Déjà absolu (worktree resynchronisé, ou choix délibéré) : on n'y touche pas.

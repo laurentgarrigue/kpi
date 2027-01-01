@@ -131,7 +131,6 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[CACHE_BUSTING_STRATEGY.md](developer/infrastructure/CACHE_BUSTING_STRATEGY.md)** - Cache busting app2
 - **[CRON_DOCUMENTATION.md](developer/infrastructure/CRON_DOCUMENTATION.md)** - Tâches planifiées
 - **[MATOMO_CONFIG.md](developer/infrastructure/MATOMO_CONFIG.md)** - Configuration Matomo (legacy, app2, app3, app4 ; sites et variables)
-- **[WORDPRESS_DOCKER_DECISION.md](developer/infrastructure/WORDPRESS_DOCKER_DECISION.md)** - WordPress dans le conteneur PHP (décision)
 - Index détaillé : [infrastructure/README.md](developer/infrastructure/README.md)
 
 ### [Travaux en cours](developer/in-progress/)
@@ -148,8 +147,6 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[SCORING_MULTI_DEVICE_STUDY.md](developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md)** - Étude : saisie d'un match à plusieurs postes (secrétaire, chronométreurs, statisticien), à l'étude avant R1/R2
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
-- **[DEPLOYMENT_DOWNTIME_STUDY.md](developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md)** - Étude : supprimer la coupure de service des déploiements (ordre des opérations, build sur GitHub, images GHCR, blue/green) et retrait de WordPress
-- **[DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md)** - Déploiement sans coupure, lot L3 : builds faits sur GitHub, vérifiés et installés par le VPS (préprod, promotion en prod, clôture)
 - **[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](developer/in-progress/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md)** - Retrait de WordPress : checklist de mise en service (versement des médias en préprod puis en prod, archive, coupure, nettoyage)
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
 - **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision

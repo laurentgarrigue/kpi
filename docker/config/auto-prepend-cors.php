@@ -2,7 +2,7 @@
 /**
  * Auto-prepend file for PHP
  * Automatically included before every PHP script execution
- * Handles CORS headers for Apache-served endpoints (API, custom files, WordPress).
+ * Handles CORS headers for Apache-served endpoints (legacy API and custom files).
  *
  * /api2 is NOT covered: it runs in a separate FrankenPHP container where this
  * Apache-level directive does not apply. CORS there is NelmioCorsBundle's job.

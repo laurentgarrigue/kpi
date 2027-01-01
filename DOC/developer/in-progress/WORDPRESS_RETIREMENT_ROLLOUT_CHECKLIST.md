@@ -2,8 +2,8 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**, une section par étape de la spec (§ 8).
 **Spec** : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (critères WPR-01 à WPR-17).
-**Étape en cours** : contrôle des sauvegardes du lendemain (§ 6.2 n° 11, § 6.3 n° 9), puis contrôle à 30 jours
-(à partir du 19/01/2027). W1, archive finale et W2 faits le 20/12/2026 (bilan en fin de § 6).
+**Étape en cours** : § 8, lot W3. Données supprimées le 01/01/2027 (§ 7). W1, archive finale et W2 faits le 20/12/2026 ; contrôle fait le
+01/01/2027. Le délai de 30 jours (Q4) est levé par le propriétaire (01/01/2027).
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
@@ -161,7 +161,7 @@ Pendant le déploiement, sur ⌨️ :
 | 8 | **`docker/.env`** : `cd /data/kpi_preprod && cp docker/.env docker/.env.avant-w2 && grep -nE '^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_\|WORDPRESS_)' docker/.env` | La liste des lignes WordPress | ☑ |
 | 9 | Les supprimer : `sed -i -E '/^(HOST_WORDPRESS_PATH\|HOST_DBWP_PATH\|DBWP_[A-Z_]*\|WORDPRESS_[A-Z_]*)=/d' docker/.env` puis relancer la commande du n° 8 et `cd docker && docker compose -f compose.preprod.yaml config -q && cd ..` | Plus aucune ligne ; aucune erreur ni avertissement « variable is not set » | ☑ |
 | 10 | **vps-manager** : `cd /data/vps-manager && cp .env .env.avant-w2 && nano .env` : dans `SERVICES_TO_BACKUP`, supprimer la ligne `"kpi_wordpress_preprod;kpi_preprod_dbwp;…"` | Plus de ligne `kpi_preprod_dbwp` (`grep -c kpi_preprod_dbwp .env` → `0`) | ☑ |
-| 11 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress_preprod` | ☐ |
+| 11 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress_preprod` | ☑ 01/01 : sauvegardes du 21/12 au 01/01 toutes « 3/3 réussis », plus aucun service WordPress |
 
 ### 6.3 🖥 Production
 
@@ -175,7 +175,7 @@ Pendant le déploiement, sur ⌨️ :
 | 6 | `curl -s -o /dev/null -w '%{http_code}\n' https://kayak-polo.info/wp-login.php` (domaine nu) | `410` ou `301` vers `www` | ☑ |
 | 7 | **`docker/.env`** : § 6.2 n° 8 et 9 dans `/data/kpi`, avec `compose.prod.yaml` | Plus aucune ligne WordPress ; `config -q` sans erreur | ☑ |
 | 8 | **vps-manager** : `cd /data/vps-manager && nano .env` : supprimer la ligne `"kpi_wordpress;kpi_dbwp;…"` | `grep -c dbwp .env` → `0` | ☑ |
-| 9 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress` | ☐ |
+| 9 | Le lendemain : `tail -n 30 /data/logs/backups/backup.log` (ou le mail du matin) | Aucune erreur `kpi_wordpress` | ☑ 01/01 : idem § 6.2 n° 11 |
 | 10 | Noter la date de la coupure en prod : 20/12/2026 (v3.0.9, Deploy production n° 56) | Départ des 30 jours (Q4) | ☑ |
 
 Les dumps quotidiens déjà faits (`/data/backups/kpi_wordpress*`) et les copies `.env.avant-w2` restent jusqu'à
@@ -192,8 +192,36 @@ la suppression des données WordPress (§ 7).
   il ne se reproduit qu'à un changement de la configuration du service `kpi`, pas à un déploiement de code.
   **Écart accepté par le propriétaire le 20/12/2026** (pas de suite à donner).
 
-## 7. Suite (sections écrites au début de chaque étape)
+## 7. Suppression des données WordPress (spec § 8, étapes 6 et 7)
 
-- ☐ Contrôle à 30 jours, puis suppression des données WordPress (spec § 8, étapes 6 et 7) : `/data/wordpress*`,
-  données de `dbwp`, `/data/backups/kpi_wordpress*`, copies `.env.avant-w2`.
-- ☐ Lot W3 : nettoyage (spec § 7, WPR-17) ; retirer alors les cibles `wordpress_media_*` du Makefile.
+### 7.1 Contrôle avant suppression (01/01/2027, 12 jours après la coupure)
+
+- Redirections en prod : 550 sous `/wordpress/wp-content/uploads/`, dont 360 déjà suivies, 5 540 accès. Elles
+  pointent vers `/media/content/…` : la suppression ne les touche pas.
+- 410 : non mesurés (ni app3 ni Traefik ne journalisent les accès). Un fichier non versé reste récupérable dans
+  l'archive.
+- Aucun conteneur ne monte `/data/wordpress*`, `mysqlwp` ni `kpiwp_preprod`.
+- Archive sur le poste : `sha256sum -c SHA256SUMS` → deux `OK`.
+
+### 7.2 🖥 Suppression (**irréversible** : il ne reste ensuite que l'archive)
+
+| # | Commande / action | Résultat attendu | ☑ |
+|---|---|---|---|
+| 1 | ⌨️ Confirmer la seconde copie de `~/Archives/kpi-wordpress-final` hors du poste (§ 5 n° 11) | La copie existe | ☑ 01/01 : confirmée par le propriétaire |
+| 2 | `sudo rm -rf /data/wordpress /data/wordpress_preprod` | ≈ 1,8 Go libérés | ☑ 01/01 |
+| 3 | `sudo rm -rf /data/databases/mysqlwp /data/databases/kpiwp_preprod` (données de `dbwp`) | ≈ 440 Mo libérés | ☑ 01/01 |
+| 4 | `sudo rm -rf /data/backups/kpi_wordpress /data/backups/kpi_wordpress_preprod` | ≈ 76 Mo libérés | ☑ 01/01 |
+| 5 | `rm /data/kpi/docker/.env.avant-w2 /data/kpi_preprod/docker/.env.avant-w2 /data/vps-manager/.env.avant-w2 /data/logs/backups/state/kpi_wordpress*.state` | Pas d'erreur | ☑ 01/01 |
+| 6 | `ls -d /data/wordpress* /data/backups/*wordpress*` ; ouvrir le site public, admin2 et un ancien lien PDF (§ 6 « Adresses de contrôle ») | Seul `/data/backups/wordpress-final` reste ; tout répond | ☑ 01/01 |
+
+`/data/backups/wordpress-final/` (608 Mo) est **gardé** jusqu'à son versement dans la sauvegarde externe S3.
+
+## 8. Lot W3 : nettoyage (spec § 7, WPR-17)
+
+| # | Action | Résultat attendu | ☑ |
+|---|---|---|---|
+| 1 | Tag `archive/wordpress-import` sur `main` | Le code de reprise reste consultable | ☑ 01/01 : tag local sur `main` (`git push origin archive/wordpress-import` à faire) |
+| 2 | api2 : supprimer `app:import-wordpress`, `src/Cms/Import/`, la connexion WordPress et leurs tests ; colonnes `legacy_*` gardées | CI verte | ☑ 01/01 : supprimés ; `make api2_test` vert (1987 tests), couverture 76,24 % |
+| 3 | `Makefile` (section WORDPRESS), `docker/` (compose, `000-default.conf`, `auto-prepend-cors.php`, `docker/wordpress/.gitkeep`), `.gitignore`, `scripts/git-wt.sh`, `scripts/sync_prod_to_preprod.sh`, `sources/.htaccess` | `grep -rni wordpress` : commentaires historiques seulement | ☑ 01/01 : `.htaccess` réduit à `Options -Indexes` et au blocage de `.git` ; script `sync_prod_to_preprod.sh` supprimé |
+| 4 | Documentation : `CLAUDE.md`, runbook, `TARGET_ARCHITECTURE.md` (et sa vue), `MEDIA_STORAGE.md`, `FEATURE_CMS.md` § 8 ; vps-manager : `docs/SERVER.md`, puis `PRESERVE_TRACKED` du wrapper | — | ☐ KPI fait le 01/01 ; reste vps-manager |
+| 5 | ⌨️ Facultatif : le dossier local `docker/wordpress/` (820 Mo, hors git) | Supprimé si inutile | ☐ |

@@ -1,12 +1,11 @@
 # Déploiement sans coupure, lot L3 — checklist de mise en service
 
 **Créée le** : 30 décembre 2026 — **cochée au fil de l'eau**.
-**Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) § 6 (critères ART-01 à ART-07, et
+**Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) § 6 (critères ART-01 à ART-07, et
 RTC-08 du lot L2).
-**Étape en cours** : § 1, tests en local. Branches `feat/github-builds-l3` (KPI) et `feat/github-builds-l3`
-(`vps-manager`), ni commitées ni poussées.
+**Close le** : 1er janvier 2027 (anciens fichiers `.env` supprimés en préprod et en prod).
 
-> **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
+> **Convention** (comme le [runbook](../../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
 > 🖥 VPS (SSH, en tant que `laurent`) · 🌐 interface GitHub · 📦 autre dépôt (`vps-manager`, privé).
 
 **Ce que change L3** : app2, app3 et app4 sont construites **sur GitHub**, une fois par commit
@@ -80,6 +79,6 @@ serait ouverte.
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ PR KPI : `release.sh build` n'utilise plus `.env.<env>` (repli VPS sans fichier d'environnement, comme le build GitHub) | CI verte | ☐ Codé le 31/12, branche `chore/l3-closure-env-independent-vps-build` : ni `.env.<env>` ni `APP_ENV` dans le build VPS (test RTC-08 avec un faux `docker`), `make init_env_app2` / `check_env` limités au dev |
-| 2 | 🖥 Après le déploiement de cette PR en préprod et en prod : `rm /data/kpi_preprod/sources/app2/.env.preprod /data/kpi_preprod/docker/.env.avant-l2 /data/kpi/sources/app2/.env.production /data/kpi/docker/.env.avant-l2`, et `sources/app4/.env` des deux serveurs s'il existe | — | ☐ |
-| 3 | ⌨️ Claude : mise à jour du [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md), de [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md) (et republication de l'artifact « Architecture cible KPI »), de `PWA_AUTO_UPDATE.md` § 6 et de `CLAUDE.md` ; spec passée en ✅ ; checklist archivée | — | ☐ Doc faite le 31/12 (même branche ; artifact republié) ; reste l'archivage de cette checklist après le n° 2 |
+| 1 | ⌨️ PR KPI : `release.sh build` n'utilise plus `.env.<env>` (repli VPS sans fichier d'environnement, comme le build GitHub) | CI verte | ☑ 31/12 : #556 mergée, CI verte (dont `tests-ci-scripts`) |
+| 2 | 🖥 Après le déploiement de cette PR en préprod et en prod : `rm /data/kpi_preprod/sources/app2/.env.preprod /data/kpi_preprod/docker/.env.avant-l2 /data/kpi/sources/app2/.env.production /data/kpi/docker/.env.avant-l2`, et `sources/app4/.env` des deux serveurs s'il existe | — | ☑ 01/01 : préprod, puis prod (run 53172277817, #559) : `.env.<env>` d’app2, `sources/app4/.env` et `docker/.env.avant-l2` supprimés ; sites et `runtime-config.json` en 200 |
+| 3 | ⌨️ Claude : mise à jour du [runbook](../../infrastructure/DEPLOYMENT_RUNBOOK.md), de [TARGET_ARCHITECTURE.md](../../in-progress/TARGET_ARCHITECTURE.md) (et republication de l'artifact « Architecture cible KPI »), de `PWA_AUTO_UPDATE.md` § 6 et de `CLAUDE.md` ; spec passée en ✅ ; checklist archivée | — | ☑ Doc faite le 31/12 (#556, artifact republié) ; checklist archivée le 01/01 |

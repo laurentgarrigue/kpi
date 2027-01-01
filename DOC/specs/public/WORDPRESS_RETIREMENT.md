@@ -2,7 +2,7 @@
 
 **Phase** : 6 (fin de vie de WordPress, [SITE_REDIRECTS.md § 6.4](SITE_REDIRECTS.md)) — **Statut** : ✅ Validée
 (2026-12-20, Q1 à Q5 tranchées) — **Décision** : le CMS d'app3 remplace WordPress définitivement, sans retour arrière (propriétaire,
-2026-12-20). — **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md § 5](../../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md)
+2026-12-20). — **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md § 5](../../developer/archive/infrastructure/DEPLOYMENT_DOWNTIME_STUDY.md)
 — **S'appuie sur** : [FEATURE_CMS.md § 5.3 et § 8](FEATURE_CMS.md) (médiathèque, reprise WordPress).
 
 ## 1. Objectif
@@ -147,7 +147,7 @@ Le conteneur `dbwp` est arrêté par `docker compose up -d --remove-orphans`, d�
 - `deploy-wrapper.sh` : retirer `PRESERVE_TRACKED` (préservation de `sources/.htaccess`) **après** le lot W3,
   quand plus aucun plugin n'écrit ce fichier.
 - Les dossiers `/data/wordpress`, `/data/wordpress_preprod` et les données de `dbwp` sont supprimés **30 jours**
-  après la coupure en prod (Q4), une fois l'archive vérifiée (§ 6).
+  après la coupure en prod (Q4, délai levé le 01/01/2027), une fois l'archive vérifiée (§ 6).
 
 ## 6. Archive finale
 
@@ -254,7 +254,7 @@ Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à parti
 | Q1 | Les 9 GIF : convertis en PNG ou laissés dans l'archive ? | Laissés dans l'archive, listés dans le rapport |
 | Q2 | Un seul album « Archives WordPress », ou un album par année ? | Un seul album ; les mots clés d'année servent de filtre |
 | Q3 | Qui relit la liste des fichiers non versés avant l'import en prod ? | Le propriétaire, sur le rapport du `--dry-run` de prod |
-| Q4 | Délai avant suppression des données WordPress sur le serveur | 30 jours après la coupure en prod |
+| Q4 | Délai avant suppression des données WordPress sur le serveur | 30 jours après la coupure en prod ; **délai levé le 01/01/2027** (propriétaire), après contrôle (checklist § 7.1) |
 | Q5 | Statistiques d'accès aux anciennes adresses au-delà du compteur des redirections ? | Non : le compteur `hits` de `kp_cms_redirect` suffit |
 
 ## 12. Risques et parades
