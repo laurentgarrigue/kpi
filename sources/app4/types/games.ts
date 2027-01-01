@@ -99,3 +99,7 @@ export interface GameEvent {
   dateDebut: string | null
   dateFin: string | null
 }
+
+// Scope of « Init titulaires »: the choices offered for each kind
+export type StartersScope = 'team' | 'journee' | 'competition'
+export type StartersOptions = Record<StartersScope, { value: string, label: string }[]>

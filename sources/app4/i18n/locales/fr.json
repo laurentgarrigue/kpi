@@ -4578,6 +4578,7 @@
         "view": "Consulter les équipes",
         "edit": "Modifier les équipes en ligne",
         "specialOps": "Opérations spéciales sur les équipes",
+        "initStarters": "Initialiser les titulaires",
         "addDelete": "Ajouter ou retirer une équipe",
         "properties": "Couleurs, logo et club de l’équipe",
         "poolDraw": "Voir les colonnes Poule et Tirage"

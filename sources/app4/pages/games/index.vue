@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { continuationOf, DEFAULT_GAME_INTERVAL_MINUTES } from '~/utils/gameFormDefaults'
 import { gameDisplayStatus, periodLabel, type GameDisplayStatus } from '~/utils/gameStatus'
+import { journeeLabel as formatJourneeLabel } from '~/utils/journeeLabel'
 import { DEFAULT_PITCH_MIN_INTERVAL, pitchConflictIds } from '~/utils/pitchGrid'
-import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam } from '~/types/games'
+import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam, StartersOptions, StartersScope } from '~/types/games'
 
 definePageMeta({
   layout: 'admin',
@@ -1371,14 +1372,11 @@ const submitFormAndAdd = async () => {
 }
 
 // ─── Init titulaires (copy the team compositions into the score sheets of a scope) ───
-type StartersScope = 'team' | 'journee' | 'competition'
 const startersModalOpen = ref(false)
-const startersScope = ref<StartersScope>('team')
-const startersValue = ref('')
 const startersLoading = ref(false)
 
 // Scope choices come from the games displayed in the table, ended competitions excluded.
-const startersOptions = computed<Record<StartersScope, { value: string, label: string }[]>>(() => {
+const startersOptions = computed<StartersOptions>(() => {
   const teams = new Map<string, string>()
   const journeesById = new Map<string, string>()
   const competitions = new Map<string, string>()
@@ -1392,24 +1390,15 @@ const startersOptions = computed<Record<StartersScope, { value: string, label: s
   const toOptions = (m: Map<string, string>) => [...m].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
   return { team: toOptions(teams), journee: toOptions(journeesById), competition: toOptions(competitions) }
 })
-const startersChoices = computed(() => startersOptions.value[startersScope.value])
+const openStartersModal = () => { startersModalOpen.value = true }
 
-watch(startersScope, () => { startersValue.value = startersChoices.value[0]?.value ?? '' })
-
-const openStartersModal = () => {
-  startersScope.value = 'team'
-  startersValue.value = startersOptions.value.team[0]?.value ?? ''
-  startersModalOpen.value = true
-}
-
-const confirmInitStarters = async () => {
-  if (!startersValue.value) return
+const confirmInitStarters = async (scope: StartersScope, value: string) => {
   startersLoading.value = true
   try {
     const result = await api.post<{ matchCount: number }>('/admin/games/bulk/init-starters', {
       season: workContext.season,
-      scope: startersScope.value,
-      value: startersValue.value,
+      scope,
+      value,
     })
     toast.add({ title: t('common.success'), description: t('games.init_starters.success', { count: result.matchCount }), color: 'success' })
     startersModalOpen.value = false
@@ -1854,13 +1843,7 @@ const docBaseParams = computed(() => {
 const docUrl = (file: string) => `${legacyBase.value}/admin/${file}?${docBaseParams.value}`
 
 // ─── Journee label for dropdown ───
-const journeeLabel = (j: GameJournee) => {
-  const suffix = j.authorized === false ? ` 🔒` : ''
-  if (j.codeTypeclt === 'CP') {
-    return `[${j.id}] ${j.codeCompetition} (${j.etape}) ${j.phase || ''}${suffix}`
-  }
-  return `[${j.id}] ${j.codeCompetition} ${j.dateDebut ? formatDate(j.dateDebut) : ''} ${j.lieu || ''}${suffix}`
-}
+const journeeLabel = (j: GameJournee) => formatJourneeLabel(j, locale.value)
 
 // ─── Status label ───
 // Status as in app2 and on the public site: a finished game not locked yet is « provisional » (orange).
@@ -3877,26 +3860,13 @@ const openScoring = (gameId: number) => {
 
     <!-- ═══════ BULK AUTO-ASSIGN CONFIRM ═══════ -->
     <!-- Init titulaires: scope choice -->
-    <AdminModal :open="startersModalOpen" :title="t('games.init_starters.title')" @close="startersModalOpen = false">
-      <form class="space-y-4" @submit.prevent="confirmInitStarters">
-        <p class="text-sm">{{ t('games.init_starters.description') }}</p>
-        <p class="text-sm font-medium text-warning-700 dark:text-warning-300">{{ t('games.init_starters.limit') }}</p>
-        <fieldset class="space-y-1">
-          <legend class="block text-sm font-medium mb-1">{{ t('games.init_starters.scope') }}</legend>
-          <label v-for="scope in (['team', 'journee', 'competition'] as const)" :key="scope" class="flex items-center gap-2 text-sm">
-            <input v-model="startersScope" type="radio" name="starters-scope" :value="scope">
-            {{ t(`games.init_starters.scope_${scope}`) }}
-          </label>
-        </fieldset>
-        <select v-model="startersValue" class="w-full rounded border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 px-2 py-1.5 text-sm" :aria-label="t('games.init_starters.scope')">
-          <option v-for="o in startersChoices" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="px-3 py-1.5 rounded border border-header-300 dark:border-header-700 text-sm" @click="startersModalOpen = false">{{ t('common.cancel') }}</button>
-          <button type="submit" class="px-3 py-1.5 rounded bg-primary-600 text-white text-sm disabled:opacity-50" :disabled="!startersValue || startersLoading">{{ t('common.confirm') }}</button>
-        </div>
-      </form>
-    </AdminModal>
+    <AdminStartersModal
+      :open="startersModalOpen"
+      :options="startersOptions"
+      :loading="startersLoading"
+      @close="startersModalOpen = false"
+      @confirm="confirmInitStarters"
+    />
 
     <AdminConfirmModal
       :open="bulkAutoAssignConfirmOpen"

@@ -52,6 +52,7 @@ export const PERMISSIONS = {
   'teams.view': rule([...upTo(8), 10]),
   'teams.edit': rule(upTo(6), { condition: 'notLocked' }),
   'teams.specialOps': rule(upTo(4), { condition: 'notLocked' }),
+  'teams.initStarters': rule(upTo(4), { condition: 'notEnded' }),
   'teams.addDelete': rule(upTo(3), { condition: 'notLocked' }),
   'teams.properties': rule(ADMINS, { condition: 'notLocked' }),
   'teams.poolDraw': rule(ALL_BUT_TEAM, { condition: 'statusPending' }),

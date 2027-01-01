@@ -52,7 +52,7 @@ const EXPECTED: Record<string, string> = {
   'competitions.publish': '≤4', 'competitions.lock': '≤4*', 'competitions.status': '≤4', 'competitions.statusPastSeason': '≤2*',
   'competitions.designations': '≤2', 'competitions.importedCode': '≤2', 'competitions.images': '≤3', 'competitions.imageUpload': '≤2',
   'documents.view': '≤8 −7', 'documents.events': '≤2', 'documents.control': '≤6', 'documents.birthdateSheet': '≤2', 'documents.schema': '≤2',
-  'teams.view': '≠9', 'teams.edit': '≤6*', 'teams.specialOps': '≤4*', 'teams.addDelete': '≤3*', 'teams.properties': '≤2*', 'teams.poolDraw': '≠7*',
+  'teams.view': '≠9', 'teams.edit': '≤6*', 'teams.specialOps': '≤4*', 'teams.initStarters': '≤4*', 'teams.addDelete': '≤3*', 'teams.properties': '≤2*', 'teams.poolDraw': '≠7*',
   'gamedays.view': '≤8', 'gamedays.edit': '≤4', 'gamedays.select': '≤3', 'gamedays.designations': '≤5',
   'games.view': '≤9', 'games.edit': '≤6*', 'games.score': '≤6 +9*', 'games.lock': '≤6*', 'games.select': '≤6', 'games.publicationColumns': '≠7',
   'rankings.view': '≤8', 'rankings.computed': '≤6', 'rankings.edit': '≤6*', 'rankings.removePhaseTeam': '≤4*', 'rankings.publish': '≤6*', 'rankings.unpublish': '≤3*',

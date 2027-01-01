@@ -4566,6 +4566,7 @@
         "view": "View teams",
         "edit": "Edit teams inline",
         "specialOps": "Special team operations",
+        "initStarters": "Initialise the starters",
         "addDelete": "Add or remove a team",
         "properties": "Team colours, logo and club",
         "poolDraw": "View the Pool and Draw columns"
