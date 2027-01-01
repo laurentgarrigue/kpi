@@ -264,9 +264,9 @@ Container PHP Apache
 
 ## 📝 Documents de Référence
 
-- **[WORDPRESS_MIGRATION_OLD_PROD_TO_VPS.md](../archive/infrastructure/WORDPRESS_MIGRATION_OLD_PROD_TO_VPS.md)** : Guide migration complet
-- **[WORDPRESS_PHP8_FIXES.md](../archive/php8/WORDPRESS_PHP8_FIXES.md)** : Correctifs PHP 8.4
-- **[scripts/sync_prod_to_preprod.sh](../../../scripts/sync_prod_to_preprod.sh)** : Script synchronisation
+- **[WORDPRESS_MIGRATION_OLD_PROD_TO_VPS.md](WORDPRESS_MIGRATION_OLD_PROD_TO_VPS.md)** : Guide migration complet
+- **[WORDPRESS_PHP8_FIXES.md](../php8/WORDPRESS_PHP8_FIXES.md)** : Correctifs PHP 8.4
+- **scripts/sync_prod_to_preprod.sh (supprimé)** : Script synchronisation
 
 ---
 

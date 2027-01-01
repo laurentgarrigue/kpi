@@ -514,7 +514,7 @@ make docker_preprod_up
 
 ### Script sync_prod_to_preprod.sh
 
-Voir fichier : [`scripts/sync_prod_to_preprod.sh`](../../../../scripts/sync_prod_to_preprod.sh)
+Voir fichier : `scripts/sync_prod_to_preprod.sh` (supprimé)
 
 **Fonctionnalités** :
 - Backup automatique preprod avant écrasement

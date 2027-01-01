@@ -9,9 +9,9 @@ Le projet combine plusieurs technologies :
 - **Bibliothèques PHP modernes** : mPDF v8.2+, OpenSpout v4.32.0, Smarty v4
 - **Frontend moderne** : Nuxt 4 (Vue 3 + TypeScript + Tailwind CSS) dans `sources/app2/`
 - **Applications legacy** : sources Vue CLI (`app_dev/`, `app_live_dev/`, `app_wsm_dev/`) supprimées le 28/11/2026, conservées au tag git `archive/vue-cli-sources`
-- **CMS** : WordPress pour le contenu éditorial (compatible PHP 8.4)
+- **CMS** : contenu éditorial du site public géré dans app4 (api2)
 - **Infrastructure** : Docker Compose avec Traefik pour le reverse proxy
-- **Base de données** : MySQL/MariaDB 10.4 (2 bases : KPI + WordPress)
+- **Base de données** : MySQL/MariaDB 10.4 (base KPI)
 
 ## 🚀 Quick Start
 
@@ -151,11 +151,6 @@ make docker_networks_clean    # Supprimer les réseaux (si non utilisés)
 - Réseau phpMyAdmin : `pma_network` (partagé)
 - Réseau Traefik : `traefiknetwork` (partagé)
 
-### WordPress
-```bash
-make wordpress_backup  # Créer une sauvegarde
-```
-
 ## 🗂️ Structure du projet
 
 ```
@@ -166,13 +161,11 @@ kpi/
 │   ├── compose.prod.yaml        # Docker Compose production
 │   ├── .env                     # Variables d'environnement (non versionné)
 │   ├── .env.dist                # Template des variables
-│   ├── wordpress/               # Contenu WordPress (non versionné)
 │   └── config/                  # Dockerfiles et configurations
 ├── sources/
 │   ├── app2/                    # Application Nuxt 4 (principale)
 │   ├── api/                     # API REST PHP
-│   ├── commun/                  # Classes PHP partagées
-│   └── wordpress_archive/       # Archive WordPress
+│   └── commun/                  # Classes PHP partagées
 ├── SQL/                         # Scripts SQL
 ├── DOC/                         # Documentation organisée
 │   ├── README.md                # Index principal de la documentation
@@ -208,20 +201,9 @@ kpi/
 - Configuration Nuxt en production
 - Utilisé pour `npm run build` et `npm run generate`
 
-### WordPress
-
-Le contenu WordPress est stocké dans `docker/wordpress/` et **n'est pas versionné** dans Git.
-
-Configuration :
-- Le chemin est défini par `HOST_WORDPRESS_PATH` dans `docker/.env`
-- Les fichiers de config WordPress sont dans `docker/wordpress/wp-config.php*`
-- Faire une sauvegarde avec `make wordpress_backup`
-
 ### Base de données
 
-Deux bases de données MySQL/MariaDB :
-1. **KPI** : Base principale de l'application
-2. **WordPress** : Base pour le CMS
+Une base de données MariaDB : **KPI**, la base principale de l'application.
 
 Accès via phpMyAdmin : http://kpi-myadmin.localhost
 
@@ -259,7 +241,6 @@ Accès via phpMyAdmin : http://kpi-myadmin.localhost
 - **OpenSpout v4.32.0** : Export ODS/XLSX/CSV
 - **Smarty v4** : Moteur de templates
 - **MySQL/MariaDB 10.4** : Base de données
-- **WordPress** : CMS (compatible PHP 8.4)
 
 ### Infrastructure
 - **Docker** : Conteneurisation
@@ -271,7 +252,6 @@ Accès via phpMyAdmin : http://kpi-myadmin.localhost
 
 - Les fichiers `.env` ne sont **jamais** versionnés
 - Les credentials sont dans les fichiers `.env`
-- WordPress est isolé dans un volume séparé
 - Traefik gère les certificats SSL en production
 
 ## 🐛 Dépannage

@@ -131,7 +131,6 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[CACHE_BUSTING_STRATEGY.md](developer/infrastructure/CACHE_BUSTING_STRATEGY.md)** - Cache busting app2
 - **[CRON_DOCUMENTATION.md](developer/infrastructure/CRON_DOCUMENTATION.md)** - Tâches planifiées
 - **[MATOMO_CONFIG.md](developer/infrastructure/MATOMO_CONFIG.md)** - Configuration Matomo (legacy, app2, app3, app4 ; sites et variables)
-- **[WORDPRESS_DOCKER_DECISION.md](developer/infrastructure/WORDPRESS_DOCKER_DECISION.md)** - WordPress dans le conteneur PHP (décision)
 - Index détaillé : [infrastructure/README.md](developer/infrastructure/README.md)
 
 ### [Travaux en cours](developer/in-progress/)

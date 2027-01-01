@@ -40,7 +40,7 @@ reference (`grep -rn FILE_NAME` across the repo: code comments, workflows, Makef
     project and the owner's actions to tick. Update it when a PR merges, a deployment runs, a rollout checklist
     step completes or a branch is created/deleted (user phrase: « mets à jour le suivi des chantiers »).
   - Server hosting (Traefik, security, backups) is documented in the private `vps-manager` repo, `docs/SERVER.md`.
-- **[FrankenPHP Migration Analysis](DOC/developer/reference/FRANKENPHP_MIGRATION_ANALYSIS.md)** - ⭐ **Current web architecture**: `/api2` runs on FrankenPHP (worker + Mercure hub), Apache serves the legacy and WordPress
+- **[FrankenPHP Migration Analysis](DOC/developer/reference/FRANKENPHP_MIGRATION_ANALYSIS.md)** - ⭐ **Current web architecture**: `/api2` runs on FrankenPHP (worker + Mercure hub), Apache serves the legacy
 - **[Deployment Runbook](DOC/developer/infrastructure/DEPLOYMENT_RUNBOOK.md)** - ⭐ How to deploy (preprod auto / prod manual / experimental feature branch), diagnose a failure, and roll back code or database
 - **[Dev environment](DOC/developer/guides/ENVIRONNEMENT_DEV.md)** - `make dev` starts everything; where to read each service's logs
 - **[Makefile Multi-Environment Support](DOC/developer/guides/MAKEFILE_MULTI_ENVIRONMENT.md)** - Running multiple instances (dev, preprod, prod) on the same server
@@ -253,11 +253,6 @@ signed link issued by api2. `GOTENBERG_PASSWORD` and `PDF_LINK_SECRET` are **req
 
 For multiple environments on the same server, use different `APPLICATION_NAME` values in each `.env` file.
 
-### WordPress
-- `make wordpress_backup` - Create WordPress backup (stored in docker/)
-- WordPress content is stored in `docker/wordpress/` (excluded from Git)
-- WordPress path is configured via `HOST_WORDPRESS_PATH` in docker/.env
-
 ### Media (uploaded images) - NOT in Git
 - Uploaded images (`sources/img/{logo,KIP,Nations,presentations,schemas,referees}/`) live **outside the repo**
   in `HOST_MEDIA_PATH` (docker/.env) and are **bind-mounted back** at their historical paths in `kpi`, `api2`
@@ -277,7 +272,7 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
 
 ### Database
 - Access via phpMyAdmin at configured domain
-- Two databases: main KPI database and WordPress database
+- One database: the main KPI database
 
 ## Architecture
 
@@ -291,7 +286,6 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
   - `commun/` - Shared PHP utilities and database classes
   - `api/` - Legacy PHP REST API endpoints
   - `api2/` - Modern REST API (Symfony 7.4 LTS + API Platform 4.4, served by FrankenPHP)
-  - `wordpress/` - WordPress integration
 - `docker/` - Docker configuration and compose files
 - `SQL/` - Database scripts
 
@@ -318,8 +312,7 @@ For multiple environments on the same server, use different `APPLICATION_NAME` v
 - **Served on `www` from the switch-over (phase 5, Monday 2026-12-07)**: prod `www.kayak-polo.info`, preprod
   `preprod.kayak-polo.info`, dev `kpi.localhost` (same routing as preprod: legacy admin on `/admin/`;
   `beta.kpi.localhost` redirects). Apache only receives an **explicit list of paths**
-  (PDF, `frame_*.php`, `/img`, `/api`, legacy admin); WordPress is retired (lot W2 of
-  [WORDPRESS_RETIREMENT.md](DOC/specs/public/WORDPRESS_RETIREMENT.md)): its old paths reach app3, which redirects its
+  (PDF, `frame_*.php`, `/img`, `/api`, legacy admin); WordPress is retired and removed ([WORDPRESS_RETIREMENT.md](DOC/specs/public/WORDPRESS_RETIREMENT.md)): its old paths reach app3, which redirects its
   files to the media library or answers 410; old `kp*.php` URLs are 301-redirected
   by app3's `server/middleware/legacy-paths.ts`, legacy tools answer 410, `beta.*` is gone. Routing table and
   rollback: [SITE_REDIRECTS.md](DOC/specs/public/SITE_REDIRECTS.md) § 3. Menu entries fall back to the legacy
@@ -369,7 +362,7 @@ This is the single most important thing to know about the current architecture:
 | | Server | Worker mode |
 |---|---|---|
 | `sources/api2/` (`/api2/*`) | **FrankenPHP / Caddy** (`kpi_api2`) | ✅ Yes - kernel stays in memory |
-| Legacy PHP, `sources/api/`, WordPress | **Apache + mod_php** (`kpi_php`) | ❌ No (and must never be) |
+| Legacy PHP, `sources/api/` | **Apache + mod_php** (`kpi_php`) | ❌ No (and must never be) |
 
 Traefik routes `PathPrefix('/api2')` to the FrankenPHP container with **higher priority** than the
 legacy router, and **strips the `/api2` prefix** before forwarding. Consequences that bite:
@@ -412,7 +405,6 @@ hub replaces. Those recipe edits were reverted deliberately.
 ### Database
 - MySQL database with custom schema for sports management
 - Automated cron jobs for license updates and presence sheet locking
-- Multi-database setup (main + WordPress)
 
 ## Docker Configuration
 
@@ -425,11 +417,11 @@ Main services (dev):
 
 | Service | Container | Role |
 |---|---|---|
-| `kpi` | `${APPLICATION_NAME}_php` | **Apache + PHP 8.4** - legacy PHP, `sources/api/`, WordPress |
+| `kpi` | `${APPLICATION_NAME}_php` | **Apache + PHP 8.4** - legacy PHP, `sources/api/` |
 | `api2` | `${APPLICATION_NAME}_api2` | **FrankenPHP (Caddy) worker + Mercure hub** - Symfony 7.4 / API Platform 4.4 |
 | `event-cache-worker` | `${APPLICATION_NAME}_event_cache_worker` | CLI daemon regenerating live cache JSON |
 | `gotenberg` | `${APPLICATION_NAME}_gotenberg` | HTML → PDF rendering for api2 (Chromium, no network), internal only - see [PDF_GOTENBERG.md](DOC/specs/PDF_GOTENBERG.md) |
-| `db` / `dbwp` | | MariaDB 11.5 (main + WordPress) |
+| `db` | | MariaDB 11.5 |
 | `node_app2` … `node_app4` | | Nuxt dev servers (`node_app3` = public website, default router of `kpi.localhost`) |
 | `app3` (preprod/prod) | `${APPLICATION_NAME}_app3` | Node SSR server of the public website, `www.${KPI_DOMAIN_NAME}` since phase 5 (preprod: `${KPI_DOMAIN_NAME}`) |
 | `nginx_static` | `${APPLICATION_NAME}_nginx_static` | Static serving of the generated Nuxt output of app2 (`app.*`) and app4 (`/admin2`), no restart needed after a build |

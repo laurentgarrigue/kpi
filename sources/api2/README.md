@@ -2,7 +2,7 @@
 
 This is a modern REST API built with Symfony 7.4 LTS and API Platform 4.4, providing the same functionalities as the legacy PHP API in `/sources/api`.
 
-Since 2026-07-16 it runs on **FrankenPHP in worker mode**, in its own container (`${APPLICATION_NAME}_api2`) — **separate from the Apache container that serves the legacy code and WordPress**.
+Since 2026-07-16 it runs on **FrankenPHP in worker mode**, in its own container (`${APPLICATION_NAME}_api2`) — **separate from the Apache container that serves the legacy code**.
 
 ## Features
 

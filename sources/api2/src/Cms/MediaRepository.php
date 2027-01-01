@@ -59,36 +59,6 @@ final class MediaRepository
         return (int) $this->connection->fetchOne("SELECT COUNT(*) FROM kp_cms_media m LEFT JOIN kp_cms_album a ON a.id = m.album_id WHERE $where", $params);
     }
 
-    /** @return array<string, mixed>|null média déjà importé depuis cette URL WordPress */
-    public function findByLegacyUrl(string $url): ?array
-    {
-        $row = $this->connection->fetchAssociative('SELECT * FROM kp_cms_media WHERE legacy_url = ?', [$url]);
-
-        return $row === false ? null : $row;
-    }
-
-    /**
-     * Médias repris de WordPress dont l'adresse d'origine contient ce fragment (ex. `/wp-content/uploads/`).
-     *
-     * @return list<array{path: string, legacy_url: string}>
-     */
-    public function legacyMediaUnder(string $fragment): array
-    {
-        /** @var list<array{path: string, legacy_url: string}> */
-        return $this->connection->fetchAllAssociative(
-            "SELECT path, legacy_url FROM kp_cms_media WHERE legacy_url LIKE CONCAT('%', ?, '%') ORDER BY id",
-            [addcslashes($fragment, '%_\\')],
-        );
-    }
-
-    /** @return array<string, mixed>|null */
-    public function findByPath(string $path): ?array
-    {
-        $row = $this->connection->fetchAssociative('SELECT * FROM kp_cms_media WHERE path = ?', [$path]);
-
-        return $row === false ? null : $row;
-    }
-
     /**
      * @param list<string> $paths chemins relatifs à content/
      *

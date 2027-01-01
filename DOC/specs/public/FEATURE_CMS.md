@@ -185,6 +185,9 @@ visible avec la capacité Rédacteur ou les profils 1–2 ; écrans détaillés 
 
 ## 8. Reprise WordPress
 
+> **Historique** : la reprise est faite et WordPress retiré ([WORDPRESS_RETIREMENT.md](WORDPRESS_RETIREMENT.md)). La commande a
+> été supprimée du code ; elle reste au tag git `archive/wordpress-import`.
+
 Commande `bin/console app:import-wordpress --articles=50 --pages=<ids> [--dry-run]` lisant la base `dbwp`
 (connexion Doctrine dédiée, lecture seule) :
 
