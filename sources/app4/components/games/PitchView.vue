@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { gameDisplayStatus } from '~/utils/gameStatus'
-import { isBreakGame, pitchDays } from '~/utils/pitchGrid'
+import { isBreakGame, pitchDays, sharesVenue } from '~/utils/pitchGrid'
 import type { Game } from '~/types/games'
 
 // « Pitches » view of the games page (PAGE_MATCHS.md § 2.7): one time × pitch grid per date,
 // built from the games already filtered by the page. A cell is framed in red when its slot is a
-// problem: several games in it, or a game of it is part of a pitch double-booking (`conflictIds`).
+// problem: several games of a venue in it, or a game of it is part of a pitch double-booking (`conflictIds`).
 const props = defineProps<{
   games: Game[]
   conflictIds: Set<number>
@@ -26,7 +26,7 @@ const dayLabel = (date: string) => date
 const pitchLabel = (pitch: string) => pitch ? `${t('games.field.terrain')} ${pitch}` : t('games.pitch_view_no_pitch')
 
 const isProblemSlot = (cell: Game[] | undefined) =>
-  !!cell && (cell.length > 1 || cell.some(game => props.conflictIds.has(game.id)))
+  !!cell && (sharesVenue(cell) || cell.some(game => props.conflictIds.has(game.id)))
 
 const hasScore = (game: Game) => gameDisplayStatus(game.statut, game.validation) !== 'ATT' || !!(game.scoreA || game.scoreB)
 
@@ -95,7 +95,7 @@ const refereeLines = (game: Game) => {
                     type="button"
                     class="block w-full text-left rounded border p-1.5 hover:bg-header-50 dark:hover:bg-header-800"
                     :class="[
-                      conflictIds.has(g.id) || row.cells[pitch]!.length > 1 ? 'border-danger-400 bg-danger-50 dark:bg-danger-950' : 'border-header-200 dark:border-header-700',
+                      conflictIds.has(g.id) || sharesVenue(row.cells[pitch]!) ? 'border-danger-400 bg-danger-50 dark:bg-danger-950' : 'border-header-200 dark:border-header-700',
                       g.validation === 'O' ? 'bg-amber-50/50 dark:bg-amber-950/40' : '',
                     ]"
                     :data-game="g.id"

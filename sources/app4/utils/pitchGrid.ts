@@ -16,6 +16,7 @@ export interface PitchGame {
   dateMatch: string | null
   heureMatch: string | null
   terrain: string | null
+  lieu: string | null
 }
 
 export interface PitchRow<G> {
@@ -46,6 +47,16 @@ function pitchKey(pitch: string | null): string {
   return (pitch ?? '').trim()
 }
 
+/** Venue key: pitch numbers are only unique within a venue. */
+function venueKey(venue: string | null): string {
+  return (venue ?? '').trim().toLowerCase()
+}
+
+/** True when at least two of these games are played at the same venue. */
+export function sharesVenue(games: readonly PitchGame[]): boolean {
+  return new Set(games.map(game => venueKey(game.lieu))).size < games.length
+}
+
 /** Numeric pitches first in numeric order, then the others alphabetically, the unassigned one last. */
 export function comparePitches(a: string, b: string): number {
   if (a === '' || b === '') return a === b ? 0 : a === '' ? 1 : -1
@@ -57,7 +68,7 @@ export function comparePitches(a: string, b: string): number {
 }
 
 /**
- * Ids of the games whose pitch is double-booked: on the same date and pitch, two consecutive
+ * Ids of the games whose pitch is double-booked: on the same date, venue and pitch, two consecutive
  * games start less than `minInterval` minutes apart (a same-slot clash is the 0-minute case).
  * Games without a pitch, a date or a time are ignored.
  */
@@ -67,7 +78,7 @@ export function pitchConflictIds(games: readonly PitchGame[], minInterval = DEFA
     const pitch = pitchKey(game.terrain).toLowerCase()
     const time = normalizeTime(game.heureMatch)
     if (!pitch || !game.dateMatch || !time) continue
-    const key = `${game.dateMatch}|${pitch}`
+    const key = `${game.dateMatch}|${venueKey(game.lieu)}|${pitch}`
     groups.set(key, [...(groups.get(key) ?? []), { id: game.id, minutes: toMinutes(time) }])
   }
   const conflicted = new Set<number>()

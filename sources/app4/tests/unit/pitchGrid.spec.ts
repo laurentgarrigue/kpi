@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { comparePitches, isBreakGame, normalizeTime, pitchConflictIds, pitchDays, type PitchGame } from '../../utils/pitchGrid'
+import { comparePitches, isBreakGame, normalizeTime, pitchConflictIds, pitchDays, sharesVenue, type PitchGame } from '../../utils/pitchGrid'
 
-const game = (id: number, dateMatch: string | null, heureMatch: string | null, terrain: string | null): PitchGame =>
-  ({ id, dateMatch, heureMatch, terrain })
+const game = (id: number, dateMatch: string | null, heureMatch: string | null, terrain: string | null, lieu: string | null = null): PitchGame =>
+  ({ id, dateMatch, heureMatch, terrain, lieu })
 
 describe('pitch grid', () => {
   it('GAM-PIT-01: one grid per date, one column per pitch, one row per time, in order', () => {
@@ -65,6 +65,28 @@ describe('pitch conflicts', () => {
       game(4, '2026-06-01', '09:00', null),
       game(5, '2026-06-01', null, '1'),
     ]).size).toBe(0)
+  })
+
+  it('GAM-PIT-04: the same pitch number at two venues is two different pitches', () => {
+    expect(pitchConflictIds([
+      game(1, '2026-03-07', '12:00', '1', 'Sucé-sur-Erdre'),
+      game(2, '2026-03-07', '12:00', '1', 'Avion'),
+      game(3, '2026-03-07', '12:15', '1', 'Avion'),
+    ])).toEqual(new Set([2, 3]))
+  })
+
+  it('GAM-PIT-04: venue spelling differences in case and spaces are the same venue', () => {
+    expect(pitchConflictIds([
+      game(1, '2026-03-07', '12:00', '1', 'Avion'),
+      game(2, '2026-03-07', '12:00', '1', ' AVION '),
+    ])).toEqual(new Set([1, 2]))
+  })
+
+  it('GAM-PIT-04: a slot is shared only by games of the same venue', () => {
+    const sucé = game(1, '2026-03-07', '12:00', '1', 'Sucé-sur-Erdre')
+    const avion = game(2, '2026-03-07', '12:00', '1', 'Avion')
+    expect(sharesVenue([sucé, avion])).toBe(false)
+    expect(sharesVenue([sucé, avion, game(3, '2026-03-07', '12:00', '1', 'Avion')])).toBe(true)
   })
 
   it('honours a custom interval', () => {
