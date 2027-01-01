@@ -95,6 +95,8 @@ Pour l'usage courant : [guides/GIT_WORKFLOW.md](../guides/GIT_WORKFLOW.md) et
 - [MERGE_CHECKLIST_APP3_MEDIA.md](infrastructure/MERGE_CHECKLIST_APP3_MEDIA.md) - Suppression de l'ancien app3 + médias hors Git (clos le 06/10/2026)
 - [MATOMO_ROLLOUT_CHECKLIST.md](infrastructure/MATOMO_ROLLOUT_CHECKLIST.md) - Matomo sans cookie, mise en service (close le 14/11/2026 ;
   les actions « à la bascule de `www` » sont reprises dans [PUBLIC_SITE_ROLLOUT_CHECKLIST.md](../in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md))
+- [WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](infrastructure/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md) - Retrait de WordPress : médias repris, coupure, données supprimées,
+  nettoyage (close le 02/01/2027 ; spec [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md))
 - [WORDPRESS_DOCKER_DECISION.md](infrastructure/WORDPRESS_DOCKER_DECISION.md) - WordPress dans le conteneur PHP (caduc : WordPress retiré)
 - [DEPLOYMENT_DOWNTIME_STUDY.md](infrastructure/DEPLOYMENT_DOWNTIME_STUDY.md) - Étude des coupures de déploiement et du retrait de
   WordPress (pistes 1 et 2 livrées, lots L1 à L3)

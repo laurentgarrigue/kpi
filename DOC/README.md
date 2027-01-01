@@ -147,7 +147,6 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 - **[SCORING_MULTI_DEVICE_STUDY.md](developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md)** - Étude : saisie d'un match à plusieurs postes (secrétaire, chronométreurs, statisticien), à l'étude avant R1/R2
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
-- **[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](developer/in-progress/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md)** - Retrait de WordPress : checklist de mise en service (versement des médias en préprod puis en prod, archive, coupure, nettoyage)
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
 - **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision
 - **[MATCH_ID_RENUMBERING.md](developer/in-progress/MATCH_ID_RENUMBERING.md)** - Spec : renumérotation de `kp_match.Id` de 1 à N (option A), références réécrites, anciens Id de 2026+ redirigés (feuilles imprimées), migration `Version20261219130000`
