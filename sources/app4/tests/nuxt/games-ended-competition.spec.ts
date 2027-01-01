@@ -80,6 +80,55 @@ describe('Games of an ended competition', () => {
     expect(api.patch.mock.calls.map(([url]) => url)).toEqual(['/admin/games/2/printed'])
   })
 
+  it.each([
+    ['games.bulk.publish', 'patch', '/admin/games/bulk/publication'],
+    ['games.bulk.lock', 'patch', '/admin/games/bulk/validation'],
+    ['games.bulk.lock_publish', 'patch', '/admin/games/bulk/lock-publish'],
+    ['games.bulk.auto_assign', 'patch', '/admin/games/bulk/auto-assign'],
+    ['games.bulk.cancel_assign', 'post', '/admin/games/bulk/cancel-assign'],
+    ['games.bulk.duplicate', 'post', '/admin/games/bulk/duplicate'],
+    ['games.bulk.delete', 'del', '/admin/games/bulk'],
+  ] as const)('« %s » leaves the ended competition out of the selection', async (labelKey, method, endpoint) => {
+    for (const verb of ['patch', 'post', 'del'] as const) api[verb].mockResolvedValue({ updated: 1, created: 1, deleted: 1, skipped: [] })
+    const wrapper = await mountPage([game(1, 'END'), game(2, 'ON')])
+    await selectAll(wrapper)
+    await wrapper.findAll('button').find(b => b.text() === t(labelKey))!.trigger('click')
+    const modal = wrapper.findAllComponents({ name: 'AdminConfirmModal' }).find(m => m.props('open'))!
+    modal.vm.$emit('confirm')
+    await flushPromises()
+    const call = api[method].mock.calls.concat(api.post.mock.calls).find(([url]) => url === endpoint)!
+    expect(call[1]).toEqual({ ids: [2] })
+  })
+
+  it('opens the starters window on the teams of the running competitions only', async () => {
+    const wrapper = await mountPage([game(1, 'END'), { ...game(2, 'ON'), idEquipeA: 3, idEquipeB: 4 }])
+    await wrapper.findAll('button').find(b => b.text() === t('games.init_starters.button'))!.trigger('click')
+    const modal = wrapper.findComponent({ name: 'AdminStartersModal' })
+    expect(modal.props('open')).toBe(true)
+    expect((modal.props('options') as { team: { value: string }[] }).team.map(o => o.value)).toEqual(['3', '4'])
+    api.post.mockResolvedValue({ matchCount: 1 })
+    modal.vm.$emit('confirm', 'team', '3')
+    await flushPromises()
+    expect(api.post).toHaveBeenCalledWith('/admin/games/bulk/init-starters', { season: '2026', scope: 'team', value: '3' })
+    modal.vm.$emit('close')
+    await flushPromises()
+    expect(modal.props('open')).toBe(false)
+  })
+
+  it('opens the edit window from the pitches view only for a game of a running competition', async () => {
+    const wrapper = await mountPage([game(1, 'END'), game(2, 'ON')])
+    await wrapper.find('[data-testid="pitch-view-toggle"]').trigger('click')
+    await flushPromises()
+    const grid = wrapper.findComponent({ name: 'GamesPitchView' })
+    const editFormLoaded = () => api.get.mock.calls.some(([url]) => url === '/admin/games/teams')
+    grid.vm.$emit('open', game(1, 'END'))
+    await flushPromises()
+    expect(editFormLoaded()).toBe(false)
+    grid.vm.$emit('open', game(2, 'ON'))
+    await flushPromises()
+    expect(editFormLoaded()).toBe(true)
+  })
+
   it('leaves the toggles of a running competition enabled', async () => {
     const wrapper = await mountPage([game(1, 'ON')])
     for (const key of TOGGLE_TITLES) expect(toggles(wrapper, key)[0]!.attributes('disabled'), key).toBeUndefined()
