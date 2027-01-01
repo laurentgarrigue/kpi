@@ -94,6 +94,17 @@ final class StaffScrutineeringTest extends ApiTestCase
         ));
     }
 
+    public function testAdmScr24TheControlOfAnEndedCompetitionIsReadOnly(): void
+    {
+        $this->connection->executeStatement("UPDATE kp_competition SET Statut = 'END' WHERE Code = 'SCA' AND Code_saison = '2997'");
+
+        self::assertTrue($this->requestAs('TSCRUT', 'GET', '/staff/team/9381/players')['team']['ended']);
+        foreach ([['PUT', 'player/9512/kayak_status/1'], ['PUT', 'player/9512/comment'], ['DELETE', 'reset']] as [$method, $action]) {
+            $refusal = $this->requestAs('TADMIN', $method, "/staff/team/9381/$action", expectedStatus: 403);
+            self::assertSame('competition_ended', $refusal['error']);
+        }
+    }
+
     public function testAdmScr15TeamsCarryTheirClubForTheNavigation(): void
     {
         $teams = array_column($this->requestAs('TSCRUT', 'GET', '/staff/teams?event=80'), null, 'team_id');
@@ -126,7 +137,7 @@ final class StaffScrutineeringTest extends ApiTestCase
         self::assertSame(['E', 'RAS'], [$data['players'][2]['cap'], $data['players'][0]['comment']]);
         self::assertSame(
             ['team_id' => 9381, 'label' => 'Scrut Alpha', 'club' => 'C001', 'club_label' => 'Club Alpha Lacville',
-                'logo' => null, 'competition_code' => 'SCA', 'competition_label' => 'Scrutineering Hommes', 'season' => '2997', 'locked' => false],
+                'logo' => null, 'competition_code' => 'SCA', 'competition_label' => 'Scrutineering Hommes', 'season' => '2997', 'locked' => false, 'ended' => false],
             $data['team'],
         );
     }

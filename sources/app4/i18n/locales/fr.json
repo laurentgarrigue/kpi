@@ -3838,6 +3838,7 @@
     "reset_message": "Tous les contrôles d'équipement et commentaires de l'équipe seront effacés.",
     "reset_done": "Contrôle réinitialisé",
     "locked_notice": "Compétition verrouillée : la feuille de présence est figée, le contrôle équipement reste possible.",
+    "ended_notice": "Compétition terminée : le contrôle équipement est en lecture seule.",
     "pdf_control": "PDF Contrôle",
     "no_players": "Aucun joueur dans la composition.",
     "nav": {
@@ -4601,6 +4602,7 @@
         "view": "Consulter les équipes",
         "edit": "Modifier les équipes en ligne",
         "specialOps": "Opérations spéciales sur les équipes",
+        "initStarters": "Initialiser les titulaires",
         "addDelete": "Ajouter ou retirer une équipe",
         "properties": "Couleurs, logo et club de l’équipe",
         "poolDraw": "Voir les colonnes Poule et Tirage"

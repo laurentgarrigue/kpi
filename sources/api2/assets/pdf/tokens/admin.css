@@ -85,6 +85,7 @@
   --ui-color-neutral-800: oklch(0.269 0 0);
   --ui-color-neutral-900: oklch(0.205 0 0);
   --ui-color-neutral-950: oklch(0.145 0 0);
+  --color-preprod: #b000ff;
   --color-fam-elan: #2f6f8f;
   --color-fam-reaction: #b4530f;
   --color-fam-endurance: #6a4c9c;

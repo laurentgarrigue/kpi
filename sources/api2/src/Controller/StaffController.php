@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * The control belongs to a team, whether its competition is part of an event or not. A team is reachable within the
  * allowed seasons and competitions and, for an account limited to events, within those events; outside that
  * perimeter it answers 404 (IDOR protection). The team list and the overview take a context: an event, or a season
- * and a competition. The equipment stays editable when the competition is locked.
+ * and a competition. The equipment stays editable when the competition is locked, and is read-only when it is ended.
  */
 #[Route('/staff', name: 'staff_')]
 #[IsGranted('ROLE_SCRUTINEER')]
@@ -57,7 +57,7 @@ class StaffController extends AbstractController
         [$scopeSql, $params, $types] = $scope;
         $rows = $this->connection->fetchAllAssociative(
             "SELECT ce.Id, ce.Libelle, ce.Code_club, ce.logo, ce.Code_compet, ce.Code_saison,
-                    comp.Libelle AS comp_libelle, comp.Verrou, cl.Libelle AS club_libelle
+                    comp.Libelle AS comp_libelle, comp.Verrou, comp.Statut, cl.Libelle AS club_libelle
              FROM kp_competition_equipe ce
              INNER JOIN kp_competition comp ON (ce.Code_compet = comp.Code AND ce.Code_saison = comp.Code_saison)
              LEFT JOIN kp_club cl ON ce.Code_club = cl.Code
@@ -340,7 +340,7 @@ class StaffController extends AbstractController
         [$scopeSql, $params, $types] = $this->perimeter();
         $row = $this->connection->fetchAssociative(
             "SELECT ce.Id, ce.Libelle, ce.Code_club, ce.logo, ce.Code_compet, ce.Code_saison,
-                    comp.Libelle AS comp_libelle, comp.Verrou, cl.Libelle AS club_libelle
+                    comp.Libelle AS comp_libelle, comp.Verrou, comp.Statut, cl.Libelle AS club_libelle
              FROM kp_competition_equipe ce
              INNER JOIN kp_competition comp ON (ce.Code_compet = comp.Code AND ce.Code_saison = comp.Code_saison)
              LEFT JOIN kp_club cl ON ce.Code_club = cl.Code
@@ -354,8 +354,8 @@ class StaffController extends AbstractController
 
     /**
      * Team (and optional player) of a write, with the event of the journal (?event=, null outside an event).
-     * 404 outside the perimeter or the composition, 403 on an event outside the perimeter, 400 on an event that does
-     * not contain the team.
+     * 404 outside the perimeter or the composition, 403 on an event outside the perimeter or on an ended competition,
+     * 400 on an event that does not contain the team.
      *
      * @return array{0: array<string, mixed>, 1: int|null}|JsonResponse
      */
@@ -372,6 +372,9 @@ class StaffController extends AbstractController
         $team = $this->findTeam($teamId);
         if (!$team) {
             return $this->teamNotFound();
+        }
+        if ($team['ended']) {
+            return $this->json(['error' => 'competition_ended'], Response::HTTP_FORBIDDEN);
         }
         if ($playerId !== null && !$this->isInComposition($teamId, $playerId)) {
             return $this->json(['error' => 'Player not in composition'], Response::HTTP_NOT_FOUND);
@@ -411,6 +414,7 @@ class StaffController extends AbstractController
             'competition_label' => $row['comp_libelle'] ?? '',
             'season' => (string) $row['Code_saison'],
             'locked' => $row['Verrou'] === 'O',
+            'ended' => $row['Statut'] === 'END',
         ];
     }
 

@@ -518,6 +518,10 @@ class AdminCompetitionsController extends AbstractController
             $codeTour, $qualifies, $elimines, $points, $goalaverage, $statut, $commentairesCompet
         ]);
 
+        if ($statut === 'END') {
+            $this->lockEndedCompetition($code, $season);
+        }
+
         // Log action
         $this->logActionForCompetition('Ajout Compet', $season, $code);
 
@@ -629,6 +633,10 @@ class AdminCompetitionsController extends AbstractController
 
         $stmt = $this->connection->prepare($sql);
         $stmt->executeStatement($params);
+
+        if ($statut === 'END') {
+            $this->lockEndedCompetition($code, $season);
+        }
 
         // Log action
         $this->logActionForCompetition('Modif Competition', $season, $code);
@@ -855,6 +863,9 @@ class AdminCompetitionsController extends AbstractController
         }
 
         $newValue = $current === 'O' ? 'N' : 'O';
+        if ($newValue === 'N' && $this->isCompetitionReadOnly($code, $season)) {
+            return $this->json(['error' => 'competition_ended'], Response::HTTP_FORBIDDEN);
+        }
 
         $updateSql = "UPDATE kp_competition SET Verrou = ? WHERE Code = ? AND Code_saison = ?";
         $stmt = $this->connection->prepare($updateSql);
@@ -867,6 +878,15 @@ class AdminCompetitionsController extends AbstractController
             'code' => $code,
             'verrou' => $newValue === 'O',
         ]);
+    }
+
+    /** The presence sheets of an ended competition are locked (also set by the status change itself). */
+    private function lockEndedCompetition(string $code, string $season): void
+    {
+        $this->connection->executeStatement(
+            "UPDATE kp_competition SET Verrou = 'O' WHERE Code = ? AND Code_saison = ?",
+            [$code, $season]
+        );
     }
 
     /**
