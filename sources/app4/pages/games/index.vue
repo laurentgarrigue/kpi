@@ -2526,10 +2526,8 @@ const openScoring = (gameId: number) => {
               <th v-if="showPublicationColumn" class="w-8 px-1 py-2 text-center"><UIcon name="heroicons:eye" class="w-6 h-6" /><RightsBadge perm="games.publicationColumns" /></th>
               <!-- N° -->
               <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.number') }}</th>
-              <!-- Actions -->
-              <th v-if="canEdit" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
-              <!-- Scoresheets -->
-              <th v-if="canEdit || canEditScores" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
+              <!-- One heading over the edit and scoresheet columns: they stay apart so that the buttons stay aligned -->
+              <th v-if="canEdit || canEditScores" :colspan="canEdit ? 2 : 1" class="px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
               <!-- Time -->
               <th class="px-1 py-2 text-left text-header-900 dark:text-header-50 font-medium">{{ t('games.field.date_time') }}</th>
               <!-- Terrain -->

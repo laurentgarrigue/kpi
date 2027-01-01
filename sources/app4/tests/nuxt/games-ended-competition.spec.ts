@@ -129,6 +129,12 @@ describe('Games of an ended competition', () => {
     expect(editFormLoaded()).toBe(true)
   })
 
+  it('has a single « Actions » heading over the two action columns', async () => {
+    const wrapper = await mountPage([game(1, 'ON')])
+    const headings = wrapper.findAll('thead th').filter(th => th.text() === t('games.field.actions'))
+    expect(headings.map(th => th.attributes('colspan'))).toEqual(['2'])
+  })
+
   it('leaves the toggles of a running competition enabled', async () => {
     const wrapper = await mountPage([game(1, 'ON')])
     for (const key of TOGGLE_TITLES) expect(toggles(wrapper, key)[0]!.attributes('disabled'), key).toBeUndefined()
