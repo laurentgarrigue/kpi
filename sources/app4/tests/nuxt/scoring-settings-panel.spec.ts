@@ -1,5 +1,6 @@
 // PAGE_SCORING.md §7.1/§7.2/§7.8 — « Paramètres du match »: officials, compositions, escape hatches.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import SettingsPanel from '../../components/scoring/SettingsPanel.vue'
 import type { ScoringMatch, ScoringPlayer } from '../../types/scoring'
@@ -42,6 +43,18 @@ afterEach(() => { mounted.splice(0).forEach(w => w.unmount()) })
 const sectionOf = (w: Wrapper, name: string) => w.findAll('section').find(s => s.find('h2').exists() && s.find('h2').text() === name)!
 const saveButton = (w: Wrapper) => w.findAll('button').find(b => b.text() === t('scoring.edit.save'))!
 const input = (w: Wrapper, id: string) => w.find<HTMLInputElement>(`#${id}`)
+
+describe('ScoringSettingsPanel — order of the left column (§7.1)', () => {
+  it('shows the match (with the loading of another one), officials, entry, then the page blocks', async () => {
+    const w = await mountSuspended(SettingsPanel, { props: base(), slots: { aside: () => h('section', [h('h2', 'Page block')]) } })
+    mounted.push(w)
+
+    expect(w.findAll('aside h2').map(title => title.text())).toEqual([
+      t('scoring.settings.match'), t('scoring.settings.officials'), t('scoring.settings.entry'), 'Page block',
+    ])
+    expect(sectionOf(w, t('scoring.settings.match')).find('hr + [data-testid=load-game] #scoring-game-lookup').exists()).toBe(true)
+  })
+})
 
 describe('ScoringSettingsPanel — match facts (read-only, §7.1)', () => {
   it('shows the match id, type and publication', async () => {
