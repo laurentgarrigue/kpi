@@ -4,7 +4,7 @@
 (v3.0.6, puis #517) ; déploiement préprod en 31 s et prod en 36 s (7 à 10 min avant). Lots L2 et L3 : checklist à
 écrire au début de leur implémentation.
 **Spec** : [DEPLOYMENT_ZERO_DOWNTIME.md](../../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ·
-**Étude** : [DEPLOYMENT_DOWNTIME_STUDY.md](../../in-progress/DEPLOYMENT_DOWNTIME_STUDY.md) ·
+**Étude** : [DEPLOYMENT_DOWNTIME_STUDY.md](DEPLOYMENT_DOWNTIME_STUDY.md) ·
 **Runbook** : [DEPLOYMENT_RUNBOOK.md](../../infrastructure/DEPLOYMENT_RUNBOOK.md)
 
 > **Convention** (comme le runbook) : ⌨️ poste de dev · 🖥 VPS (SSH, en tant que `laurent` sauf mention) ·
