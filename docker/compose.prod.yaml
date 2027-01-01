@@ -186,6 +186,10 @@ services:
                 GROUP_ID: ${GROUP_ID}
         user: ${USER_ID}:${GROUP_ID}
         environment:
+            # Comme le service api2. Sans ces variables le worker lit sources/api2/.env (« dev » en préprod) et,
+            # avec --no-debug, charge un conteneur compilé qu'aucun déploiement n'invalide ni ne vide.
+            - APP_ENV=prod
+            - APP_DEBUG=0
             - TZ=Europe/Paris
             - LANG=fr_FR.UTF-8
             - LANGUAGE=fr_FR:fr

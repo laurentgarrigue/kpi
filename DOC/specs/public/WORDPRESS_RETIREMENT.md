@@ -194,7 +194,7 @@ But de l'archive : retrouver un fichier ou un texte. Elle ne sert pas à rouvrir
 | 8 | PR W3 : nettoyage | Dépôts KPI et vps-manager | Oui |
 
 Checklist détaillée (commande, lieu, résultat attendu, ☐) :
-[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](../../developer/in-progress/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md).
+[WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md](../../developer/archive/infrastructure/WORDPRESS_RETIREMENT_ROLLOUT_CHECKLIST.md).
 Le middleware d'app3 (WPR-11 à WPR-13) est livré avec W1 et n'agit qu'à partir de W2.
 
 ## 9. Critères d'acceptation
