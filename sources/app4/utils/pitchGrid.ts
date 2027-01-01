@@ -17,6 +17,15 @@ export interface PitchGame {
   heureMatch: string | null
   terrain: string | null
   lieu: string | null
+  codeTypeclt: string | null
+}
+
+export interface PlanningSection<G> {
+  /** '' when undated, or when the games are not split. */
+  date: string
+  /** Venue of a championship block, null otherwise. */
+  venue: string | null
+  games: G[]
 }
 
 export interface PitchRow<G> {
@@ -55,6 +64,33 @@ function venueKey(venue: string | null): string {
 /** True when at least two of these games are played at the same venue. */
 export function sharesVenue(games: readonly PitchGame[]): boolean {
   return new Set(games.map(game => venueKey(game.lieu))).size < games.length
+}
+
+/** Dates and times in chronological order, the empty one last. */
+function compareEmptyLast(a: string, b: string): number {
+  if (a === '' || b === '') return (a === '' ? 1 : 0) - (b === '' ? 1 : 0)
+  return a.localeCompare(b)
+}
+
+const isChampionship = (game: PitchGame): boolean => game.codeTypeclt === 'CHPT'
+
+/**
+ * Championship games are played per venue: one block per date and venue, in that order, the
+ * input order kept inside a block. Without any championship game the list is left as it is.
+ */
+export function planningSections<G extends PitchGame>(games: readonly G[]): PlanningSection<G>[] {
+  if (!games.some(isChampionship)) return [{ date: '', venue: null, games: [...games] }]
+  const sections = new Map<string, PlanningSection<G>>()
+  for (const game of games) {
+    const date = game.dateMatch ?? ''
+    const venue = isChampionship(game) ? (game.lieu ?? '').trim() : null
+    const key = `${date}|${venue === null ? '' : `@${venueKey(venue)}`}`
+    const section = sections.get(key) ?? { date, venue, games: [] }
+    section.games.push(game)
+    sections.set(key, section)
+  }
+  return [...sections.values()].sort((a, b) =>
+    compareEmptyLast(a.date, b.date) || (a.venue ?? '').localeCompare(b.venue ?? ''))
 }
 
 /** Numeric pitches first in numeric order, then the others alphabetically, the unassigned one last. */
@@ -104,8 +140,7 @@ export function pitchDays<G extends PitchGame>(games: readonly G[]): PitchDay<G>
     const date = game.dateMatch ?? ''
     byDate.set(date, [...(byDate.get(date) ?? []), game])
   }
-  const lastWhenEmpty = (a: string, b: string) => (a === '' || b === '') ? (a === '' ? 1 : 0) - (b === '' ? 1 : 0) : a.localeCompare(b)
-  return [...byDate.keys()].sort(lastWhenEmpty).map((date) => {
+  return [...byDate.keys()].sort(compareEmptyLast).map((date) => {
     const dayGames = byDate.get(date)!
     const pitches = [...new Set(dayGames.map(game => pitchKey(game.terrain)))].sort(comparePitches)
     const rows = new Map<string, Record<string, G[]>>()
@@ -119,7 +154,7 @@ export function pitchDays<G extends PitchGame>(games: readonly G[]): PitchDay<G>
     return {
       date,
       pitches,
-      rows: [...rows.keys()].sort(lastWhenEmpty).map(time => ({ time, cells: rows.get(time)! })),
+      rows: [...rows.keys()].sort(compareEmptyLast).map(time => ({ time, cells: rows.get(time)! })),
     }
   })
 }

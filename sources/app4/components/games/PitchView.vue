@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { gameDisplayStatus } from '~/utils/gameStatus'
-import { isBreakGame, pitchDays, sharesVenue } from '~/utils/pitchGrid'
+import { isBreakGame, pitchDays, planningSections, sharesVenue } from '~/utils/pitchGrid'
 import type { Game } from '~/types/games'
 
-// « Pitches » view of the games page (PAGE_MATCHS.md § 2.7): one time × pitch grid per date,
+// « Pitches » view of the games page (PAGE_MATCHS.md § 2.7): one time × pitch grid per date (and per venue for championships),
 // built from the games already filtered by the page. A cell is framed in red when its slot is a
 // problem: several games of a venue in it, or a game of it is part of a pitch double-booking (`conflictIds`).
 const props = defineProps<{
@@ -18,7 +18,8 @@ const emit = defineEmits<{ open: [game: Game] }>()
 const { t, locale } = useI18n()
 const { bracketLabels } = useBracketDisplay()
 
-const days = computed(() => pitchDays(props.games))
+const days = computed(() => planningSections(props.games).flatMap(section =>
+  pitchDays(section.games).map(day => ({ ...day, venue: section.venue, key: `${day.date}|${section.venue ?? ''}` }))))
 
 const dayLabel = (date: string) => date
   ? new Date(`${date}T00:00:00`).toLocaleDateString(locale.value, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -51,11 +52,12 @@ const refereeLines = (game: Game) => {
 
     <section
       v-for="day in days"
-      :key="day.date"
+      :key="day.key"
       class="bg-white dark:bg-header-900 rounded-lg shadow"
     >
-      <h2 class="px-3 py-2 text-sm font-semibold capitalize text-header-900 dark:text-header-50 border-b border-header-200 dark:border-header-700">
-        {{ dayLabel(day.date) }}
+      <h2 class="px-3 py-2 text-sm font-semibold text-header-900 dark:text-header-50 border-b border-header-200 dark:border-header-700">
+        <span class="inline-block first-letter:uppercase">{{ dayLabel(day.date) }}</span>
+        <template v-if="day.venue"> — {{ day.venue }}</template>
       </h2>
       <div class="overflow-x-auto">
         <table class="min-w-full table-fixed text-sm" data-testid="pitch-grid">
