@@ -42,6 +42,9 @@
 7. **Authentification centralisée dans api2** : JWT en cookie `HttpOnly` + refresh, Google OAuth,
    TOTP pour les profils ≤ 3 ; **jetons d'affichage** (incrustations) et **jetons machine** (relais).
 8. **Médias hors Git**, montés aux chemins historiques, sauvegardés par restic.
+9. **Déploiement sans coupure, builds faits une fois sur GitHub** : un même build d'app2/app3/app4 sert la préprod
+   puis la prod (la config d'exécution `runtime-config.json` donne les URL) ; le VPS vérifie, installe et bascule
+   un lien, sans compiler ([DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md)).
 
 ---
 
@@ -346,6 +349,7 @@ officiels sont tous numériques et journalisés (`kp_journal`).
 | Cache JSON (`event_worker.php`, `create_cache_match.php`) | `GET /state` + Mercure | après les incrustations legacy |
 | `app_wsm` + `/api/wsm/*`, broker WebSocket | relais matériel + Mercure | lot 5 |
 | Authentification et scrutineering d'app2 | app4 (profil 10) | ✅ fait |
+| Builds Nuxt sur le VPS, `.env.preprod` / `.env.production` d'app2, redémarrage global au déploiement | builds GitHub (`build-releases.yml`) + config d'exécution + bascule de lien | ✅ fait (lots L1–L3) ; le build VPS reste en repli |
 | `admin/` legacy, `Login.php`, `sources/api/` | app4 + api2 | au fil des migrations de pages ; pas de rétrofit sécurité |
 
 > **Garde-fou** : le ménage (lot 8) n'a lieu qu'avec un **critère chiffré et daté** (ex. « 3

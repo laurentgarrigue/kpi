@@ -1836,7 +1836,7 @@
     "team_conflict": "Double horaire (conflit)",
     "team_rest_warning": "Repos insuffisant",
     "terrain_conflict": "Terrain en double",
-    "terrain_conflict_tooltip": "Plusieurs matchs sur le même terrain espacés de moins que l'intervalle terrain (même date)",
+    "terrain_conflict_tooltip": "Plusieurs matchs sur le même terrain espacés de moins que l'intervalle terrain (même date et même lieu)",
     "pitch_view": "Terrains",
     "pitch_view_title": "Afficher les matchs par terrain (une colonne par terrain)",
     "pitch_view_no_date": "Sans date",

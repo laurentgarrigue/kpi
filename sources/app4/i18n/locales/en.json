@@ -1824,7 +1824,7 @@
     "team_conflict": "Scheduling conflict (same timeslot)",
     "team_rest_warning": "Insufficient rest",
     "terrain_conflict": "Double-booked pitch",
-    "terrain_conflict_tooltip": "Games on the same pitch (same date) less than the pitch interval apart",
+    "terrain_conflict_tooltip": "Games on the same pitch (same date and venue) less than the pitch interval apart",
     "pitch_view": "Pitches",
     "pitch_view_title": "Show games by pitch (one column per pitch)",
     "pitch_view_no_date": "No date",

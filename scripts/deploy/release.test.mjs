@@ -1,8 +1,8 @@
 // DPL-04 à DPL-07 (DOC/specs/DEPLOYMENT_ZERO_DOWNTIME.md § 7) — `make ci_scripts_test`, job CI `tests-ci-scripts`.
 //
 // Exerce scripts/deploy/release.sh sur une arborescence temporaire (KPI_ROOT), sans Docker : adopt, activate,
-// current, prune et, pour le lot L3 (ART-01, ART-03), package, verify et install. `build` n'est testé que pour
-// ses refus (il lance un conteneur).
+// current, prune et, pour le lot L3 (ART-01, ART-03), package, verify et install. `build` est testé pour ses
+// refus et, avec un faux `docker`, pour la commande qu'il lance (RTC-08).
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
@@ -197,6 +197,53 @@ describe('build : refus avant tout effet', () => {
     releaseFails('build', 'app2', 'preprod')
     assert.equal(existsSync(join(appDir(), '.releases')), false)
   })
+})
+
+// Repli VPS (sans archives GitHub) : même build que GitHub, sans fichier ni variable propre à l'environnement
+// (RTC-08 ; la config d'exécution donne les URL). Le conteneur est remplacé par un faux `docker`.
+describe('build : indépendant de l\'environnement (RTC-08)', () => {
+  const SHA = 'abcdef0123456789abcdef0123456789abcdef01'
+  let calls
+
+  const buildWithFakeDocker = (app, env) => {
+    const bin = join(root, 'bin')
+    calls = join(root, 'docker-calls')
+    // Le faux docker note ses arguments et laisse un .output/public dans le dossier monté sur /src.
+    writeTree(bin, {
+      docker: `#!/usr/bin/env bash
+printf '%s\\n' "$@" >> '${calls}'
+host=""; workdir=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -v) host="\${2%%:/src}"; shift ;;
+    -w) workdir="\${2#/src}"; shift ;;
+  esac
+  shift
+done
+mkdir -p "$host$workdir/.output/public" && echo ok > "$host$workdir/.output/public/index.html"
+`,
+    })
+    execFileSync('chmod', ['+x', join(bin, 'docker')])
+    mkdirSync(appDir(app), { recursive: true })
+    return execFileSync('bash', [SCRIPT, 'build', app, env, SHA], {
+      env: { ...process.env, KPI_ROOT: root, PATH: `${bin}:${process.env.PATH}` },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  }
+
+  for (const app of ['app2', 'app4']) {
+    test(`${app} : ni .env.<env> ni APP_ENV dans le build ; RELEASE garde env=`, () => {
+      const id = buildWithFakeDocker(app, 'preprod')
+
+      const args = readFileSync(calls, 'utf8')
+      assert.doesNotMatch(args, /\.env\./)
+      assert.doesNotMatch(args, /APP_ENV/)
+      assert.match(args, /nuxt generate/)
+      const meta = readFileSync(join(appDir(app), '.releases', id, 'RELEASE'), 'utf8')
+      assert.match(meta, /^env=preprod$/m)
+    })
+  }
 })
 
 // Lot L3 (§ 6) : archive construite sur GitHub (package), contrôlée (verify) puis rangée (install) sur le VPS.
