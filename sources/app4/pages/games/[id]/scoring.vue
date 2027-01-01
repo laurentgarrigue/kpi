@@ -21,6 +21,7 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const toast = useToast()
 const scoringStore = useScoringStore()
+const authStore = useAuthStore()
 // Build the api client here (setup context) and hand it to the store: most scoring
 // actions fire from callbacks (clock tick, shortcut, penalty expiry) where the store
 // cannot build one itself — useApi() calls useI18n(), which requires setup.
@@ -1577,6 +1578,7 @@ const toggleLock = async () => {
         :team-a="match.equipeA ?? 'A'"
         :team-b="match.equipeB ?? 'B'"
       />
+      <ScoringDirectOverlayFollower v-if="authStore.can('scoring.directOverlay')" :match-id="match.id" />
       <ScoringSettingsPanel
         v-if="view === 'settings'"
         :match="match"
@@ -1594,7 +1596,11 @@ const toggleLock = async () => {
         @load-match="loadOtherMatch"
         @load-next="loadNextOnPitch"
         @officials-dirty="officialsDirty = $event"
-      />
+      >
+        <template #aside>
+          <ScoringDirectOverlay v-if="authStore.can('scoring.directOverlay')" :match-id="match.id" />
+        </template>
+      </ScoringSettingsPanel>
 
       <!-- ══ Déroulement view ══ -->
       <template v-else>

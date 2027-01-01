@@ -1824,7 +1824,7 @@
     "team_conflict": "Scheduling conflict (same timeslot)",
     "team_rest_warning": "Insufficient rest",
     "terrain_conflict": "Double-booked pitch",
-    "terrain_conflict_tooltip": "Games on the same pitch (same date) less than the pitch interval apart",
+    "terrain_conflict_tooltip": "Games on the same pitch (same date and venue) less than the pitch interval apart",
     "pitch_view": "Pitches",
     "pitch_view_title": "Show games by pitch (one column per pitch)",
     "pitch_view_no_date": "No date",
@@ -2751,22 +2751,78 @@
       "revoke": "Revoke",
       "copied": "URL copied",
       "no_token": "No token for this event.",
-      "settings_title": "Display chaining",
-      "settings_hint": "Delays (in seconds) and styling. Leave empty to inherit: pitch → event → default value.",
+      "settings_title": "Display options",
+      "settings_hint": "Content, look and chaining, for the event or for a single pitch. An option written in the URL wins: after choosing the blocks, copy the URL into OBS again.",
       "scope": "Scope",
-      "scope_event": "Event (empty)",
       "save": "Save",
       "settings_saved": "Settings saved",
-      "inherit_hint": "An empty field inherits from the level above; the placeholder shows the value actually applied.",
       "field": {
-        "halftimeScoreDelay": "Half-time score after (s)",
-        "finalScoreDelay": "Final score after (s)",
-        "finalScoreDuration": "Final score duration (s)",
-        "nextGameDelay": "Next game after (s)",
-        "nextGameDuration": "Presentation duration (s, 0 = until kick-off)",
-        "background": "Background (transparent, magenta…)",
-        "styleId": "Style"
+        "halftimeScoreDelay": "Half-time score after",
+        "finalScoreDelay": "Final score after",
+        "finalScoreDuration": "Final score duration",
+        "nextGameDelay": "Next game after",
+        "nextGameDuration": "Presentation duration",
+        "background": "Background",
+        "blocks": "Blocks shown",
+        "teamFormat": "Team names",
+        "lang": "Language"
+      },
+      "title": "Overlays by event",
+      "whole_event": "Whole event",
+      "inherit": "Default: {value}",
+      "from_link": "Those of the link",
+      "seconds": "{n} s",
+      "day_count": "{n} day | {n} days",
+      "choice": {
+        "blocks": {
+          "score": "Score",
+          "clock": "Game clock",
+          "shotclock": "Shot clock",
+          "penalty": "Penalties",
+          "next": "Next game"
+        },
+        "teamFormat": {
+          "club": "Full names",
+          "inter": "First 3 letters"
+        },
+        "lang": {
+          "fr": "French",
+          "en": "English"
+        },
+        "background": {
+          "transparent": "Transparent (OBS)",
+          "magenta": "Magenta",
+          "lime": "Green",
+          "blue": "Blue",
+          "black": "Black"
+        },
+        "nextGameDuration": {
+          "0": "Until kick-off"
+        }
       }
+    },
+    "direct": {
+      "title": "Direct overlays",
+      "hint": "Channels fed by the Scoring console (Settings → Direct overlay), without event nor token.",
+      "active": "On air",
+      "refresh": "Refresh",
+      "none": "No direct overlay on air.",
+      "match": "Game",
+      "status": "Status",
+      "sent": "Sent",
+      "expires": "Expires at",
+      "open": "Open",
+      "configure": "Options",
+      "statuses": {
+        "ATT": "Pending",
+        "ON": "Running",
+        "END": "Ended"
+      },
+      "settings": "Display options",
+      "settings_hint": "For every channel, or for a channel already used. Applied on air at once, without changing the link. An option written in the URL wins.",
+      "all_channels": "Every channel",
+      "stop_title": "Stop this overlay?",
+      "stop_message": "Channel {channel} will no longer show game {match}. The link stays valid for the next sending."
     }
   },
   "eventCacheManager": {
@@ -2846,6 +2902,30 @@
     }
   },
   "scoring": {
+    "direct": {
+      "title": "Direct overlay",
+      "channel": "Channel",
+      "channel_hint": "The link only depends on the channel: it stays the same from one game to the next.",
+      "nothing": "Nothing on air",
+      "this_match": "This game is on air",
+      "other_match": "On air: {match}",
+      "match": "game {number}, {teamA} - {teamB} (sent at {time})",
+      "send": "Send this game",
+      "stop": "Stop",
+      "open": "Open the overlay",
+      "copy": "Copy the link",
+      "sent": "Game sent to the overlay",
+      "replace_title": "Replace the game on air?",
+      "replace_message": "A game that has not ended is on air on this channel: {match}.",
+      "replace": "Replace",
+      "follow_hint": "The next games opened in this console will be sent automatically, until you stop or until {time}.",
+      "followed": "Game sent automatically to channel {channel}",
+      "follow_stopped": "Channel {channel} stopped, expired or taken over by another table: game not sent",
+      "follow_title": "Send this game to the overlay?",
+      "confirm_running": "The game on air on channel {channel} is still being played.",
+      "confirm_pitch": "This game is on another pitch than the one on air on channel {channel}.",
+      "keep": "Do not change"
+    },
     "title": "Scoring",
     "link": "Scoring",
     "link_title": "Online scoring",
@@ -3802,6 +3882,7 @@
     "reset_message": "Every equipment check and comment of the team will be cleared.",
     "reset_done": "Scrutineering reset",
     "locked_notice": "Competition locked: the presence sheet is frozen, the equipment control remains possible.",
+    "ended_notice": "Competition ended: the equipment control is read-only.",
     "pdf_control": "Control PDF",
     "no_players": "No player in the composition.",
     "nav": {
@@ -4565,6 +4646,7 @@
         "view": "View teams",
         "edit": "Edit teams inline",
         "specialOps": "Special team operations",
+        "initStarters": "Initialise the starters",
         "addDelete": "Add or remove a team",
         "properties": "Team colours, logo and club",
         "poolDraw": "View the Pool and Draw columns"
@@ -4662,7 +4744,8 @@
       },
       "scoring": {
         "access": "Scoring console",
-        "validate": "Validate and lock from scoring"
+        "validate": "Validate and lock from scoring",
+        "directOverlay": "Send a game to the direct overlay"
       },
       "scrutineering": {
         "manage": "Scrutineering"

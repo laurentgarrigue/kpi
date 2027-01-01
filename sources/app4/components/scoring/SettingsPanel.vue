@@ -108,30 +108,6 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
   <!-- Aside (match facts, officials, other match) | compositions, which take the room -->
   <div class="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
     <aside class="space-y-4">
-      <!-- Escape hatch: load another match by short number or full id (spec §7.8) -->
-      <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-2">
-        <label for="scoring-game-lookup" class="block text-sm font-semibold">{{ t('scoring.settings.load_game') }}</label>
-        <div class="flex gap-2">
-          <UInput
-            id="scoring-game-lookup"
-            v-model="gameLookup"
-            size="sm"
-            class="flex-1"
-            :placeholder="t('scoring.settings.load_game_placeholder')"
-            @keyup.enter="emit('load-match', gameLookup)"
-          />
-          <UButton size="sm" :disabled="!gameLookup" @click="emit('load-match', gameLookup)">
-            {{ t('scoring.settings.load') }}
-          </UButton>
-        </div>
-        <UButton
-          block
-          size="sm"
-          icon="i-heroicons-forward"
-          @click="emit('load-next')"
-        >{{ t('scoring.settings.load_next') }}</UButton>
-      </section>
-
       <!-- Match: read-only control (spec §7.1, edited in the match management) -->
       <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-3">
         <div class="flex items-baseline gap-2">
@@ -162,18 +138,31 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
           </dd>
         </dl>
         <p class="text-sm text-header-600 dark:text-header-300">{{ t('scoring.settings.read_only_hint') }}</p>
-      </section>
 
-      <!-- Entry options of this device (§0.19 T9) -->
-      <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-3">
-        <h2 class="text-xl">{{ t('scoring.settings.entry') }}</h2>
-        <div data-setting="shot-stats">
-          <USwitch
-            :model-value="shotStats ?? false"
-            :label="t('scoring.settings.shot_stats')"
-            :description="t('scoring.settings.shot_stats_hint')"
-            @update:model-value="emit('update:shotStats', $event)"
-          />
+        <hr class="border-header-200 dark:border-header-700">
+
+        <!-- Escape hatch: load another match by short number or full id (spec §7.8) -->
+        <div class="space-y-2" data-testid="load-game">
+          <label for="scoring-game-lookup" class="block text-sm font-semibold">{{ t('scoring.settings.load_game') }}</label>
+          <div class="flex gap-2">
+            <UInput
+              id="scoring-game-lookup"
+              v-model="gameLookup"
+              size="sm"
+              class="flex-1"
+              :placeholder="t('scoring.settings.load_game_placeholder')"
+              @keyup.enter="emit('load-match', gameLookup)"
+            />
+            <UButton size="sm" :disabled="!gameLookup" @click="emit('load-match', gameLookup)">
+              {{ t('scoring.settings.load') }}
+            </UButton>
+          </div>
+          <UButton
+            block
+            size="sm"
+            icon="i-heroicons-forward"
+            @click="emit('load-next')"
+          >{{ t('scoring.settings.load_next') }}</UButton>
         </div>
       </section>
 
@@ -216,6 +205,21 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
         >{{ t('scoring.edit.save') }}</UButton>
       </section>
 
+      <!-- Entry options of this device (§0.19 T9) -->
+      <section class="rounded-xl border border-header-200 dark:border-header-700 p-4 space-y-3">
+        <h2 class="text-xl">{{ t('scoring.settings.entry') }}</h2>
+        <div data-setting="shot-stats">
+          <USwitch
+            :model-value="shotStats ?? false"
+            :label="t('scoring.settings.shot_stats')"
+            :description="t('scoring.settings.shot_stats_hint')"
+            @update:model-value="emit('update:shotStats', $event)"
+          />
+        </div>
+      </section>
+
+      <!-- Blocks that own their API calls (direct overlay, FEATURE_DIRECT_OVERLAY.md) -->
+      <slot name="aside" />
     </aside>
 
     <!-- Compositions: side by side when there is room, A/B tabs on mobile -->

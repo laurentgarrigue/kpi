@@ -1216,6 +1216,9 @@ class AdminTeamsController extends AbstractController
         }
 
         $newVerrou = $current === 'O' ? 'N' : 'O';
+        if ($newVerrou === 'N' && $this->isCompetitionReadOnly($competition, $season)) {
+            return $this->json(['error' => 'competition_ended'], Response::HTTP_FORBIDDEN);
+        }
         $sql = "UPDATE kp_competition SET Verrou = ? WHERE Code = ? AND Code_saison = ?";
         $stmt = $this->connection->prepare($sql);
         $stmt->executeStatement([$newVerrou, $competition, $season]);

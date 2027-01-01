@@ -42,6 +42,9 @@
 7. **Authentification centralisée dans api2** : JWT en cookie `HttpOnly` + refresh, Google OAuth,
    TOTP pour les profils ≤ 3 ; **jetons d'affichage** (incrustations) et **jetons machine** (relais).
 8. **Médias hors Git**, montés aux chemins historiques, sauvegardés par restic.
+9. **Déploiement sans coupure, builds faits une fois sur GitHub** : un même build d'app2/app3/app4 sert la préprod
+   puis la prod (la config d'exécution `runtime-config.json` donne les URL) ; le VPS vérifie, installe et bascule
+   un lien, sans compiler ([DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md)).
 
 ---
 
@@ -142,7 +145,6 @@ flowchart TB
     subgraph LEGACY["Legacy — à retirer (grisé)"]
         direction LR
         APACHE["Apache + mod_php<br/>kp*.php, frame_*.php,<br/>admin/ (FeuilleMarque V2/V3),<br/>Pdf*.php (mPDF), sources/api"]
-        WP["WordPress + dbwp"]
         LIVEPHP["~20 incrustations<br/>live/*.php + app_live"]
         CACHE["Cache JSON<br/>event_worker / create_cache_match"]
         WSM["app_wsm (onglet Chrome)<br/>+ /api/wsm/*"]
@@ -154,7 +156,7 @@ flowchart TB
     classDef front fill:#e3f2fb,stroke:#357b9c,color:#1e1e1c;
     classDef back fill:#fbe9e9,stroke:#882831,color:#1e1e1c;
     classDef data fill:#f4f4f4,stroke:#1e1e1c,color:#1e1e1c;
-    class APACHE,WP,LIVEPHP,CACHE,WSM,BROKER legacy;
+    class APACHE,LIVEPHP,CACHE,WSM,BROKER legacy;
     class APP2,APP3,APP4,LAYER front;
     class SEC,PUBAPI,ADMAPI,SCORING,PDF,HUB,WORKER,GOT back;
     class DB,MEDIA data;
@@ -181,7 +183,7 @@ flowchart TB
 | `${APPLICATION_NAME}_gotenberg` | rendu PDF | inchangé |
 | `event-cache-worker` | **drainage outbox + programme des terrains** | perd la génération du cache JSON (lot 8) |
 | `db` | MariaDB principale | + tables `scoring_live_*`, `scoring_outbox`, CMS, formulaires |
-| `dbwp` | ~~WordPress~~ | **retiré** après archive (phase 6 du site public) |
+| `dbwp` | ~~WordPress~~ | ✅ **retiré** et données supprimées (01/01/2027) |
 | `${APPLICATION_NAME}_php` (Apache) | ~~legacy~~ | **résiduel puis retiré** ; voir §5, point ouvert n° 1 |
 | relais matériel | client STOMP → api2 | **nouveau** (lot 5) ; côté serveur ou en boîtier, selon le site |
 
@@ -338,7 +340,7 @@ officiels sont tous numériques et journalisés (`kp_journal`).
 
 | Legacy | Remplacé par | Condition de retrait |
 |---|---|---|
-| WordPress + `dbwp`, `kp*.php`, `json-*.php`, Smarty « material » | app3 + CMS api2 | bascule `www` (phase 5) puis décommissionnement (phase 6) |
+| WordPress + `dbwp` (✅ retiré), `kp*.php`, `json-*.php`, Smarty « material » | app3 + CMS api2 | bascule `www` (phase 5) puis décommissionnement (phase 6) |
 | `frame_*.php` (écrans, iframes tiers) | app3 `/embed/…` + thèmes | phase 7 du site public |
 | `Pdf*.php`, `Feuille*.php` (mPDF) | api2 `/pdf/*`, `/admin/pdf/*` + Gotenberg | catalogue cible en production (phases 0–5) ; retrait = phase 6 de [PDF_GOTENBERG.md](../../specs/PDF_GOTENBERG.md) § 12 |
 | FeuilleMarque V2 / V3, `live/v2/*.php` | console Scoring app4 | lot 3 validé en réel + garde-fou chiffré (action 0.6) |
@@ -346,6 +348,7 @@ officiels sont tous numériques et journalisés (`kp_journal`).
 | Cache JSON (`event_worker.php`, `create_cache_match.php`) | `GET /state` + Mercure | après les incrustations legacy |
 | `app_wsm` + `/api/wsm/*`, broker WebSocket | relais matériel + Mercure | lot 5 |
 | Authentification et scrutineering d'app2 | app4 (profil 10) | ✅ fait |
+| Builds Nuxt sur le VPS, `.env.preprod` / `.env.production` d'app2, redémarrage global au déploiement | builds GitHub (`build-releases.yml`) + config d'exécution + bascule de lien | ✅ fait (lots L1–L3) ; le build VPS reste en repli |
 | `admin/` legacy, `Login.php`, `sources/api/` | app4 + api2 | au fil des migrations de pages ; pas de rétrofit sécurité |
 
 > **Garde-fou** : le ménage (lot 8) n'a lieu qu'avec un **critère chiffré et daté** (ex. « 3

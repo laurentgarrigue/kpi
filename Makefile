@@ -70,7 +70,6 @@ dev dev_status dev_logs dev_down dev_certs app2_logs app4_logs \
 api2_assets_install api2_jwt_generate_keys api2_match_medals_compute api2_match_medals_sync api2_match_medals_groups api2_medal_cards_fallback api2_medal_cards_prerender api2_medal_cards_purge api2_card_suspensions_sync \
 db_bash \
 backend_worker_status backend_worker_logs backend_worker_restart \
-wordpress_backup wordpress_restore wordpress_media_dry_run wordpress_media_import \
 media_init media_status media_sync_from media_backup media_backup_list media_backup_check media_restore sync_from_prod \
 docker_networks_create docker_networks_list docker_networks_clean favicons_generate event_icon_sync \
 wt_new wt_list wt_sync wt_rm pr_push pr_create pr_web pr_status pr_checks pr_close pr_merge \
@@ -132,29 +131,13 @@ init_env: ## Initialise le fichier docker/.env depuis docker/.env.dist
 		echo "Le fichier docker/.env existe déjà"; \
 	fi
 
-init_env_app2: ## Initialise les fichiers .env.development, .env.preprod et .env.production pour app2
+init_env_app2: ## Initialise sources/app2/.env.development (préprod/prod : config d'exécution, sans fichier .env)
 	@if [ ! -f sources/app2/.env.development ]; then \
-		cp sources/app2/.env.development.example sources/app2/.env.development; \
-		echo "Fichier .env.development créé pour app2"; \
 		cp sources/app2/.env.dist sources/app2/.env.development; \
 		echo "✅ Fichier .env.development créé pour app2"; \
 		echo "⚠️  N'oubliez pas de configurer les variables dans .env.development"; \
 	else \
 		echo "Le fichier .env.development existe déjà pour app2"; \
-	fi
-	@if [ ! -f sources/app2/.env.preprod ]; then \
-		cp sources/app2/.env.dist sources/app2/.env.preprod; \
-		echo "✅ Fichier .env.preprod créé pour app2"; \
-		echo "⚠️  N'oubliez pas de configurer les variables dans .env.preprod"; \
-	else \
-		echo "Le fichier .env.preprod existe déjà pour app2"; \
-	fi
-	@if [ ! -f sources/app2/.env.production ]; then \
-		cp sources/app2/.env.dist sources/app2/.env.production; \
-		echo "✅ Fichier .env.production créé pour app2"; \
-		echo "⚠️  N'oubliez pas de configurer les variables dans .env.production"; \
-	else \
-		echo "Le fichier .env.production existe déjà pour app2"; \
 	fi
 
 init_env_app4: ## Initialise le fichier .env pour app4 (admin) depuis .env.dist
@@ -236,14 +219,14 @@ check_env: ## Vérifie que les fichiers d'environnement existent et sont configu
 	fi; \
 	echo ""; \
 	\
-	echo "📁 sources/app2/.env.* (depuis sources/app2/.env.dist)"; \
+	echo "📁 sources/app2/.env.development (depuis sources/app2/.env.dist ; préprod/prod : runtime-config.json)"; \
 	if [ ! -f sources/app2/.env.dist ]; then \
 		echo "  ❌ Fichier modèle manquant: sources/app2/.env.dist"; \
 		errors=$$((errors + 1)); \
 	else \
 		echo "  ✅ Fichier modèle existe"; \
 	fi; \
-	for env in development preprod production; do \
+	for env in development; do \
 		if [ ! -f sources/app2/.env.$$env ]; then \
 			echo "  ❌ Fichier manquant: sources/app2/.env.$$env"; \
 			echo "     → Exécutez: make init_env_app2"; \
@@ -1131,7 +1114,6 @@ docker_networks_clean: ## Supprime les réseaux Docker du projet (attention: seu
 	@docker network rm traefiknetwork 2>/dev/null && echo "Réseau traefiknetwork supprimé" || echo "traefiknetwork n'existe pas ou est utilisé"
 
 
-## WORDPRESS
 ## MÉDIAS (hors Git) - cf. DOC/developer/infrastructure/MEDIA_STORAGE.md
 media_init: ## Migre sources/img/{logo,KIP,Nations,...} vers HOST_MEDIA_PATH (idempotent, ne supprime rien)
 	@scripts/media/media.sh init
@@ -1160,31 +1142,6 @@ media_restore: ## Restaure À CÔTÉ du stockage (usage: make media_restore snap
 sync_from_prod: ## Base + médias depuis la prod (préprod ou dev). Options : yes=1 dump=<fichier> db=0 media=0 migrations=0
 	@SYNC_YES="$(yes)" SYNC_DUMP="$(dump)" SYNC_DB="$(or $(db),1)" SYNC_MEDIA="$(or $(media),1)" \
 		SYNC_MIGRATIONS="$(or $(migrations),1)" bash scripts/sync-from-prod.sh
-
-# Retrait de WordPress, lot W1 (DOC/specs/public/WORDPRESS_RETIREMENT.md § 4) : à supprimer au lot W3.
-wordpress_media_dry_run: ## Simule le versement des médias WordPress restants dans la médiathèque (rapport var/wordpress-media-dry-run.txt, rien n'est écrit)
-	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:import-wordpress --remaining-media --dry-run --report=var/wordpress-media-dry-run.txt
-
-wordpress_media_import: ## Verse les médias WordPress restants dans la médiathèque et redirige leurs adresses (rapport var/wordpress-media-import.txt)
-	$(DOCKER_EXEC_API2_NON_INTERACTIVE) php bin/console app:import-wordpress --remaining-media --report=var/wordpress-media-import.txt
-
-wordpress_backup: ## Crée une sauvegarde du dossier WordPress
-	@echo "Création d'une sauvegarde de WordPress..."
-	@tar -czf docker/wordpress_backup_$$(date +%Y%m%d_%H%M%S).tar.gz -C docker/wordpress . 2>/dev/null || \
-		(echo "Échec: le dossier docker/wordpress n'existe pas ou est vide" && exit 1)
-	@echo "Sauvegarde créée dans docker/"
-
-wordpress_restore: ## Restaure WordPress depuis /tmp/wordpress_backup (usage interne)
-	@if [ -d /tmp/wordpress_backup ]; then \
-		echo "Restauration de WordPress..."; \
-		mkdir -p docker/wordpress; \
-		cp -r /tmp/wordpress_backup/* docker/wordpress/; \
-		echo "WordPress restauré dans docker/wordpress/"; \
-	else \
-		echo "Erreur: /tmp/wordpress_backup n'existe pas"; \
-		exit 1; \
-	fi
-
 
 ## FAVICONS - cf. DOC/developer/guides/FAVICONS.md
 favicons_generate: ## Régénère les favicons app2/app3/app4 (+ variantes de réserve) depuis scripts/favicons/logo-source.png

@@ -98,8 +98,9 @@ class CompetitionLockService
             return [];
         }
 
+        // An ended competition keeps its presence sheets locked
         $this->connection->executeStatement(
-            "UPDATE kp_competition SET Verrou = 'N' WHERE Code_saison = ? AND Code IN (?)",
+            "UPDATE kp_competition SET Verrou = 'N' WHERE Code_saison = ? AND Code IN (?) AND COALESCE(Statut, '') != 'END'",
             [$season, $codes],
             [\Doctrine\DBAL\ParameterType::STRING, ArrayParameterType::STRING]
         );

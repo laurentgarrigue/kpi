@@ -18,13 +18,15 @@ import type {
 import type { IneligibleSummary } from '~/types/presence'
 import { canManageScrutineering, isScrutineerProfile } from '~/utils/scrutineering'
 import { canGetAdminPdf } from '~/utils/pdf'
+import { journeeLabel } from '~/utils/journeeLabel'
+import type { GameJournee, StartersOptions, StartersScope } from '~/types/games'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'auth'
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const pdf = usePdf()
 const api = useApi()
@@ -198,6 +200,8 @@ const isDeleting = ref(false)
 
 // Confirm modals for special operations
 const initStartersModalOpen = ref(false)
+const startersModalOpen = ref(false)
+const startersJournees = ref<GameJournee[]>([])
 const updateLogosModalOpen = ref(false)
 const specialOpLoading = ref(false)
 
@@ -208,7 +212,11 @@ const specialOpLoading = ref(false)
 const isReadOnly = computed(() => !!competitionInfo.value?.verrou || competitionInfo.value?.statut === 'END')
 const canEditInline = computed(() => authStore.can('teams.edit') && !isReadOnly.value)
 const canManageSpecialOps = computed(() => authStore.can('teams.specialOps') && !isReadOnly.value)
+// Match line-ups are not presence sheets: a locked competition still takes them, an ended one does not
+const canInitStarters = computed(() => authStore.can('teams.initStarters') && competitionInfo.value?.statut !== 'END')
 const canAddDelete = computed(() => authStore.can('teams.addDelete') && !isReadOnly.value)
+// The selection serves the bulk actions: deletion, and the starters that stay open on locked presence sheets
+const canSelectTeams = computed(() => canAddDelete.value || canInitStarters.value)
 const canEditProperties = computed(() => authStore.can('teams.properties') && !isReadOnly.value)
 // Profiles 1–2 and 10 (PAGE_SCRUTINEERING.md § 1.1); the profile 10 only reads the teams (no club, no competition PDF)
 const canScrutineer = computed(() => canManageScrutineering(authStore.profile))
@@ -884,6 +892,44 @@ const confirmInitStarters = async () => {
   }
 }
 
+// Same scope window as the games page, limited to the competition of the page
+const startersOptions = computed<StartersOptions>(() => ({
+  team: teams.value.map(team => ({ value: String(team.id), label: team.libelle })),
+  journee: startersJournees.value.map(j => ({ value: String(j.id), label: journeeLabel(j, locale.value) })),
+  competition: competitionInfo.value ? [{ value: competitionInfo.value.code, label: competitionInfo.value.code }] : []
+}))
+
+const openStartersModal = async () => {
+  startersJournees.value = []
+  startersModalOpen.value = true
+  try {
+    const response = await api.get<{ journees: GameJournee[] }>('/admin/games/journees', {
+      season: workContext.season || '',
+      competitions: workContext.pageCompetitionCode || ''
+    })
+    startersJournees.value = response.journees
+  } catch {
+    // Error already shown by useApi; the other scopes stay available
+  }
+}
+
+const initStartersOfScope = async (scope: StartersScope, value: string) => {
+  specialOpLoading.value = true
+  try {
+    const result = await api.post<{ matchCount: number }>('/admin/games/bulk/init-starters', {
+      season: workContext.season,
+      scope,
+      value
+    })
+    toast.add({ title: t('common.success'), description: t('games.init_starters.success', { count: result.matchCount }), color: 'success', duration: 4000 })
+    startersModalOpen.value = false
+  } catch {
+    // Error already shown by useApi
+  } finally {
+    specialOpLoading.value = false
+  }
+}
+
 const confirmUpdateLogos = async () => {
   specialOpLoading.value = true
   try {
@@ -1069,7 +1115,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
       <div class="mb-4 bg-white dark:bg-header-900 rounded-lg shadow p-4">
         <div class="flex flex-wrap items-center gap-2">
           <!-- Select all checkbox + bulk actions dropdown (left) -->
-          <template v-if="canAddDelete && teams.length > 0">
+          <template v-if="canSelectTeams && teams.length > 0">
             <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-header-900 dark:text-header-50">
               <input
                 v-model="selectAll"
@@ -1095,15 +1141,16 @@ const getLogoUrl = (team: CompetitionTeam) => {
               </button>
               <div v-show="bulkActionsOpen" class="absolute z-20 mt-1 w-56 bg-white dark:bg-header-900 border border-header-200 dark:border-header-700 rounded-lg shadow-lg py-1 left-0">
                 <button
-                  v-if="canManageSpecialOps"
+                  v-if="canInitStarters"
                   class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
                   @click="initStartersModalOpen = true; bulkActionsOpen = false"
                 >
                   <UIcon name="heroicons:user-group" class="w-5 h-5 text-primary-600" />
                   {{ t('teams_page.bulk.init_starters') }}
                 </button>
-                <div class="border-t border-header-100 dark:border-header-800 my-1" />
+                <div v-if="canInitStarters && canAddDelete" class="border-t border-header-100 dark:border-header-800 my-1" />
                 <button
+                  v-if="canAddDelete"
                   class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950"
                   @click="openBulkDeleteModal(); bulkActionsOpen = false"
                 >
@@ -1119,11 +1166,11 @@ const getLogoUrl = (team: CompetitionTeam) => {
           <!-- Common actions (right) -->
 
           <!-- Init starters (all teams) -->
-          <RightsBadge v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0" perm="teams.specialOps" />
+          <RightsBadge v-if="canInitStarters && teams.length > 0 && selectedIds.length === 0" perm="teams.initStarters" />
           <button
-            v-if="canManageSpecialOps && teams.length > 0 && selectedIds.length === 0"
+            v-if="canInitStarters && teams.length > 0 && selectedIds.length === 0"
             class="px-3 py-2 border border-header-300 dark:border-header-700 text-header-900 dark:text-header-50 rounded-lg hover:bg-header-50 dark:hover:bg-header-800 transition-colors text-sm flex items-center gap-1"
-            @click="initStartersModalOpen = true"
+            @click="openStartersModal"
           >
             <UIcon name="heroicons:user-group" class="w-5 h-5" />
             {{ t('teams_page.init_starters') }}
@@ -1212,7 +1259,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
             <table class="min-w-full divide-y divide-header-200 dark:divide-header-700">
               <thead class="bg-header-50 dark:bg-header-900">
                 <tr>
-                  <th v-if="canAddDelete" class="px-3 py-2">
+                  <th v-if="canSelectTeams" class="px-3 py-2">
                     <span class="sr-only">Select</span>
                   </th>
                   <th v-if="showPoolDrawColumns" class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">
@@ -1249,7 +1296,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
                   :class="{ 'bg-primary-50 dark:bg-primary-950': isSelected(team.id) }"
                 >
                   <!-- Checkbox -->
-                  <td v-if="canAddDelete" class="px-3 py-2">
+                  <td v-if="canSelectTeams" class="px-3 py-2">
                     <input
                       :checked="isSelected(team.id)"
                       type="checkbox"
@@ -1431,7 +1478,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
               <div class="flex items-start gap-3">
                 <!-- Checkbox -->
                 <input
-                  v-if="canAddDelete"
+                  v-if="canSelectTeams"
                   :checked="isSelected(team.id)"
                   type="checkbox"
                   class="w-5 h-5 rounded border-header-300 dark:border-header-700 text-primary-600 mt-0.5 cursor-pointer"
@@ -2330,6 +2377,14 @@ const getLogoUrl = (team: CompetitionTeam) => {
       :loading="specialOpLoading"
       @close="initStartersModalOpen = false"
       @confirm="confirmInitStarters"
+    />
+
+    <AdminStartersModal
+      :open="startersModalOpen"
+      :options="startersOptions"
+      :loading="specialOpLoading"
+      @close="startersModalOpen = false"
+      @confirm="initStartersOfScope"
     />
 
     <!-- Update Logos Confirmation Modal -->

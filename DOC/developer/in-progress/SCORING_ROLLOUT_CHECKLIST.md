@@ -525,6 +525,20 @@ URL type (source navigateur OBS, 1920×1080) :
 | 4.13b | `&skin=club` | noms d'équipes complets dans le bandeau, reste identique | | ☐ |
 | 4.13c | `blocks=…,fact` | aucun fait de jeu affiché (bloc masqué volontairement) | | ☐ |
 
+**Incrustation directe** (sans événement ni jeton, [FEATURE_DIRECT_OVERLAY.md](../../specs/FEATURE_DIRECT_OVERLAY.md)) —
+`make api2_migrations_migrate` puis `make api2_restart`, profil 1, console Scoring → Paramètres :
+
+| # | Test | Attendu | Exécuté le | ☑ |
+|---|---|---|---|---|
+| 4.D1 | Match sans événement, daté d'un autre jour : « Envoyer ce match » puis « Ouvrir l'incrustation » | le match s'affiche dans le nouvel onglet | | ☐ |
+| 4.D2 | Conteneur `event-cache-worker` **arrêté**, marquer un but et lancer le chrono | suivi en ~1 s (hub Mercure réel) ; ~10 s = le signal n'arrive pas | | ☐ |
+| 4.D3 | Clore le match, puis « Match suivant du terrain » | envoyé automatiquement : même lien, nouveau match, sans rechargement | | ☐ |
+| 4.D3a | Ouvrir un match déjà terminé, puis un match alors que celui à l'antenne est en cours | l'antenne ne change pas ; confirmation demandée | | ☐ |
+| 4.D4 | « Arrêter » | incrustation vide | | ☐ |
+| 4.D5 | Lien copié dans une source navigateur OBS | fond transparent correct | | ☐ |
+| 4.D6 | TV → Incrustations, sans événement : options de « Tous les canaux », puis d'un canal à l'antenne | l'écran suit en ~1 s, lien inchangé ; le canal l'emporte | | ☐ |
+| 4.D7 | TV → Incrustations : « Arrêter » un canal à l'antenne | confirmation, puis incrustation vide ; la console le signale au match suivant | | ☐ |
+
 **Compatibilité legacy ↔ live (vues)**
 
 | # | Test | Attendu | Exécuté le | ☑ |

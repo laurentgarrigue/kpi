@@ -223,12 +223,12 @@ cmd_install() {
   echo "$id"
 }
 
-# Commande de build, identique à celle des anciennes cibles app*_generate_<env>.
+# Commande de build, la même que celle du workflow GitHub (build-releases.yml) : rien de propre à
+# l'environnement, la config d'exécution (runtime-config.json, lot L2) donne les URL au démarrage.
 build_command() {
-  local app="$1" env="$2"
+  local app="$1"
   case "$app" in
-    app2) echo "npm ci && npx dotenv-cli -e .env.$env -- nuxt generate" ;;
-    app4) echo "npm ci && npx nuxt generate" ;;
+    app2|app4) echo "npm ci && npx nuxt generate" ;;
     app3) echo "npm ci && npx nuxt build" ;;
   esac
 }
@@ -257,8 +257,8 @@ cmd_build() {
   log "$app : build $env de ${sha:0:12} (conteneur $NODE_IMAGE)…"
   # Pas de root : les fichiers produits appartiennent à l'utilisateur du déploiement (prune possible ensuite).
   docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/.npm \
-    -e APP_ENV="$env" -v "$work:/src" -w "/src/$app" "$NODE_IMAGE" \
-    sh -c "$(build_command "$app" "$env")" >&2
+    -v "$work:/src" -w "/src/$app" "$NODE_IMAGE" \
+    sh -c "$(build_command "$app")" >&2
 
   [ -d "$work/$app/.output/public" ] || die "$app : le build n'a pas produit .output/public"
   mv "$work/$app/.output" "$dir/.releases/$id"

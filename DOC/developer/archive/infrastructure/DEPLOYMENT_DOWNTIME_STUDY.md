@@ -1,10 +1,10 @@
 # Étude — Déploiements sans interruption de service (préprod et prod)
 
 > **Statut** : étude close pour les pistes 1 et 2 (2026-12-20) : retenues, piste 2 avec l'option B, et
-> spécifiées dans [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ; piste 1 (lot L1) en prod depuis le
+> spécifiées dans [DEPLOYMENT_ZERO_DOWNTIME.md](../../../specs/DEPLOYMENT_ZERO_DOWNTIME.md) ; piste 1 (lot L1) en prod depuis le
 > 2026-12-20, plus de coupure hors api2 et app3 (quelques secondes). Pistes 3 et 4 : plus tard.
 > **Périmètre** : le déploiement automatisé préprod/prod décrit dans
-> [DEPLOYMENT_RUNBOOK.md](../infrastructure/DEPLOYMENT_RUNBOOK.md), piloté par
+> [DEPLOYMENT_RUNBOOK.md](../../infrastructure/DEPLOYMENT_RUNBOOK.md), piloté par
 > `deploy-preprod.yml` / `deploy-prod.yml` et exécuté par `deploy-wrapper.sh` (dépôt
 > privé `vps-manager`).
 
@@ -238,7 +238,7 @@ soit la piste retenue.
 **Décision du propriétaire (2026-12-20)** : la bascule vers le CMS d'app3 est faite et
 définitive. WordPress n'a plus besoin de tourner, ni en préprod ni en prod, une fois
 quelques médias récupérés. Cette décision est cohérente avec la phase 6 de
-[PUBLIC_SITE_REDESIGN_STRATEGY.md](PUBLIC_SITE_REDESIGN_STRATEGY.md) (« WordPress
+[PUBLIC_SITE_REDESIGN_STRATEGY.md](../../in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md) (« WordPress
 jusqu'à la phase 6 ») et l'avance.
 
 Ce que le retrait supprime pour le déploiement :
@@ -260,7 +260,7 @@ Ordre proposé (à détailler en checklist au moment de le faire) :
    Le besoin (précisé le 2026-12-20) : des **images non liées** aux articles repris, et
    des **documents** (xls, odt, pdf…).
    - `app:import-wordpress` ne suffit pas : il ne rapatrie que les médias **des contenus
-     repris** ([FEATURE_CMS.md § 8](../../specs/public/FEATURE_CMS.md), point 2).
+     repris** ([FEATURE_CMS.md § 8](../../../specs/public/FEATURE_CMS.md), point 2).
    - La médiathèque du CMS accepte déjà ces formats (`MediaLibrary::EXTENSION_TYPES` :
      pdf, doc(x), odt, xls(x), ods… ; 20 Mo max).
    - Piste : une option de la commande (par exemple `--remaining-media`) qui verse **toutes**
@@ -270,7 +270,7 @@ Ordre proposé (à détailler en checklist au moment de le faire) :
    - Elle doit aussi créer des **redirections 301** des anciennes adresses
      `/wordpress/wp-content/uploads/…` vers les nouvelles, car des documents (règlements,
      formulaires) sont sans doute liés depuis d'autres sites.
-   - Spec dédiée : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (2026-12-20).
+   - Spec dédiée : [WORDPRESS_RETIREMENT.md](../../../specs/public/WORDPRESS_RETIREMENT.md) (2026-12-20).
 2. **Archiver** une dernière fois la base `dbwp` et `wp-content/uploads` (restic, hors
    serveur). On garde la possibilité de retrouver un contenu, pas de rouvrir le site.
 3. **Couper** : retirer les routes WordPress de Traefik (elles répondent alors par la

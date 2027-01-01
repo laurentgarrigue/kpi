@@ -4,9 +4,10 @@
 > bilans au § 7, checklist close : [DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_ROLLOUT_CHECKLIST.md).
 > ✅ Lot L2 en prod depuis le 2026-12-21 (KPI #526, #527 ; `vps-manager` #7, #8), RTC-01 à RTC-07 vérifiés, checklist
 > close : [DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md).
-> Lot L3 : codé le 2026-12-30 (branche `feat/github-builds-l3`, `vps-manager` `feat/github-builds-l3`), checklist :
-> [DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](../developer/in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md).
-> **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md](../developer/in-progress/DEPLOYMENT_DOWNTIME_STUDY.md), pistes 1 et 2 avec
+> ✅ Lot L3 en prod depuis le 2026-12-31 (v3.0.15 ; KPI #550, #554 ; `vps-manager` #9) : ART-01 à ART-07 et RTC-08
+> vérifiés, la prod reprend le build de la préprod. Clos le 2027-01-01 (`.env.<env>` retirés des serveurs), checklist close :
+> [DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](../developer/archive/infrastructure/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md).
+> **Origine** : [DEPLOYMENT_DOWNTIME_STUDY.md](../developer/archive/infrastructure/DEPLOYMENT_DOWNTIME_STUDY.md), pistes 1 et 2 avec
 > l'option B (config lue au démarrage pour app2 et app4).
 > **Périmètre** : dépôt KPI (Makefile, `scripts/deploy/`, `docker/`, app2, app4, app3, workflows) et dépôt
 > `vps-manager` (`deploy-wrapper.sh`, `.env` du VPS). Le développement local n'est pas modifié.

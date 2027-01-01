@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { continuationOf, DEFAULT_GAME_INTERVAL_MINUTES } from '~/utils/gameFormDefaults'
 import { gameDisplayStatus, periodLabel, type GameDisplayStatus } from '~/utils/gameStatus'
-import { DEFAULT_PITCH_MIN_INTERVAL, pitchConflictIds } from '~/utils/pitchGrid'
-import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam } from '~/types/games'
+import { journeeLabel as formatJourneeLabel } from '~/utils/journeeLabel'
+import { DEFAULT_PITCH_MIN_INTERVAL, pitchConflictIds, planningSections } from '~/utils/pitchGrid'
+import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam, StartersOptions, StartersScope } from '~/types/games'
 
 definePageMeta({
   layout: 'admin',
@@ -501,12 +502,32 @@ const tableColspan = computed(() =>
 )
 
 // ─── Computed: Filtered games (client-side unlocked filter + team filter) ───
-const filteredGames = computed(() => {
+const matchingGames = computed(() => {
   let result = games.value
   if (unlockedOnly.value) result = result.filter(g => g.validation !== 'O')
   if (selectedTeam.value) result = result.filter(g => gameInvolvesTeam(g, selectedTeam.value))
   return result
 })
+
+// Planning check of championships (GAM-PIT-07): games ordered by date and venue, unless the user
+// chose another sort.
+const venueSections = computed(() =>
+  conflictBarOpen.value && selectedSort.value === 'date_time_terrain'
+    ? planningSections(matchingGames.value)
+    : null,
+)
+const filteredGames = computed(() =>
+  venueSections.value?.flatMap(section => section.games) ?? matchingGames.value,
+)
+/** Heading shown above the first game of each block, by game id. */
+const sectionHeadings = computed(() => new Map(
+  (venueSections.value ?? [])
+    .filter(section => section.venue !== null)
+    .map(section => [
+      section.games[0]!.id,
+      [section.date ? formatDate(section.date) : t('games.pitch_view_no_date'), section.venue].filter(Boolean).join(' — '),
+    ]),
+))
 
 // ─── Load data ───
 const loadGames = async (keepSelection = false) => {
@@ -756,9 +777,11 @@ const scoreChipClass = (game: Game, side: 'A' | 'B'): string[] => {
 }
 const hasScore = (game: Game) => !!(game.scoreA || game.scoreB)
 const isCompetitionEnded = (game: Game) => game.competitionStatut === 'END'
-const isGameEditable = (game: Game) => canEdit.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
-const isScoreEditable = (game: Game) => canEditScores.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
-const isStatutEditable = (game: Game) => canEditStatut.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
+// An ended competition is read-only, as a game outside the user's gamedays: api2 refuses every write
+const isGameWritable = (game: Game) => game.authorized && !isCompetitionEnded(game)
+const isGameEditable = (game: Game) => canEdit.value && !isLocked(game) && isGameWritable(game)
+const isScoreEditable = (game: Game) => canEditScores.value && !isLocked(game) && isGameWritable(game)
+const isStatutEditable = (game: Game) => canEditStatut.value && !isLocked(game) && isGameWritable(game)
 const isDeletable = (game: Game) => isGameEditable(game) && !hasScore(game)
 
 // True when ALL loaded games belong to ended competitions (single-competition filter case)
@@ -766,13 +789,15 @@ const isAllCompetitionsEnded = computed(() =>
   games.value.length > 0 && games.value.every(g => g.competitionStatut === 'END')
 )
 
-// IDs sélectionnés mais non verrouillés — utilisés par les bulk actions de modification
-const unlockedSelectedIds = computed(() =>
-  selectedIds.value.filter(id => {
-    const game = games.value.find(g => g.id === id)
-    return game && !isLocked(game)
-  })
+// Selected games a bulk write may target, and among them the unlocked ones for the modifications
+const writableSelectedGames = computed(() =>
+  games.value.filter(g => selectedIds.value.includes(g.id) && isGameWritable(g))
 )
+const writableSelectedIds = computed(() => writableSelectedGames.value.map(g => g.id))
+const unlockedSelectedIds = computed(() => writableSelectedGames.value.filter(g => !isLocked(g)).map(g => g.id))
+
+// Gamedays a game may be created in or moved to
+const writableJournees = computed(() => journees.value.filter(j => !j.competitionEnded))
 
 // ─── Selection ───
 const toggleSelectAll = () => {
@@ -1245,7 +1270,7 @@ const openAddModal = async () => {
 
 // Pitches view: a click on a game opens its edit form when the table would offer it.
 const openPitchGame = (game: Game) => {
-  if (canEdit.value && !isLocked(game) && game.authorized) openEditModal(game)
+  if (isGameEditable(game)) openEditModal(game)
 }
 
 const openEditModal = async (game: Game) => {
@@ -1367,18 +1392,15 @@ const submitFormAndAdd = async () => {
 }
 
 // ─── Init titulaires (copy the team compositions into the score sheets of a scope) ───
-type StartersScope = 'team' | 'journee' | 'competition'
 const startersModalOpen = ref(false)
-const startersScope = ref<StartersScope>('team')
-const startersValue = ref('')
 const startersLoading = ref(false)
 
-// Scope choices come from the games displayed in the table.
-const startersOptions = computed<Record<StartersScope, { value: string, label: string }[]>>(() => {
+// Scope choices come from the games displayed in the table, ended competitions excluded.
+const startersOptions = computed<StartersOptions>(() => {
   const teams = new Map<string, string>()
   const journeesById = new Map<string, string>()
   const competitions = new Map<string, string>()
-  for (const g of games.value) {
+  for (const g of games.value.filter(g => !isCompetitionEnded(g))) {
     if (g.idEquipeA && g.equipeA) teams.set(String(g.idEquipeA), g.equipeA)
     if (g.idEquipeB && g.equipeB) teams.set(String(g.idEquipeB), g.equipeB)
     const journee = journees.value.find(j => j.id === g.idJournee)
@@ -1388,24 +1410,15 @@ const startersOptions = computed<Record<StartersScope, { value: string, label: s
   const toOptions = (m: Map<string, string>) => [...m].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
   return { team: toOptions(teams), journee: toOptions(journeesById), competition: toOptions(competitions) }
 })
-const startersChoices = computed(() => startersOptions.value[startersScope.value])
+const openStartersModal = () => { startersModalOpen.value = true }
 
-watch(startersScope, () => { startersValue.value = startersChoices.value[0]?.value ?? '' })
-
-const openStartersModal = () => {
-  startersScope.value = 'team'
-  startersValue.value = startersOptions.value.team[0]?.value ?? ''
-  startersModalOpen.value = true
-}
-
-const confirmInitStarters = async () => {
-  if (!startersValue.value) return
+const confirmInitStarters = async (scope: StartersScope, value: string) => {
   startersLoading.value = true
   try {
     const result = await api.post<{ matchCount: number }>('/admin/games/bulk/init-starters', {
       season: workContext.season,
-      scope: startersScope.value,
-      value: startersValue.value,
+      scope,
+      value,
     })
     toast.add({ title: t('common.success'), description: t('games.init_starters.success', { count: result.matchCount }), color: 'success' })
     startersModalOpen.value = false
@@ -1452,7 +1465,7 @@ const confirmDelete = async () => {
 const confirmBulkDelete = async () => {
   formSaving.value = true
   try {
-    const response = await api.del<{ deleted: number; skipped: unknown[] }>('/admin/games/bulk', { ids: selectedIds.value })
+    const response = await api.del<{ deleted: number; skipped: unknown[] }>('/admin/games/bulk', { ids: writableSelectedIds.value })
     const msg = response.skipped?.length > 0
       ? t('games.bulk_deleted_partial', { deleted: response.deleted, skipped: response.skipped.length })
       : t('games.bulk_deleted', { deleted: response.deleted })
@@ -1469,7 +1482,7 @@ const confirmBulkDelete = async () => {
 const confirmBulkPublish = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/publication', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/publication', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_published', { count: response.updated }), color: 'success' })
     bulkPublishConfirmOpen.value = false
     await loadGames(true)
@@ -1483,7 +1496,7 @@ const confirmBulkPublish = async () => {
 const confirmBulkLock = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/validation', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/validation', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_locked', { count: response.updated }), color: 'success' })
     bulkLockConfirmOpen.value = false
     await loadGames(true)
@@ -1497,7 +1510,7 @@ const confirmBulkLock = async () => {
 const confirmBulkLockPublish = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/lock-publish', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/lock-publish', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_lock_published', { count: response.updated }), color: 'success' })
     bulkLockPublishConfirmOpen.value = false
     await loadGames(true)
@@ -1510,10 +1523,7 @@ const confirmBulkLockPublish = async () => {
 
 // ─── Bulk Toggle Printed ───
 const bulkTogglePrinted = async () => {
-  for (const id of selectedIds.value) {
-    const game = games.value.find(g => g.id === id)
-    if (game) await togglePrinted(game)
-  }
+  for (const game of writableSelectedGames.value) await togglePrinted(game)
 }
 
 // ─── Bulk Change Journée ───
@@ -1521,7 +1531,7 @@ const openBulkChangeJournee = async () => {
   bulkActionsOpen.value = false
   bulkJourneeId.value = null
   // Load journées from same competition context
-  bulkJourneeOptions.value = journees.value
+  bulkJourneeOptions.value = writableJournees.value
   bulkChangeJourneeOpen.value = true
 }
 
@@ -1661,7 +1671,7 @@ const confirmBulkAutoAssign = async () => {
   try {
     const response = await api.post<{ updated: number, errors?: { id: number, reason: string }[] }>(
       '/admin/games/bulk/auto-assign',
-      { ids: selectedIds.value }
+      { ids: writableSelectedIds.value }
     )
     const errors = response.errors ?? []
 
@@ -1709,7 +1719,7 @@ const confirmBulkAutoAssign = async () => {
 const confirmBulkCancelAssign = async () => {
   formSaving.value = true
   try {
-    const response = await api.post<{ updated: number }>('/admin/games/bulk/cancel-assign', { ids: selectedIds.value })
+    const response = await api.post<{ updated: number }>('/admin/games/bulk/cancel-assign', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_assign_cancelled', { count: response.updated }), color: 'success' })
     bulkCancelAssignConfirmOpen.value = false
     await loadGames(true)
@@ -1726,7 +1736,7 @@ const confirmBulkCancelAssign = async () => {
 const confirmBulkDuplicate = async () => {
   formSaving.value = true
   try {
-    const orderedIds = filteredGames.value.filter(g => selectedIds.value.includes(g.id)).map(g => g.id)
+    const orderedIds = filteredGames.value.filter(g => writableSelectedIds.value.includes(g.id)).map(g => g.id)
     const response = await api.post<{ created: number }>('/admin/games/bulk/duplicate', { ids: orderedIds })
     toast.add({ title: t('common.success'), description: t('games.bulk_duplicated', { count: response.created }), color: 'success' })
     bulkDuplicateConfirmOpen.value = false
@@ -1853,13 +1863,7 @@ const docBaseParams = computed(() => {
 const docUrl = (file: string) => `${legacyBase.value}/admin/${file}?${docBaseParams.value}`
 
 // ─── Journee label for dropdown ───
-const journeeLabel = (j: GameJournee) => {
-  const suffix = j.authorized === false ? ` 🔒` : ''
-  if (j.codeTypeclt === 'CP') {
-    return `[${j.id}] ${j.codeCompetition} (${j.etape}) ${j.phase || ''}${suffix}`
-  }
-  return `[${j.id}] ${j.codeCompetition} ${j.dateDebut ? formatDate(j.dateDebut) : ''} ${j.lieu || ''}${suffix}`
-}
+const journeeLabel = (j: GameJournee) => formatJourneeLabel(j, locale.value)
 
 // ─── Status label ───
 // Status as in app2 and on the public site: a finished game not locked yet is « provisional » (orange).
@@ -2055,101 +2059,104 @@ const openScoring = (gameId: number) => {
             <UIcon name="heroicons:chevron-down" class="w-6 h-6 transition-transform" :class="{ 'rotate-180': bulkActionsOpen }" />
           </button>
           <div v-show="bulkActionsOpen" class="absolute z-20 mt-1 w-72 bg-white dark:bg-header-900 border border-header-200 dark:border-header-700 rounded-lg shadow-lg py-1 left-0">
-            <!-- ── Toggle section ── -->
-            <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.toggle_section') }}</div>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkPublishConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:eye" class="w-5 h-5 text-success-500" />
-              {{ t('games.bulk.publish') }}
-            </button>
-            <button
-              v-if="canLock"
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkLockConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-primary-600" />
-              {{ t('games.bulk.lock') }}
-            </button>
-            <button
-              v-if="canLock"
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkLockPublishConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-purple-600" />
-              {{ t('games.bulk.lock_publish') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkTogglePrinted(); bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:printer" class="w-5 h-5 text-header-900 dark:text-header-300" />
-              {{ t('games.bulk.toggle_printed') }}
-            </button>
+            <template v-if="writableSelectedIds.length > 0">
+              <!-- ── Toggle section ── -->
+              <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.toggle_section') }}</div>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkPublishConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:eye" class="w-5 h-5 text-success-500" />
+                {{ t('games.bulk.publish') }}
+              </button>
+              <button
+                v-if="canLock"
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkLockConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-primary-600" />
+                {{ t('games.bulk.lock') }}
+              </button>
+              <button
+                v-if="canLock"
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkLockPublishConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-purple-600" />
+                {{ t('games.bulk.lock_publish') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkTogglePrinted(); bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:printer" class="w-5 h-5 text-header-900 dark:text-header-300" />
+                {{ t('games.bulk.toggle_printed') }}
+              </button>
 
-            <!-- ── Edit section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
-            <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.edit_section') }}</div>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkAutoAssignConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:cpu-chip" class="w-5 h-5 text-emerald-600" />
-              {{ t('games.bulk.auto_assign') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkCancelAssignConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:x-circle" class="w-5 h-5 text-warning-500" />
-              {{ t('games.bulk.cancel_assign') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeJournee"
-            >
-              <UIcon name="heroicons:arrow-right-circle" class="w-5 h-5 text-indigo-600" />
-              {{ t('games.bulk.change_journee') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkRenumber"
-            >
-              <UIcon name="heroicons:hashtag" class="w-5 h-5 text-orange-600" />
-              {{ t('games.bulk.renumber') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeDate"
-            >
-              <UIcon name="heroicons:calendar" class="w-5 h-5 text-primary-600" />
-              {{ t('games.bulk.change_date') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkIncrementTime"
-            >
-              <UIcon name="heroicons:clock" class="w-5 h-5 text-teal-600" />
-              {{ t('games.bulk.increment_time') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeGroup"
-            >
-              <UIcon name="heroicons:arrow-path" class="w-5 h-5 text-amber-700" />
-              {{ t('games.bulk.change_group') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkDuplicateConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:document-duplicate" class="w-5 h-5 text-cyan-600" />
-              {{ t('games.bulk.duplicate') }}
-            </button>
+              <!-- ── Edit section ── -->
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+              <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.edit_section') }}</div>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkAutoAssignConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:cpu-chip" class="w-5 h-5 text-emerald-600" />
+                {{ t('games.bulk.auto_assign') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkCancelAssignConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:x-circle" class="w-5 h-5 text-warning-500" />
+                {{ t('games.bulk.cancel_assign') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeJournee"
+              >
+                <UIcon name="heroicons:arrow-right-circle" class="w-5 h-5 text-indigo-600" />
+                {{ t('games.bulk.change_journee') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkRenumber"
+              >
+                <UIcon name="heroicons:hashtag" class="w-5 h-5 text-orange-600" />
+                {{ t('games.bulk.renumber') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeDate"
+              >
+                <UIcon name="heroicons:calendar" class="w-5 h-5 text-primary-600" />
+                {{ t('games.bulk.change_date') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkIncrementTime"
+              >
+                <UIcon name="heroicons:clock" class="w-5 h-5 text-teal-600" />
+                {{ t('games.bulk.increment_time') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeGroup"
+              >
+                <UIcon name="heroicons:arrow-path" class="w-5 h-5 text-amber-700" />
+                {{ t('games.bulk.change_group') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkDuplicateConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:document-duplicate" class="w-5 h-5 text-cyan-600" />
+                {{ t('games.bulk.duplicate') }}
+              </button>
+
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+            </template>
 
             <!-- ── Documents section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
             <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.documents_section') }}</div>
             <button
               class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
@@ -2160,14 +2167,16 @@ const openScoring = (gameId: number) => {
             </button>
 
             <!-- ── Danger section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50"
-              @click="bulkDeleteConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:trash" class="w-5 h-5" />
-              {{ t('games.bulk.delete') }}
-            </button>
+            <template v-if="writableSelectedIds.length > 0">
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50"
+                @click="bulkDeleteConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:trash" class="w-5 h-5" />
+                {{ t('games.bulk.delete') }}
+              </button>
+            </template>
           </div>
         </div>
       </template>
@@ -2537,10 +2546,8 @@ const openScoring = (gameId: number) => {
               <th v-if="showPublicationColumn" class="w-8 px-1 py-2 text-center"><UIcon name="heroicons:eye" class="w-6 h-6" /><RightsBadge perm="games.publicationColumns" /></th>
               <!-- N° -->
               <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.number') }}</th>
-              <!-- Actions -->
-              <th v-if="canEdit" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
-              <!-- Scoresheets -->
-              <th v-if="canEdit || canEditScores" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
+              <!-- One heading over the edit and scoresheet columns: they stay apart so that the buttons stay aligned -->
+              <th v-if="canEdit || canEditScores" :colspan="canEdit ? 2 : 1" class="px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
               <!-- Time -->
               <th class="px-1 py-2 text-left text-header-900 dark:text-header-50 font-medium">{{ t('games.field.date_time') }}</th>
               <!-- Terrain -->
@@ -2599,484 +2606,489 @@ const openScoring = (gameId: number) => {
               </td>
             </tr>
             <!-- Rows -->
-            <tr
-              v-for="g in filteredGames"
-              :key="g.id"
-              class="hover:bg-header-50 dark:hover:bg-header-800"
-              :class="{
-                'bg-primary-50 dark:bg-primary-950': selectedIds.includes(g.id),
-                'bg-amber-50/50 dark:bg-amber-950/40': isLocked(g) && !teamConflictGameIds.has(g.id) && !terrainConflictGameIds.has(g.id) && !teamRestWarningGameIds.has(g.id),
-                'bg-danger-100 dark:bg-danger-950 border-l-2 border-danger-400': teamConflictGameIds.has(g.id) || terrainConflictGameIds.has(g.id),
-                'bg-warning-100 dark:bg-warning-950 border-l-2 border-warning-400': !teamConflictGameIds.has(g.id) && !terrainConflictGameIds.has(g.id) && teamRestWarningGameIds.has(g.id),
-              }"
-            >
-              <!-- Checkbox -->
-              <td v-if="canSelect" class="px-1 py-1" @click.stop>
-                <input
-                  type="checkbox"
-                  class="rounded border-header-300 dark:border-header-700"
-                  :checked="selectedIds.includes(g.id)"
-                  @change="toggleSelect(g.id)"
-                >
-              </td>
-
-              <!-- Publication toggle -->
-              <td v-if="showPublicationColumn" class="px-1 py-1 text-center">
-                <AdminToggleButton
-                  :active="g.publication === 'O'"
-                  active-icon="heroicons:eye-solid"
-                  inactive-icon="heroicons:eye-slash"
-                  active-color="success"
-                  size="md"
-                  :active-title="t('games.published')"
-                  :inactive-title="t('games.unpublished')"
-                  :disabled="!canEdit || !g.authorized"
-                  @toggle="togglePublication(g)"
-                />
-              </td>
-
-              <!-- N° (inline editable) -->
-              <td class="px-1 py-1 text-center">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Numero_ordre'">
+            <template v-for="g in filteredGames" :key="g.id">
+              <tr v-if="sectionHeadings.has(g.id)" data-testid="venue-heading">
+                <th :colspan="tableColspan" scope="colgroup" class="px-3 py-2 text-left font-semibold bg-header-100 dark:bg-header-800 text-header-900 dark:text-header-50">
+                  {{ sectionHeadings.get(g.id) }}
+                </th>
+              </tr>
+              <tr
+                class="hover:bg-header-50 dark:hover:bg-header-800"
+                :class="{
+                  'bg-primary-50 dark:bg-primary-950': selectedIds.includes(g.id),
+                  'bg-amber-50/50 dark:bg-amber-950/40': isLocked(g) && !teamConflictGameIds.has(g.id) && !terrainConflictGameIds.has(g.id) && !teamRestWarningGameIds.has(g.id),
+                  'bg-danger-100 dark:bg-danger-950 border-l-2 border-danger-400': teamConflictGameIds.has(g.id) || terrainConflictGameIds.has(g.id),
+                  'bg-warning-100 dark:bg-warning-950 border-l-2 border-warning-400': !teamConflictGameIds.has(g.id) && !terrainConflictGameIds.has(g.id) && teamRestWarningGameIds.has(g.id),
+                }"
+              >
+                <!-- Checkbox -->
+                <td v-if="canSelect" class="px-1 py-1" @click.stop>
                   <input
-                    :id="`inline-${g.id}-Numero_ordre`"
-                    v-model="editingValue" v-inline-focus
-                    type="tel"
-                    maxlength="4"
-                    class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
-                    @keydown="handleInlineKeydown"
-                    @blur="saveInlineEdit"
+                    type="checkbox"
+                    class="rounded border-header-300 dark:border-header-700"
+                    :checked="selectedIds.includes(g.id)"
+                    @change="toggleSelect(g.id)"
                   >
-                </template>
-                <template v-else>
-                  <span
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    @click="startInlineEdit(g, 'Numero_ordre')"
-                  >{{ g.numeroOrdre ?? '' }}</span>
-                </template>
-              </td>
+                </td>
 
-              <!-- Actions -->
-              <td v-if="canEdit" class="px-1 py-1 text-center" @click.stop>
-                <button v-if="!isLocked(g) && g.authorized" :title="t('common.edit')" class="p-1.5 text-primary-600 hover:text-primary-800" @click="openEditModal(g)">
-                  <UIcon name="heroicons:pencil" class="w-6 h-6" />
-                  <br>
-                  <span class="text-sm text-header-900 dark:text-header-50">Edit</span>
-                </button>
-              </td>
-              <td v-if="canEdit || canEditScores" class="px-1 py-1 text-center" @click.stop>
-                <div class="flex items-center text-center gap-0.5">
-                  <button v-if="canEdit && g.authorized" type="button" :title="t('games.scoresheet_pdf')" class="p-1.5 text-danger-600 hover:text-danger-800" @click="openScoresheets([g.id])">
-                    <UIcon name="heroicons:document-text" class="w-6 h-6" />
-                    <br>
-                    <span class="text-sm text-header-900 dark:text-header-50">PDF</span>
-                  </button>
-                  <button v-if="canScoring && g.authorized" :title="t('scoring.link_title')" class="p-1.5 text-emerald-700 hover:text-emerald-700" @click.stop="openScoring(g.id)">
-                    <UIcon name="heroicons:bolt" class="w-6 h-6" />
-                    <br>
-                    <span class="text-sm text-header-900 dark:text-header-50">{{ t('scoring.link') }}</span>
-                  </button>
-                </div>
-              </td>
-
-              <!-- Time (Date + Heure on same line, inline editable) -->
-              <td class="px-1 py-1 whitespace-nowrap">
-                <div class="flex items-center gap-3">
-                  <!-- Date inline -->
-                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Date_match'">
-                    <input
-                      :id="`inline-${g.id}-Date_match`"
-                      v-model="editingValue" v-inline-focus
-                      type="date"
-                      class="w-28 px-0.5 py-0 text-sm border border-primary-400 rounded"
-                      @keydown="handleInlineKeydown"
-                      @blur="saveInlineEdit"
-                    >
-                  </template>
-                  <span
-                    v-else
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    class="text-header-900 dark:text-header-50"
-                    @click="startInlineEdit(g, 'Date_match')"
-                  >{{ formatDateShort(g.dateMatch) }}</span>
-                  <!-- Heure inline -->
-                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Heure_match'">
-                    <input
-                      :id="`inline-${g.id}-Heure_match`"
-                      v-model="editingValue" v-inline-focus
-                      type="time"
-                      class="w-20 px-0.5 py-0 text-sm border border-primary-400 rounded"
-                      @keydown="handleInlineKeydown"
-                      @blur="saveInlineEdit"
-                    >
-                  </template>
-                  <span
-                    v-else
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    class="font-medium text-header-900 dark:text-header-50"
-                    @click="startInlineEdit(g, 'Heure_match')"
-                  >{{ g.heureMatch || '' }}</span>
-                </div>
-              </td>
-
-              <!-- Terrain (inline editable) -->
-              <td class="px-1 py-1 text-center">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Terrain'">
-                  <input
-                    :id="`inline-${g.id}-Terrain`"
-                    v-model="editingValue" v-inline-focus
-                    type="tel"
-                    maxlength="2"
-                    class="w-8 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
-                    @keydown="handleInlineKeydown"
-                    @blur="saveInlineEdit"
-                  >
-                </template>
-                <template v-else>
-                  <span
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    @click="startInlineEdit(g, 'Terrain')"
-                  >{{ g.terrain || '' }}</span>
-                </template>
-              </td>
-
-              <!-- Category -->
-              <td class="px-1 py-1 text-header-900 dark:text-header-50">{{ g.soustitre2 || g.codeCompetition }}</td>
-
-              <!-- Phase (conditional, inline editable via journee select) -->
-              <td v-if="phaseLibelle" class="px-1 py-1">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Phase'">
-                  <select
-                    :id="`inline-${g.id}-Phase`"
-                    v-model="editingValue" v-inline-focus
-                    class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded"
-                    @change="savePhaseEdit"
-                    @keydown="handleTeamKeydown"
-                    @blur="savePhaseEdit"
-                  >
-                    <option v-for="j in journees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
-                  </select>
-                </template>
-                <template v-else>
-                  <span
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    @click="startPhaseEdit(g)"
-                  >{{ g.phase || '-' }}</span>
-                </template>
-              </td>
-
-              <!-- Type toggle -->
-              <td class="px-1 py-1 text-center">
-                <button
-                  :title="g.type === 'C' ? t('games.type_classification') : t('games.type_elimination')"
-                  class="p-1.5 rounded"
-                  :class="isGameEditable(g) ? 'hover:bg-header-200 dark:hover:bg-header-800 cursor-pointer' : 'cursor-default opacity-60'"
-                  :disabled="!isGameEditable(g)"
-                  @click="isGameEditable(g) && toggleType(g)"
-                >
-                  <UIcon
-                    :name="g.type === 'C' ? 'heroicons:bars-3' : 'heroicons:arrows-right-left'"
-                    class="w-6 h-6"
-                    :class="g.type === 'C' ? 'text-primary-900 dark:text-primary-300' : 'text-orange-700'"
-                  />
-                </button>
-              </td>
-
-              <!-- Code / Libelle (inline editable) -->
-              <td class="px-1 py-1">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Libelle'">
-                  <input
-                    :id="`inline-${g.id}-Libelle`"
-                    v-model="editingValue" v-inline-focus
-                    type="text"
-                    maxlength="30"
-                    class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded game-code"
-                    @keydown="handleInlineKeydown"
-                    @blur="saveInlineEdit"
-                  >
-                </template>
-                <template v-else>
-                  <span
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    class="game-code"
-                    @click="startInlineEdit(g, 'Libelle')"
-                  >{{ g.libelle || '-' }}</span>
-                </template>
-              </td>
-
-              <!-- Lieu (non-phaseLibelle, read-only) -->
-              <td v-if="!phaseLibelle" class="px-1 py-1 text-header-900 dark:text-header-50">{{ g.lieu || '-' }}</td>
-
-              <!-- Team A (inline select, right-aligned) -->
-              <td class="px-1 py-1 text-right">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Team_A'">
-                  <select
-                    :id="`inline-${g.id}-Team_A`"
-                    v-model="editingValue" v-inline-focus
-                    class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded text-right"
-                    @change="saveTeamEdit"
-                    @keydown="handleTeamKeydown"
-                    @blur="saveTeamEdit"
-                  >
-                    <option value="">{{ t('games.none') }}</option>
-                    <option v-for="tm in inlineTeams" :key="tm.id" :value="String(tm.id)">{{ tm.libelle }}</option>
-                  </select>
-                </template>
-                <template v-else>
-                  <span
-                    v-if="g.equipeA"
-                    :class="[isGameEditable(g) ? 'editable-cell' : '', selectedTeam && g.equipeA === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : 'text-header-900 dark:text-header-50']"
-                    @click="startTeamEdit(g, 'A')"
-                  >{{ g.equipeA }}</span>
-                  <span
-                    v-else-if="bracketLabels(g.libelle).teamA"
-                    class="text-orange-700 italic"
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    :title="bracketLabels(g.libelle).teamA!"
-                    @click="startTeamEdit(g, 'A')"
-                  >({{ bracketLabels(g.libelle).teamA }})</span>
-                  <span
-                    v-else
-                    class="text-danger-600 italic"
-                    :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    @click="startTeamEdit(g, 'A')"
-                  >{{ t('games.team_undefined') }}</span>
-                  <NuxtLink
-                    v-if="g.idEquipeA"
-                    :to="`/presence/match/${g.id}/team/A`"
-                    class="block w-fit ml-auto p-1 text-primary-700 hover:text-primary-900 dark:text-primary-300"
-                    :title="t('presence.title_match')"
-                    @click.stop
-                  >
-                    <UIcon name="heroicons:user-group" class="w-6 h-6" />
-                  </NuxtLink>
-                </template>
-              </td>
-
-              <!-- Score A (inline editable) -->
-              <td class="px-1 py-1 text-center font-bold">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreA'">
-                  <input
-                    :id="`inline-${g.id}-ScoreA`"
-                    v-model="editingValue" v-inline-focus
-                    type="text" inputmode="numeric"
-                    maxlength="4"
-                    class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
-                    @input="onScoreInput"
-                    @keydown="handleInlineKeydown"
-                    @blur="saveInlineEdit"
-                  >
-                </template>
-                <template v-else>
-                  <span
-                    :class="[...scoreChipClass(g, 'A'), isScoreEditable(g) ? 'editable-cell' : '']"
-                    @click="startInlineEdit(g, 'ScoreA')"
-                  >{{ g.scoreA || '' }}</span>
-                </template>
-              </td>
-
-              <!-- Lock / validation, then provisional score and period, then status: the score block (kept when empty)
-                   separates the two clickable controls, so that one is not clicked instead of the other. -->
-              <td class="px-1 py-1 text-center">
-                <div class="flex flex-col items-center gap-1">
+                <!-- Publication toggle -->
+                <td v-if="showPublicationColumn" class="px-1 py-1 text-center">
                   <AdminToggleButton
-                    v-if="canLock"
-                    :active="g.validation === 'O'"
-                    active-icon="heroicons:lock-closed-solid"
-                    inactive-icon="heroicons:lock-open"
+                    :active="g.publication === 'O'"
+                    active-icon="heroicons:eye-solid"
+                    inactive-icon="heroicons:eye-slash"
                     active-color="success"
                     size="md"
-                    :active-title="t('games.locked')"
-                    :inactive-title="t('games.unlocked')"
-                    :disabled="!g.authorized"
-                    @toggle="toggleValidation(g)"
+                    :active-title="t('games.published')"
+                    :inactive-title="t('games.unpublished')"
+                    :disabled="!canEdit || !isGameWritable(g)"
+                    @toggle="togglePublication(g)"
                   />
-                  <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-6 h-6 text-primary-500" :title="t('games.locked')" />
-                  <div class="min-h-4 text-xs font-semibold leading-4 text-nowrap tabular-nums text-header-900 dark:text-header-50">
-                    <template v-if="(g.statut === 'ON' || g.statut === 'END') && (g.scoreDetailA || g.scoreDetailB)">{{ g.scoreDetailA || '0' }}-{{ g.scoreDetailB || '0' }}</template>
-                    <span v-if="periodText(g, true)" class="ml-1 text-primary-700 dark:text-primary-200" :title="periodText(g, false)">{{ periodText(g, true) }}</span>
+                </td>
+
+                <!-- N° (inline editable) -->
+                <td class="px-1 py-1 text-center">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Numero_ordre'">
+                    <input
+                      :id="`inline-${g.id}-Numero_ordre`"
+                      v-model="editingValue" v-inline-focus
+                      type="tel"
+                      maxlength="4"
+                      class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
+                      @keydown="handleInlineKeydown"
+                      @blur="saveInlineEdit"
+                    >
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      @click="startInlineEdit(g, 'Numero_ordre')"
+                    >{{ g.numeroOrdre ?? '' }}</span>
+                  </template>
+                </td>
+
+                <!-- Actions -->
+                <td v-if="canEdit" class="px-1 py-1 text-center" @click.stop>
+                  <button v-if="isGameEditable(g)" :title="t('common.edit')" class="p-1.5 text-primary-600 hover:text-primary-800" @click="openEditModal(g)">
+                    <UIcon name="heroicons:pencil" class="w-6 h-6" />
+                    <br>
+                    <span class="text-sm text-header-900 dark:text-header-50">Edit</span>
+                  </button>
+                </td>
+                <td v-if="canEdit || canEditScores" class="px-1 py-1 text-center" @click.stop>
+                  <div class="flex items-center text-center gap-0.5">
+                    <button v-if="canEdit && g.authorized" type="button" :title="t('games.scoresheet_pdf')" class="p-1.5 text-danger-600 hover:text-danger-800" @click="openScoresheets([g.id])">
+                      <UIcon name="heroicons:document-text" class="w-6 h-6" />
+                      <br>
+                      <span class="text-sm text-header-900 dark:text-header-50">PDF</span>
+                    </button>
+                    <button v-if="canScoring && g.authorized" :title="t('scoring.link_title')" class="p-1.5 text-emerald-700 hover:text-emerald-700" @click.stop="openScoring(g.id)">
+                      <UIcon name="heroicons:bolt" class="w-6 h-6" />
+                      <br>
+                      <span class="text-sm text-header-900 dark:text-header-50">{{ t('scoring.link') }}</span>
+                    </button>
                   </div>
+                </td>
+
+                <!-- Time (Date + Heure on same line, inline editable) -->
+                <td class="px-1 py-1 whitespace-nowrap">
+                  <div class="flex items-center gap-3">
+                    <!-- Date inline -->
+                    <template v-if="editingCell?.id === g.id && editingCell.field === 'Date_match'">
+                      <input
+                        :id="`inline-${g.id}-Date_match`"
+                        v-model="editingValue" v-inline-focus
+                        type="date"
+                        class="w-28 px-0.5 py-0 text-sm border border-primary-400 rounded"
+                        @keydown="handleInlineKeydown"
+                        @blur="saveInlineEdit"
+                      >
+                    </template>
+                    <span
+                      v-else
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      class="text-header-900 dark:text-header-50"
+                      @click="startInlineEdit(g, 'Date_match')"
+                    >{{ formatDateShort(g.dateMatch) }}</span>
+                    <!-- Heure inline -->
+                    <template v-if="editingCell?.id === g.id && editingCell.field === 'Heure_match'">
+                      <input
+                        :id="`inline-${g.id}-Heure_match`"
+                        v-model="editingValue" v-inline-focus
+                        type="time"
+                        class="w-20 px-0.5 py-0 text-sm border border-primary-400 rounded"
+                        @keydown="handleInlineKeydown"
+                        @blur="saveInlineEdit"
+                      >
+                    </template>
+                    <span
+                      v-else
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      class="font-medium text-header-900 dark:text-header-50"
+                      @click="startInlineEdit(g, 'Heure_match')"
+                    >{{ g.heureMatch || '' }}</span>
+                  </div>
+                </td>
+
+                <!-- Terrain (inline editable) -->
+                <td class="px-1 py-1 text-center">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Terrain'">
+                    <input
+                      :id="`inline-${g.id}-Terrain`"
+                      v-model="editingValue" v-inline-focus
+                      type="tel"
+                      maxlength="2"
+                      class="w-8 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
+                      @keydown="handleInlineKeydown"
+                      @blur="saveInlineEdit"
+                    >
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      @click="startInlineEdit(g, 'Terrain')"
+                    >{{ g.terrain || '' }}</span>
+                  </template>
+                </td>
+
+                <!-- Category -->
+                <td class="px-1 py-1 text-header-900 dark:text-header-50">{{ g.soustitre2 || g.codeCompetition }}</td>
+
+                <!-- Phase (conditional, inline editable via journee select) -->
+                <td v-if="phaseLibelle" class="px-1 py-1">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Phase'">
+                    <select
+                      :id="`inline-${g.id}-Phase`"
+                      v-model="editingValue" v-inline-focus
+                      class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded"
+                      @change="savePhaseEdit"
+                      @keydown="handleTeamKeydown"
+                      @blur="savePhaseEdit"
+                    >
+                      <option v-for="j in writableJournees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
+                    </select>
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      @click="startPhaseEdit(g)"
+                    >{{ g.phase || '-' }}</span>
+                  </template>
+                </td>
+
+                <!-- Type toggle -->
+                <td class="px-1 py-1 text-center">
                   <button
-                    v-if="isStatutEditable(g)"
-                    class="px-1.5 py-1 text-xs font-semibold rounded-full border leading-tight text-nowrap"
-                    :class="statusBtnClass(g)"
-                    @click="openStatusConfirm(g)"
-                  >{{ statusLabel(g) }}</button>
+                    :title="g.type === 'C' ? t('games.type_classification') : t('games.type_elimination')"
+                    class="p-1.5 rounded"
+                    :class="isGameEditable(g) ? 'hover:bg-header-200 dark:hover:bg-header-800 cursor-pointer' : 'cursor-default opacity-60'"
+                    :disabled="!isGameEditable(g)"
+                    @click="isGameEditable(g) && toggleType(g)"
+                  >
+                    <UIcon
+                      :name="g.type === 'C' ? 'heroicons:bars-3' : 'heroicons:arrows-right-left'"
+                      class="w-6 h-6"
+                      :class="g.type === 'C' ? 'text-primary-900 dark:text-primary-300' : 'text-orange-700'"
+                    />
+                  </button>
+                </td>
+
+                <!-- Code / Libelle (inline editable) -->
+                <td class="px-1 py-1">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Libelle'">
+                    <input
+                      :id="`inline-${g.id}-Libelle`"
+                      v-model="editingValue" v-inline-focus
+                      type="text"
+                      maxlength="30"
+                      class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded game-code"
+                      @keydown="handleInlineKeydown"
+                      @blur="saveInlineEdit"
+                    >
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      class="game-code"
+                      @click="startInlineEdit(g, 'Libelle')"
+                    >{{ g.libelle || '-' }}</span>
+                  </template>
+                </td>
+
+                <!-- Lieu (non-phaseLibelle, read-only) -->
+                <td v-if="!phaseLibelle" class="px-1 py-1 text-header-900 dark:text-header-50">{{ g.lieu || '-' }}</td>
+
+                <!-- Team A (inline select, right-aligned) -->
+                <td class="px-1 py-1 text-right">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Team_A'">
+                    <select
+                      :id="`inline-${g.id}-Team_A`"
+                      v-model="editingValue" v-inline-focus
+                      class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded text-right"
+                      @change="saveTeamEdit"
+                      @keydown="handleTeamKeydown"
+                      @blur="saveTeamEdit"
+                    >
+                      <option value="">{{ t('games.none') }}</option>
+                      <option v-for="tm in inlineTeams" :key="tm.id" :value="String(tm.id)">{{ tm.libelle }}</option>
+                    </select>
+                  </template>
+                  <template v-else>
+                    <span
+                      v-if="g.equipeA"
+                      :class="[isGameEditable(g) ? 'editable-cell' : '', selectedTeam && g.equipeA === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : 'text-header-900 dark:text-header-50']"
+                      @click="startTeamEdit(g, 'A')"
+                    >{{ g.equipeA }}</span>
+                    <span
+                      v-else-if="bracketLabels(g.libelle).teamA"
+                      class="text-orange-700 italic"
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      :title="bracketLabels(g.libelle).teamA!"
+                      @click="startTeamEdit(g, 'A')"
+                    >({{ bracketLabels(g.libelle).teamA }})</span>
+                    <span
+                      v-else
+                      class="text-danger-600 italic"
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      @click="startTeamEdit(g, 'A')"
+                    >{{ t('games.team_undefined') }}</span>
+                    <NuxtLink
+                      v-if="g.idEquipeA"
+                      :to="`/presence/match/${g.id}/team/A`"
+                      class="block w-fit ml-auto p-1 text-primary-700 hover:text-primary-900 dark:text-primary-300"
+                      :title="t('presence.title_match')"
+                      @click.stop
+                    >
+                      <UIcon name="heroicons:user-group" class="w-6 h-6" />
+                    </NuxtLink>
+                  </template>
+                </td>
+
+                <!-- Score A (inline editable) -->
+                <td class="px-1 py-1 text-center font-bold">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreA'">
+                    <input
+                      :id="`inline-${g.id}-ScoreA`"
+                      v-model="editingValue" v-inline-focus
+                      type="text" inputmode="numeric"
+                      maxlength="4"
+                      class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
+                      @input="onScoreInput"
+                      @keydown="handleInlineKeydown"
+                      @blur="saveInlineEdit"
+                    >
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="[...scoreChipClass(g, 'A'), isScoreEditable(g) ? 'editable-cell' : '']"
+                      @click="startInlineEdit(g, 'ScoreA')"
+                    >{{ g.scoreA || '' }}</span>
+                  </template>
+                </td>
+
+                <!-- Lock / validation, then provisional score and period, then status: the score block (kept when empty)
+                     separates the two clickable controls, so that one is not clicked instead of the other. -->
+                <td class="px-1 py-1 text-center">
+                  <div class="flex flex-col items-center gap-1">
+                    <AdminToggleButton
+                      v-if="canLock"
+                      :active="g.validation === 'O'"
+                      active-icon="heroicons:lock-closed-solid"
+                      inactive-icon="heroicons:lock-open"
+                      active-color="success"
+                      size="md"
+                      :active-title="t('games.locked')"
+                      :inactive-title="t('games.unlocked')"
+                      :disabled="!isGameWritable(g)"
+                      @toggle="toggleValidation(g)"
+                    />
+                    <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-6 h-6 text-primary-500" :title="t('games.locked')" />
+                    <div class="min-h-4 text-xs font-semibold leading-4 text-nowrap tabular-nums text-header-900 dark:text-header-50">
+                      <template v-if="(g.statut === 'ON' || g.statut === 'END') && (g.scoreDetailA || g.scoreDetailB)">{{ g.scoreDetailA || '0' }}-{{ g.scoreDetailB || '0' }}</template>
+                      <span v-if="periodText(g, true)" class="ml-1 text-primary-700 dark:text-primary-200" :title="periodText(g, false)">{{ periodText(g, true) }}</span>
+                    </div>
+                    <button
+                      v-if="isStatutEditable(g)"
+                      class="px-1.5 py-1 text-xs font-semibold rounded-full border leading-tight text-nowrap"
+                      :class="statusBtnClass(g)"
+                      @click="openStatusConfirm(g)"
+                    >{{ statusLabel(g) }}</button>
+                    <span
+                      v-else
+                      class="px-1.5 py-1 text-xs font-semibold rounded-full border leading-tight inline-block text-nowrap"
+                      :class="statusBtnClass(g)"
+                    >{{ statusLabel(g) }}</span>
+                  </div>
+                </td>
+
+                <!-- Score B (inline editable) -->
+                <td class="px-1 py-1 text-center font-bold">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreB'">
+                    <input
+                      :id="`inline-${g.id}-ScoreB`"
+                      v-model="editingValue" v-inline-focus
+                      type="text" inputmode="numeric"
+                      maxlength="4"
+                      class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
+                      @input="onScoreInput"
+                      @keydown="handleInlineKeydown"
+                      @blur="saveInlineEdit"
+                    >
+                  </template>
+                  <template v-else>
+                    <span
+                      :class="[...scoreChipClass(g, 'B'), isScoreEditable(g) ? 'editable-cell' : '']"
+                      @click="startInlineEdit(g, 'ScoreB')"
+                    >{{ g.scoreB || '' }}</span>
+                  </template>
+                </td>
+
+                <!-- Team B (inline select) -->
+                <td class="px-1 py-1">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Team_B'">
+                    <select
+                      :id="`inline-${g.id}-Team_B`"
+                      v-model="editingValue" v-inline-focus
+                      class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded"
+                      @change="saveTeamEdit"
+                      @keydown="handleTeamKeydown"
+                      @blur="saveTeamEdit"
+                    >
+                      <option value="">{{ t('games.none') }}</option>
+                      <option v-for="tm in inlineTeams" :key="tm.id" :value="String(tm.id)">{{ tm.libelle }}</option>
+                    </select>
+                  </template>
+                  <template v-else>
+                    <span
+                      v-if="g.equipeB"
+                      :class="[isGameEditable(g) ? 'editable-cell' : '', selectedTeam && g.equipeB === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : 'text-header-900 dark:text-header-50']"
+                      @click="startTeamEdit(g, 'B')"
+                    >{{ g.equipeB }}</span>
+                    <span
+                      v-else-if="bracketLabels(g.libelle).teamB"
+                      class="text-orange-700 italic"
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      :title="bracketLabels(g.libelle).teamB!"
+                      @click="startTeamEdit(g, 'B')"
+                    >({{ bracketLabels(g.libelle).teamB }})</span>
+                    <span
+                      v-else
+                      class="text-danger-600 italic"
+                      :class="isGameEditable(g) ? 'editable-cell' : ''"
+                      @click="startTeamEdit(g, 'B')"
+                    >{{ t('games.team_undefined') }}</span>
+                    <NuxtLink
+                      v-if="g.idEquipeB"
+                      :to="`/presence/match/${g.id}/team/B`"
+                      class="block w-fit p-1 text-primary-700 hover:text-primary-900 dark:text-primary-300"
+                      :title="t('presence.title_match')"
+                      @click.stop
+                    >
+                      <UIcon name="heroicons:user-group" class="w-6 h-6" />
+                    </NuxtLink>
+                  </template>
+                </td>
+
+                <!-- Referees: one column, principal above secondary -->
+                <td v-if="showReferees" class="px-1 py-1 max-w-48">
+                  <div class="mb-1">
+                  <span
+                    v-if="g.arbitrePrincipal"
+                    class="truncate block"
+                    :class="[
+                      isGameEditable(g) ? 'editable-cell' : '',
+                      selectedTeam && extractRefereeTeam(g.arbitrePrincipal, g.matricArbitrePrincipal) === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : (g.matricArbitrePrincipal === 0 ? 'text-secondary-700 italic' : 'text-header-900 dark:text-header-50'),
+                    ]"
+                    :title="g.arbitrePrincipal"
+                    @click="startRefereeEdit(g, 'principal')"
+                  >{{ g.arbitrePrincipal }}</span>
+                  <span
+                    v-else-if="bracketLabels(g.libelle).refereePrincipal"
+                    class="truncate block text-orange-700 italic"
+                    :class="isGameEditable(g) ? 'editable-cell' : ''"
+                    :title="bracketLabels(g.libelle).refereePrincipal!"
+                    @click="startRefereeEdit(g, 'principal')"
+                  >({{ bracketLabels(g.libelle).refereePrincipal }})</span>
                   <span
                     v-else
-                    class="px-1.5 py-1 text-xs font-semibold rounded-full border leading-tight inline-block text-nowrap"
-                    :class="statusBtnClass(g)"
-                  >{{ statusLabel(g) }}</span>
-                </div>
-              </td>
-
-              <!-- Score B (inline editable) -->
-              <td class="px-1 py-1 text-center font-bold">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreB'">
-                  <input
-                    :id="`inline-${g.id}-ScoreB`"
-                    v-model="editingValue" v-inline-focus
-                    type="text" inputmode="numeric"
-                    maxlength="4"
-                    class="w-10 px-0.5 py-0 text-sm text-center border border-primary-400 rounded"
-                    @input="onScoreInput"
-                    @keydown="handleInlineKeydown"
-                    @blur="saveInlineEdit"
-                  >
-                </template>
-                <template v-else>
+                    :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
+                    @click="startRefereeEdit(g, 'principal')"
+                  >-</span>
+                  </div>
+                  <div>
                   <span
-                    :class="[...scoreChipClass(g, 'B'), isScoreEditable(g) ? 'editable-cell' : '']"
-                    @click="startInlineEdit(g, 'ScoreB')"
-                  >{{ g.scoreB || '' }}</span>
-                </template>
-              </td>
-
-              <!-- Team B (inline select) -->
-              <td class="px-1 py-1">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Team_B'">
-                  <select
-                    :id="`inline-${g.id}-Team_B`"
-                    v-model="editingValue" v-inline-focus
-                    class="w-full px-0.5 py-0 text-sm border border-primary-400 rounded"
-                    @change="saveTeamEdit"
-                    @keydown="handleTeamKeydown"
-                    @blur="saveTeamEdit"
-                  >
-                    <option value="">{{ t('games.none') }}</option>
-                    <option v-for="tm in inlineTeams" :key="tm.id" :value="String(tm.id)">{{ tm.libelle }}</option>
-                  </select>
-                </template>
-                <template v-else>
+                    v-if="g.arbitreSecondaire"
+                    class="truncate block"
+                    :class="[
+                      isGameEditable(g) ? 'editable-cell' : '',
+                      selectedTeam && extractRefereeTeam(g.arbitreSecondaire, g.matricArbitreSecondaire) === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : (g.matricArbitreSecondaire === 0 ? 'text-secondary-700 italic' : 'text-header-900 dark:text-header-50'),
+                    ]"
+                    :title="g.arbitreSecondaire"
+                    @click="startRefereeEdit(g, 'secondaire')"
+                  >{{ g.arbitreSecondaire }}</span>
                   <span
-                    v-if="g.equipeB"
-                    :class="[isGameEditable(g) ? 'editable-cell' : '', selectedTeam && g.equipeB === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : 'text-header-900 dark:text-header-50']"
-                    @click="startTeamEdit(g, 'B')"
-                  >{{ g.equipeB }}</span>
-                  <span
-                    v-else-if="bracketLabels(g.libelle).teamB"
-                    class="text-orange-700 italic"
+                    v-else-if="bracketLabels(g.libelle).refereeSecondaire"
+                    class="truncate block text-orange-700 italic"
                     :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    :title="bracketLabels(g.libelle).teamB!"
-                    @click="startTeamEdit(g, 'B')"
-                  >({{ bracketLabels(g.libelle).teamB }})</span>
+                    :title="bracketLabels(g.libelle).refereeSecondaire!"
+                    @click="startRefereeEdit(g, 'secondaire')"
+                  >({{ bracketLabels(g.libelle).refereeSecondaire }})</span>
                   <span
                     v-else
-                    class="text-danger-600 italic"
+                    :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
+                    @click="startRefereeEdit(g, 'secondaire')"
+                  >-</span>
+                  </div>
+                </td>
+
+                <!-- Shotclock (optional column) -->
+                <td v-if="showShotclock" class="px-1 py-1 max-w-32">
+                  <span
+                    v-if="g.timeshoot"
+                    class="truncate block text-header-900 dark:text-header-50"
                     :class="isGameEditable(g) ? 'editable-cell' : ''"
-                    @click="startTeamEdit(g, 'B')"
-                  >{{ t('games.team_undefined') }}</span>
-                  <NuxtLink
-                    v-if="g.idEquipeB"
-                    :to="`/presence/match/${g.id}/team/B`"
-                    class="block w-fit p-1 text-primary-700 hover:text-primary-900 dark:text-primary-300"
-                    :title="t('presence.title_match')"
-                    @click.stop
+                    :title="g.timeshoot"
+                    @click="startShotclockEdit(g)"
+                  >{{ g.timeshoot }}</span>
+                  <span
+                    v-else
+                    :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
+                    @click="startShotclockEdit(g)"
+                  >-</span>
+                </td>
+
+                <!-- Printed toggle -->
+                <td v-if="showPrintedColumn" class="px-1 py-1 text-center">
+                  <AdminToggleButton
+                    :active="g.imprime === 'O'"
+                    active-icon="heroicons:inbox-arrow-down-solid"
+                    inactive-icon="heroicons:inbox-arrow-down"
+                    active-color="success"
+                    size="sm"
+                    :active-title="t('games.field.printed')"
+                    :inactive-title="t('games.field.printed')"
+                    :disabled="!canLock || !isGameWritable(g)"
+                    @toggle="togglePrinted(g)"
+                  />
+                  <!-- Coefficients -->
+                  <div v-if="g.coeffA !== 1 || g.coeffB !== 1" class="text-xs text-purple-600 leading-tight">
+                    {{ g.coeffA }}/{{ g.coeffB }}
+                  </div>
+                </td>
+
+                <!-- Delete -->
+                <td v-if="canEdit" class="px-1 py-1" @click.stop>
+                  <button
+                    v-if="isDeletable(g)"
+                    class="p-1.5 text-danger-600 hover:text-danger-700"
+                    :title="t('common.delete')"
+                    @click="openDeleteConfirm(g)"
                   >
-                    <UIcon name="heroicons:user-group" class="w-6 h-6" />
-                  </NuxtLink>
-                </template>
-              </td>
-
-              <!-- Referees: one column, principal above secondary -->
-              <td v-if="showReferees" class="px-1 py-1 max-w-48">
-                <div class="mb-1">
-                <span
-                  v-if="g.arbitrePrincipal"
-                  class="truncate block"
-                  :class="[
-                    isGameEditable(g) ? 'editable-cell' : '',
-                    selectedTeam && extractRefereeTeam(g.arbitrePrincipal, g.matricArbitrePrincipal) === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : (g.matricArbitrePrincipal === 0 ? 'text-secondary-700 italic' : 'text-header-900 dark:text-header-50'),
-                  ]"
-                  :title="g.arbitrePrincipal"
-                  @click="startRefereeEdit(g, 'principal')"
-                >{{ g.arbitrePrincipal }}</span>
-                <span
-                  v-else-if="bracketLabels(g.libelle).refereePrincipal"
-                  class="truncate block text-orange-700 italic"
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  :title="bracketLabels(g.libelle).refereePrincipal!"
-                  @click="startRefereeEdit(g, 'principal')"
-                >({{ bracketLabels(g.libelle).refereePrincipal }})</span>
-                <span
-                  v-else
-                  :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
-                  @click="startRefereeEdit(g, 'principal')"
-                >-</span>
-                </div>
-                <div>
-                <span
-                  v-if="g.arbitreSecondaire"
-                  class="truncate block"
-                  :class="[
-                    isGameEditable(g) ? 'editable-cell' : '',
-                    selectedTeam && extractRefereeTeam(g.arbitreSecondaire, g.matricArbitreSecondaire) === selectedTeam ? 'bg-success-100 dark:bg-success-900 text-header-900 dark:text-header-50 font-semibold' : (g.matricArbitreSecondaire === 0 ? 'text-secondary-700 italic' : 'text-header-900 dark:text-header-50'),
-                  ]"
-                  :title="g.arbitreSecondaire"
-                  @click="startRefereeEdit(g, 'secondaire')"
-                >{{ g.arbitreSecondaire }}</span>
-                <span
-                  v-else-if="bracketLabels(g.libelle).refereeSecondaire"
-                  class="truncate block text-orange-700 italic"
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  :title="bracketLabels(g.libelle).refereeSecondaire!"
-                  @click="startRefereeEdit(g, 'secondaire')"
-                >({{ bracketLabels(g.libelle).refereeSecondaire }})</span>
-                <span
-                  v-else
-                  :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
-                  @click="startRefereeEdit(g, 'secondaire')"
-                >-</span>
-                </div>
-              </td>
-
-              <!-- Shotclock (optional column) -->
-              <td v-if="showShotclock" class="px-1 py-1 max-w-32">
-                <span
-                  v-if="g.timeshoot"
-                  class="truncate block text-header-900 dark:text-header-50"
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  :title="g.timeshoot"
-                  @click="startShotclockEdit(g)"
-                >{{ g.timeshoot }}</span>
-                <span
-                  v-else
-                  :class="isGameEditable(g) ? 'editable-cell text-header-900 dark:text-header-50' : 'text-header-900 dark:text-header-50'"
-                  @click="startShotclockEdit(g)"
-                >-</span>
-              </td>
-
-              <!-- Printed toggle -->
-              <td v-if="showPrintedColumn" class="px-1 py-1 text-center">
-                <AdminToggleButton
-                  :active="g.imprime === 'O'"
-                  active-icon="heroicons:inbox-arrow-down-solid"
-                  inactive-icon="heroicons:inbox-arrow-down"
-                  active-color="success"
-                  size="sm"
-                  :active-title="t('games.field.printed')"
-                  :inactive-title="t('games.field.printed')"
-                  :disabled="!canLock || !g.authorized"
-                  @toggle="togglePrinted(g)"
-                />
-                <!-- Coefficients -->
-                <div v-if="g.coeffA !== 1 || g.coeffB !== 1" class="text-xs text-purple-600 leading-tight">
-                  {{ g.coeffA }}/{{ g.coeffB }}
-                </div>
-              </td>
-
-              <!-- Delete -->
-              <td v-if="canEdit" class="px-1 py-1" @click.stop>
-                <button
-                  v-if="isDeletable(g)"
-                  class="p-1.5 text-danger-600 hover:text-danger-700"
-                  :title="t('common.delete')"
-                  @click="openDeleteConfirm(g)"
-                >
-                  <UIcon name="heroicons:trash" class="w-6 h-6" />
-                </button>
-              </td>
-            </tr>
+                    <UIcon name="heroicons:trash" class="w-6 h-6" />
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -3095,298 +3107,302 @@ const openScoring = (gameId: number) => {
 
     <!-- ═══════ MOBILE CARDS ═══════ -->
     <AdminCardList v-if="!pitchView" class="font-ops lg:hidden" :loading="loading && games.length === 0" :empty="filteredGames.length === 0" :empty-text="!hasContextFilter ? t('games.select_context') : t('games.no_results')">
-      <div
-        v-for="g in filteredGames"
-        :key="g.id"
-        class="rounded-lg"
-        :class="{
-          'ring-2 ring-danger-400': teamConflictGameIds.has(g.id),
-          'ring-2 ring-warning-400': !teamConflictGameIds.has(g.id) && teamRestWarningGameIds.has(g.id),
-        }"
-      >
-      <AdminCard
-        :selected="selectedIds.includes(g.id)"
-        :show-checkbox="canSelect"
-        :checked="selectedIds.includes(g.id)"
-        @toggle-select="toggleSelect(g.id)"
-      >
-        <template #header>
-          <div class="flex-1 min-w-0">
-            <div class="font-bold text-header-900 dark:text-header-50">
-              <!-- Match number (inline editable) -->
-              <template v-if="editingCell?.id === g.id && editingCell.field === 'Numero_ordre'">
+      <template v-for="g in filteredGames" :key="g.id">
+        <h3 v-if="sectionHeadings.has(g.id)" class="px-1 pt-2 text-sm font-semibold text-header-900 dark:text-header-50">
+          {{ sectionHeadings.get(g.id) }}
+        </h3>
+        <div
+          class="rounded-lg"
+          :class="{
+            'ring-2 ring-danger-400': teamConflictGameIds.has(g.id),
+            'ring-2 ring-warning-400': !teamConflictGameIds.has(g.id) && teamRestWarningGameIds.has(g.id),
+          }"
+        >
+        <AdminCard
+          :selected="selectedIds.includes(g.id)"
+          :show-checkbox="canSelect"
+          :checked="selectedIds.includes(g.id)"
+          @toggle-select="toggleSelect(g.id)"
+        >
+          <template #header>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-header-900 dark:text-header-50">
+                <!-- Match number (inline editable) -->
+                <template v-if="editingCell?.id === g.id && editingCell.field === 'Numero_ordre'">
+                  <input
+                    :id="`inline-${g.id}-Numero_ordre`"
+                    v-model="editingValue" v-inline-focus
+                    type="tel"
+                    maxlength="4"
+                    class="w-12 px-1 py-0 text-sm text-center border border-primary-400 rounded"
+                    @keydown="handleInlineKeydown"
+                    @blur="saveInlineEdit"
+                  >
+                </template>
+                <template v-else>
+                  <span
+                    :class="isGameEditable(g) ? 'editable-cell' : ''"
+                    @click="startInlineEdit(g, 'Numero_ordre')"
+                  >{{ t('games.field.game_number') }}{{ g.numeroOrdre }}</span>
+                </template>
+                — {{ g.soustitre2 || g.codeCompetition }}
+                <!-- Phase/Poule (inline editable) -->
+                <template v-if="g.phase">
+                  <template v-if="editingCell?.id === g.id && editingCell.field === 'Phase'">
+                    <select
+                      :id="`inline-${g.id}-Phase`"
+                      v-model="editingValue" v-inline-focus
+                      class="px-1 py-0 text-sm border border-primary-400 rounded"
+                      @change="savePhaseEdit"
+                      @keydown="handleTeamKeydown"
+                      @blur="savePhaseEdit"
+                    >
+                      <option v-for="j in writableJournees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
+                    </select>
+                  </template>
+                  <span
+                    v-else
+                    class="text-header-900 dark:text-header-50 font-normal"
+                    :class="isGameEditable(g) ? 'editable-cell' : ''"
+                    @click="startPhaseEdit(g)"
+                  >{{ g.phase }}</span>
+                </template>
+              </div>
+              <!-- Libelle (inline editable) -->
+              <div class="text-sm text-header-900 dark:text-header-50">
+                <template v-if="editingCell?.id === g.id && editingCell.field === 'Libelle'">
+                  <input
+                    :id="`inline-${g.id}-Libelle`"
+                    v-model="editingValue" v-inline-focus
+                    type="text"
+                    maxlength="30"
+                    class="w-full px-1 py-0 text-sm border border-primary-400 rounded"
+                    @keydown="handleInlineKeydown"
+                    @blur="saveInlineEdit"
+                  >
+                </template>
+                <template v-else>
+                  <span
+                    v-if="g.libelle || isGameEditable(g)"
+                    :class="isGameEditable(g) ? 'editable-cell' : ''"
+                    @click="startInlineEdit(g, 'Libelle')"
+                  >{{ g.libelle || '-' }}</span>
+                </template>
+              </div>
+            </div>
+          </template>
+          <template #header-right>
+            <div class="flex items-center gap-1">
+              <AdminToggleButton
+                v-if="canLock"
+                :active="g.validation === 'O'"
+                active-icon="heroicons:lock-closed-solid"
+                inactive-icon="heroicons:lock-open"
+                active-color="primary"
+                size="md"
+                :active-title="t('games.locked')"
+                :inactive-title="t('games.unlocked')"
+                :disabled="!isGameWritable(g)"
+                @toggle="toggleValidation(g)"
+              />
+              <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-5 h-5 text-primary-500" :title="t('games.locked')" />
+              <AdminToggleButton
+                :active="g.publication === 'O'"
+                active-icon="heroicons:eye-solid"
+                inactive-icon="heroicons:eye-slash"
+                active-color="success"
+                size="md"
+                :disabled="!canEdit || !isGameWritable(g)"
+                @toggle="togglePublication(g)"
+              />
+            </div>
+          </template>
+
+          <div class="space-y-2 text-sm">
+            <!-- Date / Time / Terrain (inline editable) -->
+            <div class="flex items-center gap-2">
+              <UIcon name="heroicons:calendar" class="w-5 h-5 text-header-900 dark:text-header-50 shrink-0" />
+              <!-- Date inline -->
+              <template v-if="editingCell?.id === g.id && editingCell.field === 'Date_match'">
                 <input
-                  :id="`inline-${g.id}-Numero_ordre`"
+                  :id="`inline-${g.id}-Date_match`"
+                  v-model="editingValue" v-inline-focus
+                  type="date"
+                  class="px-1 py-0.5 text-sm border border-primary-400 rounded"
+                  @keydown="handleInlineKeydown"
+                  @blur="saveInlineEdit"
+                >
+              </template>
+              <span
+                v-else
+                class="text-header-900 dark:text-header-50"
+                :class="isGameEditable(g) ? 'editable-cell' : ''"
+                @click="startInlineEdit(g, 'Date_match')"
+              >{{ formatDate(g.dateMatch) }}</span>
+              <!-- Time inline -->
+              <template v-if="editingCell?.id === g.id && editingCell.field === 'Heure_match'">
+                <input
+                  :id="`inline-${g.id}-Heure_match`"
+                  v-model="editingValue" v-inline-focus
+                  type="time"
+                  class="px-1 py-0.5 text-sm border border-primary-400 rounded"
+                  @keydown="handleInlineKeydown"
+                  @blur="saveInlineEdit"
+                >
+              </template>
+              <span
+                v-else-if="g.heureMatch"
+                class="font-medium"
+                :class="isGameEditable(g) ? 'editable-cell' : ''"
+                @click="startInlineEdit(g, 'Heure_match')"
+              >{{ g.heureMatch }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <UIcon name="heroicons:map-pin" class="w-5 h-5 text-header-900 dark:text-header-300 shrink-0" />
+              <!-- Terrain inline -->
+              <template v-if="editingCell?.id === g.id && editingCell.field === 'Terrain'">
+                <input
+                  :id="`inline-${g.id}-Terrain`"
                   v-model="editingValue" v-inline-focus
                   type="tel"
-                  maxlength="4"
-                  class="w-12 px-1 py-0 text-sm text-center border border-primary-400 rounded"
+                  maxlength="2"
+                  class="w-10 px-1 py-0.5 text-sm text-center border border-primary-400 rounded"
                   @keydown="handleInlineKeydown"
                   @blur="saveInlineEdit"
                 >
               </template>
-              <template v-else>
-                <span
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  @click="startInlineEdit(g, 'Numero_ordre')"
-                >{{ t('games.field.game_number') }}{{ g.numeroOrdre }}</span>
-              </template>
-              — {{ g.soustitre2 || g.codeCompetition }}
-              <!-- Phase/Poule (inline editable) -->
-              <template v-if="g.phase">
-                <template v-if="editingCell?.id === g.id && editingCell.field === 'Phase'">
-                  <select
-                    :id="`inline-${g.id}-Phase`"
-                    v-model="editingValue" v-inline-focus
-                    class="px-1 py-0 text-sm border border-primary-400 rounded"
-                    @change="savePhaseEdit"
-                    @keydown="handleTeamKeydown"
-                    @blur="savePhaseEdit"
-                  >
-                    <option v-for="j in journees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
-                  </select>
-                </template>
-                <span
-                  v-else
-                  class="text-header-900 dark:text-header-50 font-normal"
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  @click="startPhaseEdit(g)"
-                >{{ g.phase }}</span>
-              </template>
+              <span
+                v-else
+                :class="isGameEditable(g) ? 'editable-cell' : ''"
+                @click="startInlineEdit(g, 'Terrain')"
+              >{{ t('games.field.terrain') }} {{ g.terrain || '-' }}</span>
+              <span v-if="g.lieu" class="text-header-900 dark:text-header-50">| {{ g.lieu }}</span>
             </div>
-            <!-- Libelle (inline editable) -->
-            <div class="text-sm text-header-900 dark:text-header-50">
-              <template v-if="editingCell?.id === g.id && editingCell.field === 'Libelle'">
+
+            <!-- Score: centered, team names close to score -->
+            <div class="flex items-center justify-center gap-2 py-1">
+              <span class="text-right flex-1 truncate">
+                <span v-if="g.equipeA" class="font-medium">{{ g.equipeA }}</span>
+                <span v-else-if="bracketLabels(g.libelle).teamA" class="font-medium text-orange-700 italic">({{ bracketLabels(g.libelle).teamA }})</span>
+                <span v-else class="font-medium text-danger-600 italic">{{ t('games.team_undefined') }}</span>
+                <NuxtLink
+                  v-if="g.idEquipeA"
+                  :to="`/presence/match/${g.id}/team/A`"
+                  class="block w-fit ml-auto p-1 text-sm text-primary-700 hover:text-primary-900 dark:text-primary-300 hover:underline"
+                  @click.stop
+                >{{ t('games.presence') }}</NuxtLink>
+              </span>
+              <!-- Score A inline -->
+              <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreA'">
                 <input
-                  :id="`inline-${g.id}-Libelle`"
+                  :id="`inline-${g.id}-ScoreA`"
                   v-model="editingValue" v-inline-focus
-                  type="text"
-                  maxlength="30"
-                  class="w-full px-1 py-0 text-sm border border-primary-400 rounded"
+                  type="text" inputmode="numeric"
+                  maxlength="4"
+                  class="w-10 px-0.5 py-0 text-center font-bold text-lg border border-primary-400 rounded"
+                  @input="onScoreInput"
                   @keydown="handleInlineKeydown"
                   @blur="saveInlineEdit"
                 >
               </template>
-              <template v-else>
-                <span
-                  v-if="g.libelle || isGameEditable(g)"
-                  :class="isGameEditable(g) ? 'editable-cell' : ''"
-                  @click="startInlineEdit(g, 'Libelle')"
-                >{{ g.libelle || '-' }}</span>
+              <span
+                v-else
+                class="min-w-6 text-center"
+                :class="[...scoreChipClass(g, 'A'), isScoreEditable(g) ? 'editable-cell' : '']"
+                @click="startInlineEdit(g, 'ScoreA')"
+              >{{ g.scoreA || '-' }}</span>
+              <span class="text-header-900 dark:text-header-300">-</span>
+              <!-- Score B inline -->
+              <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreB'">
+                <input
+                  :id="`inline-${g.id}-ScoreB`"
+                  v-model="editingValue" v-inline-focus
+                  type="text" inputmode="numeric"
+                  maxlength="4"
+                  class="w-10 px-0.5 py-0 text-center font-bold text-lg border border-primary-400 rounded"
+                  @input="onScoreInput"
+                  @keydown="handleInlineKeydown"
+                  @blur="saveInlineEdit"
+                >
+              </template>
+              <span
+                v-else
+                class="min-w-6 text-center"
+                :class="[...scoreChipClass(g, 'B'), isScoreEditable(g) ? 'editable-cell' : '']"
+                @click="startInlineEdit(g, 'ScoreB')"
+              >{{ g.scoreB || '-' }}</span>
+              <span class="text-left flex-1 truncate">
+                <span v-if="g.equipeB" class="font-medium">{{ g.equipeB }}</span>
+                <span v-else-if="bracketLabels(g.libelle).teamB" class="font-medium text-orange-700 italic">({{ bracketLabels(g.libelle).teamB }})</span>
+                <span v-else class="font-medium text-danger-600 italic">{{ t('games.team_undefined') }}</span>
+                <NuxtLink
+                  v-if="g.idEquipeB"
+                  :to="`/presence/match/${g.id}/team/B`"
+                  class="block w-fit p-1 text-sm text-primary-700 hover:text-primary-900 dark:text-primary-300 hover:underline"
+                  @click.stop
+                >{{ t('games.presence') }}</NuxtLink>
+              </span>
+            </div>
+
+            <!-- Type + Status -->
+            <div class="flex items-center gap-3 text-sm text-header-900 dark:text-header-50">
+              <button
+                :title="g.type === 'C' ? t('games.type_classification') : t('games.type_elimination')"
+                class="p-1.5 rounded"
+                :class="isGameEditable(g) ? 'hover:bg-header-200 dark:hover:bg-header-800 cursor-pointer' : 'cursor-default opacity-60'"
+                :disabled="!isGameEditable(g)"
+                @click="isGameEditable(g) && toggleType(g)"
+              >
+                <UIcon
+                  :name="g.type === 'C' ? 'heroicons:bars-3' : 'heroicons:arrows-right-left'"
+                  class="w-5 h-5"
+                  :class="g.type === 'C' ? 'text-primary-600' : 'text-orange-700'"
+                />
+              </button>
+              <span class="text-header-900 dark:text-header-50">|</span>
+              <!-- <span class="text-header-600 dark:text-header-300">{{ t('games.field.status') }}</span> -->
+              <button
+                v-if="isStatutEditable(g)"
+                class="px-2 py-0.5 text-sm font-medium rounded-full border"
+                :class="statusBtnClass(g)"
+                @click="openStatusConfirm(g)"
+              >{{ statusLabel(g) }}</button>
+              <span
+                v-else
+                class="px-2 py-0.5 text-sm font-medium rounded-full border"
+                :class="statusBtnClass(g)"
+              >{{ statusLabel(g) }}</span>
+            </div>
+
+            <div v-if="g.arbitrePrincipal || g.arbitreSecondaire || bracketLabels(g.libelle).refereePrincipal || bracketLabels(g.libelle).refereeSecondaire" class="text-sm text-header-900 dark:text-header-50">
+              <span v-if="g.arbitrePrincipal" :class="{ 'italic text-header-900 dark:text-header-50': g.matricArbitrePrincipal === 0 }">{{ g.arbitrePrincipal }}</span>
+              <span v-else-if="bracketLabels(g.libelle).refereePrincipal" class="italic text-orange-700">({{ bracketLabels(g.libelle).refereePrincipal }})</span>
+              <template v-if="g.arbitreSecondaire || bracketLabels(g.libelle).refereeSecondaire"> /
+                <span v-if="g.arbitreSecondaire" :class="{ 'italic text-header-900 dark:text-header-50': g.matricArbitreSecondaire === 0 }">{{ g.arbitreSecondaire }}</span>
+                <span v-else-if="bracketLabels(g.libelle).refereeSecondaire" class="italic text-orange-700">({{ bracketLabels(g.libelle).refereeSecondaire }})</span>
               </template>
             </div>
           </div>
-        </template>
-        <template #header-right>
-          <div class="flex items-center gap-1">
-            <AdminToggleButton
-              v-if="canLock"
-              :active="g.validation === 'O'"
-              active-icon="heroicons:lock-closed-solid"
-              inactive-icon="heroicons:lock-open"
-              active-color="primary"
-              size="md"
-              :active-title="t('games.locked')"
-              :inactive-title="t('games.unlocked')"
-              :disabled="!g.authorized"
-              @toggle="toggleValidation(g)"
-            />
-            <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-5 h-5 text-primary-500" :title="t('games.locked')" />
-            <AdminToggleButton
-              :active="g.publication === 'O'"
-              active-icon="heroicons:eye-solid"
-              inactive-icon="heroicons:eye-slash"
-              active-color="success"
-              size="md"
-              @toggle="canEdit && g.authorized && togglePublication(g)"
-            />
-          </div>
-        </template>
 
-        <div class="space-y-2 text-sm">
-          <!-- Date / Time / Terrain (inline editable) -->
-          <div class="flex items-center gap-2">
-            <UIcon name="heroicons:calendar" class="w-5 h-5 text-header-900 dark:text-header-50 shrink-0" />
-            <!-- Date inline -->
-            <template v-if="editingCell?.id === g.id && editingCell.field === 'Date_match'">
-              <input
-                :id="`inline-${g.id}-Date_match`"
-                v-model="editingValue" v-inline-focus
-                type="date"
-                class="px-1 py-0.5 text-sm border border-primary-400 rounded"
-                @keydown="handleInlineKeydown"
-                @blur="saveInlineEdit"
-              >
-            </template>
-            <span
-              v-else
-              class="text-header-900 dark:text-header-50"
-              :class="isGameEditable(g) ? 'editable-cell' : ''"
-              @click="startInlineEdit(g, 'Date_match')"
-            >{{ formatDate(g.dateMatch) }}</span>
-            <!-- Time inline -->
-            <template v-if="editingCell?.id === g.id && editingCell.field === 'Heure_match'">
-              <input
-                :id="`inline-${g.id}-Heure_match`"
-                v-model="editingValue" v-inline-focus
-                type="time"
-                class="px-1 py-0.5 text-sm border border-primary-400 rounded"
-                @keydown="handleInlineKeydown"
-                @blur="saveInlineEdit"
-              >
-            </template>
-            <span
-              v-else-if="g.heureMatch"
-              class="font-medium"
-              :class="isGameEditable(g) ? 'editable-cell' : ''"
-              @click="startInlineEdit(g, 'Heure_match')"
-            >{{ g.heureMatch }}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <UIcon name="heroicons:map-pin" class="w-5 h-5 text-header-900 dark:text-header-300 shrink-0" />
-            <!-- Terrain inline -->
-            <template v-if="editingCell?.id === g.id && editingCell.field === 'Terrain'">
-              <input
-                :id="`inline-${g.id}-Terrain`"
-                v-model="editingValue" v-inline-focus
-                type="tel"
-                maxlength="2"
-                class="w-10 px-1 py-0.5 text-sm text-center border border-primary-400 rounded"
-                @keydown="handleInlineKeydown"
-                @blur="saveInlineEdit"
-              >
-            </template>
-            <span
-              v-else
-              :class="isGameEditable(g) ? 'editable-cell' : ''"
-              @click="startInlineEdit(g, 'Terrain')"
-            >{{ t('games.field.terrain') }} {{ g.terrain || '-' }}</span>
-            <span v-if="g.lieu" class="text-header-900 dark:text-header-50">| {{ g.lieu }}</span>
-          </div>
-
-          <!-- Score: centered, team names close to score -->
-          <div class="flex items-center justify-center gap-2 py-1">
-            <span class="text-right flex-1 truncate">
-              <span v-if="g.equipeA" class="font-medium">{{ g.equipeA }}</span>
-              <span v-else-if="bracketLabels(g.libelle).teamA" class="font-medium text-orange-700 italic">({{ bracketLabels(g.libelle).teamA }})</span>
-              <span v-else class="font-medium text-danger-600 italic">{{ t('games.team_undefined') }}</span>
-              <NuxtLink
-                v-if="g.idEquipeA"
-                :to="`/presence/match/${g.id}/team/A`"
-                class="block w-fit ml-auto p-1 text-sm text-primary-700 hover:text-primary-900 dark:text-primary-300 hover:underline"
-                @click.stop
-              >{{ t('games.presence') }}</NuxtLink>
-            </span>
-            <!-- Score A inline -->
-            <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreA'">
-              <input
-                :id="`inline-${g.id}-ScoreA`"
-                v-model="editingValue" v-inline-focus
-                type="text" inputmode="numeric"
-                maxlength="4"
-                class="w-10 px-0.5 py-0 text-center font-bold text-lg border border-primary-400 rounded"
-                @input="onScoreInput"
-                @keydown="handleInlineKeydown"
-                @blur="saveInlineEdit"
-              >
-            </template>
-            <span
-              v-else
-              class="min-w-6 text-center"
-              :class="[...scoreChipClass(g, 'A'), isScoreEditable(g) ? 'editable-cell' : '']"
-              @click="startInlineEdit(g, 'ScoreA')"
-            >{{ g.scoreA || '-' }}</span>
-            <span class="text-header-900 dark:text-header-300">-</span>
-            <!-- Score B inline -->
-            <template v-if="editingCell?.id === g.id && editingCell.field === 'ScoreB'">
-              <input
-                :id="`inline-${g.id}-ScoreB`"
-                v-model="editingValue" v-inline-focus
-                type="text" inputmode="numeric"
-                maxlength="4"
-                class="w-10 px-0.5 py-0 text-center font-bold text-lg border border-primary-400 rounded"
-                @input="onScoreInput"
-                @keydown="handleInlineKeydown"
-                @blur="saveInlineEdit"
-              >
-            </template>
-            <span
-              v-else
-              class="min-w-6 text-center"
-              :class="[...scoreChipClass(g, 'B'), isScoreEditable(g) ? 'editable-cell' : '']"
-              @click="startInlineEdit(g, 'ScoreB')"
-            >{{ g.scoreB || '-' }}</span>
-            <span class="text-left flex-1 truncate">
-              <span v-if="g.equipeB" class="font-medium">{{ g.equipeB }}</span>
-              <span v-else-if="bracketLabels(g.libelle).teamB" class="font-medium text-orange-700 italic">({{ bracketLabels(g.libelle).teamB }})</span>
-              <span v-else class="font-medium text-danger-600 italic">{{ t('games.team_undefined') }}</span>
-              <NuxtLink
-                v-if="g.idEquipeB"
-                :to="`/presence/match/${g.id}/team/B`"
-                class="block w-fit p-1 text-sm text-primary-700 hover:text-primary-900 dark:text-primary-300 hover:underline"
-                @click.stop
-              >{{ t('games.presence') }}</NuxtLink>
-            </span>
-          </div>
-
-          <!-- Type + Status -->
-          <div class="flex items-center gap-3 text-sm text-header-900 dark:text-header-50">
-            <button
-              :title="g.type === 'C' ? t('games.type_classification') : t('games.type_elimination')"
-              class="p-1.5 rounded"
-              :class="isGameEditable(g) ? 'hover:bg-header-200 dark:hover:bg-header-800 cursor-pointer' : 'cursor-default opacity-60'"
-              :disabled="!isGameEditable(g)"
-              @click="isGameEditable(g) && toggleType(g)"
-            >
-              <UIcon
-                :name="g.type === 'C' ? 'heroicons:bars-3' : 'heroicons:arrows-right-left'"
-                class="w-5 h-5"
-                :class="g.type === 'C' ? 'text-primary-600' : 'text-orange-700'"
-              />
+          <template #footer-right>
+            <AdminActionButton v-if="isGameEditable(g)" icon="heroicons:pencil" @click="openEditModal(g)">
+              {{ t('common.edit') }}
+            </AdminActionButton>
+            <button v-if="canEdit && g.authorized" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-danger-600 hover:text-danger-800" :title="t('games.scoresheet_pdf')" :aria-label="t('games.scoresheet_pdf')" @click="openScoresheets([g.id])">
+              <UIcon name="heroicons:document-text" class="w-7 h-7" />
+              PDF
             </button>
-            <span class="text-header-900 dark:text-header-50">|</span>
-            <!-- <span class="text-header-600 dark:text-header-300">{{ t('games.field.status') }}</span> -->
-            <button
-              v-if="isStatutEditable(g)"
-              class="px-2 py-0.5 text-sm font-medium rounded-full border"
-              :class="statusBtnClass(g)"
-              @click="openStatusConfirm(g)"
-            >{{ statusLabel(g) }}</button>
-            <span
-              v-else
-              class="px-2 py-0.5 text-sm font-medium rounded-full border"
-              :class="statusBtnClass(g)"
-            >{{ statusLabel(g) }}</span>
-          </div>
-
-          <div v-if="g.arbitrePrincipal || g.arbitreSecondaire || bracketLabels(g.libelle).refereePrincipal || bracketLabels(g.libelle).refereeSecondaire" class="text-sm text-header-900 dark:text-header-50">
-            <span v-if="g.arbitrePrincipal" :class="{ 'italic text-header-900 dark:text-header-50': g.matricArbitrePrincipal === 0 }">{{ g.arbitrePrincipal }}</span>
-            <span v-else-if="bracketLabels(g.libelle).refereePrincipal" class="italic text-orange-700">({{ bracketLabels(g.libelle).refereePrincipal }})</span>
-            <template v-if="g.arbitreSecondaire || bracketLabels(g.libelle).refereeSecondaire"> /
-              <span v-if="g.arbitreSecondaire" :class="{ 'italic text-header-900 dark:text-header-50': g.matricArbitreSecondaire === 0 }">{{ g.arbitreSecondaire }}</span>
-              <span v-else-if="bracketLabels(g.libelle).refereeSecondaire" class="italic text-orange-700">({{ bracketLabels(g.libelle).refereeSecondaire }})</span>
-            </template>
-          </div>
+            <button v-if="canScoring && g.authorized" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-emerald-700 hover:text-emerald-800" @click="openScoring(g.id)">
+              <UIcon name="heroicons:bolt" class="w-5 h-5" />
+              {{ t('scoring.link') }}
+            </button>
+            <AdminActionButton v-if="isDeletable(g)" variant="danger" icon="heroicons:trash" @click="openDeleteConfirm(g)">
+              {{ t('common.delete') }}
+            </AdminActionButton>
+          </template>
+        </AdminCard>
         </div>
-
-        <template #footer-right>
-          <AdminActionButton v-if="canEdit && !isLocked(g) && g.authorized" icon="heroicons:pencil" @click="openEditModal(g)">
-            {{ t('common.edit') }}
-          </AdminActionButton>
-          <button v-if="canEdit && g.authorized" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-danger-600 hover:text-danger-800" :title="t('games.scoresheet_pdf')" :aria-label="t('games.scoresheet_pdf')" @click="openScoresheets([g.id])">
-            <UIcon name="heroicons:document-text" class="w-7 h-7" />
-            PDF
-          </button>
-          <button v-if="canScoring && g.authorized" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-emerald-700 hover:text-emerald-800" @click="openScoring(g.id)">
-            <UIcon name="heroicons:bolt" class="w-5 h-5" />
-            {{ t('scoring.link') }}
-          </button>
-          <AdminActionButton v-if="isDeletable(g)" variant="danger" icon="heroicons:trash" @click="openDeleteConfirm(g)">
-            {{ t('common.delete') }}
-          </AdminActionButton>
-        </template>
-      </AdminCard>
-      </div>
+      </template>
 
       <!-- Mobile Pagination -->
       <AdminPagination
@@ -3425,7 +3441,7 @@ const openScoring = (gameId: number) => {
             @change="onFormJourneeChange"
           >
             <option :value="null" disabled>-- {{ t('games.select_journee_placeholder') }} --</option>
-            <option v-for="j in journees" :key="j.id" :value="j.id">{{ journeeLabel(j) }}</option>
+            <option v-for="j in writableJournees" :key="j.id" :value="j.id">{{ journeeLabel(j) }}</option>
           </select>
         </div>
 
@@ -3619,7 +3635,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkDeleteConfirmOpen"
       :title="t('common.delete_selected')"
-      :message="t('games.bulk_delete_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_delete_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       danger
       @close="bulkDeleteConfirmOpen = false"
@@ -3630,7 +3646,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkPublishConfirmOpen"
       :title="t('games.bulk.publish')"
-      :message="t('games.bulk_publish_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_publish_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkPublishConfirmOpen = false"
       @confirm="confirmBulkPublish"
@@ -3640,7 +3656,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkLockConfirmOpen"
       :title="t('games.bulk.lock')"
-      :message="t('games.bulk_lock_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_lock_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkLockConfirmOpen = false"
       @confirm="confirmBulkLock"
@@ -3650,7 +3666,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkLockPublishConfirmOpen"
       :title="t('games.bulk.lock_publish')"
-      :message="t('games.bulk_lock_publish_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_lock_publish_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkLockPublishConfirmOpen = false"
       @confirm="confirmBulkLockPublish"
@@ -3870,31 +3886,18 @@ const openScoring = (gameId: number) => {
 
     <!-- ═══════ BULK AUTO-ASSIGN CONFIRM ═══════ -->
     <!-- Init titulaires: scope choice -->
-    <AdminModal :open="startersModalOpen" :title="t('games.init_starters.title')" @close="startersModalOpen = false">
-      <form class="space-y-4" @submit.prevent="confirmInitStarters">
-        <p class="text-sm">{{ t('games.init_starters.description') }}</p>
-        <p class="text-sm font-medium text-warning-700 dark:text-warning-300">{{ t('games.init_starters.limit') }}</p>
-        <fieldset class="space-y-1">
-          <legend class="block text-sm font-medium mb-1">{{ t('games.init_starters.scope') }}</legend>
-          <label v-for="scope in (['team', 'journee', 'competition'] as const)" :key="scope" class="flex items-center gap-2 text-sm">
-            <input v-model="startersScope" type="radio" name="starters-scope" :value="scope">
-            {{ t(`games.init_starters.scope_${scope}`) }}
-          </label>
-        </fieldset>
-        <select v-model="startersValue" class="w-full rounded border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 px-2 py-1.5 text-sm" :aria-label="t('games.init_starters.scope')">
-          <option v-for="o in startersChoices" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="px-3 py-1.5 rounded border border-header-300 dark:border-header-700 text-sm" @click="startersModalOpen = false">{{ t('common.cancel') }}</button>
-          <button type="submit" class="px-3 py-1.5 rounded bg-primary-600 text-white text-sm disabled:opacity-50" :disabled="!startersValue || startersLoading">{{ t('common.confirm') }}</button>
-        </div>
-      </form>
-    </AdminModal>
+    <AdminStartersModal
+      :open="startersModalOpen"
+      :options="startersOptions"
+      :loading="startersLoading"
+      @close="startersModalOpen = false"
+      @confirm="confirmInitStarters"
+    />
 
     <AdminConfirmModal
       :open="bulkAutoAssignConfirmOpen"
       :title="t('games.bulk.auto_assign')"
-      :message="t('games.bulk_auto_assign_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_auto_assign_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkAutoAssignConfirmOpen = false"
       @confirm="confirmBulkAutoAssign"
@@ -3904,7 +3907,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkCancelAssignConfirmOpen"
       :title="t('games.bulk.cancel_assign')"
-      :message="t('games.bulk_cancel_assign_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_cancel_assign_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       variant="warning"
       @close="bulkCancelAssignConfirmOpen = false"
@@ -3915,7 +3918,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkDuplicateConfirmOpen"
       :title="t('games.bulk.duplicate')"
-      :message="t('games.bulk_duplicate_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_duplicate_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkDuplicateConfirmOpen = false"
       @confirm="confirmBulkDuplicate"

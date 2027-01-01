@@ -18,9 +18,7 @@ use Doctrine\DBAL\Connection;
  *     *publication*: instead of a JSON file the overlay must poll, the program is served
  *     by an endpoint and pushed on Mercure whenever it changes.
  *
- *  2. **Settings resolve by specificity**: server defaults → event row → pitch row. A NULL
- *     column means "inherit", never "zero" — so an event can set one delay without having
- *     to restate the others.
+ *  2. **Settings resolve by specificity**: see ScoringDisplaySettingsService.
  *
  * The publication side (outbox row on change) lives in publishIfChanged(), called by the
  * worker and by the scoring console when a status change makes the program move.
@@ -28,43 +26,28 @@ use Doctrine\DBAL\Connection;
 class ScoringProgramService
 {
     /**
-     * Server defaults of the display chaining (seconds), spec §7.
-     * They are the fallback of every event/pitch override.
-     */
-    public const DEFAULTS = [
-        // Half-time score shown 5 s after the period ends, until the next period starts
-        'halftimeScoreDelay' => 5,
-        // Final score shown 5 s after the last period ends (or as soon as status = END)
-        'finalScoreDelay' => 5,
-        'finalScoreDuration' => 120,
-        // Then the presentation of the next match
-        'nextGameDelay' => 10,
-        'nextGameDuration' => 0, // 0 = until kick-off
-        // Alpha for OBS by default; 'magenta' or any CSS colour for chroma keying
-        'background' => 'transparent',
-        'styleId' => 'default',
-    ];
-
-    /**
      * Columns of a program match (current or next) and the joins they need. The category
      * is the competition's Soustitre2 and the phase the game day's Phase (`categ` and
      * `phase` of the legacy cache files).
      */
-    private const MATCH_SELECT = "SELECT m.Id, m.Numero_ordre, m.Heure_match, m.Date_match, m.Statut,
+    private const MATCH_COLUMNS = "SELECT m.Id, m.Numero_ordre, m.Heure_match, m.Date_match, m.Statut,
                     m.Terrain, m.Type,
                     COALESCE(s.statut, m.Statut) live_statut,
                     ea.Libelle equipeA, eb.Libelle equipeB,
                     c.Soustitre2 categorie, j.Phase phase
              FROM kp_match m
-             INNER JOIN kp_evenement_journee ej ON ej.Id_journee = m.Id_journee
              INNER JOIN kp_journee j ON j.Id = m.Id_journee
              LEFT JOIN kp_competition c ON c.Code = j.Code_competition AND c.Code_saison = j.Code_saison
              LEFT JOIN scoring_live_state s ON s.id_match = m.Id
              LEFT JOIN kp_competition_equipe ea ON ea.Id = m.Id_equipeA
              LEFT JOIN kp_competition_equipe eb ON eb.Id = m.Id_equipeB";
 
+    private const MATCH_SELECT = self::MATCH_COLUMNS
+        . ' INNER JOIN kp_evenement_journee ej ON ej.Id_journee = m.Id_journee';
+
     public function __construct(
         private readonly Connection $connection,
+        private readonly ScoringDisplaySettingsService $settings,
     ) {
     }
 
@@ -84,46 +67,9 @@ class ScoringProgramService
             'pitch' => $pitch,
             'current' => $current,
             'next' => $next,
-            'settings' => $this->resolveSettings($idEvent, $pitch),
+            'settings' => $this->settings->resolve($idEvent, $pitch),
             'topicBase' => "/scoring/event/{$idEvent}/pitch/{$pitch}",
         ];
-    }
-
-    /**
-     * Display settings for a pitch: defaults, overridden by the event row, then by the
-     * pitch row. Only non-NULL columns override (NULL = inherit).
-     *
-     * @return array<string,mixed>
-     */
-    public function resolveSettings(int $idEvent, string $pitch): array
-    {
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT * FROM scoring_display_settings
-             WHERE id_event = ? AND (pitch IS NULL OR pitch = ?)
-             ORDER BY pitch IS NULL DESC', // event row first, pitch row last (wins)
-            [$idEvent, $pitch]
-        );
-
-        $settings = self::DEFAULTS;
-        $map = [
-            'halftime_score_delay' => 'halftimeScoreDelay',
-            'final_score_delay' => 'finalScoreDelay',
-            'final_score_duration' => 'finalScoreDuration',
-            'next_game_delay' => 'nextGameDelay',
-            'next_game_duration' => 'nextGameDuration',
-            'background' => 'background',
-            'style_id' => 'styleId',
-        ];
-
-        foreach ($rows as $row) {
-            foreach ($map as $column => $key) {
-                if ($row[$column] !== null && $row[$column] !== '') {
-                    $settings[$key] = is_numeric($row[$column]) ? (int) $row[$column] : $row[$column];
-                }
-            }
-        }
-
-        return $settings;
     }
 
     /**
@@ -190,6 +136,19 @@ class ScoringProgramService
              LIMIT 1",
             [$idEvent, $pitch, $clock->date, $currentId, $currentId]
         );
+
+        return $row === false ? null : $this->formatMatch($row);
+    }
+
+    /**
+     * One match in the program shape, whether or not it belongs to an event (direct overlay,
+     * FEATURE_DIRECT_OVERLAY.md).
+     *
+     * @return array<string,mixed>|null
+     */
+    public function matchById(int $matchId): ?array
+    {
+        $row = $this->connection->fetchAssociative(self::MATCH_COLUMNS . ' WHERE m.Id = ?', [$matchId]);
 
         return $row === false ? null : $this->formatMatch($row);
     }
