@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Scoring\DirectChannel;
 use App\Scoring\DirectFollowOutcome;
 use App\Service\ScoringDirectDisplayService;
+use App\Service\ScoringDisplaySettingsService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use OpenApi\Attributes as OA;
@@ -31,9 +32,53 @@ class AdminScoringDirectController extends AbstractController
 
     public function __construct(
         private readonly ScoringDirectDisplayService $direct,
+        private readonly ScoringDisplaySettingsService $settings,
         /** Required by AdminLoggableTrait. */
         private readonly Connection $connection,
     ) {
+    }
+
+    #[Route('', name: 'list', methods: ['GET'])]
+    #[OA\Get(
+        path: '/admin/scoring/direct',
+        summary: 'Channels on air, and settings of the direct overlays',
+        tags: ['6. Scoring (admin incrustations)'],
+        responses: [new OA\Response(response: 200, description: 'Active and known channels, settings (pitch = channel, null = all), defaults and choices')]
+    )]
+    public function list(): JsonResponse
+    {
+        return new JsonResponse([
+            'active' => $this->direct->active(),
+            'channels' => $this->direct->knownChannels(),
+        ] + $this->settings->form(ScoringDisplaySettingsService::DIRECT));
+    }
+
+    #[Route('', name: 'settings', methods: ['PUT'])]
+    #[OA\Put(
+        path: '/admin/scoring/direct',
+        summary: 'Set the options of a channel already used, or of every channel (pitch = null)',
+        tags: ['6. Scoring (admin incrustations)'],
+        responses: [
+            new OA\Response(response: 200, description: 'Settings saved, applied at once to what is on air'),
+            new OA\Response(response: 400, description: 'Unknown channel, or value out of its list'),
+        ]
+    )]
+    public function putSettings(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true) ?? [];
+        $channel = ($data['pitch'] ?? '') === '' ? null : (string) $data['pitch'];
+        if ($channel !== null && !in_array($channel, $this->direct->knownChannels(), true)) {
+            return $this->invalidChannel();
+        }
+
+        try {
+            $this->direct->saveSettings($channel, $data);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+        $this->logActionForSeason('Incrustation directe réglages', details: 'canal=' . ($channel ?? '*'));
+
+        return new JsonResponse(['success' => true]);
     }
 
     #[Route('/match/{matchId}', name: 'match', methods: ['GET'], requirements: ['matchId' => '\d+'])]

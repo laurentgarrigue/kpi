@@ -79,7 +79,7 @@ const stop = async () => {
   if (!onAir.value && followed.value?.channel === loadedChannel.value) remember(null)
 }
 
-const hour = (date: string) => new Date(date).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+const hour = (date: string) => shortTime(date, locale.value)
 const isFollowed = computed(() => onAir.value !== null && followed.value?.channel === loadedChannel.value && followed.value.matchId === onAir.value.matchId)
 
 const describe = (match: DirectOnAir) => t('scoring.direct.match', {

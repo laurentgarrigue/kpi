@@ -37,6 +37,10 @@ export interface OverlaySettings {
   nextGameDuration: number
   background: string
   styleId: string
+  /** Comma separated; null = those of the link. */
+  blocks?: string | null
+  teamFormat?: string
+  lang?: string
 }
 
 export interface OverlayState {

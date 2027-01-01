@@ -536,6 +536,8 @@ URL type (source navigateur OBS, 1920×1080) :
 | 4.D3a | Ouvrir un match déjà terminé, puis un match alors que celui à l'antenne est en cours | l'antenne ne change pas ; confirmation demandée | | ☐ |
 | 4.D4 | « Arrêter » | incrustation vide | | ☐ |
 | 4.D5 | Lien copié dans une source navigateur OBS | fond transparent correct | | ☐ |
+| 4.D6 | TV → Incrustations, sans événement : options de « Tous les canaux », puis d'un canal à l'antenne | l'écran suit en ~1 s, lien inchangé ; le canal l'emporte | | ☐ |
+| 4.D7 | TV → Incrustations : « Arrêter » un canal à l'antenne | confirmation, puis incrustation vide ; la console le signale au match suivant | | ☐ |
 
 **Compatibilité legacy ↔ live (vues)**
 

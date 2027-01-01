@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Gameday\GamedayOrder;
-use App\Service\ScoringProgramService;
+use App\Service\ScoringDisplaySettingsService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,16 +33,20 @@ class AdminScoringDisplayController extends AbstractController
 {
     use AdminLoggableTrait;
 
+    /** Never 0, the scope of the direct overlays (ScoringDisplaySettingsService::DIRECT), reserved to profile 1. */
+    private const EVENT_ID = '[1-9]\d*';
+
     /** DBAL connection — also required by AdminLoggableTrait. */
     private Connection $connection;
 
     public function __construct(
         EntityManagerInterface $entityManager,
+        private readonly ScoringDisplaySettingsService $settings,
     ) {
         $this->connection = $entityManager->getConnection();
     }
 
-    #[Route('/{event}', name: 'get', methods: ['GET'], requirements: ['event' => '\d+'])]
+    #[Route('/{event}', name: 'get', methods: ['GET'], requirements: ['event' => self::EVENT_ID])]
     #[OA\Get(
         path: '/admin/scoring/displays/{event}',
         summary: 'Display tokens and chaining settings of an event',
@@ -59,21 +63,20 @@ class AdminScoringDisplayController extends AbstractController
             [$event]
         );
 
-        $settings = $this->connection->fetchAllAssociative(
-            'SELECT * FROM scoring_display_settings WHERE id_event = ? ORDER BY pitch IS NULL DESC, pitch',
-            [$event]
-        );
-
         return new JsonResponse([
             'event' => $event,
             'tokens' => $tokens,
-            'settings' => $settings,
-            // Server defaults, so the UI can show what an empty field will fall back to.
-            'defaults' => ScoringProgramService::DEFAULTS,
-        ]);
+            'pitches' => $this->connection->fetchFirstColumn(
+                "SELECT DISTINCT m.Terrain FROM kp_match m
+                 INNER JOIN kp_evenement_journee ej ON ej.Id_journee = m.Id_journee
+                 WHERE ej.Id_evenement = ? AND m.Terrain <> ''
+                 ORDER BY LENGTH(m.Terrain), m.Terrain",
+                [$event]
+            ),
+        ] + $this->settings->form($event));
     }
 
-    #[Route('/{event}/tokens', name: 'token_create', methods: ['POST'], requirements: ['event' => '\d+'])]
+    #[Route('/{event}/tokens', name: 'token_create', methods: ['POST'], requirements: ['event' => self::EVENT_ID])]
     #[OA\Post(
         path: '/admin/scoring/displays/{event}/tokens',
         summary: 'Mint a display token for an event (optionally restricted to one pitch)',
@@ -142,82 +145,23 @@ class AdminScoringDisplayController extends AbstractController
         return new JsonResponse(['success' => true]);
     }
 
-    #[Route('/{event}/settings', name: 'settings_put', methods: ['PUT'], requirements: ['event' => '\d+'])]
+    #[Route('/{event}/settings', name: 'settings_put', methods: ['PUT'], requirements: ['event' => self::EVENT_ID])]
     #[OA\Put(
         path: '/admin/scoring/displays/{event}/settings',
         summary: 'Set the chaining settings of an event (pitch = null) or of one pitch',
         tags: ['6. Scoring (admin incrustations)'],
-        responses: [new OA\Response(response: 200, description: 'Settings saved')]
+        responses: [new OA\Response(response: 200, description: 'Settings saved'), new OA\Response(response: 400, description: 'Value out of its list')]
     )]
     public function putSettings(int $event, Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true) ?? [];
         $pitch = isset($data['pitch']) && $data['pitch'] !== '' ? (string) $data['pitch'] : null;
 
-        // Whitelist payload key → column. An empty value stores NULL = "inherit"
-        // (defaults, then the event row) — never a silent zero.
-        $columns = [
-            'halftimeScoreDelay' => 'halftime_score_delay',
-            'finalScoreDelay' => 'final_score_delay',
-            'finalScoreDuration' => 'final_score_duration',
-            'nextGameDelay' => 'next_game_delay',
-            'nextGameDuration' => 'next_game_duration',
-            'background' => 'background',
-            'styleId' => 'style_id',
-        ];
-
-        $values = ['id_event' => $event, 'pitch' => $pitch];
-        foreach ($columns as $key => $column) {
-            if (!array_key_exists($key, $data)) {
-                continue;
-            }
-            $raw = $data[$key];
-            $values[$column] = ($raw === '' || $raw === null) ? null : $raw;
+        try {
+            $this->settings->save($event, $pitch, $data);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
-
-        $fields = array_keys($values);
-        $placeholders = implode(',', array_fill(0, count($fields), '?'));
-        $updates = implode(',', array_map(
-            static fn (string $f): string => "$f = VALUES($f)",
-            array_diff($fields, ['id_event', 'pitch'])
-        ));
-
-        $sql = 'INSERT INTO scoring_display_settings (' . implode(',', $fields) . ") VALUES ($placeholders)";
-        if ($updates !== '') {
-            $sql .= " ON DUPLICATE KEY UPDATE $updates";
-        }
-
-        // MySQL treats NULL as distinct in a UNIQUE key: the event-level row (pitch NULL)
-        // would be duplicated by ON DUPLICATE KEY. Handle it explicitly.
-        if ($pitch === null) {
-            $existing = $this->connection->fetchOne(
-                'SELECT id FROM scoring_display_settings WHERE id_event = ? AND pitch IS NULL',
-                [$event]
-            );
-            if ($existing !== false) {
-                $set = [];
-                $params = [];
-                foreach ($values as $column => $value) {
-                    if (in_array($column, ['id_event', 'pitch'], true)) {
-                        continue;
-                    }
-                    $set[] = "$column = ?";
-                    $params[] = $value;
-                }
-                if ($set !== []) {
-                    $params[] = $existing;
-                    $this->connection->executeStatement(
-                        'UPDATE scoring_display_settings SET ' . implode(',', $set) . ' WHERE id = ?',
-                        $params
-                    );
-                }
-                $this->logDisplayAction($event, 'Incrustation réglages', 'niveau=événement');
-
-                return new JsonResponse(['success' => true]);
-            }
-        }
-
-        $this->connection->executeStatement($sql, array_values($values));
         $this->logDisplayAction($event, 'Incrustation réglages', 'niveau=' . ($pitch === null ? 'événement' : "terrain $pitch"));
 
         return new JsonResponse(['success' => true]);

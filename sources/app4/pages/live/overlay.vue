@@ -27,21 +27,22 @@ const config = useRuntimeConfig()
 
 // ─── URL options (§4) ───
 const source = overlaySource(route.query)
-const blocks = computed(() => overlayBlocks(route.query, source.kind))
+const { program, state, status } = useOverlayProgram(source, config.public.api2BaseUrl)
+
+const settings = computed(() => program.value?.settings ?? null)
+
+// Every option: the URL wins, then the settings of TV → Incrustations, then the default.
+const blocks = computed(() => overlayBlocks(route.query, source.kind, settings.value?.blocks))
 const has = (block: string) => blocks.value.includes(block)
 /** Score-banner format: `club` (full names) or `inter` (3-letter nations), from `skin`. */
-const teamFormat = computed(() => overlayTeamFormat(overlaySkin(route.query, source.kind)))
+const teamFormat = computed(() => overlayTeamFormat(overlaySkin(route.query, source.kind, settings.value?.teamFormat)))
 const variant = computed(() => String(route.query.variant ?? 'live'))
 const debug = computed(() => route.query.debug !== undefined)
 /** Fixed labels follow `lang` (§4, default fr): overtimes read PRL{n} in French, OVT{n} in English. */
 const OVERTIME_PREFIX: Record<string, string> = { fr: 'PRL', en: 'OVT' }
-const overtimePrefix = computed(() => OVERTIME_PREFIX[String(route.query.lang ?? 'fr')] ?? OVERTIME_PREFIX.fr)
+const overtimePrefix = computed(() => OVERTIME_PREFIX[String(route.query.lang ?? settings.value?.lang ?? 'fr')] ?? OVERTIME_PREFIX.fr)
 /** Period as shown to viewers (M1/M2 → P1/P2, P{n} → PRL{n}/OVT{n}); storage codes never shown. */
 const showPeriod = (period: string) => periodDisplayCode(period, overtimePrefix.value)
-
-const { program, state, status } = useOverlayProgram(source, config.public.api2BaseUrl)
-
-const settings = computed(() => program.value?.settings ?? null)
 
 // Background: URL wins over the event/pitch setting (a director may need to override on
 // the spot); 'transparent' relies on OBS' alpha, anything else is a chroma-key fill.

@@ -2751,22 +2751,78 @@
       "revoke": "Revoke",
       "copied": "URL copied",
       "no_token": "No token for this event.",
-      "settings_title": "Display chaining",
-      "settings_hint": "Delays (in seconds) and styling. Leave empty to inherit: pitch → event → default value.",
+      "settings_title": "Display options",
+      "settings_hint": "Content, look and chaining, for the event or for a single pitch. An option written in the URL wins: after choosing the blocks, copy the URL into OBS again.",
       "scope": "Scope",
-      "scope_event": "Event (empty)",
       "save": "Save",
       "settings_saved": "Settings saved",
-      "inherit_hint": "An empty field inherits from the level above; the placeholder shows the value actually applied.",
       "field": {
-        "halftimeScoreDelay": "Half-time score after (s)",
-        "finalScoreDelay": "Final score after (s)",
-        "finalScoreDuration": "Final score duration (s)",
-        "nextGameDelay": "Next game after (s)",
-        "nextGameDuration": "Presentation duration (s, 0 = until kick-off)",
-        "background": "Background (transparent, magenta…)",
-        "styleId": "Style"
+        "halftimeScoreDelay": "Half-time score after",
+        "finalScoreDelay": "Final score after",
+        "finalScoreDuration": "Final score duration",
+        "nextGameDelay": "Next game after",
+        "nextGameDuration": "Presentation duration",
+        "background": "Background",
+        "blocks": "Blocks shown",
+        "teamFormat": "Team names",
+        "lang": "Language"
+      },
+      "title": "Overlays by event",
+      "whole_event": "Whole event",
+      "inherit": "Default: {value}",
+      "from_link": "Those of the link",
+      "seconds": "{n} s",
+      "day_count": "{n} day | {n} days",
+      "choice": {
+        "blocks": {
+          "score": "Score",
+          "clock": "Game clock",
+          "shotclock": "Shot clock",
+          "penalty": "Penalties",
+          "next": "Next game"
+        },
+        "teamFormat": {
+          "club": "Full names",
+          "inter": "First 3 letters"
+        },
+        "lang": {
+          "fr": "French",
+          "en": "English"
+        },
+        "background": {
+          "transparent": "Transparent (OBS)",
+          "magenta": "Magenta",
+          "lime": "Green",
+          "blue": "Blue",
+          "black": "Black"
+        },
+        "nextGameDuration": {
+          "0": "Until kick-off"
+        }
       }
+    },
+    "direct": {
+      "title": "Direct overlays",
+      "hint": "Channels fed by the Scoring console (Settings → Direct overlay), without event nor token.",
+      "active": "On air",
+      "refresh": "Refresh",
+      "none": "No direct overlay on air.",
+      "match": "Game",
+      "status": "Status",
+      "sent": "Sent",
+      "expires": "Expires at",
+      "open": "Open",
+      "configure": "Options",
+      "statuses": {
+        "ATT": "Pending",
+        "ON": "Running",
+        "END": "Ended"
+      },
+      "settings": "Display options",
+      "settings_hint": "For every channel, or for a channel already used. Applied on air at once, without changing the link. An option written in the URL wins.",
+      "all_channels": "Every channel",
+      "stop_title": "Stop this overlay?",
+      "stop_message": "Channel {channel} will no longer show game {match}. The link stays valid for the next sending."
     }
   },
   "eventCacheManager": {

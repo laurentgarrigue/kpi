@@ -24,13 +24,17 @@ export function overlaySource(query: Query): OverlaySource {
     : { kind: 'event', event: Number(query.event ?? 0), pitch, token: text(query.token) }
 }
 
-export function overlayBlocks(query: Query, kind: OverlaySource['kind']): string[] {
-  return text(query.blocks ?? DEFAULTS[kind].blocks).split(',').map(block => block.trim())
+/** The URL wins over the settings of TV → Incrustations, themselves over the default. */
+export function overlayBlocks(query: Query, kind: OverlaySource['kind'], setting?: string | null): string[] {
+  return text(query.blocks ?? setting ?? DEFAULTS[kind].blocks).split(',').map(block => block.trim())
 }
 
-export function overlaySkin(query: Query, kind: OverlaySource['kind']): string {
-  return text(query.skin ?? DEFAULTS[kind].skin)
+export function overlaySkin(query: Query, kind: OverlaySource['kind'], setting?: string | null): string {
+  return text(query.skin ?? setting ?? DEFAULTS[kind].skin)
 }
+
+export const shortTime = (date: string, locale: string): string =>
+  new Date(date).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 
 /** Link of a channel; `background` only for the preview, the shared link stays as short as possible. */
 export function directOverlayUrl(origin: string, baseUrl: string, channel: string, background?: string): string {

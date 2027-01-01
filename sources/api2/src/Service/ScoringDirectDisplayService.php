@@ -25,6 +25,7 @@ class ScoringDirectDisplayService
         private readonly ScoringLiveService $live,
         private readonly ScoringProgramService $program,
         private readonly ScoringDirectDisplayNotifier $notifier,
+        private readonly ScoringDisplaySettingsService $settings,
     ) {
     }
 
@@ -79,6 +80,54 @@ class ScoringDirectDisplayService
             'sentAt' => (new \DateTimeImmutable($row['sent_at']))->format(\DateTimeInterface::ATOM),
             'expiresAt' => (new \DateTimeImmutable($row['expires_at']))->format(\DateTimeInterface::ATOM),
         ];
+    }
+
+    /**
+     * Channels on air, latest sending first, for their control in TV → Incrustations.
+     *
+     * @return list<array{channel:string,sentBy:string,onAir:array<string,mixed>}>
+     */
+    public function active(): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT channel, sent_by FROM scoring_direct_display WHERE active = 1 AND expires_at > ? ORDER BY sent_at DESC',
+            [date(self::DATETIME)]
+        );
+
+        $active = [];
+        foreach ($rows as $row) {
+            $onAir = $this->onAir((string) $row['channel']);
+            if ($onAir !== null) {
+                $active[] = ['channel' => (string) $row['channel'], 'sentBy' => (string) $row['sent_by'], 'onAir' => $onAir];
+            }
+        }
+
+        return $active;
+    }
+
+    /**
+     * Every channel already used, on air or not: those that can have settings of their own.
+     *
+     * @return list<string>
+     */
+    public function knownChannels(): array
+    {
+        return array_map(strval(...), $this->connection->fetchFirstColumn('SELECT channel FROM scoring_direct_display ORDER BY channel'));
+    }
+
+    /**
+     * Stores options of one channel, or of all of them (null), and applies them at once to what is on air.
+     *
+     * @param array<string, mixed> $options
+     *
+     * @throws \InvalidArgumentException value out of its list
+     */
+    public function saveSettings(?string $channel, array $options): void
+    {
+        $this->settings->save(ScoringDisplaySettingsService::DIRECT, $channel, $options);
+        foreach ($channel === null ? array_column($this->active(), 'channel') : [$channel] as $changed) {
+            $this->notifier->channelChanged($changed);
+        }
     }
 
     /** True when sending this match would take another one, not ended, off the air (R3). */
@@ -166,7 +215,7 @@ class ScoringDirectDisplayService
             'current' => $current,
             'next' => $current !== null && $current['statut'] === self::WAITING ? $current : null,
             'state' => $state === null ? null : ['exists' => true] + $state,
-            'settings' => ScoringProgramService::DEFAULTS,
+            'settings' => $this->settings->resolve(ScoringDisplaySettingsService::DIRECT, $channel),
             'topicBase' => ScoringDirectDisplayNotifier::topicBase($channel),
         ];
     }

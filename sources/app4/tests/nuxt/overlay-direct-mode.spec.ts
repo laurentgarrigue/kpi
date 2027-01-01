@@ -68,6 +68,17 @@ describe('overlay in direct mode', () => {
     expect(wrapper.find('.score').text()).toBe('4-2')
   })
 
+  it('DIR-16: applies the options of the channel, the URL winning', async () => {
+    fetchMock.mockResolvedValue(answer({ ...channel('ON'), settings: { ...settings, blocks: 'score', teamFormat: 'inter', background: 'magenta' } }))
+
+    const wrapper = await mountPage('/live/overlay?pitch=x-4')
+    expect(wrapper.find('.team-a').text()).toBe('COR')
+    expect(wrapper.find('.clock-bar').exists()).toBe(false)
+    expect(wrapper.find('.overlay-root').attributes('style')).toContain('magenta')
+
+    expect((await mountPage('/live/overlay?pitch=x-5&blocks=score,clock')).find('.clock-bar').exists()).toBe(true)
+  })
+
   it('DIR-10: an event URL still calls the program with its token, and says when it is refused', async () => {
     fetchMock.mockResolvedValue(answer({}, 401))
 

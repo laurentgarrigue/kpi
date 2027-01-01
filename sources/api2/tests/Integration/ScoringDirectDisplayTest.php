@@ -234,11 +234,52 @@ final class ScoringDirectDisplayTest extends ApiTestCase
         self::assertSame('sent', $this->follow(force: true)['outcome']);
     }
 
+    public function testDir16OptionsAreInheritedThenOverriddenByTheChannelAndAppliedAtOnce(): void
+    {
+        $this->send();
+        $default = $this->getJson(self::PUBLIC_URI)['settings'];
+        self::assertSame(['score,clock,shotclock,penalty,next', 'club', 'transparent'], [$default['blocks'], $default['teamFormat'], $default['background']]);
+        $this->published = [];
+
+        $this->requestAs('TSUPER', 'PUT', '/admin/scoring/direct', ['pitch' => '', 'blocks' => ['clock', 'score'], 'background' => 'magenta']);
+        $this->requestAs('TSUPER', 'PUT', '/admin/scoring/direct', ['pitch' => self::CHANNEL, 'background' => 'lime']);
+
+        $settings = $this->getJson(self::PUBLIC_URI)['settings'];
+        self::assertSame(['score,clock', 'lime'], [$settings['blocks'], $settings['background']]);
+        self::assertSame(array_fill(0, 2, '/scoring/direct/' . self::CHANNEL . '/program'), $this->topics());
+        self::assertSame('magenta', $this->getJson('/scoring/direct/autre-1')['settings']['background']);
+    }
+
+    public function testDir17OnlyKnownChannelsAndListedValuesAreAccepted(): void
+    {
+        $this->send();
+
+        $this->requestAs('TSUPER', 'PUT', '/admin/scoring/direct', ['pitch' => 'inconnu-1', 'lang' => 'en'], 400);
+        $this->requestAs('TSUPER', 'PUT', '/admin/scoring/direct', ['pitch' => self::CHANNEL, 'lang' => 'de'], 400);
+        $this->requestAs('TSUPER', 'PUT', '/admin/scoring/direct', ['pitch' => self::CHANNEL, 'blocks' => ['score', 'fact']], 400);
+    }
+
+    public function testDir18TheChannelsOnAirAreListed(): void
+    {
+        $this->send();
+        $body = $this->requestAs('TSUPER', 'GET', '/admin/scoring/direct');
+        self::assertSame([self::CHANNEL], array_column($body['active'], 'channel'));
+        self::assertSame(self::MATCH, $body['active'][0]['onAir']['matchId']);
+        self::assertSame('TSUPER', $body['active'][0]['sentBy']);
+
+        $this->requestAs('TSUPER', 'DELETE', self::ADMIN_URI . '?matchId=' . self::MATCH);
+        $body = $this->requestAs('TSUPER', 'GET', '/admin/scoring/direct');
+        self::assertSame([], $body['active']);
+        self::assertContains(self::CHANNEL, $body['channels']);
+    }
+
     public function testDir07TheFeatureIsReservedToProfile1(): void
     {
         foreach (['GET', 'PUT', 'DELETE'] as $method) {
             $this->requestAs('TADMIN', $method, self::ADMIN_URI . '?matchId=' . self::MATCH, $method === 'PUT' ? ['matchId' => self::MATCH] : null, 403);
         }
+        $this->requestAs('TADMIN', 'GET', '/admin/scoring/direct', expectedStatus: 403);
+        $this->requestAs('TADMIN', 'PUT', '/admin/scoring/direct', ['lang' => 'en'], 403);
         $this->requestAs('TADMIN', 'POST', self::ADMIN_URI . '/follow', ['from' => 1, 'matchId' => self::MATCH], 403);
         $this->requestAs('TADMIN', 'GET', '/admin/scoring/direct/match/' . self::MATCH, expectedStatus: 403);
     }

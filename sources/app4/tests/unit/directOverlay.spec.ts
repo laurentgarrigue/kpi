@@ -25,6 +25,14 @@ describe('defaults', () => {
     expect(overlaySkin({}, 'direct')).toBe('club')
   })
 
+  it('DIR-16: follows the settings, unless the URL says otherwise', () => {
+    expect(overlayBlocks({}, 'event', 'score')).toEqual(['score'])
+    expect(overlayBlocks({}, 'event', null)).toEqual(['score', 'clock'])
+    expect(overlayBlocks({ blocks: 'next' }, 'direct', 'score')).toEqual(['next'])
+    expect(overlaySkin({}, 'direct', 'inter')).toBe('inter')
+    expect(overlaySkin({ skin: 'club' }, 'direct', 'inter')).toBe('club')
+  })
+
   it('lets the URL win', () => {
     expect(overlayBlocks({ blocks: 'score, next' }, 'direct')).toEqual(['score', 'next'])
     expect(overlaySkin({ skin: 'inter' }, 'direct')).toBe('inter')

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { OverlaySettingsData, OverlaySettingsPayload } from '~/types/overlaySettings'
+
 /**
  * "Incrustations" tab of the TV page: display tokens and chaining settings of an event
  * (PAGE_INCRUSTATION.md §7/§11bis, plan lot 4).
@@ -7,9 +9,8 @@
  *  - **mint and revoke display tokens**, and hand out the ready-to-paste OBS URL. A token
  *    lives in a video mixer's configuration that can end up anywhere, so revocation must
  *    be one click (plan §4.4);
- *  - **set the chaining delays**, at event level or for a single pitch. An empty field
- *    means "inherit" (pitch → event → server default), never zero — the placeholder shows
- *    the inherited value so nobody has to guess.
+ *  - **set the options** (blocks, look, chaining delays), at event level or for a single
+ *    pitch: see OverlaySettingsForm.
  */
 const props = defineProps<{ eventId: number | null }>()
 
@@ -27,57 +28,31 @@ interface DisplayToken {
   revoked_at: string | null
   last_used_at: string | null
 }
-interface DisplaySettingsRow {
-  pitch: string | null
-  halftime_score_delay: number | null
-  final_score_delay: number | null
-  final_score_duration: number | null
-  next_game_delay: number | null
-  next_game_duration: number | null
-  background: string | null
-  style_id: string | null
-}
-interface DisplaysResponse {
+interface DisplaysResponse extends OverlaySettingsData {
   tokens: DisplayToken[]
-  settings: DisplaySettingsRow[]
-  defaults: Record<string, string | number>
+  pitches: string[]
 }
 
 const loading = ref(false)
 const tokens = ref<DisplayToken[]>([])
-const settingsRows = ref<DisplaySettingsRow[]>([])
-const defaults = ref<Record<string, string | number>>({})
+const settings = ref<OverlaySettingsData | null>(null)
+const pitches = ref<string[]>([])
 
 // New token form
-const newToken = reactive({ pitch: '', label: '', days: 7 })
+/** A select accepts no empty value. */
+const ALL_PITCHES = '__all__'
+const TOKEN_DAYS = [1, 2, 3, 7, 14, 30, 90, 365]
+const newToken = reactive({ pitch: ALL_PITCHES, label: '', days: 7 })
 const lastCreated = ref<{ token: string, pitch: string | null } | null>(null)
 
-// Settings form — scope: '' = whole event, otherwise a pitch number
-const settingsScope = ref('')
-const form = reactive<Record<string, string>>({
-  halftimeScoreDelay: '',
-  finalScoreDelay: '',
-  finalScoreDuration: '',
-  nextGameDelay: '',
-  nextGameDuration: '',
-  background: '',
-  styleId: ''
-})
+const pitchItems = computed(() => [
+  { label: t('tv.overlays.all_pitches'), value: ALL_PITCHES },
+  ...pitches.value.map(pitch => ({ label: pitch, value: pitch }))
+])
+const dayItems = computed(() => TOKEN_DAYS.map(days => ({ label: t('tv.overlays.day_count', { n: days }, days), value: days })))
 
-const SETTING_FIELDS = [
-  'halftimeScoreDelay', 'finalScoreDelay', 'finalScoreDuration',
-  'nextGameDelay', 'nextGameDuration', 'background', 'styleId'
-] as const
-
-const COLUMN_OF: Record<string, keyof DisplaySettingsRow> = {
-  halftimeScoreDelay: 'halftime_score_delay',
-  finalScoreDelay: 'final_score_delay',
-  finalScoreDuration: 'final_score_duration',
-  nextGameDelay: 'next_game_delay',
-  nextGameDuration: 'next_game_duration',
-  background: 'background',
-  styleId: 'style_id'
-}
+/** Pitch the options are set for, '' = the whole event. */
+const scope = ref('')
 
 const load = async () => {
   if (!props.eventId) return
@@ -85,41 +60,26 @@ const load = async () => {
   try {
     const res = await api.get<DisplaysResponse>(`/admin/scoring/displays/${props.eventId}`)
     tokens.value = res.tokens
-    settingsRows.value = res.settings
-    defaults.value = res.defaults
-    fillForm()
+    settings.value = res
+    // A pitch whose matches were moved since keeps its options reachable.
+    pitches.value = [...new Set([...res.pitches, ...res.settings.flatMap(row => row.pitch ?? [])])]
   } catch { /* handled by useApi */ } finally {
     loading.value = false
   }
 }
 
-/** Load the stored row of the selected scope into the form (empty = inherit). */
-const fillForm = () => {
-  const row = settingsRows.value.find(r => (r.pitch ?? '') === settingsScope.value)
-  for (const field of SETTING_FIELDS) {
-    const value = row ? row[COLUMN_OF[field]] : null
-    form[field] = value === null || value === undefined ? '' : String(value)
-  }
-}
-watch(settingsScope, fillForm)
-watch(() => props.eventId, load, { immediate: true })
-
-/** Placeholder = the value actually inherited if the field stays empty. */
-const inheritedOf = (field: string): string => {
-  if (settingsScope.value !== '') {
-    const eventRow = settingsRows.value.find(r => r.pitch === null)
-    const value = eventRow?.[COLUMN_OF[field]]
-    if (value !== null && value !== undefined) return String(value)
-  }
-  return String(defaults.value[field] ?? '')
-}
+watch(() => props.eventId, () => {
+  scope.value = ''
+  newToken.pitch = ALL_PITCHES
+  void load()
+}, { immediate: true })
 
 const createToken = async () => {
   if (!props.eventId) return
   try {
     const res = await api.post<{ token: string, pitch: string | null }>(
       `/admin/scoring/displays/${props.eventId}/tokens`,
-      { pitch: newToken.pitch, label: newToken.label, days: newToken.days }
+      { pitch: newToken.pitch === ALL_PITCHES ? '' : newToken.pitch, label: newToken.label, days: newToken.days }
     )
     lastCreated.value = res
     newToken.label = ''
@@ -134,25 +94,28 @@ const revokeToken = async (id: number) => {
   } catch { /* handled by useApi */ }
 }
 
-const saveSettings = async () => {
+const saveSettings = async (payload: OverlaySettingsPayload) => {
   if (!props.eventId) return
   try {
-    await api.put(`/admin/scoring/displays/${props.eventId}/settings`, {
-      pitch: settingsScope.value,
-      ...form
-    })
+    await api.put(`/admin/scoring/displays/${props.eventId}/settings`, payload)
     toast.add({ title: t('tv.overlays.settings_saved'), color: 'success' })
     await load()
   } catch { /* handled by useApi */ }
 }
 
-/** Ready-to-paste OBS URL for a token (blocks kept broad; the operator can trim them). */
-const overlayUrl = (token: DisplayToken, pitch?: string): string => {
+const ALL_BLOCKS = 'score,clock,shotclock,penalty,next'
+
+/**
+ * Ready-to-paste OBS URL for a token. The blocks are written in it only while none are set below: what the URL says
+ * wins, so a link without them follows the settings.
+ */
+const overlayUrl = (token: DisplayToken): string => {
   const base = String(config.public.baseUrl ?? '/admin2')
-  const p = pitch ?? token.pitch ?? '1'
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  return `${origin}${base}/live/overlay?event=${props.eventId}&pitch=${p}`
-    + `&token=${token.token}&blocks=score,clock,shotclock,penalty,next`
+  const pitch = token.pitch ?? '1'
+  const data = settings.value
+  const blocksAreSet = data !== null && (storedOverlaySetting(data, pitch, 'blocks') ?? inheritedOverlaySetting(data, pitch, 'blocks')) !== null
+  return `${window.location.origin}${base}/live/overlay?event=${props.eventId}&pitch=${encodeURIComponent(pitch)}`
+    + `&token=${token.token}${blocksAreSet ? '' : `&blocks=${ALL_BLOCKS}`}`
 }
 
 const copy = async (text: string) => {
@@ -174,6 +137,8 @@ const isActive = (token: DisplayToken): boolean =>
   </div>
 
   <div v-else class="space-y-8">
+    <h2 class="text-xl font-semibold">{{ t('tv.overlays.title') }}</h2>
+
     <!-- ─── Display tokens ─── -->
     <section>
       <h3 class="font-semibold mb-1">{{ t('tv.overlays.tokens_title') }}</h3>
@@ -182,7 +147,7 @@ const isActive = (token: DisplayToken): boolean =>
       <div class="flex flex-wrap items-end gap-2 mb-4">
         <div>
           <label class="block text-sm text-header-600 mb-1">{{ t('tv.overlays.pitch') }}</label>
-          <UInput v-model="newToken.pitch" size="sm" class="w-24" :placeholder="t('tv.overlays.all_pitches')" />
+          <USelect v-model="newToken.pitch" :items="pitchItems" size="sm" class="w-32" :aria-label="t('tv.overlays.pitch')" data-testid="token-pitch" />
         </div>
         <div>
           <label class="block text-sm text-header-600 mb-1">{{ t('tv.overlays.label') }}</label>
@@ -190,7 +155,7 @@ const isActive = (token: DisplayToken): boolean =>
         </div>
         <div>
           <label class="block text-sm text-header-600 mb-1">{{ t('tv.overlays.days') }}</label>
-          <UInput v-model.number="newToken.days" type="number" size="sm" class="w-20" />
+          <USelect v-model="newToken.days" :items="dayItems" size="sm" class="w-32" :aria-label="t('tv.overlays.days')" data-testid="token-days" />
         </div>
         <UButton size="sm" icon="i-heroicons-plus" @click="createToken">{{ t('tv.overlays.create_token') }}</UButton>
       </div>
@@ -257,21 +222,15 @@ const isActive = (token: DisplayToken): boolean =>
       <h3 class="font-semibold mb-1">{{ t('tv.overlays.settings_title') }}</h3>
       <p class="text-sm text-header-600 mb-3">{{ t('tv.overlays.settings_hint') }}</p>
 
-      <div class="flex items-end gap-2 mb-3">
-        <div>
-          <label class="block text-sm text-header-600 mb-1">{{ t('tv.overlays.scope') }}</label>
-          <UInput v-model="settingsScope" size="sm" class="w-40" :placeholder="t('tv.overlays.scope_event')" />
-        </div>
-        <UButton size="sm" @click="saveSettings">{{ t('tv.overlays.save') }}</UButton>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div v-for="field in SETTING_FIELDS" :key="field">
-          <label class="block text-sm text-header-600 mb-1">{{ t('tv.overlays.field.' + field) }}</label>
-          <UInput v-model="form[field]" size="sm" :placeholder="inheritedOf(field)" />
-        </div>
-      </div>
-      <p class="text-sm text-header-600 mt-2">{{ t('tv.overlays.inherit_hint') }}</p>
+      <TvOverlaySettingsForm
+        v-if="settings"
+        v-model:scope="scope"
+        :data="settings"
+        :scopes="pitches"
+        :general-label="t('tv.overlays.whole_event')"
+        :saving="loading"
+        @save="saveSettings"
+      />
     </section>
   </div>
 </template>

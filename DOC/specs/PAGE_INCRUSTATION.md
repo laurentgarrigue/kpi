@@ -189,7 +189,12 @@ par terrain, liste extensible) :
 | `nextGameDelay` | délai avant la présentation du prochain match (après le score final) | X s |
 | `nextGamePresentationDuration` | durée de la présentation du prochain match (compos, heure) | jusqu'au coup d'envoi, ou N s |
 | `bg` | fond par défaut de l'événement : `transparent`, `magenta`, couleur | `transparent` (surchargeable par l'URL) |
-| `styleId` | style par défaut de l'événement (cf. §10) | `avranches2025` |
+| `styleId` | style par défaut de l'événement (cf. §10) | `avranches2025` — *plus proposé dans app4 tant que les styles ne sont pas rendus (2027-01-01)* |
+| `blocks`, `teamFormat`, `lang` | blocs, format des noms (`skin` de l'URL), langue (2027-01-01) | `score,clock`, `inter`, `fr` |
+
+**Saisie par listes** (2027-01-01) : chaque réglage, le terrain et la durée d'un jeton se choisissent dans une liste ; valeurs et
+règles dans [FEATURE_DIRECT_OVERLAY.md § 5bis](FEATURE_DIRECT_OVERLAY.md). L'URL l'emporte toujours : « Copier l'URL » n'y écrit les
+`blocks` que si aucun n'est réglé pour l'événement ou le terrain.
 
 Chaque **transition** de la séquence est déclenchée par un **fait serveur** (message Mercure :
 fin de période, statut `END`, nouveau programme) **plus** le délai paramétré — jamais par une
