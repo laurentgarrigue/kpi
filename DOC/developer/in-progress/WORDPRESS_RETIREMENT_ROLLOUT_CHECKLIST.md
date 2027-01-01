@@ -2,7 +2,7 @@
 
 **Créée le** : 20 décembre 2026 — **cochée au fil de l'eau**, une section par étape de la spec (§ 8).
 **Spec** : [WORDPRESS_RETIREMENT.md](../../specs/public/WORDPRESS_RETIREMENT.md) (critères WPR-01 à WPR-17).
-**Étape en cours** : § 7, suppression des données. W1, archive finale et W2 faits le 20/12/2026 ; contrôle fait le
+**Étape en cours** : § 8, lot W3. Données supprimées le 01/01/2027 (§ 7). W1, archive finale et W2 faits le 20/12/2026 ; contrôle fait le
 01/01/2027. Le délai de 30 jours (Q4) est levé par le propriétaire (01/01/2027).
 
 > **Convention** (comme le [runbook](../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
@@ -207,12 +207,12 @@ la suppression des données WordPress (§ 7).
 
 | # | Commande / action | Résultat attendu | ☑ |
 |---|---|---|---|
-| 1 | ⌨️ Confirmer la seconde copie de `~/Archives/kpi-wordpress-final` hors du poste (§ 5 n° 11) et noter où : ……… | La copie existe | ☐ |
-| 2 | `sudo rm -rf /data/wordpress /data/wordpress_preprod` | ≈ 1,8 Go libérés | ☐ |
-| 3 | `sudo rm -rf /data/databases/mysqlwp /data/databases/kpiwp_preprod` (données de `dbwp`) | ≈ 440 Mo libérés | ☐ |
-| 4 | `sudo rm -rf /data/backups/kpi_wordpress /data/backups/kpi_wordpress_preprod` | ≈ 76 Mo libérés | ☐ |
-| 5 | `rm /data/kpi/docker/.env.avant-w2 /data/kpi_preprod/docker/.env.avant-w2 /data/vps-manager/.env.avant-w2 /data/logs/backups/state/kpi_wordpress*.state` | Pas d'erreur | ☐ |
-| 6 | `ls -d /data/wordpress* /data/backups/*wordpress*` ; ouvrir le site public, admin2 et un ancien lien PDF (§ 6 « Adresses de contrôle ») | Seul `/data/backups/wordpress-final` reste ; tout répond | ☐ |
+| 1 | ⌨️ Confirmer la seconde copie de `~/Archives/kpi-wordpress-final` hors du poste (§ 5 n° 11) | La copie existe | ☑ 01/01 : confirmée par le propriétaire |
+| 2 | `sudo rm -rf /data/wordpress /data/wordpress_preprod` | ≈ 1,8 Go libérés | ☑ 01/01 |
+| 3 | `sudo rm -rf /data/databases/mysqlwp /data/databases/kpiwp_preprod` (données de `dbwp`) | ≈ 440 Mo libérés | ☑ 01/01 |
+| 4 | `sudo rm -rf /data/backups/kpi_wordpress /data/backups/kpi_wordpress_preprod` | ≈ 76 Mo libérés | ☑ 01/01 |
+| 5 | `rm /data/kpi/docker/.env.avant-w2 /data/kpi_preprod/docker/.env.avant-w2 /data/vps-manager/.env.avant-w2 /data/logs/backups/state/kpi_wordpress*.state` | Pas d'erreur | ☑ 01/01 |
+| 6 | `ls -d /data/wordpress* /data/backups/*wordpress*` ; ouvrir le site public, admin2 et un ancien lien PDF (§ 6 « Adresses de contrôle ») | Seul `/data/backups/wordpress-final` reste ; tout répond | ☑ 01/01 |
 
 `/data/backups/wordpress-final/` (608 Mo) est **gardé** jusqu'à son versement dans la sauvegarde externe S3.
 
