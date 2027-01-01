@@ -49,6 +49,19 @@ describe('Init starters on the teams page', () => {
     expect(startersButton(await mountPage('END', true))).toBeUndefined()
   })
 
+  it('lets a selection of teams be initialised, and nothing else, when the presence sheets are locked', async () => {
+    const wrapper = await mountPage('ON', true)
+    await wrapper.find('tbody input[type="checkbox"]').trigger('change')
+    const hasButton = (key: string) => wrapper.findAll('button').some(b => b.text() === t(key))
+    expect(hasButton('teams_page.bulk.init_starters')).toBe(true)
+    expect(hasButton('teams_page.bulk.delete')).toBe(false)
+  })
+
+  it('offers no selection on an ended competition', async () => {
+    const wrapper = await mountPage('END', true)
+    expect(wrapper.find('tbody input[type="checkbox"]').exists()).toBe(false)
+  })
+
   it.each([['team', '7'], ['journee', '40'], ['competition', 'N1H']])('initialises the %s chosen in the window', async (scope, value) => {
     const wrapper = await mountPage('ON', false)
     await startersButton(wrapper)!.trigger('click')

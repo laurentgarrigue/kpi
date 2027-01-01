@@ -20,6 +20,8 @@ La page Équipes permet de gérer les équipes inscrites à une compétition : a
   compétition (celle de la page). Seuls les matchs non verrouillés sont mis à jour.
 - **EQU-STA-02** — Le bouton est proposé même quand les feuilles de présence sont verrouillées : le verrou de compétition
   fige les feuilles de présence, pas les compositions des matchs. Il est absent d'une compétition terminée.
+- **EQU-STA-03** — Feuilles de présence verrouillées : les cases à cocher restent, pour la seule action « Init.
+  titulaires » sur la sélection (pas de suppression). Aucune case sur une compétition terminée.
 - **EQU-VER-01** — Passer une compétition à « Terminé » (statut, formulaire, création) verrouille ses feuilles de
   présence ; ce verrou ne peut plus être retiré (API 403 `competition_ended`), ni par la tâche planifiée.
 - Profil ≤ 3 : Ajout/Suppression/Duplication (sauf si compétition verrouillée)

@@ -215,6 +215,8 @@ const canManageSpecialOps = computed(() => authStore.can('teams.specialOps') && 
 // Match line-ups are not presence sheets: a locked competition still takes them, an ended one does not
 const canInitStarters = computed(() => authStore.can('teams.initStarters') && competitionInfo.value?.statut !== 'END')
 const canAddDelete = computed(() => authStore.can('teams.addDelete') && !isReadOnly.value)
+// The selection serves the bulk actions: deletion, and the starters that stay open on locked presence sheets
+const canSelectTeams = computed(() => canAddDelete.value || canInitStarters.value)
 const canEditProperties = computed(() => authStore.can('teams.properties') && !isReadOnly.value)
 // Profiles 1–2 and 10 (PAGE_SCRUTINEERING.md § 1.1); the profile 10 only reads the teams (no club, no competition PDF)
 const canScrutineer = computed(() => canManageScrutineering(authStore.profile))
@@ -1113,7 +1115,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
       <div class="mb-4 bg-white dark:bg-header-900 rounded-lg shadow p-4">
         <div class="flex flex-wrap items-center gap-2">
           <!-- Select all checkbox + bulk actions dropdown (left) -->
-          <template v-if="canAddDelete && teams.length > 0">
+          <template v-if="canSelectTeams && teams.length > 0">
             <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-header-900 dark:text-header-50">
               <input
                 v-model="selectAll"
@@ -1139,15 +1141,16 @@ const getLogoUrl = (team: CompetitionTeam) => {
               </button>
               <div v-show="bulkActionsOpen" class="absolute z-20 mt-1 w-56 bg-white dark:bg-header-900 border border-header-200 dark:border-header-700 rounded-lg shadow-lg py-1 left-0">
                 <button
-                  v-if="canManageSpecialOps"
+                  v-if="canInitStarters"
                   class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
                   @click="initStartersModalOpen = true; bulkActionsOpen = false"
                 >
                   <UIcon name="heroicons:user-group" class="w-5 h-5 text-primary-600" />
                   {{ t('teams_page.bulk.init_starters') }}
                 </button>
-                <div class="border-t border-header-100 dark:border-header-800 my-1" />
+                <div v-if="canInitStarters && canAddDelete" class="border-t border-header-100 dark:border-header-800 my-1" />
                 <button
+                  v-if="canAddDelete"
                   class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950"
                   @click="openBulkDeleteModal(); bulkActionsOpen = false"
                 >
@@ -1256,7 +1259,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
             <table class="min-w-full divide-y divide-header-200 dark:divide-header-700">
               <thead class="bg-header-50 dark:bg-header-900">
                 <tr>
-                  <th v-if="canAddDelete" class="px-3 py-2">
+                  <th v-if="canSelectTeams" class="px-3 py-2">
                     <span class="sr-only">Select</span>
                   </th>
                   <th v-if="showPoolDrawColumns" class="px-3 py-2 text-left text-sm font-medium text-header-900 dark:text-header-50 uppercase">
@@ -1293,7 +1296,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
                   :class="{ 'bg-primary-50 dark:bg-primary-950': isSelected(team.id) }"
                 >
                   <!-- Checkbox -->
-                  <td v-if="canAddDelete" class="px-3 py-2">
+                  <td v-if="canSelectTeams" class="px-3 py-2">
                     <input
                       :checked="isSelected(team.id)"
                       type="checkbox"
@@ -1475,7 +1478,7 @@ const getLogoUrl = (team: CompetitionTeam) => {
               <div class="flex items-start gap-3">
                 <!-- Checkbox -->
                 <input
-                  v-if="canAddDelete"
+                  v-if="canSelectTeams"
                   :checked="isSelected(team.id)"
                   type="checkbox"
                   class="w-5 h-5 rounded border-header-300 dark:border-header-700 text-primary-600 mt-0.5 cursor-pointer"
