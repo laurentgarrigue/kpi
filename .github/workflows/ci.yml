@@ -176,8 +176,8 @@ jobs:
   # 2bis. Build Nuxt effectif (Phase 3) — app2 / app3 / app4.
   #    Garantit que `main` reste buildable : un .vue/.ts cassé, un import
   #    manquant ou une erreur de config Nuxt fait échouer `nuxt build`.
-  #    On utilise `build` (SSR/nitro) et NON `generate` : `generate` passe par
-  #    `dotenv -e .env.production` (app2), absent en CI. `nuxt.config.ts` a
+  #    On utilise `build` (SSR/nitro), plus rapide que `generate` ; les builds
+  #    livrés (`generate`) sont faits par build-releases.yml. `nuxt.config.ts` a
   #    des fallbacks (`?? 'https://…'`) pour toutes les vars → aucun .env requis.
   # ---------------------------------------------------------------------------
   build-nuxt:
