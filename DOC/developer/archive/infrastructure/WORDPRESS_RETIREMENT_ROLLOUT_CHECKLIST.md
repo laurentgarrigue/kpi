@@ -6,9 +6,8 @@
 
 **Reste à faire à l'archivage**, hors checklist :
 
-- `vps-manager` : pousser et fusionner `chore/wordpress-preserve-removal`, puis `git pull` dans `/data/vps-manager`.
-  Tant que le wrapper préserve `sources/.htaccess`, les serveurs gardent l'ancien fichier ; le nouveau s'applique au
-  déploiement suivant.
+- `vps-manager` : fusionné et tiré sur le VPS le 02/01. Le nouveau `sources/.htaccess` s'applique au prochain
+  déploiement de chaque environnement.
 - Prod : le lot W3 part avec la prochaine version.
 
 > **Convention** (comme le [runbook](../../infrastructure/DEPLOYMENT_RUNBOOK.md)) : ⌨️ poste de dev ·
@@ -229,5 +228,5 @@ la suppression des données WordPress (§ 7).
 | 1 | Tag `archive/wordpress-import` sur `main` | Le code de reprise reste consultable | ☑ 01/01 : tag local sur `main` (`git push origin archive/wordpress-import` à faire) |
 | 2 | api2 : supprimer `app:import-wordpress`, `src/Cms/Import/`, la connexion WordPress et leurs tests ; colonnes `legacy_*` gardées | CI verte | ☑ 01/01 : supprimés ; `make api2_test` vert (1987 tests), couverture 76,24 % |
 | 3 | `Makefile` (section WORDPRESS), `docker/` (compose, `000-default.conf`, `auto-prepend-cors.php`, `docker/wordpress/.gitkeep`), `.gitignore`, `scripts/git-wt.sh`, `scripts/sync_prod_to_preprod.sh`, `sources/.htaccess` | `grep -rni wordpress` : commentaires historiques seulement | ☑ 01/01 : `.htaccess` réduit à `Options -Indexes` et au blocage de `.git` ; script `sync_prod_to_preprod.sh` supprimé |
-| 4 | Documentation : `CLAUDE.md`, runbook, `TARGET_ARCHITECTURE.md` (et sa vue), `MEDIA_STORAGE.md`, `FEATURE_CMS.md` § 8 ; vps-manager : `docs/SERVER.md`, puis `PRESERVE_TRACKED` du wrapper | — | ☐ KPI fait le 01/01 (#560) ; vps-manager : commit local, à pousser et fusionner |
+| 4 | Documentation : `CLAUDE.md`, runbook, `TARGET_ARCHITECTURE.md` (et sa vue), `MEDIA_STORAGE.md`, `FEATURE_CMS.md` § 8 ; vps-manager : `docs/SERVER.md`, puis `PRESERVE_TRACKED` du wrapper | — | ☑ 02/01 : KPI (#560) et vps-manager |
 | 5 | ⌨️ Facultatif : le dossier local `docker/wordpress/` (820 Mo, hors git) | Supprimé si inutile | ☐ |
