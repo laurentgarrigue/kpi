@@ -13,6 +13,9 @@
  *                &style=…&variant=live|events|static|hd&bg=transparent|magenta|#rrggbb
  *                &lang=fr|en&debug
  *
+ * Without `event`, `pitch` names a **direct channel** (FEATURE_DIRECT_OVERLAY.md): no token, the page shows the
+ * match that the scoring console put on air — /live/overlay?pitch=corbeil-essonnes-1
+ *
  * `token` is the **display token** (scoped to the event/pitch, expiring, revocable): it
  * authorizes the public read routes and yields the Mercure subscriber JWT. It is set once
  * in the OBS source URL — see PAGE_INCRUSTATION.md §11bis.
@@ -23,24 +26,23 @@ const route = useRoute()
 const config = useRuntimeConfig()
 
 // ─── URL options (§4) ───
-const event = Number(route.query.event ?? 0)
-const pitch = String(route.query.pitch ?? '')
-const token = String(route.query.token ?? '')
-const blocks = computed(() => String(route.query.blocks ?? 'score,clock').split(',').map(b => b.trim()))
+const source = overlaySource(route.query)
+const { program, state, status } = useOverlayProgram(source, config.public.api2BaseUrl)
+
+const settings = computed(() => program.value?.settings ?? null)
+
+// Every option: the URL wins, then the settings of TV → Incrustations, then the default.
+const blocks = computed(() => overlayBlocks(route.query, source.kind, settings.value?.blocks))
 const has = (block: string) => blocks.value.includes(block)
 /** Score-banner format: `club` (full names) or `inter` (3-letter nations), from `skin`. */
-const teamFormat = computed(() => overlayTeamFormat(route.query.skin))
+const teamFormat = computed(() => overlayTeamFormat(overlaySkin(route.query, source.kind, settings.value?.teamFormat)))
 const variant = computed(() => String(route.query.variant ?? 'live'))
 const debug = computed(() => route.query.debug !== undefined)
 /** Fixed labels follow `lang` (§4, default fr): overtimes read PRL{n} in French, OVT{n} in English. */
 const OVERTIME_PREFIX: Record<string, string> = { fr: 'PRL', en: 'OVT' }
-const overtimePrefix = computed(() => OVERTIME_PREFIX[String(route.query.lang ?? 'fr')] ?? OVERTIME_PREFIX.fr)
+const overtimePrefix = computed(() => OVERTIME_PREFIX[String(route.query.lang ?? settings.value?.lang ?? 'fr')] ?? OVERTIME_PREFIX.fr)
 /** Period as shown to viewers (M1/M2 → P1/P2, P{n} → PRL{n}/OVT{n}); storage codes never shown. */
 const showPeriod = (period: string) => periodDisplayCode(period, overtimePrefix.value)
-
-const { program, state, status } = useOverlayProgram(event, pitch, config.public.api2BaseUrl, token)
-
-const settings = computed(() => program.value?.settings ?? null)
 
 // Background: URL wins over the event/pitch setting (a director may need to override on
 // the spot); 'transparent' relies on OBS' alpha, anything else is a chroma-key fill.
@@ -189,7 +191,8 @@ const CARD_COLOUR: Record<string, string> = {
 
       <!-- Diagnostics — never in production, only with ?debug -->
       <div v-if="debug" class="debug">
-        event={{ event }} pitch={{ pitch }} · sse={{ status }} · phase={{ phase }} ·
+        <template v-if="source.kind === 'event'">event={{ source.event }} pitch={{ source.pitch }}</template>
+        <template v-else>channel={{ source.channel }}</template> · sse={{ status }} · phase={{ phase }} ·
         match={{ current?.id ?? '—' }} tick={{ state?.tick ?? '—' }} · format={{ teamFormat }} variant={{ variant }}
       </div>
     </div>

@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Scoring\DirectChannel;
+use App\Service\ScoringDirectDisplayService;
 use App\Service\ScoringDisplayAccessService;
 use App\Service\ScoringLiveService;
 use App\Service\ScoringProgramService;
@@ -31,7 +33,10 @@ use Symfony\Component\Routing\Attribute\Route;
  *    so an overlay can never listen to another event's pitches (and it is what makes the
  *    subscription work at all in preprod/prod, where MERCURE_ANONYMOUS=0).
  *
- * Both routes are cache-friendly (ETag): the hub pushes changes, so a client that keeps
+ * The **direct channel** route (FEATURE_DIRECT_OVERLAY.md) is the one exception to the token: it only
+ * ever shows the match that the scoring table deliberately put on air, until it stops or expires.
+ *
+ * Every route is cache-friendly (ETag): the hub pushes changes, so a client that keeps
  * a stale copy for a few seconds is harmless, and the database is spared.
  */
 #[Route('/scoring')]
@@ -42,6 +47,7 @@ class ScoringLiveController extends AbstractController
         private readonly ScoringLiveService $live,
         private readonly ScoringProgramService $program,
         private readonly ScoringDisplayAccessService $access,
+        private readonly ScoringDirectDisplayService $direct,
         /** Browser-facing Mercure subscribe URL (never the JWT secret). */
         private readonly string $mercurePublicUrl = ''
     ) {
@@ -57,7 +63,7 @@ class ScoringLiveController extends AbstractController
     private function authorize(Request $request, int $event, ?string $pitch): array|JsonResponse
     {
         if (!$this->access->looksSameOrigin($request)) {
-            return new JsonResponse(['error' => 'Cross-origin request refused'], Response::HTTP_FORBIDDEN);
+            return $this->crossOriginRefused();
         }
 
         $scope = $this->access->validate($request, $event, $pitch);
@@ -69,6 +75,11 @@ class ScoringLiveController extends AbstractController
         }
 
         return $scope;
+    }
+
+    private function crossOriginRefused(): JsonResponse
+    {
+        return new JsonResponse(['error' => 'Cross-origin request refused'], Response::HTTP_FORBIDDEN);
     }
 
     #[Route('/program/{event}/{pitch}', name: 'scoring_public_program', methods: ['GET'])]
@@ -97,6 +108,40 @@ class ScoringLiveController extends AbstractController
         // to anything else, and the subscription works with MERCURE_ANONYMOUS=0.
         $program['mercureToken'] = $this->access->mintSubscriberJwt($scope);
 
+        return $this->programResponse($program, $request);
+    }
+
+    #[Route('/direct/{channel}', name: 'scoring_public_direct', methods: ['GET'])]
+    #[OA\Get(
+        path: '/scoring/direct/{channel}',
+        summary: 'Match on air on a direct channel: program and live state (public, no token)',
+        tags: ['6. Scoring (public live)'],
+        responses: [
+            new OA\Response(response: 200, description: 'Program + state (current = null when nothing is on air)'),
+            new OA\Response(response: 404, description: 'Invalid channel name')
+        ]
+    )]
+    public function direct(string $channel, Request $request): JsonResponse
+    {
+        if (!$this->access->looksSameOrigin($request)) {
+            return $this->crossOriginRefused();
+        }
+
+        $channel = DirectChannel::normalise($channel);
+        if ($channel === null) {
+            return new JsonResponse(['error' => 'Invalid channel'], Response::HTTP_NOT_FOUND);
+        }
+
+        $program = $this->direct->getProgram($channel);
+        $program['mercureUrl'] = $this->mercurePublicUrl;
+        $program['mercureToken'] = $this->access->mintTopicSubscriberJwt([$program['topicBase'] . '/{type}']);
+
+        return $this->programResponse($program, $request);
+    }
+
+    /** @param array<string,mixed> $program */
+    private function programResponse(array $program, Request $request): JsonResponse
+    {
         // The overlay boots on this call then follows Mercure: a short cache absorbs a
         // wall of screens restarting at once without hammering the database.
         $etag = 'W/"' . md5(json_encode($program)) . '"';

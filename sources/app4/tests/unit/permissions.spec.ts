@@ -69,7 +69,7 @@ const EXPECTED: Record<string, string> = {
   'presence.teamView': '≠9', 'presence.matchView': '≤9', 'presence.teamWrite': '≤7 +10*', 'presence.matchWrite': '≤7 +9*', 'presence.copyMatchDay': '≤6*',
   'presence.copyMatchCompetition': '≤4*', 'presence.createPlayer': '≤4 +10*', 'presence.searchLicense': '≤2 +10',
   'presence.override': '≤2*', 'presence.initStarters': '≤6',
-  'scoring.access': '≤6 +9', 'scoring.validate': '≤6', 'scrutineering.manage': '≤2 +5 +10*',
+  'scoring.access': '≤6 +9', 'scoring.validate': '≤6', 'scoring.directOverlay': '1', 'scrutineering.manage': '≤2 +5 +10*',
   'copy.view': '≤2', 'operations.view': '≤2', 'operations.mercure': '1', 'medals.view': '1', 'clubRanking.view': '1',
   'tv.view': '≤2', 'eventCache.view': '≤2',
   'users.view': '≤4', 'users.edit': '≤3', 'users.mandates': '≤4', 'users.delete': '≤2', 'users.export': '≤2', 'users.anyTarget': '1', 'users.events': '≤2',

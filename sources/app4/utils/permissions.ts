@@ -131,6 +131,7 @@ export const PERMISSIONS = {
 
   'scoring.access': rule([...upTo(6), 9]),
   'scoring.validate': rule(upTo(6)),
+  'scoring.directOverlay': rule([1]),
   'scrutineering.manage': rule([...ADMINS, 5, 10], { condition: 'notEnded' }),
 
   'copy.view': rule(ADMINS),

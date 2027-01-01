@@ -261,8 +261,9 @@ onMounted(async () => {
       <AdminTvScenarioEditor :scenario-labels="scenarioLabels" />
     </div>
 
-    <!-- Overlays tab: display tokens + chaining settings (refonte scoring, lot 4) -->
+    <!-- Overlays tab: direct channels (no event needed), then tokens and options of the selected event -->
     <div v-if="activeTab === 'overlays'">
+      <TvDirectOverlays v-if="authStore.can('scoring.directOverlay')" class="mb-8 pb-8 border-b border-header-200 dark:border-header-700" />
       <TvOverlaysTab :event-id="globalFilters.eventId" />
     </div>
 

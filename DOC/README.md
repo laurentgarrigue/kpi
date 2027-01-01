@@ -82,7 +82,8 @@ Statistiques de jeu étendues (possession, tirs, arrêts), calculées après le 
 
 Scoring live (chantier en cours, cf. [le plan](developer/in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md)) :
 [PAGE_SCORING.md](specs/PAGE_SCORING.md) (console de saisie) et
-[PAGE_INCRUSTATION.md](specs/PAGE_INCRUSTATION.md) (page d'incrustation unique).
+[PAGE_INCRUSTATION.md](specs/PAGE_INCRUSTATION.md) (page d'incrustation unique),
+[FEATURE_DIRECT_OVERLAY.md](specs/FEATURE_DIRECT_OVERLAY.md) (incrustation directe, sans événement ni worker).
 
 ## 🌐 [Specs du site public](specs/public/README.md)
 

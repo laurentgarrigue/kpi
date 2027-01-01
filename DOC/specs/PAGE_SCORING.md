@@ -405,6 +405,7 @@ de §0.11 et §7.
 | Colonne **« Statut »**, valeurs **« Capitaine » / « Staff »** en toutes lettres (au lieu de `C` / `E`) ; le **staff est listé à part**, sous les joueurs ; son numéro reste modifiable et sert à **ordonner le staff** (chaque groupe est trié par numéro, comme le renvoie le serveur) ; le badge « Coach » des effectifs devient « Staff » | lisibilité ; le staff ne compte pas comme joueur |
 | Croix à droite des champs **Officiels** : vide le champ, y remet le focus et rouvre les suggestions | remplacer un officiel = vider puis choisir |
 | Le bandeau « points à vérifier » de la vue Déroulement se **réduit** en pastille, qui le ré-affiche ; « l'arbitre décide » retiré du message ; les messages d'effectif précisent « **staff non compté** » (le staff — statut `E` — n'a jamais compté comme joueur) | moins de bruit pendant la préparation |
+| **Ordre de la colonne de gauche** (2027-01-01) : Match ID# (avec « Charger un autre match » sous un séparateur), Officiels, Saisie, Incrustation directe | les officiels, à vérifier à chaque match, passent avant les réglages |
 
 ### 0.13 Retours de la table de marque (2026-11-07)
 

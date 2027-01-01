@@ -86,6 +86,33 @@ final class AdminScoringDisplayTest extends ApiTestCase
         self::assertSame([['pitch' => null, 'final_score_delay' => 8, 'background' => null]], $rows);
     }
 
+    public function testTheFormIsGivenItsPitchesAndItsLists(): void
+    {
+        $body = $this->requestAs('TADMIN', 'GET', '/admin/scoring/displays/77');
+
+        self::assertContains('1', $body['pitches']);
+        self::assertSame(['club', 'inter'], $body['choices']['teamFormat']);
+        self::assertContains($body['defaults']['finalScoreDuration'], $body['choices']['finalScoreDuration']);
+    }
+
+    public function testAValueOutOfItsListIsRefusedUnlessAlreadyStored(): void
+    {
+        $this->beginWrites();
+        $uri = '/admin/scoring/displays/77/settings';
+        $this->requestAs('TADMIN', 'PUT', $uri, ['background' => 'url(x)'], 400);
+
+        $this->requestAs('TADMIN', 'PUT', $uri, ['lang' => 'fr']);
+        $this->db()->executeStatement("UPDATE scoring_display_settings SET background = '#123456' WHERE id_event = 77");
+        $this->requestAs('TADMIN', 'PUT', $uri, ['background' => '#123456', 'lang' => 'en']);
+
+        self::assertSame('en', $this->db()->fetchOne('SELECT lang FROM scoring_display_settings WHERE id_event = 77'));
+    }
+
+    public function testTheDirectOverlaysAreNotReachableAsAnEvent(): void
+    {
+        $this->requestAs('TADMIN', 'PUT', '/admin/scoring/displays/0/settings', ['lang' => 'en'], 404);
+    }
+
     public function testPitchSettingsAreUpserted(): void
     {
         $this->beginWrites();

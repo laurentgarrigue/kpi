@@ -2763,22 +2763,78 @@
       "revoke": "Révoquer",
       "copied": "URL copiée",
       "no_token": "Aucun jeton pour cet événement.",
-      "settings_title": "Enchaînement de l'affichage",
-      "settings_hint": "Délais (en secondes) et habillage. Laissez vide pour hériter : terrain → événement → valeur par défaut.",
+      "settings_title": "Options de l'affichage",
+      "settings_hint": "Contenu, habillage et enchaînement, pour l'événement ou pour un seul terrain. Une option écrite dans l'URL l'emporte : après avoir choisi les blocs, recopiez l'URL dans OBS.",
       "scope": "Portée",
-      "scope_event": "Événement (vide)",
       "save": "Enregistrer",
       "settings_saved": "Réglages enregistrés",
-      "inherit_hint": "Un champ vide hérite du niveau supérieur ; l'espace réservé indique la valeur réellement appliquée.",
       "field": {
-        "halftimeScoreDelay": "Score mi-temps après (s)",
-        "finalScoreDelay": "Score final après (s)",
-        "finalScoreDuration": "Durée du score final (s)",
-        "nextGameDelay": "Prochain match après (s)",
-        "nextGameDuration": "Durée présentation (s, 0 = jusqu’au coup d’envoi)",
-        "background": "Fond (transparent, magenta…)",
-        "styleId": "Style"
+        "halftimeScoreDelay": "Score mi-temps après",
+        "finalScoreDelay": "Score final après",
+        "finalScoreDuration": "Durée du score final",
+        "nextGameDelay": "Prochain match après",
+        "nextGameDuration": "Durée de la présentation",
+        "background": "Fond",
+        "blocks": "Blocs affichés",
+        "teamFormat": "Noms des équipes",
+        "lang": "Langue"
+      },
+      "title": "Incrustations par événement",
+      "whole_event": "Tout l'événement",
+      "inherit": "Par défaut : {value}",
+      "from_link": "Ceux du lien",
+      "seconds": "{n} s",
+      "day_count": "{n} jour | {n} jours",
+      "choice": {
+        "blocks": {
+          "score": "Score",
+          "clock": "Chrono",
+          "shotclock": "Chronomètre de tir",
+          "penalty": "Pénalités",
+          "next": "Match suivant"
+        },
+        "teamFormat": {
+          "club": "Noms complets",
+          "inter": "3 premières lettres"
+        },
+        "lang": {
+          "fr": "Français",
+          "en": "Anglais"
+        },
+        "background": {
+          "transparent": "Transparent (OBS)",
+          "magenta": "Magenta",
+          "lime": "Vert",
+          "blue": "Bleu",
+          "black": "Noir"
+        },
+        "nextGameDuration": {
+          "0": "Jusqu'au coup d'envoi"
+        }
       }
+    },
+    "direct": {
+      "title": "Incrustations directes",
+      "hint": "Canaux alimentés par la console Scoring (Paramètres → Incrustation directe), sans événement ni jeton.",
+      "active": "À l'antenne",
+      "refresh": "Actualiser",
+      "none": "Aucune incrustation directe à l'antenne.",
+      "match": "Match",
+      "status": "Statut",
+      "sent": "Envoyé",
+      "expires": "Expire à",
+      "open": "Ouvrir",
+      "configure": "Options",
+      "statuses": {
+        "ATT": "En attente",
+        "ON": "En cours",
+        "END": "Terminé"
+      },
+      "settings": "Options de l'affichage",
+      "settings_hint": "Pour tous les canaux, ou pour un canal déjà utilisé. Appliquées aussitôt à l'antenne, sans changer le lien. Une option écrite dans l'URL l'emporte.",
+      "all_channels": "Tous les canaux",
+      "stop_title": "Arrêter cette incrustation ?",
+      "stop_message": "Le canal {channel} n'affichera plus le match {match}. Le lien reste valable pour le prochain envoi."
     }
   },
   "eventCacheManager": {
@@ -2858,6 +2914,30 @@
     }
   },
   "scoring": {
+    "direct": {
+      "title": "Incrustation directe",
+      "channel": "Canal",
+      "channel_hint": "Le lien ne dépend que du canal : il reste le même d'un match à l'autre.",
+      "nothing": "Rien à l'antenne",
+      "this_match": "Ce match est à l'antenne",
+      "other_match": "À l'antenne : {match}",
+      "match": "match {number}, {teamA} - {teamB} (envoyé à {time})",
+      "send": "Envoyer ce match",
+      "stop": "Arrêter",
+      "open": "Ouvrir l'incrustation",
+      "copy": "Copier le lien",
+      "sent": "Match envoyé vers l'incrustation",
+      "replace_title": "Remplacer le match à l'antenne ?",
+      "replace_message": "Un match non terminé est à l'antenne sur ce canal : {match}.",
+      "replace": "Remplacer",
+      "follow_hint": "Les matchs suivants ouverts dans cette console seront envoyés automatiquement, jusqu'à l'arrêt ou jusqu'à {time}.",
+      "followed": "Match envoyé automatiquement sur le canal {channel}",
+      "follow_stopped": "Canal {channel} arrêté, expiré ou repris par une autre table : match non envoyé",
+      "follow_title": "Envoyer ce match vers l'incrustation ?",
+      "confirm_running": "Le match à l'antenne sur le canal {channel} est encore en cours.",
+      "confirm_pitch": "Ce match est sur un autre terrain que celui à l'antenne sur le canal {channel}.",
+      "keep": "Ne pas changer"
+    },
     "title": "Scoring",
     "link": "Scoring",
     "link_title": "Scoring en ligne",
@@ -4676,7 +4756,8 @@
       },
       "scoring": {
         "access": "Console de scoring",
-        "validate": "Valider et verrouiller depuis le scoring"
+        "validate": "Valider et verrouiller depuis le scoring",
+        "directOverlay": "Envoyer un match vers l'incrustation directe"
       },
       "scrutineering": {
         "manage": "Contrôle équipement"
