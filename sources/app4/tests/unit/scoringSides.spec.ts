@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  displayedSides,
   sidesFor,
   teamOnSide,
   sideOfTeam,
@@ -56,6 +57,23 @@ describe('sidesFor — côtés d’une période (D3)', () => {
     for (const [start, period, overrides, expected] of table) {
       expect(sidesFor(start, period, overrides), `${start} ${period} ${overrides.join()}`).toBe(expected)
     }
+  })
+})
+
+describe('displayedSides — côtés affichés par la console', () => {
+  it('place A à gauche sur un match terminé, comme la feuille de marque (SIDE-25)', () => {
+    expect(displayedSides({ start: 'A_LEFT', overrides: [] }, 'M2', 'END')).toBe('A_LEFT')
+    expect(displayedSides({ start: 'A_RIGHT', overrides: ['M2'] }, 'M1', 'END')).toBe('A_LEFT')
+  })
+
+  it('place A à gauche tant que les côtés ne sont pas vérifiés, quelle que soit la période (SIDE-26)', () => {
+    expect(displayedSides({ start: null, overrides: [] }, 'M2', 'ON')).toBe('A_LEFT')
+    expect(displayedSides({ start: null, overrides: [] }, 'P2', 'ATT')).toBe('A_LEFT')
+  })
+
+  it('suit le terrain dès que les côtés sont vérifiés (match en attente ou en cours)', () => {
+    expect(displayedSides({ start: 'A_RIGHT', overrides: [] }, 'M1', 'ATT')).toBe('A_RIGHT')
+    expect(displayedSides({ start: 'A_LEFT', overrides: [] }, 'M2', 'ON')).toBe('A_RIGHT')
   })
 })
 

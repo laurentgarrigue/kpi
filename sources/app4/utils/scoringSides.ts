@@ -1,4 +1,4 @@
-import type { Period, TeamSide } from '~/types/scoring'
+import type { MatchStatus, Period, TeamSide } from '~/types/scoring'
 import { overtimeIndex } from './scoringRules'
 
 /**
@@ -38,6 +38,16 @@ export function sidesFor(start: SidesStart, period: Period, overrides: readonly 
   if (periodsBefore(period) % 2 === 1) sides = flip(sides)
   if (overrides.includes(period)) sides = flip(sides)
   return sides
+}
+
+/**
+ * Sides shown by the console and the scoreboard: A on the left, as on the score sheet, while the
+ * sides are not checked and once the match is over (nobody is on the pitch any more); otherwise
+ * the sides of the period. The possession statistics keep `sidesFor` (api2 mirror).
+ */
+export function displayedSides({ start, overrides }: SidesSetting, period: Period, status: MatchStatus): Sides {
+  if (start === null || status === 'END') return 'A_LEFT'
+  return sidesFor(start, period, overrides)
 }
 
 export function teamOnSide(sides: Sides, side: PitchSide): TeamSide {

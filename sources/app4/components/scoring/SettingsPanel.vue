@@ -127,7 +127,6 @@ const STATUS_OPTIONS = computed(() => (['-', 'C', 'E'] as const).map(value => ({
         <UButton
           block
           size="sm"
-          variant="soft"
           icon="i-heroicons-forward"
           @click="emit('load-next')"
         >{{ t('scoring.settings.load_next') }}</UButton>
