@@ -34,6 +34,12 @@ describe('ScoringBoard — scores and clocks', () => {
     expect(wrapper.text()).toContain('–')
   })
 
+  it('keeps the controls of the state line above the tall digits, which overflow their line', async () => {
+    const wrapper = await mountSuspended(Board, { props: { ...base, clock: null }, slots: { state: () => 'controls' } })
+    expect(wrapper.find('[data-board-state]').classes()).toEqual(expect.arrayContaining(['relative', 'z-10']))
+    expect(wrapper.find('.board').classes()).toContain('isolate')
+  })
+
   it('shows the shot clock under the game clock, dimmed according to its state', async () => {
     const wrapper = await mountSuspended(Board, { props: { ...base, shotclock: '45', shotclockState: 'RUNNING' } })
     expect(wrapper.text()).toContain(t('scoring.shotclock.short'))

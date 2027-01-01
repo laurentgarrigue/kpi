@@ -48,6 +48,14 @@ describe('overlay in direct mode', () => {
     expect(wrapper.find('.team-a').text()).toBe('Corbeil')
   })
 
+  it('DIR-19: gives each side of the dash its own half, so the score can stay centred', async () => {
+    fetchMock.mockResolvedValue(answer(channel('ON')))
+
+    const wrapper = await mountPage('/live/overlay?pitch=x-6')
+
+    expect(wrapper.findAll('.score > *').map(part => part.text())).toEqual(['4', '-', '2'])
+  })
+
   it('presents a waiting match, and shows nothing on an empty channel', async () => {
     fetchMock.mockResolvedValue(answer(channel('ATT')))
     expect((await mountPage('/live/overlay?pitch=x-1')).find('.next-teams').text()).toContain('Bastia')

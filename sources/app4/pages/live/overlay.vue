@@ -138,7 +138,9 @@ const CARD_COLOUR: Record<string, string> = {
       <div class="top">
         <div v-if="has('score') && scoreOnAir" class="score-band" :class="`format-${teamFormat}`">
           <div class="team team-a">{{ teamA }}</div>
-          <div class="score">{{ state?.scoreA ?? 0 }}<span class="sep">-</span>{{ state?.scoreB ?? 0 }}</div>
+          <div class="score">
+            <span class="score-a">{{ state?.scoreA ?? 0 }}</span><span class="sep">-</span><span>{{ state?.scoreB ?? 0 }}</span>
+          </div>
           <div class="team team-b">{{ teamB }}</div>
         </div>
 
@@ -231,15 +233,17 @@ const CARD_COLOUR: Record<string, string> = {
 .top {
   position: absolute;
   top: 66px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+/* Two equal halves, as wide as the longest name: the score stays on the screen axis. */
 .score-band {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 22px;
   padding: 10px 26px;
@@ -251,11 +255,17 @@ const CARD_COLOUR: Record<string, string> = {
   line-height: 1.15;
   white-space: nowrap;
 }
-.team { color: var(--ov-team); }
-.format-inter .team { min-width: 84px; text-align: center; letter-spacing: .02em; }
-.format-club .team { max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
-.format-club .team-a { text-align: right; }
-.score { color: var(--ov-score); font-size: 40px; }
+.team { color: var(--ov-team); text-align: center; }
+.format-inter .team { min-width: 84px; letter-spacing: .02em; }
+.format-club .team { justify-self: center; max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+/* Same split inside the score: the dash stays centred on 12 - 8. */
+.score {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  color: var(--ov-score);
+  font-size: 40px;
+}
+.score-a { text-align: right; }
 .sep { margin: 0 14px; }
 
 /* Dark bar tucked under the banner (legacy: chrono + period). */

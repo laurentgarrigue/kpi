@@ -88,9 +88,10 @@ const CLOCK_STEPS = [-60, -10, -1, 1, 10, 60] as const
 <template>
   <!-- `dark`: the board is black in both themes, so the controls slotted in it (period,
        status) must render with the dark tokens even when the admin is in light mode. -->
-  <section class="board dark rounded-t-xl bg-black text-white px-4 pt-3 pb-4 sm:px-6">
-    <!-- State line: period + status (slot — both are clickable controls) -->
-    <div class="flex items-center justify-center gap-2 flex-wrap">
+  <section class="board dark isolate rounded-t-xl bg-black text-white px-4 pt-3 pb-4 sm:px-6">
+    <!-- State line: period + status (slot — both are clickable controls). Above the rest: the
+         big digits overflow their short line box and would catch the clicks. -->
+    <div data-board-state class="relative z-10 flex items-center justify-center gap-2 flex-wrap">
       <slot name="state" />
     </div>
     <!-- Change of ends (§0.18 D16): stays until the clock starts -->
