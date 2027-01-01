@@ -1,12 +1,11 @@
 # Partage des médailles sur les réseaux sociaux et page « Dernières médailles »
 
-**Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; 🚧 implémentation en cours
-(branche `claude/medal-sharing` : api2 livré — jetons, nom affiché, `/medals/shares`, `/medals/latest`, cartes images,
+**Phase** : transverse — **Statut** : ✅ Validée (16/12/2026, Q-S1 à Q-S3 tranchées) ; code livré en production
+(PR #491 : api2 livré — jetons, nom affiché, `/medals/shares`, `/medals/latest`, cartes images,
 images de repli, pré-rendu et purge ; app3 livré — `/m/{jeton}`, page de partage, « Dernières médailles », menu, lien de
-`/medals`, bloc de l'accueil, sitemap ; fenêtre Médaille livrée sur app3 et app2, § 9.4 ; reste la recette en
-préprod et la mise en production) — **Surfaces** : api2, app3, app2 —
+`/medals`, bloc de l'accueil, sitemap ; fenêtre Médaille livrée sur app3 et app2, § 9.4 ; recette à confirmer) — **Surfaces** : api2, app3, app2 —
 **Route(s)** : `/medals/latest`, `/medals/share/{jeton}`, `/m/{jeton}` (+ `/en/…`) — **Remplace** : — (nouveauté)
-**Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
+**Étude** : [MATCH_MEDALS_SHARING_STUDY.md](../../developer/archive/features/MATCH_MEDALS_SHARING_STUDY.md) (v3, décisions
 du 16/12/2026) — **Prolonge** : [FEATURE_MATCH_MEDALS.md](FEATURE_MATCH_MEDALS.md) (le § 11 y rangeait les « badges
 partageables » hors périmètre) — **Mesure** : [FEATURE_ANALYTICS.md](FEATURE_ANALYTICS.md) § 6.6 —
 **Rendu** : [PDF_GOTENBERG.md](../PDF_GOTENBERG.md) — **Calendrier** : révélation des médailles, semaine du
@@ -89,11 +88,11 @@ La fenêtre se ferme par Échap, par le bouton Fermer ou par un clic hors d'elle
 | Bas droite | QR code de l'adresse courte (§ 8), correction H, pictogramme KPI au centre ; absent du format paysage |
 
 Polices Agency FB et Raleway, couleurs de la charte (`kpi-theme.css`), thème clair seulement.
-Maquettes : [carte de joueur](../../developer/in-progress/medal-sharing/carte-joueur-carre.png),
-[joueuse mineure](../../developer/in-progress/medal-sharing/carte-joueur-mineur-carre.png),
-[équipe en story](../../developer/in-progress/medal-sharing/carte-equipe-story.png),
-[arbitre en paysage, anglais](../../developer/in-progress/medal-sharing/carte-arbitre-apercu-en.png)
-(générateur : [build_cards.mjs](../../developer/in-progress/medal-sharing/build_cards.mjs)).
+Maquettes : [carte de joueur](../../developer/archive/features/medal-sharing/carte-joueur-carre.png),
+[joueuse mineure](../../developer/archive/features/medal-sharing/carte-joueur-mineur-carre.png),
+[équipe en story](../../developer/archive/features/medal-sharing/carte-equipe-story.png),
+[arbitre en paysage, anglais](../../developer/archive/features/medal-sharing/carte-arbitre-apercu-en.png)
+(générateur : [build_cards.mjs](../../developer/archive/features/medal-sharing/build_cards.mjs)).
 
 ### 4.2 Formats
 
@@ -183,7 +182,7 @@ l'adresse écrite reste `kayak-polo.info/m/{jeton}`.
 - menu **Compétitions** : entrée « Dernières médailles » juste après « Médailles et statistiques », dans le même
   groupe, **sans troisième niveau** (Q-S1, conforme à SITE_NAVIGATION § 3) ; soumise à la même règle que
   « Médailles et statistiques » (MED-MENU : masquée si rien n'est publié). Maquette :
-  [menu-competitions.png](../../developer/in-progress/medal-sharing/menu-competitions.png) ;
+  [menu-competitions.png](../../developer/archive/features/medal-sharing/menu-competitions.png) ;
 - page `/medals` : lien « Voir les dernières médailles » en tête ;
 - accueil : bloc « Médailles du week-end » (§ 9.2).
 

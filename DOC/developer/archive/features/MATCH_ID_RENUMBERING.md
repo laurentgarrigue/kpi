@@ -1,5 +1,8 @@
 # Renumérotation des identifiants de match (`kp_match.Id`)
 
+> **Archivé le 2027-01-01** : livré, la migration a été jouée par le déploiement en production. Les mentions
+> « pas encore jouée » ou « pas encore déployés » ci-dessous sont périmées.
+
 > **Statut** : spec + code + migration écrits (2026-12-19, branche `feature/match-id-renumbering`), **pas encore
 > déployés**. Modèle : [GAMEDAY_ID_GENERATOR.md](GAMEDAY_ID_GENERATOR.md) § 5 (renumérotation des journées, #502).
 > **Décision du propriétaire (2026-12-19)** : option A (tout compacter), correspondance ancien → nouvel Id gardée

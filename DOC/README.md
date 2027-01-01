@@ -136,20 +136,16 @@ nouveau site public app3, avec leurs critères d'acceptation. Index et statut pa
 ### [Travaux en cours](developer/in-progress/)
 - **[ACCESS_RIGHTS_USER_TESTS.md](developer/in-progress/ACCESS_RIGHTS_USER_TESTS.md)** - Affichage des droits admin2 : tests utilisateurs à passer
 - **[TARGET_ARCHITECTURE.md](developer/in-progress/TARGET_ARCHITECTURE.md)** - ⭐ Architecture cible et schéma fonctionnel de tous les chantiers (app2, app3, app4, scoring, incrustations, PDF, auth, infra) sur une page
-- **[PUBLIC_SITE_REDESIGN_STRATEGY.md](developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)** - Refonte du site public (WordPress + kp*.php → app3) : phases 1 à 4 livrées sur `beta.*` (17/10/2026), prochaine étape la bascule de `www`
+- **[PUBLIC_SITE_REDESIGN_STRATEGY.md](developer/in-progress/PUBLIC_SITE_REDESIGN_STRATEGY.md)** - Refonte du site public (WordPress + kp*.php → app3) : `www` basculé le 07/12/2026, restent les phases 6 (décommissionnement) et 7 (embeds)
 - **[PUBLIC_SITE_ROLLOUT_CHECKLIST.md](developer/in-progress/PUBLIC_SITE_ROLLOUT_CHECKLIST.md)** - Site public : tests et déploiement de chaque phase (commandes, résultats attendus)
 - **[LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md](developer/in-progress/LIVE_MATCH_SCORING_REFACTORING_PROPOSALS.md)** - Refonte du scoring live : stratégie, décisions actées et plan en 9 lots (point de situation en §0)
 - **[SCORING_ROLLOUT_CHECKLIST.md](developer/in-progress/SCORING_ROLLOUT_CHECKLIST.md)** - Scoring live : checklist de déploiement — remise à niveau dev, porte de validation, tests fonctionnels par lot, preprod/prod
 - **[SCORING_SHOTCLOCK_REMOTE_DISPLAYS_STUDY.md](developer/in-progress/SCORING_SHOTCLOCK_REMOTE_DISPLAYS_STUDY.md)** - Étude : afficheurs de chronomètre de tir déportés (aide à la décision)
 - **[SCORING_EXTENDED_STATS_STUDY.md](developer/in-progress/SCORING_EXTENDED_STATS_STUDY.md)** - Étude : statistiques de jeu étendues (possession, passes, tirs, arrêts, interceptions) sans impacter la table de marque
-- **[MATCH_MEDALS_CALIBRATION_STUDY.md](developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md)** - Étude : rareté de chaque médaille de match sur les compétitions nationales 2024–2026, seuils proposés pour 2027, points ou niveaux de rareté
-- **[MATCH_MEDALS_SHARING_STUDY.md](developer/in-progress/MATCH_MEDALS_SHARING_STUDY.md)** - Étude : partager les médailles sur les réseaux sociaux (carte image, QR code, page d'atterrissage app3) et mesurer les partages dans Matomo
 - **[SCORING_MULTI_DEVICE_STUDY.md](developer/in-progress/SCORING_MULTI_DEVICE_STUDY.md)** - Étude : saisie d'un match à plusieurs postes (secrétaire, chronométreurs, statisticien), à l'étude avant R1/R2
 - **[AUTH_HARDENING.md](developer/in-progress/AUTH_HARDENING.md)** - Durcissement de l'authentification : plan par phases (1a, 1b, 2 livrées ; appareils et TOTP à venir)
 - **[AUTH_HARDENING_ROLLOUT_CHECKLIST.md](developer/in-progress/AUTH_HARDENING_ROLLOUT_CHECKLIST.md)** - Durcissement de l'authentification : checklist de déploiement par phase
 - **[ROADMAP_KPI.md](developer/in-progress/ROADMAP_KPI.md)** - Feuille de route
-- **[GAMEDAY_ID_GENERATOR.md](developer/in-progress/GAMEDAY_ID_GENERATOR.md)** - Diagnostic : Id de journée générés dans la plage réservée aux Id fédéraux (≥ 19000001) par la copie de saison api2, correctif et options de renumérotation, en attente de décision
-- **[MATCH_ID_RENUMBERING.md](developer/in-progress/MATCH_ID_RENUMBERING.md)** - Spec : renumérotation de `kp_match.Id` de 1 à N (option A), références réécrites, anciens Id de 2026+ redirigés (feuilles imprimées), migration `Version20261219130000`
 - **[PLAN_COMMUNICATION_SAISON_2027.md](developer/in-progress/PLAN_COMMUNICATION_SAISON_2027.md)** - Plan de communication Facebook / Instagram de la saison 2027 (plénières, formation arbitre, J1, championnats d'Europe de Thury-Harcourt) : nouveautés app2, app3, app4 et règlement 2027-2030, chantiers et échéances
 
 ### [Archives](developer/archive/) — sujets traités

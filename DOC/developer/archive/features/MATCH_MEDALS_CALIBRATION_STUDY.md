@@ -12,8 +12,8 @@
 > - **v4 (2026-12-11)** : décisions Q16–Q19 ; *Cage inviolée* reste attribuée dans la liste « esprit sportif » ;
 >   **badge « Esprit sportif »** sur ces compétitions dans les rubriques médailles (§ 7.2). Plus aucune question ouverte.
 >
-> Spec : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (§ 3.2 catalogue, § 5.4 seuils).
-> Calendrier de publication : [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 3.4 (vagues).
+> Spec : [FEATURE_MATCH_MEDALS.md](../../../specs/public/FEATURE_MATCH_MEDALS.md) (§ 3.2 catalogue, § 5.4 seuils).
+> Calendrier de publication : [PLAN_COMMUNICATION_SAISON_2027.md](../../in-progress/PLAN_COMMUNICATION_SAISON_2027.md) § 3.4 (vagues).
 
 ## 0. En bref
 
@@ -368,7 +368,7 @@ Ton paramétrage initial allait dans le bon sens (*Réplique*, *Entrée express*
 
 ### 8.1 Vagues de publication selon les étoiles
 
-Les vagues du plan de communication ([§ 3.4](PLAN_COMMUNICATION_SAISON_2027.md)) allaient « des plus rares aux plus
+Les vagues du plan de communication ([§ 3.4](../../in-progress/PLAN_COMMUNICATION_SAISON_2027.md)) allaient « des plus rares aux plus
 fréquentes ». Avec les étoiles, la règle devient : **pas de ★**, d'abord les **★★★ et ★★★★** (assez rares pour
 valoir quelque chose, assez fréquentes pour avoir des exemples réels dès la J1), les **★★★★★ présentées comme
 « à débloquer »**, puis les **★★**, et les médailles de groupe et de saison quand les groupes se terminent.
@@ -440,7 +440,7 @@ vague 3.
 
 Plus aucune question ouverte.
 
-Suite : spec amendée le 11/12/2026 ([FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) § 13,
+Suite : spec amendée le 11/12/2026 ([FEATURE_MATCH_MEDALS.md](../../../specs/public/FEATURE_MATCH_MEDALS.md) § 13,
 critères MED-82 à MED-99) et implémentée sur la branche `claude/match-medals-2027` (rules v4, § 12 de la spec).
 Reste : recalculer 2027 avec les règles v4 une fois déployé, puis publier par vagues (§ 13.8). Ordre de livraison conseillé : A et la liste avant la révélation (15/03), B et *Jeu collectif* avant la
 J2, C avant la fin des premiers groupes, D en fin de saison.

@@ -1,5 +1,5 @@
 // Exemples de cartes de partage des médailles (MATCH_MEDALS_SHARING_STUDY.md § 5) : maquettes, données FICTIVES.
-// Usage, depuis la racine du dépôt : node DOC/developer/in-progress/medal-sharing/build_cards.mjs <dossier de sortie>
+// Usage, depuis la racine du dépôt : node DOC/developer/archive/features/medal-sharing/build_cards.mjs <dossier de sortie>
 // Il faut `qrcode` et `playwright` accessibles (ex. NODE_PATH vers un node_modules qui les contient).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -11,7 +11,7 @@ const QRCode = require('qrcode')
 const { chromium } = require('playwright')
 
 const ROOT = resolve(process.cwd())
-const OUT = resolve(process.argv[2] ?? 'DOC/developer/in-progress/medal-sharing')
+const OUT = resolve(process.argv[2] ?? 'DOC/developer/archive/features/medal-sharing')
 const read = (path, enc) => readFileSync(resolve(ROOT, path), enc)
 const dataUri = (path, mime) => `data:${mime};base64,${read(path).toString('base64')}`
 
@@ -21,7 +21,7 @@ const FONTS = {
   ralewayExt: dataUri('sources/kpi-layer/public/fonts/raleway/raleway-latin-ext-wght-normal.woff2', 'font/woff2'),
 }
 // Logo KPI complet (pictogramme + « KPI ») en tête ; le pictogramme seul au centre du QR code, où il faut un carré.
-const LOGO = dataUri('DOC/developer/in-progress/medal-sharing/logo-kpi.png', 'image/png')
+const LOGO = dataUri('DOC/developer/archive/features/medal-sharing/logo-kpi.png', 'image/png')
 const QR_LOGO = dataUri('sources/app2/public/img/logo_kp.png', 'image/png')
 const FAMILY = { finition: '#3a45a3', superiorite: '#0d7466', defense: '#4b5d77', arbitrage: '#45484f', match: '#9b3a6f', reaction: '#b4530f' }
 const icon = code => read(`sources/api2/public/medals/icons/${code}.svg`, 'utf8')

@@ -3,11 +3,11 @@
 **Créé le** : 16 décembre 2026 — **Révisé le** : 16 décembre 2026 (v3 : cartes épurées, routes en anglais, page
 « Dernières médailles » dans le menu Compétitions, Q9–Q11 tranchées ; v2 : décisions Q1–Q8, ressources serveur,
 mineurs, `#KPI`, exemples de cartes) — **Statut** : ✅ Décisions prises (§ 13) ; spec
-écrite : [FEATURE_MEDAL_SHARING.md](../../specs/public/FEATURE_MEDAL_SHARING.md) (aucun code)
-**Liens** : [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md) (le § 11 range les « badges
-partageables » hors périmètre : cette étude les prépare), [FEATURE_ANALYTICS.md](../../specs/public/FEATURE_ANALYTICS.md)
-§ 6.6 (campagnes et QR codes), [PLAN_COMMUNICATION_SAISON_2027.md](PLAN_COMMUNICATION_SAISON_2027.md) § 2 et § 3.4
-(révélation des médailles la semaine du 15 mars 2027, objectif O7), [PDF_GOTENBERG.md](../../specs/PDF_GOTENBERG.md).
+écrite : [FEATURE_MEDAL_SHARING.md](../../../specs/public/FEATURE_MEDAL_SHARING.md) (aucun code)
+**Liens** : [FEATURE_MATCH_MEDALS.md](../../../specs/public/FEATURE_MATCH_MEDALS.md) (le § 11 range les « badges
+partageables » hors périmètre : cette étude les prépare), [FEATURE_ANALYTICS.md](../../../specs/public/FEATURE_ANALYTICS.md)
+§ 6.6 (campagnes et QR codes), [PLAN_COMMUNICATION_SAISON_2027.md](../../in-progress/PLAN_COMMUNICATION_SAISON_2027.md) § 2 et § 3.4
+(révélation des médailles la semaine du 15 mars 2027, objectif O7), [PDF_GOTENBERG.md](../../../specs/PDF_GOTENBERG.md).
 
 ## 1. Objectif
 
@@ -162,7 +162,7 @@ une attribution **publiée sur au moins une surface** (404 sinon).
 
 ### 6.1 Impacts sur les ressources du serveur
 
-**Le contexte** ([PDF_GOTENBERG.md](../../specs/PDF_GOTENBERG.md), mesures du 27/10/2026) : le VPS a **2 cœurs** et
+**Le contexte** ([PDF_GOTENBERG.md](../../../specs/PDF_GOTENBERG.md), mesures du 27/10/2026) : le VPS a **2 cœurs** et
 7,8 Gio de RAM (≈ 4 Gio libres), 56 Go de disque libres. Gotenberg y est réglé pour ne jamais gêner le reste :
 **1 rendu à la fois**, file de **10** demandes au plus, plafonds **1 CPU** et **1 Gio** (prod), demi-cœur en préprod.
 **Le CPU est la ressource rare, pas la mémoire.** Les cartes partageraient cette file avec les PDF.
@@ -204,7 +204,7 @@ soit **2 000 à 2 500 attributions publiées par saison**.
 
 **Mémoire et autres conteneurs** : rien de plus pour Gotenberg (plafond inchangé) ; api2 ne fait que transmettre ;
 app3 rend la page de partage côté serveur, mise en cache comme les autres pages (cache LRU borné, cf.
-[APP3_LOAD_BOTS_STUDY.md](APP3_LOAD_BOTS_STUDY.md)) ; la bande passante sortante reste modeste (≈ 125 Ko par carte
+[APP3_LOAD_BOTS_STUDY.md](../../in-progress/APP3_LOAD_BOTS_STUDY.md)) ; la bande passante sortante reste modeste (≈ 125 Ko par carte
 ouverte).
 
 **Plan B si la file Gotenberg se révèle trop chargée** (mesure en préprod puis en prod) : écrire le gabarit en **SVG**

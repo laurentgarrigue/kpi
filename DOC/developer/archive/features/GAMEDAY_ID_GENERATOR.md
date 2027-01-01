@@ -1,5 +1,8 @@
 # Identifiants de journée (`kp_journee.Id`) — diagnostic et correctif proposé
 
+> **Archivé le 2027-01-01** : livré, la migration a été jouée par le déploiement en production. Les mentions
+> « pas encore jouée » ou « pas encore déployés » ci-dessous sont périmées.
+
 > **Statut** : **correctif § 3.1 livré** (2026-12-19, branche `fix/gameday-id-generator`) : `GamedayIdGenerator` est
 > l'unique générateur api2 (GID-1 à GID-5 verts) et `MyBdd::DupliJournee()` est supprimée. **Option B écrite avec ses
 > redirections, pas encore jouée en prod** : migration `Version20261219110000` (§ 5.2). **Reste** : la décision de la

@@ -4,7 +4,7 @@
 maquettes comprises) — ✅ En production (PR #393, checklist close le 14/11/2026, § 12)
 **Amendement saison 2027** (11/12/2026) : étoiles de rareté, paliers, *Jeu collectif*, compétitions « Esprit sportif »,
 médailles de groupe, collection, seuils 2027 — § 13, critères MED-82 à MED-99. Fondé sur
-[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md).
+[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/archive/features/MATCH_MEDALS_CALIBRATION_STUDY.md).
 **Surfaces** : app3 (site public), app2 (PWA résultats), app4 (admin2, profils 1–2) — **Données** : api2, sans
 saisie supplémentaire
 **Remplace** : — (nouveauté)
@@ -339,7 +339,7 @@ Modifier un seuil ne change rien tant qu'on ne recalcule pas une saison (§ 6.3)
 
 **Calibrage** : la rareté mesurée de chaque médaille sur les compétitions nationales 2024–2026, la sensibilité de
 chaque seuil et le paramétrage proposé pour 2027 sont dans
-[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md) (étude, 11/12/2026).
+[MATCH_MEDALS_CALIBRATION_STUDY.md](../../developer/archive/features/MATCH_MEDALS_CALIBRATION_STUDY.md) (étude, 11/12/2026).
 
 ### 5.5 Définitions dérivées
 
@@ -916,7 +916,7 @@ saison) ; sur app3, celles de la saison affichée.
 
 ## 13. Saison 2027 : rareté, paliers, esprit sportif, groupes, collection (amendement du 11/12/2026)
 
-Décisions Q1 à Q19 de l'[étude de calibrage](../../developer/in-progress/MATCH_MEDALS_CALIBRATION_STUDY.md) (§ 10).
+Décisions Q1 à Q19 de l'[étude de calibrage](../../developer/archive/features/MATCH_MEDALS_CALIBRATION_STUDY.md) (§ 10).
 Les règles changent : `rules_version` passe à **4** ; chaque saison concernée se recalcule depuis l'admin (§ 6.3).
 
 ### 13.1 Seuils 2027

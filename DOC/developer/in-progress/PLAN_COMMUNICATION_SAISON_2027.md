@@ -168,7 +168,7 @@ arbitres que le public connaît, plutôt qu'une démonstration. La fonctionnalit
 (C30) ; l'équipe vérifie les calculs dans l'admin sur les tournois de janvier (Corbeil-Essonnes les 9-10, Moreuil
 les 23-24), seuls rendez-vous avant la J1 au calendrier publié.
 
-**Principe** (revu le 11/12/2026 selon les **étoiles de rareté**, [étude § 8.1](MATCH_MEDALS_CALIBRATION_STUDY.md)) :
+**Principe** (revu le 11/12/2026 selon les **étoiles de rareté**, [étude § 8.1](../archive/features/MATCH_MEDALS_CALIBRATION_STUDY.md)) :
 chaque médaille porte de 1 à 5 étoiles selon sa rareté. **Aucune médaille ★ n'est publiée** (trop fréquentes :
 premier but, but de la victoire, triplé, fair-play de match). La révélation montre les **★★★ et ★★★★**, assez rares
 pour valoir quelque chose et assez fréquentes pour avoir des exemples réels dès la J1 ; les **★★★★★** sont annoncées
@@ -188,7 +188,7 @@ matchs :
 | Non publiées en 2027 | — | Premier but · Opener, But de la victoire · Game Winner, Triplé · Hat-trick seul, Fair-play de match, But de la délivrance · Tiebreaker, Calme plat · Dead Calm, Chassé-croisé, Festival, Partie d'échecs, statistiques non placées (voir plus bas) | ★ (ou confusion, ou trop peu de cas) | Restent calculées dans l'admin |
 
 Mesure des compétitions nationales 2024–2026, seuils 2027 arrêtés, étoiles, paliers, liste « esprit sportif » et
-*Jeu collectif* : [MATCH_MEDALS_CALIBRATION_STUDY.md](MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
+*Jeu collectif* : [MATCH_MEDALS_CALIBRATION_STUDY.md](../archive/features/MATCH_MEDALS_CALIBRATION_STUDY.md). Les fréquences sont à **remesurer sur la prod** (C33) : une médaille qui dépasse 0,2 par match passe dans une vague
 plus tardive. L'ordre exact des vagues 2 à 4 peut suivre l'actualité (ex. publier *But en or* arbitre le week-end
 d'un match décidé en prolongation). Écart avec la spec : le « premier lot public » de la spec (§ 4) est remplacé par
 ce calendrier de publication (C31).

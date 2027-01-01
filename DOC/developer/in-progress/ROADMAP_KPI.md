@@ -1,7 +1,7 @@
 # Roadmap KPI - Prochains Objectifs et Travaux
 
-**Version** : 2.0
-**Date** : 27 décembre 2025 (v1) — **actualisée le 14 novembre 2026** (v2)
+**Version** : 3.0
+**Date** : 27 décembre 2025 (v1) — v2 le 14 novembre 2026, **actualisée le 1er janvier 2027** (v3)
 **Statut** : Document de planification
 
 > Ce document donne les **priorités**. L'architecture visée et l'état détaillé de chaque chantier sont dans
@@ -11,19 +11,26 @@
 
 ## 🎯 Vue d'Ensemble
 
-**Fait depuis la v1 (décembre 2025 → novembre 2026)** :
+**Fait depuis la v1 (décembre 2025 → décembre 2026)** :
 - ✅ **app4 (admin2)** en production : gestion sportive courante, éditorial du site public, opérations, mode sombre,
   tutoriels guidés ; le legacy admin ne sert plus qu'aux pages non migrées
 - ✅ **api2 sur FrankenPHP** (mode worker) avec **hub Mercure** embarqué, en préprod et en prod
 - ✅ **app2 sans authentification** : connexion et contrôle du matériel (scrutineering) déplacés dans app4 (profil 10)
-- ✅ **Site public app3** : phases 1 à 4 en production sur `beta.kayak-polo.info` (résultats, calendrier/ICS,
-  historique, équipes, clubs, recherche, actualités, pages, formulaires remplaçant WordPress)
+- ✅ **Site public app3 sur `www`** depuis le 7 décembre 2026 (phases 1 à 5) : résultats, calendrier/ICS,
+  historique, équipes, clubs, recherche, actualités, pages, formulaires, albums photos ; `beta.*` abandonné
+- ✅ **WordPress retiré**, médias repris dans la médiathèque d'app4
+- ✅ **Déploiement sans coupure** (lots L1 à L3 : bascule atomique, config d'exécution, builds sur GitHub)
+- ✅ **Règlement 2027 outillé** : classement national des clubs, désignations des officiels, cumuls de cartons et
+  suspensions, surclassements, ententes entre clubs, nature des événements
+- ✅ **Partage des médailles** sur les réseaux sociaux (recette à confirmer)
+- ✅ **Identifiants de journée et de match** renumérotés, générateur unique
+- ✅ **Droits par profil** visibles dans app4 ; préprod sans envoi réel de mails
 - ✅ **PDF Gotenberg** : phases 0 à 5 en production (documents rendus par api2, PDF legacy fermés aux accès anonymes)
 - ✅ **Médailles de match** et statistiques de timeline (api2, app2, app3, app4)
 - ✅ **Mesure d'audience Matomo sans cookie** commune à app2, app3 et app4
 - ✅ **Catégorie d'âge dérivée** de la date de naissance (date inconnue gérée, historique recalculé)
 - ✅ **Réalignement des structures FFCK** (CR/CD/clubs et codes régionaux sur le PCE)
-- ✅ **Durcissement de l'authentification**, phases 1a, 1b et 2 (rate-limit, JWT en cookie `HttpOnly` + refresh,
+- ✅ **Durcissement de l'authentification**, phases 1a, 1b, 1b-bis et 2 (rate-limit, JWT en cookie `HttpOnly` + refresh,
   OAuth Google en option)
 - ✅ **CI/CD GitHub Actions** : tests, lint, bump de versions, déploiement automatique en préprod, manuel en prod
 - ✅ **Médias hors Git** (montages + sauvegardes restic)
@@ -37,16 +44,13 @@
 
 ## 📋 Court Terme (saison 2027)
 
-### 1. Bascule du site public sur `www` (phase 5)
+### 1. Suites de la bascule du site public
 
-**Objectif** : app3 devient le site `kayak-polo.info` ; WordPress et les pages `kp*.php` ne sont plus servis au public.
+- Search Console et suivi des 404 pendant 8 semaines, bilan puis archivage de la checklist de phase 5
+- Robustesse d'app3 face aux robots (limitation de débit, fail2ban, plusieurs instances) : étude, **rien de décidé**
 
-- Traefik : app3 routeur par défaut, Apache sur liste explicite de préfixes
-- Redirections 301 (anciennes URL ; `beta.*` non maintenu après la bascule)
-- Search Console, suivi des 404, actions Matomo à la bascule
-
-**Suivi** : [PUBLIC_SITE_REDESIGN_STRATEGY.md](PUBLIC_SITE_REDESIGN_STRATEGY.md) ·
-[checklist](PUBLIC_SITE_ROLLOUT_CHECKLIST.md) (phase 5)
+**Suivi** : [checklist](PUBLIC_SITE_ROLLOUT_CHECKLIST.md) (§ 5.6) ·
+[APP3_LOAD_BOTS_STUDY.md](APP3_LOAD_BOTS_STUDY.md)
 **Priorité** : Haute
 
 ### 2. Scoring live : porte de validation des lots 1 à 4
@@ -61,10 +65,10 @@ avant d'ouvrir le moindre nouveau lot.
 [SCORING_ROLLOUT_CHECKLIST.md](SCORING_ROLLOUT_CHECKLIST.md) (R0 → R5)
 **Priorité** : Haute
 
-### 3. Authentification : sessions et double facteur
+### 3. Authentification : recette, mots de passe et double facteur
 
-- **1b-bis** : lister et révoquer ses appareils, page `/profile/security`
-- **1b-ter** : continuité de session — jamais déconnecté pendant une gestion sportive ou un match (lot A en cours)
+- **1b-ter** : continuité de session — lots A et B fusionnés, **recette à faire** (lot C reporté au hors-ligne du Scoring)
+- **1a-bis** : campagne de renouvellement des mots de passe 2027 et retrait du MD5, à dater
 - **Phase 3** : TOTP obligatoire pour les profils ≤ 3, optionnel pour les autres
 
 **Suivi** : [AUTH_HARDENING.md](AUTH_HARDENING.md) · [checklist](AUTH_HARDENING_ROLLOUT_CHECKLIST.md)
@@ -81,7 +85,9 @@ Thury-Harcourt (septembre 2027).
 
 Tests en compétition, corrections au fil de l'eau, complétion des dates de naissance inconnues par les gestionnaires
 (`/admin2/athletes/list`), validations écrites des commissions pour la feuille de présence et la feuille de marque
-PDF (PDF-DOC-03).
+PDF (PDF-DOC-03). Restent aussi à repasser les tests T2, T4, T7 et T10 de l'affichage des droits
+([ACCESS_RIGHTS_USER_TESTS.md](ACCESS_RIGHTS_USER_TESTS.md)), et à corriger les trois numérotations `MAX(Id) + 1`
+d'api2 ([MATCH_ID_RENUMBERING.md](../archive/features/MATCH_ID_RENUMBERING.md) § 7).
 
 ---
 
@@ -89,8 +95,8 @@ PDF (PDF-DOC-03).
 
 ### 1. Décommissionnement du legacy public (phase 6 du site public)
 
-Arrêt de WordPress (`dbwp`) après archive, suppression des `kp*.php`, adoption du socle `kpi-layer` par app2 et app4 ;
-puis `frame_*.php` remplacés par les pages `/embed` d'app3 (phase 7).
+Suppression des `kp*.php`, adoption du socle `kpi-layer` par app2 et app4 ; puis `frame_*.php` remplacés par les
+pages `/embed` d'app3 (phase 7).
 
 ### 2. Retrait des PDF legacy (phase 6 des PDF)
 

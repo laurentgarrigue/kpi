@@ -125,6 +125,12 @@ Pour l'usage courant : [guides/GIT_WORKFLOW.md](../guides/GIT_WORKFLOW.md) et
   (close le 14/11/2026 ; spec [FEATURE_MATCH_MEDALS.md](../../specs/public/FEATURE_MATCH_MEDALS.md))
 - [FIX_RANKING_CONSOLIDATED_PHASES.md](features/FIX_RANKING_CONSOLIDATED_PHASES.md) - Classement général et phases consolidées
   (bugs A à D) et runbook de remédiation (clos le 14/11/2026)
+- Identifiants de journée et de match (✅ prod, déc. 2026) : [GAMEDAY_ID_GENERATOR](features/GAMEDAY_ID_GENERATOR.md),
+  [GAMEDAY_IMPORT_AND_CREATION_SAFETY](features/GAMEDAY_IMPORT_AND_CREATION_SAFETY.md),
+  [GAMEDAY_ORDERING](features/GAMEDAY_ORDERING.md), [MATCH_ID_RENUMBERING](features/MATCH_ID_RENUMBERING.md)
+- Études des médailles de match, décisions prises et code livré (les specs publiques font foi) :
+  [MATCH_MEDALS_CALIBRATION_STUDY](features/MATCH_MEDALS_CALIBRATION_STUDY.md),
+  [MATCH_MEDALS_SHARING_STUDY](features/MATCH_MEDALS_SHARING_STUDY.md) (maquettes : [medal-sharing/](features/medal-sharing/))
 
 ## [audits/](audits/) - Audits et revues
 

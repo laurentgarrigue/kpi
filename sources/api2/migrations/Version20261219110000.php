@@ -9,7 +9,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * Option B de DOC/developer/in-progress/GAMEDAY_ID_GENERATOR.md : les journées créées par l'ancienne copie de saison
+ * Option B de DOC/developer/archive/features/GAMEDAY_ID_GENERATOR.md : les journées créées par l'ancienne copie de saison
  * api2 (Id ≥ 1 809 654 885, graine 2013 comprise) reviennent dans la plage locale, avec toutes leurs références.
  * La correspondance ancien → nouvel Id reste dans `kp_journee_renumber` (redirection des anciens liens).
  *
