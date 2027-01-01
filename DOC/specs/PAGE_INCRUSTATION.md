@@ -84,7 +84,7 @@ L'URL est **le seul contrat** de la page. Tout ce qui varie d'une incrustation �
 | `event` | ✅ (absent = [incrustation directe](FEATURE_DIRECT_OVERLAY.md)) | id d'événement KPI | 1ᵉʳ niveau d'abonnement (isolation multi-événements, plan §3.3) |
 | `pitch` | ✅ | numéro de terrain | 2ᵉ niveau d'abonnement |
 | `blocks` | — | liste parmi `score`, `clock`, `shotclock`, `penalty`, `fact`, `teams`, `next` ; défaut `score,clock` | blocs affichés **et** topics souscrits (rien de plus) |
-| `skin` | — | `inter` (alias `nations`) \| `club` (alias `clubs`) ; défaut `inter` | format du bandeau score : `club` = noms d'équipes complets ; `inter` = nations, **3 premiers caractères** du nom en majuscules (comme `live/score.php`). Logos/drapeaux : plus tard (logo d'équipe d'abord, drapeau dérivé du code club en fallback — cf. PAGE_SCORING §0.9) |
+| `skin` | — | `inter` (alias `nations`) \| `club` (alias `clubs`) ; défaut `inter` | format du bandeau score : `club` = noms d'équipes complets ; `inter` = nations, **3 premiers caractères** du nom en majuscules (comme `live/score.php`). Logos/drapeaux : dans les deux formats (§8) |
 | `style` | — | identifiant de style (ex. `avranches2025`) ; défaut : style de l'événement (§7) | thème visuel (css/assets), cf. §10 |
 | `variant` | — | `live` \| `events` \| `static` \| `hd` ; défaut `live` | équivalents des suffixes legacy (sans/`_e`/`_s`/HD), le temps de la transition |
 | `bg` | — | `transparent` \| `magenta` \| couleur CSS ; défaut : réglage événement (§7) | fond (alpha OBS ou chromakey) |
@@ -211,7 +211,9 @@ selon `blocks` :
 - **haut, centré** : bandeau équipes + score (format `club` ou `inter`, cf. `skin` §4). Le tiret du score est
   **toujours au centre de l'écran** : les deux moitiés du bandeau ont la même largeur. Chaque nom est **aligné
   côté score**, à un espace constant de ses points, que le score ait 1 ou 2 chiffres (2027-01-01). Le **logo** de
-  l'équipe viendra entre le nom et les points (à faire) ;
+  l'équipe est entre le nom et les points, dans une case carrée fixe (image entière, jamais déformée) : logo de
+  l'équipe, sinon du club, sinon drapeau de la nation (`logoA` / `logoB` du programme, relatifs à `/img/`). Case vide
+  si une seule équipe a un logo, aucune case si aucune n'en a (critères DIR-20 à DIR-22) ;
 - **juste dessous, centré** : barre période · chrono · chronomètre de tir (ceux demandés par
   `blocks`) ; à la mi-temps la période terminée, en fin de match `FINAL` ;
 - sous la barre : pénalités, chaque équipe sous son côté du bandeau ;

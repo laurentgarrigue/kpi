@@ -23,6 +23,9 @@ export interface OverlayProgramMatch {
   type: string
   equipeA: string | null
   equipeB: string | null
+  /** Team logo, else its club's, else its nation's flag: path under /img/, null when there is none. */
+  logoA: string | null
+  logoB: string | null
   /** Competition category (kp_competition.Soustitre2), null when not set. */
   categorie: string | null
   /** Game day phase (kp_journee.Phase), null when not set. */

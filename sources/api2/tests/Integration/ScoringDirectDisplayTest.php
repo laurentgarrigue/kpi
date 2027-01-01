@@ -84,6 +84,18 @@ final class ScoringDirectDisplayTest extends ApiTestCase
         self::assertArrayHasKey('finalScoreDelay', $body['settings']);
     }
 
+    public function testDir20TheMatchCarriesTheLogoOfEachTeam(): void
+    {
+        $this->db->executeStatement("UPDATE kp_competition_equipe SET logo = 'KIP/logo/custom.png' WHERE Id = 9301");
+        $this->db->executeStatement("UPDATE kp_competition_equipe SET logo = NULL, Code_club = 'ZZZZ' WHERE Id = 9302");
+        $this->send();
+
+        $match = $this->getJson(self::PUBLIC_URI)['current'];
+
+        self::assertSame('KIP/logo/custom.png', $match['logoA']);
+        self::assertNull($match['logoB'], 'ni logo, ni logo de club, ni drapeau : null, pas le logo vide');
+    }
+
     public function testDir02AGoalSignalsTheChannelWithoutTheWorker(): void
     {
         $this->setStatus('ON');

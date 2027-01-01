@@ -531,6 +531,7 @@ URL type (source navigateur OBS, 1920×1080) :
 | # | Test | Attendu | Exécuté le | ☑ |
 |---|---|---|---|---|
 | 4.D0 | Noms court / long, puis score à deux chiffres d'un seul côté | score centré à l'écran, bandeau symétrique, noms collés au score avec le même espace des deux côtés | | ☐ |
+| 4.D0a | Match de clubs, match de nations, puis équipe sans logo | logo de l'équipe ou du club, drapeau pour une nation, case vide sinon ; lisibles sur le fond du bandeau | | ☐ |
 | 4.D1 | Match sans événement, daté d'un autre jour : « Envoyer ce match » puis « Ouvrir l'incrustation » | le match s'affiche dans le nouvel onglet | | ☐ |
 | 4.D2 | Conteneur `event-cache-worker` **arrêté**, marquer un but et lancer le chrono | suivi en ~1 s (hub Mercure réel) ; ~10 s = le signal n'arrive pas | | ☐ |
 | 4.D3 | Clore le match, puis « Match suivant du terrain » | envoyé automatiquement : même lien, nouveau match, sans rechargement | | ☐ |

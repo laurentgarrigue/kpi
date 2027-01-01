@@ -112,6 +112,17 @@ watch(() => [current.value?.statut, state.value?.statut, clocks.breakClock.value
 const teamA = computed(() => overlayTeamLabel(current.value?.equipeA ?? null, teamFormat.value))
 const teamB = computed(() => overlayTeamLabel(current.value?.equipeB ?? null, teamFormat.value))
 
+// Team logos (§8): a file that fails to load counts as no logo, never a broken image on air.
+const brokenLogos = ref(new Set<string>())
+const logoUrl = (path: string | null | undefined) => {
+  const url = path ? `${config.public.legacyBaseUrl}/img/${path}` : null
+  return url && !brokenLogos.value.has(url) ? url : null
+}
+const logoA = computed(() => logoUrl(current.value?.logoA))
+const logoB = computed(() => logoUrl(current.value?.logoB))
+/** One logo is enough to reserve both slots: the two halves stay alike. */
+const hasLogos = computed(() => logoA.value !== null || logoB.value !== null)
+
 const periodLabel = computed(() => showPeriod(state.value?.periode ?? ''))
 /** Bottom-left caption, "Category - Phase" as in the legacy overlays. */
 const categoryLine = computed(() => overlayCategoryLine(current.value?.categorie ?? null, current.value?.phase ?? null))
@@ -139,11 +150,17 @@ const CARD_COLOUR: Record<string, string> = {
         <div v-if="has('score') && scoreOnAir" class="score-band" :class="`format-${teamFormat}`">
           <div class="side side-a">
             <span class="team team-a">{{ teamA }}</span>
+            <span v-if="hasLogos" class="logo">
+              <img v-if="logoA" :src="logoA" alt="" @error="brokenLogos.add(logoA)">
+            </span>
             <span class="points">{{ state?.scoreA ?? 0 }}</span>
           </div>
           <span class="dash">-</span>
           <div class="side side-b">
             <span class="points">{{ state?.scoreB ?? 0 }}</span>
+            <span v-if="hasLogos" class="logo">
+              <img v-if="logoB" :src="logoB" alt="" @error="brokenLogos.add(logoB)">
+            </span>
             <span class="team team-b">{{ teamB }}</span>
           </div>
         </div>
@@ -259,13 +276,15 @@ const CARD_COLOUR: Record<string, string> = {
   line-height: 1.15;
   white-space: nowrap;
 }
-/* Name and points packed against the dash: same gap between them with 1 or 2 digits. The team
-   logo will sit between the two, as a third item. */
+/* Name and points packed against the dash: same gap between them with 1 or 2 digits. */
 .side { display: flex; align-items: center; gap: 22px; }
 .side-a { justify-content: flex-end; }
 .team { color: var(--ov-team); }
 .format-inter .team { letter-spacing: .02em; }
 .format-club .team { max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+/* Fixed square as tall as the text line: a wide or tall logo never changes the banner. */
+.logo { flex: none; width: 46px; height: 46px; }
+.logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .points, .dash { color: var(--ov-score); font-size: 40px; }
 .sep { margin: 0 14px; }
 

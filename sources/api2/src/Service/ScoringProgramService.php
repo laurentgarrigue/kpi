@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\PublicResults\TeamLogos;
 use App\Scoring\EventClock;
 use Doctrine\DBAL\Connection;
 
@@ -34,6 +35,7 @@ class ScoringProgramService
                     m.Terrain, m.Type,
                     COALESCE(s.statut, m.Statut) live_statut,
                     ea.Libelle equipeA, eb.Libelle equipeB,
+                    ea.logo a_logo, ea.Code_club a_club, eb.logo b_logo, eb.Code_club b_club,
                     c.Soustitre2 categorie, j.Phase phase
              FROM kp_match m
              INNER JOIN kp_journee j ON j.Id = m.Id_journee
@@ -48,6 +50,7 @@ class ScoringProgramService
     public function __construct(
         private readonly Connection $connection,
         private readonly ScoringDisplaySettingsService $settings,
+        private readonly TeamLogos $teamLogos,
     ) {
     }
 
@@ -223,6 +226,8 @@ class ScoringProgramService
     /** @param array<string,mixed> $row */
     private function formatMatch(array $row): array
     {
+        [$row] = $this->teamLogos->fill([$row], 'a_', 'b_');
+
         return [
             'id' => (int) $row['Id'],
             'numero' => $row['Numero_ordre'] !== null ? (int) $row['Numero_ordre'] : null,
@@ -232,8 +237,16 @@ class ScoringProgramService
             'type' => $row['Type'],
             'equipeA' => $row['equipeA'],
             'equipeB' => $row['equipeB'],
+            'logoA' => $this->logoOrNull($row['a_logo']),
+            'logoB' => $this->logoOrNull($row['b_logo']),
             'categorie' => $row['categorie'] !== null && $row['categorie'] !== '' ? $row['categorie'] : null,
             'phase' => $row['phase'] !== null && $row['phase'] !== '' ? $row['phase'] : null,
         ];
+    }
+
+    /** Path under /img/, null when the team, its club and its nation have none: the overlay draws no placeholder. */
+    private function logoOrNull(?string $logo): ?string
+    {
+        return $logo === null || $logo === '' || $logo === TeamLogos::EMPTY_LOGO ? null : $logo;
     }
 }

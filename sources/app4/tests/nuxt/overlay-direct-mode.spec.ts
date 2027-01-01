@@ -59,6 +59,39 @@ describe('overlay in direct mode', () => {
     expect(parts('.score-band > .side-b > *')).toEqual(['2', 'Bastia'])
   })
 
+  describe('team logos (DIR-20 to DIR-22)', () => {
+    const mountWithLogos = async (logoA: string | null, logoB: string | null) => {
+      const onAir = channel('ON')
+      fetchMock.mockResolvedValue(answer({ ...onAir, current: { ...match('ON'), logoA, logoB } }))
+      return mountPage('/live/overlay?pitch=x-7')
+    }
+
+    it('DIR-20: shows each logo between the name and the points', async () => {
+      const wrapper = await mountWithLogos('KIP/logo/9101-logo.png', 'Nations/GER.png')
+
+      const order = (side: string) => wrapper.findAll(`${side} > *`).map(part => part.classes()[0])
+      expect(order('.side-a')).toEqual(['team', 'logo', 'points'])
+      expect(order('.side-b')).toEqual(['points', 'logo', 'team'])
+      expect(wrapper.find('.side-a .logo img').attributes('src')).toMatch(/\/img\/KIP\/logo\/9101-logo\.png$/)
+    })
+
+    it('DIR-21: keeps the empty slot of the only team without logo, and no slot when neither has one', async () => {
+      const oneLogo = await mountWithLogos('KIP/logo/9101-logo.png', null)
+      expect(oneLogo.findAll('.logo')).toHaveLength(2)
+      expect(oneLogo.find('.side-b .logo img').exists()).toBe(false)
+
+      expect((await mountWithLogos(null, null)).find('.logo').exists()).toBe(false)
+    })
+
+    it('DIR-22: a logo that cannot be loaded counts as missing', async () => {
+      const wrapper = await mountWithLogos('KIP/logo/gone.png', null)
+
+      await wrapper.find('.logo img').trigger('error')
+
+      expect(wrapper.find('.logo').exists()).toBe(false)
+    })
+  })
+
   it('presents a waiting match, and shows nothing on an empty channel', async () => {
     fetchMock.mockResolvedValue(answer(channel('ATT')))
     expect((await mountPage('/live/overlay?pitch=x-1')).find('.next-teams').text()).toContain('Bastia')

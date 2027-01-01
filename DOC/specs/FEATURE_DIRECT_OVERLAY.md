@@ -164,6 +164,9 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 | DIR-17 | une valeur hors liste, ou un canal jamais utilisé | je l'enregistre par l'API | 400, rien n'est enregistré |
 | DIR-18 | des canaux à l'antenne | j'ouvre TV → Incrustations | ils sont listés sans événement ; « Arrêter » demande confirmation puis vide l'écran |
 | DIR-19 | deux noms de longueurs très différentes, ou un score 12 - 8 | le bandeau s'affiche | le tiret du score est au centre de l'écran, les deux moitiés ont la même largeur, chaque nom est à la même distance de ses points |
+| DIR-20 | deux équipes avec logo | le bandeau s'affiche | chaque logo est entre le nom et les points ; à défaut de logo d'équipe : logo du club, puis drapeau de la nation |
+| DIR-21 | une seule équipe avec logo, puis aucune | le bandeau s'affiche | la case de l'autre reste vide (score centré) ; sans aucun logo, pas de case |
+| DIR-22 | un fichier de logo introuvable | le bandeau s'affiche | traité comme une équipe sans logo, jamais d'image cassée à l'antenne |
 
 ## 8. Lots
 
