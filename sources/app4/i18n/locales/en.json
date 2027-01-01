@@ -3802,6 +3802,7 @@
     "reset_message": "Every equipment check and comment of the team will be cleared.",
     "reset_done": "Scrutineering reset",
     "locked_notice": "Competition locked: the presence sheet is frozen, the equipment control remains possible.",
+    "ended_notice": "Competition ended: the equipment control is read-only.",
     "pdf_control": "Control PDF",
     "no_players": "No player in the composition.",
     "nav": {
@@ -4565,6 +4566,7 @@
         "view": "View teams",
         "edit": "Edit teams inline",
         "specialOps": "Special team operations",
+        "initStarters": "Initialise the starters",
         "addDelete": "Add or remove a team",
         "properties": "Team colours, logo and club",
         "poolDraw": "View the Pool and Draw columns"

@@ -52,6 +52,7 @@ export const PERMISSIONS = {
   'teams.view': rule([...upTo(8), 10]),
   'teams.edit': rule(upTo(6), { condition: 'notLocked' }),
   'teams.specialOps': rule(upTo(4), { condition: 'notLocked' }),
+  'teams.initStarters': rule(upTo(4), { condition: 'notEnded' }),
   'teams.addDelete': rule(upTo(3), { condition: 'notLocked' }),
   'teams.properties': rule(ADMINS, { condition: 'notLocked' }),
   'teams.poolDraw': rule(ALL_BUT_TEAM, { condition: 'statusPending' }),
@@ -62,9 +63,9 @@ export const PERMISSIONS = {
   'gamedays.designations': rule(upTo(5)),
 
   'games.view': rule(upTo(9)),
-  'games.edit': rule(upTo(6)),
-  'games.score': rule([...upTo(6), 9]),
-  'games.lock': rule(upTo(6)),
+  'games.edit': rule(upTo(6), { condition: 'notEnded' }),
+  'games.score': rule([...upTo(6), 9], { condition: 'notEnded' }),
+  'games.lock': rule(upTo(6), { condition: 'notEnded' }),
   'games.select': rule(upTo(6)),
   'games.publicationColumns': rule(ALL_BUT_TEAM),
 
@@ -130,7 +131,7 @@ export const PERMISSIONS = {
 
   'scoring.access': rule([...upTo(6), 9]),
   'scoring.validate': rule(upTo(6)),
-  'scrutineering.manage': rule([...ADMINS, 5, 10]),
+  'scrutineering.manage': rule([...ADMINS, 5, 10], { condition: 'notEnded' }),
 
   'copy.view': rule(ADMINS),
   'operations.view': rule(ADMINS),

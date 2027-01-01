@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { continuationOf, DEFAULT_GAME_INTERVAL_MINUTES } from '~/utils/gameFormDefaults'
 import { gameDisplayStatus, periodLabel, type GameDisplayStatus } from '~/utils/gameStatus'
+import { journeeLabel as formatJourneeLabel } from '~/utils/journeeLabel'
 import { DEFAULT_PITCH_MIN_INTERVAL, pitchConflictIds, planningSections } from '~/utils/pitchGrid'
-import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam } from '~/types/games'
+import type { Game, GamesListResponse, GameFormData, GameJournee, GameTeam, StartersOptions, StartersScope } from '~/types/games'
 
 definePageMeta({
   layout: 'admin',
@@ -776,9 +777,11 @@ const scoreChipClass = (game: Game, side: 'A' | 'B'): string[] => {
 }
 const hasScore = (game: Game) => !!(game.scoreA || game.scoreB)
 const isCompetitionEnded = (game: Game) => game.competitionStatut === 'END'
-const isGameEditable = (game: Game) => canEdit.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
-const isScoreEditable = (game: Game) => canEditScores.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
-const isStatutEditable = (game: Game) => canEditStatut.value && !isLocked(game) && !isCompetitionEnded(game) && game.authorized
+// An ended competition is read-only, as a game outside the user's gamedays: api2 refuses every write
+const isGameWritable = (game: Game) => game.authorized && !isCompetitionEnded(game)
+const isGameEditable = (game: Game) => canEdit.value && !isLocked(game) && isGameWritable(game)
+const isScoreEditable = (game: Game) => canEditScores.value && !isLocked(game) && isGameWritable(game)
+const isStatutEditable = (game: Game) => canEditStatut.value && !isLocked(game) && isGameWritable(game)
 const isDeletable = (game: Game) => isGameEditable(game) && !hasScore(game)
 
 // True when ALL loaded games belong to ended competitions (single-competition filter case)
@@ -786,13 +789,15 @@ const isAllCompetitionsEnded = computed(() =>
   games.value.length > 0 && games.value.every(g => g.competitionStatut === 'END')
 )
 
-// IDs sélectionnés mais non verrouillés — utilisés par les bulk actions de modification
-const unlockedSelectedIds = computed(() =>
-  selectedIds.value.filter(id => {
-    const game = games.value.find(g => g.id === id)
-    return game && !isLocked(game)
-  })
+// Selected games a bulk write may target, and among them the unlocked ones for the modifications
+const writableSelectedGames = computed(() =>
+  games.value.filter(g => selectedIds.value.includes(g.id) && isGameWritable(g))
 )
+const writableSelectedIds = computed(() => writableSelectedGames.value.map(g => g.id))
+const unlockedSelectedIds = computed(() => writableSelectedGames.value.filter(g => !isLocked(g)).map(g => g.id))
+
+// Gamedays a game may be created in or moved to
+const writableJournees = computed(() => journees.value.filter(j => !j.competitionEnded))
 
 // ─── Selection ───
 const toggleSelectAll = () => {
@@ -1265,7 +1270,7 @@ const openAddModal = async () => {
 
 // Pitches view: a click on a game opens its edit form when the table would offer it.
 const openPitchGame = (game: Game) => {
-  if (canEdit.value && !isLocked(game) && game.authorized) openEditModal(game)
+  if (isGameEditable(game)) openEditModal(game)
 }
 
 const openEditModal = async (game: Game) => {
@@ -1387,18 +1392,15 @@ const submitFormAndAdd = async () => {
 }
 
 // ─── Init titulaires (copy the team compositions into the score sheets of a scope) ───
-type StartersScope = 'team' | 'journee' | 'competition'
 const startersModalOpen = ref(false)
-const startersScope = ref<StartersScope>('team')
-const startersValue = ref('')
 const startersLoading = ref(false)
 
-// Scope choices come from the games displayed in the table.
-const startersOptions = computed<Record<StartersScope, { value: string, label: string }[]>>(() => {
+// Scope choices come from the games displayed in the table, ended competitions excluded.
+const startersOptions = computed<StartersOptions>(() => {
   const teams = new Map<string, string>()
   const journeesById = new Map<string, string>()
   const competitions = new Map<string, string>()
-  for (const g of games.value) {
+  for (const g of games.value.filter(g => !isCompetitionEnded(g))) {
     if (g.idEquipeA && g.equipeA) teams.set(String(g.idEquipeA), g.equipeA)
     if (g.idEquipeB && g.equipeB) teams.set(String(g.idEquipeB), g.equipeB)
     const journee = journees.value.find(j => j.id === g.idJournee)
@@ -1408,24 +1410,15 @@ const startersOptions = computed<Record<StartersScope, { value: string, label: s
   const toOptions = (m: Map<string, string>) => [...m].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
   return { team: toOptions(teams), journee: toOptions(journeesById), competition: toOptions(competitions) }
 })
-const startersChoices = computed(() => startersOptions.value[startersScope.value])
+const openStartersModal = () => { startersModalOpen.value = true }
 
-watch(startersScope, () => { startersValue.value = startersChoices.value[0]?.value ?? '' })
-
-const openStartersModal = () => {
-  startersScope.value = 'team'
-  startersValue.value = startersOptions.value.team[0]?.value ?? ''
-  startersModalOpen.value = true
-}
-
-const confirmInitStarters = async () => {
-  if (!startersValue.value) return
+const confirmInitStarters = async (scope: StartersScope, value: string) => {
   startersLoading.value = true
   try {
     const result = await api.post<{ matchCount: number }>('/admin/games/bulk/init-starters', {
       season: workContext.season,
-      scope: startersScope.value,
-      value: startersValue.value,
+      scope,
+      value,
     })
     toast.add({ title: t('common.success'), description: t('games.init_starters.success', { count: result.matchCount }), color: 'success' })
     startersModalOpen.value = false
@@ -1472,7 +1465,7 @@ const confirmDelete = async () => {
 const confirmBulkDelete = async () => {
   formSaving.value = true
   try {
-    const response = await api.del<{ deleted: number; skipped: unknown[] }>('/admin/games/bulk', { ids: selectedIds.value })
+    const response = await api.del<{ deleted: number; skipped: unknown[] }>('/admin/games/bulk', { ids: writableSelectedIds.value })
     const msg = response.skipped?.length > 0
       ? t('games.bulk_deleted_partial', { deleted: response.deleted, skipped: response.skipped.length })
       : t('games.bulk_deleted', { deleted: response.deleted })
@@ -1489,7 +1482,7 @@ const confirmBulkDelete = async () => {
 const confirmBulkPublish = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/publication', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/publication', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_published', { count: response.updated }), color: 'success' })
     bulkPublishConfirmOpen.value = false
     await loadGames(true)
@@ -1503,7 +1496,7 @@ const confirmBulkPublish = async () => {
 const confirmBulkLock = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/validation', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/validation', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_locked', { count: response.updated }), color: 'success' })
     bulkLockConfirmOpen.value = false
     await loadGames(true)
@@ -1517,7 +1510,7 @@ const confirmBulkLock = async () => {
 const confirmBulkLockPublish = async () => {
   formSaving.value = true
   try {
-    const response = await api.patch<{ updated: number }>('/admin/games/bulk/lock-publish', { ids: selectedIds.value })
+    const response = await api.patch<{ updated: number }>('/admin/games/bulk/lock-publish', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_lock_published', { count: response.updated }), color: 'success' })
     bulkLockPublishConfirmOpen.value = false
     await loadGames(true)
@@ -1530,10 +1523,7 @@ const confirmBulkLockPublish = async () => {
 
 // ─── Bulk Toggle Printed ───
 const bulkTogglePrinted = async () => {
-  for (const id of selectedIds.value) {
-    const game = games.value.find(g => g.id === id)
-    if (game) await togglePrinted(game)
-  }
+  for (const game of writableSelectedGames.value) await togglePrinted(game)
 }
 
 // ─── Bulk Change Journée ───
@@ -1541,7 +1531,7 @@ const openBulkChangeJournee = async () => {
   bulkActionsOpen.value = false
   bulkJourneeId.value = null
   // Load journées from same competition context
-  bulkJourneeOptions.value = journees.value
+  bulkJourneeOptions.value = writableJournees.value
   bulkChangeJourneeOpen.value = true
 }
 
@@ -1681,7 +1671,7 @@ const confirmBulkAutoAssign = async () => {
   try {
     const response = await api.post<{ updated: number, errors?: { id: number, reason: string }[] }>(
       '/admin/games/bulk/auto-assign',
-      { ids: selectedIds.value }
+      { ids: writableSelectedIds.value }
     )
     const errors = response.errors ?? []
 
@@ -1729,7 +1719,7 @@ const confirmBulkAutoAssign = async () => {
 const confirmBulkCancelAssign = async () => {
   formSaving.value = true
   try {
-    const response = await api.post<{ updated: number }>('/admin/games/bulk/cancel-assign', { ids: selectedIds.value })
+    const response = await api.post<{ updated: number }>('/admin/games/bulk/cancel-assign', { ids: writableSelectedIds.value })
     toast.add({ title: t('common.success'), description: t('games.bulk_assign_cancelled', { count: response.updated }), color: 'success' })
     bulkCancelAssignConfirmOpen.value = false
     await loadGames(true)
@@ -1746,7 +1736,7 @@ const confirmBulkCancelAssign = async () => {
 const confirmBulkDuplicate = async () => {
   formSaving.value = true
   try {
-    const orderedIds = filteredGames.value.filter(g => selectedIds.value.includes(g.id)).map(g => g.id)
+    const orderedIds = filteredGames.value.filter(g => writableSelectedIds.value.includes(g.id)).map(g => g.id)
     const response = await api.post<{ created: number }>('/admin/games/bulk/duplicate', { ids: orderedIds })
     toast.add({ title: t('common.success'), description: t('games.bulk_duplicated', { count: response.created }), color: 'success' })
     bulkDuplicateConfirmOpen.value = false
@@ -1873,13 +1863,7 @@ const docBaseParams = computed(() => {
 const docUrl = (file: string) => `${legacyBase.value}/admin/${file}?${docBaseParams.value}`
 
 // ─── Journee label for dropdown ───
-const journeeLabel = (j: GameJournee) => {
-  const suffix = j.authorized === false ? ` 🔒` : ''
-  if (j.codeTypeclt === 'CP') {
-    return `[${j.id}] ${j.codeCompetition} (${j.etape}) ${j.phase || ''}${suffix}`
-  }
-  return `[${j.id}] ${j.codeCompetition} ${j.dateDebut ? formatDate(j.dateDebut) : ''} ${j.lieu || ''}${suffix}`
-}
+const journeeLabel = (j: GameJournee) => formatJourneeLabel(j, locale.value)
 
 // ─── Status label ───
 // Status as in app2 and on the public site: a finished game not locked yet is « provisional » (orange).
@@ -2075,101 +2059,104 @@ const openScoring = (gameId: number) => {
             <UIcon name="heroicons:chevron-down" class="w-6 h-6 transition-transform" :class="{ 'rotate-180': bulkActionsOpen }" />
           </button>
           <div v-show="bulkActionsOpen" class="absolute z-20 mt-1 w-72 bg-white dark:bg-header-900 border border-header-200 dark:border-header-700 rounded-lg shadow-lg py-1 left-0">
-            <!-- ── Toggle section ── -->
-            <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.toggle_section') }}</div>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkPublishConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:eye" class="w-5 h-5 text-success-500" />
-              {{ t('games.bulk.publish') }}
-            </button>
-            <button
-              v-if="canLock"
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkLockConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-primary-600" />
-              {{ t('games.bulk.lock') }}
-            </button>
-            <button
-              v-if="canLock"
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkLockPublishConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-purple-600" />
-              {{ t('games.bulk.lock_publish') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkTogglePrinted(); bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:printer" class="w-5 h-5 text-header-900 dark:text-header-300" />
-              {{ t('games.bulk.toggle_printed') }}
-            </button>
+            <template v-if="writableSelectedIds.length > 0">
+              <!-- ── Toggle section ── -->
+              <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.toggle_section') }}</div>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkPublishConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:eye" class="w-5 h-5 text-success-500" />
+                {{ t('games.bulk.publish') }}
+              </button>
+              <button
+                v-if="canLock"
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkLockConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-primary-600" />
+                {{ t('games.bulk.lock') }}
+              </button>
+              <button
+                v-if="canLock"
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkLockPublishConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:lock-closed" class="w-5 h-5 text-purple-600" />
+                {{ t('games.bulk.lock_publish') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkTogglePrinted(); bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:printer" class="w-5 h-5 text-header-900 dark:text-header-300" />
+                {{ t('games.bulk.toggle_printed') }}
+              </button>
 
-            <!-- ── Edit section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
-            <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.edit_section') }}</div>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkAutoAssignConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:cpu-chip" class="w-5 h-5 text-emerald-600" />
-              {{ t('games.bulk.auto_assign') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkCancelAssignConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:x-circle" class="w-5 h-5 text-warning-500" />
-              {{ t('games.bulk.cancel_assign') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeJournee"
-            >
-              <UIcon name="heroicons:arrow-right-circle" class="w-5 h-5 text-indigo-600" />
-              {{ t('games.bulk.change_journee') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkRenumber"
-            >
-              <UIcon name="heroicons:hashtag" class="w-5 h-5 text-orange-600" />
-              {{ t('games.bulk.renumber') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeDate"
-            >
-              <UIcon name="heroicons:calendar" class="w-5 h-5 text-primary-600" />
-              {{ t('games.bulk.change_date') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkIncrementTime"
-            >
-              <UIcon name="heroicons:clock" class="w-5 h-5 text-teal-600" />
-              {{ t('games.bulk.increment_time') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="openBulkChangeGroup"
-            >
-              <UIcon name="heroicons:arrow-path" class="w-5 h-5 text-amber-700" />
-              {{ t('games.bulk.change_group') }}
-            </button>
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
-              @click="bulkDuplicateConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:document-duplicate" class="w-5 h-5 text-cyan-600" />
-              {{ t('games.bulk.duplicate') }}
-            </button>
+              <!-- ── Edit section ── -->
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+              <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.edit_section') }}</div>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkAutoAssignConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:cpu-chip" class="w-5 h-5 text-emerald-600" />
+                {{ t('games.bulk.auto_assign') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkCancelAssignConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:x-circle" class="w-5 h-5 text-warning-500" />
+                {{ t('games.bulk.cancel_assign') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeJournee"
+              >
+                <UIcon name="heroicons:arrow-right-circle" class="w-5 h-5 text-indigo-600" />
+                {{ t('games.bulk.change_journee') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkRenumber"
+              >
+                <UIcon name="heroicons:hashtag" class="w-5 h-5 text-orange-600" />
+                {{ t('games.bulk.renumber') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeDate"
+              >
+                <UIcon name="heroicons:calendar" class="w-5 h-5 text-primary-600" />
+                {{ t('games.bulk.change_date') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkIncrementTime"
+              >
+                <UIcon name="heroicons:clock" class="w-5 h-5 text-teal-600" />
+                {{ t('games.bulk.increment_time') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="openBulkChangeGroup"
+              >
+                <UIcon name="heroicons:arrow-path" class="w-5 h-5 text-amber-700" />
+                {{ t('games.bulk.change_group') }}
+              </button>
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
+                @click="bulkDuplicateConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:document-duplicate" class="w-5 h-5 text-cyan-600" />
+                {{ t('games.bulk.duplicate') }}
+              </button>
+
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+            </template>
 
             <!-- ── Documents section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
             <div class="px-3 py-1 text-xs font-semibold text-header-900 dark:text-header-300 uppercase tracking-wider">{{ t('games.bulk.documents_section') }}</div>
             <button
               class="w-full flex items-center gap-2 px-4 py-2 text-sm text-header-900 dark:text-header-50 hover:bg-header-50 dark:hover:bg-header-800"
@@ -2180,14 +2167,16 @@ const openScoring = (gameId: number) => {
             </button>
 
             <!-- ── Danger section ── -->
-            <div class="border-t border-header-100 dark:border-header-800 my-1" />
-            <button
-              class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50"
-              @click="bulkDeleteConfirmOpen = true; bulkActionsOpen = false"
-            >
-              <UIcon name="heroicons:trash" class="w-5 h-5" />
-              {{ t('games.bulk.delete') }}
-            </button>
+            <template v-if="writableSelectedIds.length > 0">
+              <div class="border-t border-header-100 dark:border-header-800 my-1" />
+              <button
+                class="w-full flex items-center gap-2 px-4 py-2 text-sm text-danger-600 hover:bg-danger-50"
+                @click="bulkDeleteConfirmOpen = true; bulkActionsOpen = false"
+              >
+                <UIcon name="heroicons:trash" class="w-5 h-5" />
+                {{ t('games.bulk.delete') }}
+              </button>
+            </template>
           </div>
         </div>
       </template>
@@ -2557,10 +2546,8 @@ const openScoring = (gameId: number) => {
               <th v-if="showPublicationColumn" class="w-8 px-1 py-2 text-center"><UIcon name="heroicons:eye" class="w-6 h-6" /><RightsBadge perm="games.publicationColumns" /></th>
               <!-- N° -->
               <th class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.number') }}</th>
-              <!-- Actions -->
-              <th v-if="canEdit" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
-              <!-- Scoresheets -->
-              <th v-if="canEdit || canEditScores" class="w-10 px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
+              <!-- One heading over the edit and scoresheet columns: they stay apart so that the buttons stay aligned -->
+              <th v-if="canEdit || canEditScores" :colspan="canEdit ? 2 : 1" class="px-1 py-2 text-center text-header-900 dark:text-header-50 font-medium">{{ t('games.field.actions') }}</th>
               <!-- Time -->
               <th class="px-1 py-2 text-left text-header-900 dark:text-header-50 font-medium">{{ t('games.field.date_time') }}</th>
               <!-- Terrain -->
@@ -2654,7 +2641,7 @@ const openScoring = (gameId: number) => {
                     size="md"
                     :active-title="t('games.published')"
                     :inactive-title="t('games.unpublished')"
-                    :disabled="!canEdit || !g.authorized"
+                    :disabled="!canEdit || !isGameWritable(g)"
                     @toggle="togglePublication(g)"
                   />
                 </td>
@@ -2682,7 +2669,7 @@ const openScoring = (gameId: number) => {
 
                 <!-- Actions -->
                 <td v-if="canEdit" class="px-1 py-1 text-center" @click.stop>
-                  <button v-if="!isLocked(g) && g.authorized" :title="t('common.edit')" class="p-1.5 text-primary-600 hover:text-primary-800" @click="openEditModal(g)">
+                  <button v-if="isGameEditable(g)" :title="t('common.edit')" class="p-1.5 text-primary-600 hover:text-primary-800" @click="openEditModal(g)">
                     <UIcon name="heroicons:pencil" class="w-6 h-6" />
                     <br>
                     <span class="text-sm text-header-900 dark:text-header-50">Edit</span>
@@ -2778,7 +2765,7 @@ const openScoring = (gameId: number) => {
                       @keydown="handleTeamKeydown"
                       @blur="savePhaseEdit"
                     >
-                      <option v-for="j in journees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
+                      <option v-for="j in writableJournees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
                     </select>
                   </template>
                   <template v-else>
@@ -2912,7 +2899,7 @@ const openScoring = (gameId: number) => {
                       size="md"
                       :active-title="t('games.locked')"
                       :inactive-title="t('games.unlocked')"
-                      :disabled="!g.authorized"
+                      :disabled="!isGameWritable(g)"
                       @toggle="toggleValidation(g)"
                     />
                     <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-6 h-6 text-primary-500" :title="t('games.locked')" />
@@ -3080,7 +3067,7 @@ const openScoring = (gameId: number) => {
                     size="sm"
                     :active-title="t('games.field.printed')"
                     :inactive-title="t('games.field.printed')"
-                    :disabled="!canLock || !g.authorized"
+                    :disabled="!canLock || !isGameWritable(g)"
                     @toggle="togglePrinted(g)"
                   />
                   <!-- Coefficients -->
@@ -3170,7 +3157,7 @@ const openScoring = (gameId: number) => {
                       @keydown="handleTeamKeydown"
                       @blur="savePhaseEdit"
                     >
-                      <option v-for="j in journees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
+                      <option v-for="j in writableJournees" :key="j.id" :value="String(j.id)">{{ j.phase || j.codeCompetition }}</option>
                     </select>
                   </template>
                   <span
@@ -3215,7 +3202,7 @@ const openScoring = (gameId: number) => {
                 size="md"
                 :active-title="t('games.locked')"
                 :inactive-title="t('games.unlocked')"
-                :disabled="!g.authorized"
+                :disabled="!isGameWritable(g)"
                 @toggle="toggleValidation(g)"
               />
               <UIcon v-else-if="g.validation === 'O'" name="heroicons:lock-closed-solid" class="w-5 h-5 text-primary-500" :title="t('games.locked')" />
@@ -3225,7 +3212,8 @@ const openScoring = (gameId: number) => {
                 inactive-icon="heroicons:eye-slash"
                 active-color="success"
                 size="md"
-                @toggle="canEdit && g.authorized && togglePublication(g)"
+                :disabled="!canEdit || !isGameWritable(g)"
+                @toggle="togglePublication(g)"
               />
             </div>
           </template>
@@ -3397,7 +3385,7 @@ const openScoring = (gameId: number) => {
           </div>
 
           <template #footer-right>
-            <AdminActionButton v-if="canEdit && !isLocked(g) && g.authorized" icon="heroicons:pencil" @click="openEditModal(g)">
+            <AdminActionButton v-if="isGameEditable(g)" icon="heroicons:pencil" @click="openEditModal(g)">
               {{ t('common.edit') }}
             </AdminActionButton>
             <button v-if="canEdit && g.authorized" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-danger-600 hover:text-danger-800" :title="t('games.scoresheet_pdf')" :aria-label="t('games.scoresheet_pdf')" @click="openScoresheets([g.id])">
@@ -3453,7 +3441,7 @@ const openScoring = (gameId: number) => {
             @change="onFormJourneeChange"
           >
             <option :value="null" disabled>-- {{ t('games.select_journee_placeholder') }} --</option>
-            <option v-for="j in journees" :key="j.id" :value="j.id">{{ journeeLabel(j) }}</option>
+            <option v-for="j in writableJournees" :key="j.id" :value="j.id">{{ journeeLabel(j) }}</option>
           </select>
         </div>
 
@@ -3647,7 +3635,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkDeleteConfirmOpen"
       :title="t('common.delete_selected')"
-      :message="t('games.bulk_delete_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_delete_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       danger
       @close="bulkDeleteConfirmOpen = false"
@@ -3658,7 +3646,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkPublishConfirmOpen"
       :title="t('games.bulk.publish')"
-      :message="t('games.bulk_publish_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_publish_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkPublishConfirmOpen = false"
       @confirm="confirmBulkPublish"
@@ -3668,7 +3656,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkLockConfirmOpen"
       :title="t('games.bulk.lock')"
-      :message="t('games.bulk_lock_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_lock_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkLockConfirmOpen = false"
       @confirm="confirmBulkLock"
@@ -3678,7 +3666,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkLockPublishConfirmOpen"
       :title="t('games.bulk.lock_publish')"
-      :message="t('games.bulk_lock_publish_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_lock_publish_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkLockPublishConfirmOpen = false"
       @confirm="confirmBulkLockPublish"
@@ -3898,31 +3886,18 @@ const openScoring = (gameId: number) => {
 
     <!-- ═══════ BULK AUTO-ASSIGN CONFIRM ═══════ -->
     <!-- Init titulaires: scope choice -->
-    <AdminModal :open="startersModalOpen" :title="t('games.init_starters.title')" @close="startersModalOpen = false">
-      <form class="space-y-4" @submit.prevent="confirmInitStarters">
-        <p class="text-sm">{{ t('games.init_starters.description') }}</p>
-        <p class="text-sm font-medium text-warning-700 dark:text-warning-300">{{ t('games.init_starters.limit') }}</p>
-        <fieldset class="space-y-1">
-          <legend class="block text-sm font-medium mb-1">{{ t('games.init_starters.scope') }}</legend>
-          <label v-for="scope in (['team', 'journee', 'competition'] as const)" :key="scope" class="flex items-center gap-2 text-sm">
-            <input v-model="startersScope" type="radio" name="starters-scope" :value="scope">
-            {{ t(`games.init_starters.scope_${scope}`) }}
-          </label>
-        </fieldset>
-        <select v-model="startersValue" class="w-full rounded border border-header-300 dark:border-header-700 bg-white dark:bg-header-900 text-header-900 dark:text-header-50 px-2 py-1.5 text-sm" :aria-label="t('games.init_starters.scope')">
-          <option v-for="o in startersChoices" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="px-3 py-1.5 rounded border border-header-300 dark:border-header-700 text-sm" @click="startersModalOpen = false">{{ t('common.cancel') }}</button>
-          <button type="submit" class="px-3 py-1.5 rounded bg-primary-600 text-white text-sm disabled:opacity-50" :disabled="!startersValue || startersLoading">{{ t('common.confirm') }}</button>
-        </div>
-      </form>
-    </AdminModal>
+    <AdminStartersModal
+      :open="startersModalOpen"
+      :options="startersOptions"
+      :loading="startersLoading"
+      @close="startersModalOpen = false"
+      @confirm="confirmInitStarters"
+    />
 
     <AdminConfirmModal
       :open="bulkAutoAssignConfirmOpen"
       :title="t('games.bulk.auto_assign')"
-      :message="t('games.bulk_auto_assign_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_auto_assign_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkAutoAssignConfirmOpen = false"
       @confirm="confirmBulkAutoAssign"
@@ -3932,7 +3907,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkCancelAssignConfirmOpen"
       :title="t('games.bulk.cancel_assign')"
-      :message="t('games.bulk_cancel_assign_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_cancel_assign_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       variant="warning"
       @close="bulkCancelAssignConfirmOpen = false"
@@ -3943,7 +3918,7 @@ const openScoring = (gameId: number) => {
     <AdminConfirmModal
       :open="bulkDuplicateConfirmOpen"
       :title="t('games.bulk.duplicate')"
-      :message="t('games.bulk_duplicate_confirm', { count: selectedIds.length })"
+      :message="t('games.bulk_duplicate_confirm', { count: writableSelectedIds.length })"
       :loading="formSaving"
       @close="bulkDuplicateConfirmOpen = false"
       @confirm="confirmBulkDuplicate"

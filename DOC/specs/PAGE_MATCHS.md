@@ -488,6 +488,14 @@ Mode lecture avec possibilité de déverrouiller :
 - Icônes d'action : éditer (mais pas de suppression), PDF, feuille en ligne
 - Actions "showOff" au lieu de "showOn"
 
+**Compétition terminée** (`Statut = END`), quel que soit le profil : lecture seule (GAM-END-01).
+
+- **GAM-END-01** — Les matchs d'une compétition terminée n'offrent aucune écriture : toggles publication, verrou et
+  imprimé désactivés, ni édition, ni suppression, ni édition inline. Les actions en masse d'écriture ne portent que sur
+  les matchs des autres compétitions de la sélection (absentes s'il n'y en a aucun) ; les feuilles de match PDF restent.
+- **GAM-END-02** — Aucun match ne peut être créé dans une compétition terminée ni y être déplacé : ses journées ne sont
+  pas proposées, et l'API répond 403.
+
 **Comportement dynamique** : Quand un match est verrouillé/déverrouillé par toggle, les classes CSS changent en temps réel (`directInput` ↔ `directInputOff`, `typeMatch` ↔ `typeMatchOff`, etc.)
 
 ### 5.3 Mode Scoreur (profil = 9, Validation ≠ 'O')

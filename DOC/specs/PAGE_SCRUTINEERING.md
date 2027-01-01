@@ -250,6 +250,8 @@ app4 `tests/unit/scrutineering.spec.ts`. Fixtures : événement 80, compétition
 - **ADM-SCR-05** — Le profil 10 consulte et modifie la feuille de présence de toute équipe d'une compétition
   autorisée, quel que soit son club : n°, ajout, création, suppression, copie, recherche.
 - **ADM-SCR-06** — Compétition verrouillée : feuille de présence en lecture seule, équipement modifiable.
+- **ADM-SCR-24** — Compétition **terminée** (`Statut = END`) : contrôle équipement en **lecture seule** (statuts,
+  pagaies, commentaires, réinitialisation), avec un bandeau ; l'API répond 403 `competition_ended` à toute écriture.
 - **ADM-SCR-07** — Le mandat prime : profil 10 sous mandat 5 = droits du 5 ; mandat 10 = droits du 10.
 
 **Contrôle équipement**
