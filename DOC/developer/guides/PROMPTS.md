@@ -202,12 +202,12 @@ d'écran et des explications sur les différences entre les deux applications, l
 
 **App4**:
 - Visuel colonnes (refs, shotclock) : ajouter la possibilité de gérer l'affichage d'autres colonnes dans le tableau des matchs (lignes, secrétaire, chronomètre, autre bénévole...) avec saisie en ligne, masquage éventuel des équipes et scores ainsi que d'autres colonnes. Profil dédié (chef arbitre, chef bénévoles ?)
-- Feuille protocole : ajouter un bouton pour générer la feuille de protocole à partir des données de la compétition, avec possibilité de compléter, modifier les données avant impression.
+- ✅ Feuille protocole : ajouter un bouton pour générer la feuille de protocole à partir des données de la compétition, avec possibilité de compléter, modifier les données avant impression.
 - Alertes sur les journées/phases d'une compétition non intégrées à un événement si les autres le sont...
-- copier ou définir les paramètres R1, RC, délégué, chef arbitre, scrutineering, pour tout un événement, un groupe ou une compétition, et pas seulement pour une journée/phase. Pickup depuis une journée existante via la page de gestion des associations d'événements @sources/app4/pages/events/[id]/gamedays.vue + modification avant application à l'ensemble des journée.
-- Ajouter Chief scrutineering dans les rôles officiels des journées/phases.
-Les nouveautés à mettre en valeur : choix éventuel du mandat après authentification, puis choix du contexte de travail sur la page d'accueil (saison, périmètre par sélection, section, groupe ou événement) modifiable par la suite, raccourcis (menu, boutons sur la page d'accueil, liens au sein des tableaux), 
-- Nouveau(x) Profil(s) Chef arbitre / arbitre / scrutineering
+- ✅ copier ou définir les paramètres R1, RC, délégué, chef arbitre, scrutineering, pour tout un événement, un groupe ou une compétition, et pas seulement pour une journée/phase. Pickup depuis une journée existante via la page de gestion des associations d'événements @sources/app4/pages/events/[id]/gamedays.vue + modification avant application à l'ensemble des journée.
+- ✅ Ajouter Chief scrutineering dans les rôles officiels des journées/phases.
+✅ Les nouveautés à mettre en valeur : choix éventuel du mandat après authentification, puis choix du contexte de travail sur la page d'accueil (saison, périmètre par sélection, section, groupe ou événement) modifiable par la suite, raccourcis (menu, boutons sur la page d'accueil, liens au sein des tableaux), 
+- ✅ Nouveau(x) Profil(s) Chef arbitre / arbitre / scrutineering
 - ❓ ajouter un système de notation (5 étoiles) sur les systèmes de jeu des compétitions pour savoir lesquelles utiliser ou éviter (limité à notre propre usage) ?
 - Fonction planification des matchs : définir les règles de planification (ex : pas de matchs consécutifs pour une même équipe, intervalle matchs, heures début et fin de journée, nombre de terrains, repos avant et après un match, un arbitrage, intervalle avant les matchs du tour suivant pour permettre les calculs et affectations d'équipes, intervalle spécifique pour certains matchs, demi, finales, etc...) et les implémenter dans la fonctionnalité de planification automatique des matchs.
 - ❓ Schéma de compétition : pouvoir changer de compétition sur la page ?
@@ -219,11 +219,11 @@ Les nouveautés à mettre en valeur : choix éventuel du mandat après authentif
 - ❓ Copie compétition : proposer de reprende les informations d'une journée existante dans la compétition cible ?
 - ❓ Pré-remplir certaines valeurs dans le formulaire de création ?
 - Games : Action : imprimer un programme des matchs cochés uniquement,
-- Feat: Jury d'appel : 3 représentants des athlètes.
+- ✅ Feat: Jury d'appel : 3 représentants des athlètes.
 - Créer pages d'administration (profil 1) pour les comités départementaux / pays
-- Mandats : revoir l'organisation pour simplifier le renouvellement annuel des droits
+- ✅ Mandats : revoir l'organisation pour simplifier le renouvellement annuel des droits
 - ✅ dans le formulaire de modification d'un mandat, ajouter un bouton "-><saison en cours>" (exemple : ->2026)" pour changer la saison d'un mandat d'une saison passée à la saison en cours, avec un message d'alerte pour confirmer l'action.
-- ❓ Empêcher la création de plusieurs mandats avec le même profil pour un même utilisateur ? (à étudier)
+- ✅ Empêcher la création de plusieurs mandats avec le même profil pour un même utilisateur ? (à étudier)
 - bug filtre date au changement de page ou au changement de compétition. Résolu ❓
 - ✅ Création nouvelle compétition : par défaut système et goal average ICF pour niveau International, FFCK pour national et régional.
 - ✅ Création nouvelle compétition : Goal average : inverser l'ordre des valeurs dans le select
@@ -231,25 +231,25 @@ Les nouveautés à mettre en valeur : choix éventuel du mandat après authentif
 - ✅ Utilisateurs : formulaire permet la modification du mot de passe d'un utilisateur, mais pas l'API.
 - ✅ Utilisateurs : envoi de lien de réinitialisation du mot de passe à l'utilisateur ne semble pas fonctionner.
 - ✅ Cartouche utilisateur : manque de contraste sur Profil X, Thème, Déconnexion.
-- Timer connexion 45 minutes ?
+- ✅ Timer connexion 45 minutes ?
 - ✅ Profil 9 devrait-il pouvoir changer le statut d'un match ? Oui
 - ✅ Users : formulaire : placer les messages d'alerte juste au dessus du bouton d'action (Enregistrer, Valider le mandat) plutôt que tout en haut du formulaire ou de la rubrique mandats.
 - ✅ clubs/team/XXX : ajouter catégorie (sous-titre 2) dans la colonne Compétition
 - ✅ Page d'accueil, rappeler Kayak-Polo.info Administration
 - ✅ favicon
 - ✅ Cohérence des droits app4 / api2 : ajout d'images (logos compétition), 
-- id match : reinitialiser la séquence à un chiffre plus bas ? à évaluer.
+- ✅ id match : reinitialiser la séquence à un chiffre plus bas ? à évaluer.
 
 **Nouveau règlement**:
 - Prendre en compte la modification de règlement concernant l'affichage obligatoire des décisions du jury d'appel sur le site officiel de la compétition, et prévoir un affichage spécifique pour ces décisions dans l'application app4, avec possibilité de les consulter par les utilisateurs autorisés.
-- Cartons noirs
+- ✅ Cartons noirs
 - 
 
 **Nours**:
 - ✅ Dans le parcours Ajouter un joueur → Équipe, le champ Club reste en mode clair alors que le reste de l’interface est en mode sombre.
 - ✅ Anomalies sur les calculs – Compétition multi (R20) : Des incohérences ont été observées :
-- "Serait-il possible de mettre à disposition, dans les officiels, la liste des joueurs par équipe. ex: secretariat -> equipe abitre secondaire". Voir pour simplifier la saisie des officiels en permettant de sélectionner les joueurs de l'équipe associée à l'arbitrage principal (juges de ligne) ou secondaire (table de marque, chrono, shotclock) ou inversement.
-- Statut de compétition : Mettre en place un verrouillage automatique (statut END) X jours après la dernière phase/journée, si aucune action n’a été réalisée.
+- ✅ "Serait-il possible de mettre à disposition, dans les officiels, la liste des joueurs par équipe. ex: secretariat -> equipe abitre secondaire". Voir pour simplifier la saisie des officiels en permettant de sélectionner les joueurs de l'équipe associée à l'arbitrage principal (juges de ligne) ou secondaire (table de marque, chrono, shotclock) ou inversement.
+- ✅ Statut de compétition : Mettre en place un verrouillage automatique (statut END) X jours après la dernière phase/journée, si aucune action n’a été réalisée.
 Exemple : Le Havre affiche seulement 4 points pour une seule compétition alors que le calcul annonce 16 points 
 Contexte :
 1 journée au format championnat
@@ -283,8 +283,8 @@ Pourtant, le verrou devenait bien accessible (surligné) quand je passais dessus
 
 **App2**:
 - Afficher case sélection active
-- Permettre la modification de la feuille de présence depuis scrutineering ? (numero, capitaine, suppression joueur)
-- ❓ Basculer le scrutineering sur app4 ?
+- ✅ Permettre la modification de la feuille de présence depuis scrutineering ? (numero, capitaine, suppression joueur)
+- ✅ Basculer le scrutineering sur app4
 - Filtre date ok, filtre Demain ko.
 
 

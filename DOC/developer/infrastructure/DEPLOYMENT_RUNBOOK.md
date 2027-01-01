@@ -116,14 +116,19 @@ PR → CI verte → merge sur main → « Deploy preprod » → smoke tests → 
                                                         ↘ KO → rollback auto
 ```
 
-Durée : **~48 s** si aucune brique n'est à rebuilder, **~7 min** si les apps Nuxt
-le sont (`npm ci` + `nuxt generate` sans cache npm). Depuis le lot L1, le site reste
-en ligne pendant ce temps : les apps sont construites à côté de la version servie,
-puis basculées d'un coup à la fin.
+Durée : **~3 min** au total. Depuis le lot L3, app2, app3 et app4 sont construites **sur GitHub** (workflow
+réutilisable `build-releases.yml`, ~1 min 30), une fois par commit et sans rien de propre à l'environnement ;
+l'artifact `releases-<sha>` (3 archives + `SHA256SUMS`) est gardé 30 jours. Le VPS reçoit les archives par `scp`
+dans `/home/deploy/incoming/<sha>/`, les **vérifie avant le `git reset`** (refus = rien n'est touché), les installe
+à côté de la version servie et bascule : ~20 s à 1 min 30 selon les conteneurs à recréer. Seules les apps dont
+`sources/<app>/` a changé depuis la version servie sont installées.
 
-> ⚠️ **Ne pas confondre un build long avec un blocage.** Un run resté
-> `in_progress` 5 min n'est pas figé : c'est le rebuild des apps. Pour en être
-> sûr : 🖥 `ps -u deploy` doit montrer un `nuxt generate` en cours.
+> **Repli : build sur le VPS.** Sans archives (retour automatique d'une préprod expérimentale sur `main`, SHA
+> antérieur au lot L3), le wrapper construit lui-même (`release.sh build`, quelques minutes) : `RELEASE` porte
+> alors `env=` et pas `installed_at`. 🖥 `ps -u deploy` montre un `nuxt generate` en cours.
+
+Échec du job `build` (GitHub) : rien n'a été copié ni déployé, aucune PR de revert ; corriger et remerger.
+Échec de la copie `scp` : `result=unreachable`, le job `deploy-retry` réessaie depuis un autre runner.
 
 Redéploiement manuel de la préprod sur le dernier `main` :
 🌐 Actions → « Deploy preprod » → Run workflow (**depuis `main`**).
@@ -137,6 +142,10 @@ Redéploiement manuel de la préprod sur le dernier `main` :
 3. Approuver (l'environment `production` a un *required reviewer*).
 4. Le workflow refuse tout `ref` qui n'est pas un ancêtre de `origin/main` — donc
    pas passé par la CI et la revue.
+5. **Mêmes octets qu'en préprod** (lot L3) : le job `resolve` cherche le run « Deploy preprod » réussi du même SHA
+   et reprend son artifact `releases-<sha>` ; le récapitulatif affiche « ♻️ Builds repris de la préprod (run …) »
+   et le job `build` est sauté. Artifact expiré (> 30 jours) ou SHA jamais déployé en préprod : « 🔨 … nouveau
+   build », le workflow reconstruit, puis déploie.
 
 En prod, un **dump de la base est pris avant toute migration** Doctrine, dans
 `/data/backups/kpi/pre-migration/kpi_<date-heure>_<sha7>.sql.gz`. Les migrations Doctrine d'api2 (`make
