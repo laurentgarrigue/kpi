@@ -99,8 +99,9 @@ Pour l'usage courant : [guides/GIT_WORKFLOW.md](../guides/GIT_WORKFLOW.md) et
   mise en service et bilans des sondes (close le 20/12/2026 ; spec
   [DEPLOYMENT_ZERO_DOWNTIME.md](../../specs/DEPLOYMENT_ZERO_DOWNTIME.md))
 - [DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md](infrastructure/DEPLOYMENT_ZERO_DOWNTIME_L2_ROLLOUT_CHECKLIST.md) - Déploiement sans coupure, lot L2 :
-  config d'exécution d'app2 et app4 (close le 30/12/2026 ; lot L3 en cours,
-  [DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](../in-progress/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md))
+  config d'exécution d'app2 et app4 (close le 30/12/2026)
+- [DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md](infrastructure/DEPLOYMENT_ZERO_DOWNTIME_L3_ROLLOUT_CHECKLIST.md) - Déploiement sans coupure, lot L3 :
+  builds GitHub et clôture des lots L2 et L3 (close le 01/01/2027)
 
 ## [features/](features/) - Fonctionnalités et correctifs applicatifs
 
