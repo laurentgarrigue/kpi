@@ -17,6 +17,8 @@ export interface ScrutineeringTeam {
   competition_label: string
   season: string
   locked: boolean
+  /** Competition ended (Statut END): the control is read-only */
+  ended: boolean
 }
 
 export interface ScrutineeringPlayer {

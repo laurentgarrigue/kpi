@@ -82,6 +82,7 @@ export interface GameJournee {
   type: string
   codeTypeclt: string | null
   authorized: boolean
+  competitionEnded?: boolean
 }
 
 // Team item for team select

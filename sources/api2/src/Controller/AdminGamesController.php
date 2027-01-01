@@ -555,6 +555,7 @@ class AdminGamesController extends AbstractController
 
         if (array_key_exists('idJournee', $data) && $data['idJournee']) {
             $updateData['Id_journee'] = (int) $data['idJournee'];
+            if ($err = $this->assertTargetJourneeNotEnded($updateData['Id_journee'])) return $err;
         }
         if (array_key_exists('dateMatch', $data)) {
             $updateData['Date_match'] = !empty($data['dateMatch']) ? $data['dateMatch'] : null;
@@ -1051,6 +1052,8 @@ class AdminGamesController extends AbstractController
         if ($err = $this->assertJourneeAuthorized((int) $row['Id_journee'], $user)) return $err;
         if ($err = $this->assertCompetitionNotEnded($row['Code_competition'], $row['Code_saison'])) return $err;
 
+        if ($err = $this->assertTargetJourneeNotEnded($newJourneeId)) return $err;
+
         $this->connection->update('kp_match', ['Id_journee' => $newJourneeId, 'Code_uti' => $user?->getUserIdentifier()], ['Id' => $id]);
 
         $this->logActionForMatch('Changement journée match', $row['Code_saison'], $row['Code_competition'], (int) $row['Id_journee'], $id, "-> journée $newJourneeId");
@@ -1334,6 +1337,7 @@ class AdminGamesController extends AbstractController
         if (empty($ids)) {
             return $this->json(['message' => 'No authorized games in selection'], Response::HTTP_FORBIDDEN);
         }
+        if ($err = $this->assertTargetJourneeNotEnded($journeeId)) return $err;
 
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
@@ -2131,7 +2135,7 @@ class AdminGamesController extends AbstractController
         $whereClause = 'WHERE ' . implode(' AND ', $where);
 
         $sql = "SELECT j.Id, j.Code_competition, j.Phase, j.Etape, j.Date_debut, j.Lieu, j.Type,
-                       c.Code_typeclt
+                       c.Code_typeclt, c.Statut AS competition_statut
                 FROM kp_journee j
                 LEFT JOIN kp_competition c ON j.Code_competition = c.Code AND j.Code_saison = c.Code_saison
                 $joinEvent
@@ -2153,6 +2157,7 @@ class AdminGamesController extends AbstractController
                 'lieu' => $r['Lieu'],
                 'type' => $r['Type'],
                 'codeTypeclt' => $r['Code_typeclt'],
+                'competitionEnded' => $r['competition_statut'] === 'END',
                 'authorized' => $authorized,
             ];
         }, $rows);
@@ -2416,6 +2421,19 @@ class AdminGamesController extends AbstractController
             return $this->json(['message' => 'Competition is ended'], Response::HTTP_FORBIDDEN);
         }
         return null;
+    }
+
+    /**
+     * Returns 403 if the gameday a game is moved to belongs to an ended competition.
+     */
+    private function assertTargetJourneeNotEnded(int $journeeId): ?JsonResponse
+    {
+        $journee = $this->connection->fetchAssociative(
+            'SELECT Code_competition, Code_saison FROM kp_journee WHERE Id = ?',
+            [$journeeId]
+        );
+
+        return $journee ? $this->assertCompetitionNotEnded($journee['Code_competition'], $journee['Code_saison']) : null;
     }
 
     /**

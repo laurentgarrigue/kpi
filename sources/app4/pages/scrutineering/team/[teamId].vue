@@ -39,6 +39,8 @@ const resetting = ref(false)
 const savingComment = ref(false)
 
 const players = computed(() => controlPlayers(sheet.value?.players ?? []))
+// An ended competition is read-only: api2 refuses every write
+const ended = computed(() => sheet.value?.team.ended ?? false)
 const paddlesTotal = computed(() => totalValidPaddles(players.value))
 const logoUrl = computed(() => (sheet.value?.team.logo ? `${config.public.legacyBaseUrl}/img/${sheet.value.team.logo}` : ''))
 const controlPdfUrl = computed(() => {
@@ -169,16 +171,16 @@ onMounted(async () => {
     <AdminPageHeader
       :title="t('scrutineering.title_team')"
       :competition-filtered-codes="workContext.pageFilteredCompetitionCodes"
-      :has-notices="!!sheet?.team.locked"
+      :has-notices="!!sheet?.team.locked || ended"
       @competition-change="onCompetitionChange"
     >
       <template #notices>
         <div
-          v-if="sheet?.team.locked"
+          v-if="ended || sheet?.team.locked"
           class="flex items-center gap-2 p-2 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-900 rounded text-sm text-amber-800 dark:text-amber-200"
         >
           <UIcon name="heroicons:lock-closed" class="w-4 h-4 shrink-0" />
-          {{ t('scrutineering.locked_notice') }}
+          {{ t(ended ? 'scrutineering.ended_notice' : 'scrutineering.locked_notice') }}
         </div>
       </template>
     </AdminPageHeader>
@@ -259,7 +261,8 @@ onMounted(async () => {
                 <td v-for="column in STATUS_COLUMNS" :key="column.parameter" class="px-1 py-1 text-center">
                   <button
                     type="button"
-                    class="inline-flex items-center justify-center min-w-11 min-h-11 rounded hover:bg-header-100 dark:hover:bg-header-800"
+                    class="inline-flex items-center justify-center min-w-11 min-h-11 rounded enabled:hover:bg-header-100 dark:enabled:hover:bg-header-800"
+                    :disabled="ended"
                     :title="t(`scrutineering.legend_${player[column.parameter]}`)"
                     :data-testid="`${column.parameter}-${player.player_id}`"
                     @click="cycle(player, column.parameter)"
@@ -271,7 +274,8 @@ onMounted(async () => {
                   <button
                     type="button"
                     class="inline-flex items-center justify-center min-w-11 min-h-11 px-3 text-lg font-bold rounded"
-                    :class="player.paddle_count > 0 ? 'text-white bg-success-600 hover:bg-success-700' : 'text-header-700 dark:text-header-200 bg-header-200 dark:bg-header-700 hover:bg-header-300'"
+                    :class="player.paddle_count > 0 ? 'text-white bg-success-600 enabled:hover:bg-success-700' : 'text-header-700 dark:text-header-200 bg-header-200 dark:bg-header-700 enabled:hover:bg-header-300'"
+                    :disabled="ended"
                     :data-testid="`paddle_count-${player.player_id}`"
                     @click="cycle(player, 'paddle_count')"
                   >
@@ -281,12 +285,13 @@ onMounted(async () => {
                 <td class="px-1 py-1">
                   <button
                     type="button"
-                    class="w-full min-w-32 min-h-11 px-2 py-1 text-sm text-left border border-header-300 dark:border-header-700 rounded hover:bg-header-50 dark:hover:bg-header-800"
+                    class="w-full min-w-32 min-h-11 px-2 py-1 text-sm text-left border border-header-300 dark:border-header-700 rounded enabled:hover:bg-header-50 dark:enabled:hover:bg-header-800"
+                    :disabled="ended"
                     :title="player.comment || t('scrutineering.add_comment')"
                     @click="openComment(player)"
                   >
                     <span v-if="player.comment">{{ commentPreview(player.comment) }}</span>
-                    <span v-else class="italic text-header-600">{{ t('scrutineering.add_comment') }}</span>
+                    <span v-else-if="!ended" class="italic text-header-600">{{ t('scrutineering.add_comment') }}</span>
                   </button>
                 </td>
               </template>
@@ -322,6 +327,7 @@ onMounted(async () => {
           </div>
         </div>
         <button
+          v-if="!ended"
           type="button"
           class="flex items-center gap-1 px-4 py-2 text-sm text-danger-600 dark:text-danger-300 border border-danger-600 dark:border-danger-400 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950"
           @click="resetModalOpen = true"
