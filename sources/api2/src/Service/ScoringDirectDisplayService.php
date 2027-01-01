@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Scoring\DirectChannel;
+use App\Scoring\DirectFollowOutcome;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -11,11 +12,12 @@ use Doctrine\DBAL\Connection;
  */
 class ScoringDirectDisplayService
 {
-    /** A forgotten link goes dark this long after the last sending (R5). */
+    /** A forgotten link goes dark this long after the last sending by hand (R5). */
     private const LIFETIME = '+12 hours';
 
     private const DATETIME = 'Y-m-d H:i:s';
     private const WAITING = 'ATT';
+    private const RUNNING = 'ON';
     private const ENDED = 'END';
 
     public function __construct(
@@ -31,11 +33,8 @@ class ScoringDirectDisplayService
      */
     public function channelFor(int $matchId): ?string
     {
-        $match = $this->connection->fetchAssociative(
-            'SELECT j.Lieu place, m.Terrain pitch FROM kp_match m INNER JOIN kp_journee j ON j.Id = m.Id_journee WHERE m.Id = ?',
-            [$matchId]
-        );
-        if ($match === false) {
+        $default = $this->defaultChannel($matchId);
+        if ($default === null) {
             return null;
         }
 
@@ -45,7 +44,17 @@ class ScoringDirectDisplayService
             [$matchId, date(self::DATETIME)]
         );
 
-        return $onAir !== false ? (string) $onAir : DirectChannel::defaultFor($match['place'], $match['pitch']);
+        return $onAir !== false ? (string) $onAir : $default;
+    }
+
+    private function defaultChannel(int $matchId): ?string
+    {
+        $match = $this->connection->fetchAssociative(
+            'SELECT j.Lieu place, m.Terrain pitch FROM kp_match m INNER JOIN kp_journee j ON j.Id = m.Id_journee WHERE m.Id = ?',
+            [$matchId]
+        );
+
+        return $match === false ? null : DirectChannel::defaultFor($match['place'], $match['pitch']);
     }
 
     /**
@@ -94,6 +103,40 @@ class ScoringDirectDisplayService
             [$channel, $matchId, $userCode, $now->format(self::DATETIME), $now->modify(self::LIFETIME)->format(self::DATETIME)]
         );
         $this->notifier->channelChanged($channel);
+    }
+
+    /**
+     * The console that put $from on air has loaded $matchId: chain it on the same channel (§ 3bis). The expiry is NOT
+     * extended, so that a forgotten console stops by itself. $force = the operator confirmed.
+     */
+    public function follow(string $channel, int $from, int $matchId, string $userCode, bool $force): DirectFollowOutcome
+    {
+        $onAir = $this->onAir($channel);
+        if ($onAir === null || $onAir['matchId'] !== $from) {
+            return DirectFollowOutcome::Stopped;
+        }
+        if ($this->live->ensureState($matchId)['statut'] === self::ENDED) {
+            return DirectFollowOutcome::Ended;
+        }
+        if (!$force && $onAir['statut'] === self::RUNNING) {
+            return DirectFollowOutcome::ConfirmRunning;
+        }
+        if (!$force && $this->defaultChannel($from) !== $this->defaultChannel($matchId)) {
+            return DirectFollowOutcome::ConfirmPitch;
+        }
+
+        // « id_match = $from » again: another table may have taken the channel since the read above.
+        $sent = $this->connection->executeStatement(
+            'UPDATE scoring_direct_display SET id_match = ?, sent_by = ?, sent_at = ?
+             WHERE channel = ? AND id_match = ? AND active = 1',
+            [$matchId, $userCode, date(self::DATETIME), $channel, $from]
+        );
+        if ($sent === 0) {
+            return DirectFollowOutcome::Stopped;
+        }
+        $this->notifier->channelChanged($channel);
+
+        return DirectFollowOutcome::Sent;
     }
 
     /** Takes this match off the air; another one sent meanwhile on the same channel is left alone. */

@@ -1,6 +1,6 @@
 # Spécification - Incrustation directe (sans événement ni worker)
 
-> **Statut : lot 1 codé (2027-01-01), à valider en dev** ; lots 2 et 3 non commencés. Décisions : § 9.
+> **Statut : lot 1 codé (2027-01-01), à valider en dev** ; lot 2 non commencé. Décisions : § 9.
 > Complète [PAGE_INCRUSTATION.md](PAGE_INCRUSTATION.md) et [PAGE_SCORING.md](PAGE_SCORING.md), sans modifier le
 > fonctionnement par événement.
 
@@ -37,10 +37,26 @@ en service ne change de sens.
 | R2 | Un canal porte **un seul match**. Envoyer un autre match le remplace, sans changer le lien. |
 | R3 | Si le canal porte un **autre match non terminé**, l'envoi demande confirmation en nommant ce match et l'heure d'envoi. |
 | R4 | **Arrêter** rend le canal inactif : l'incrustation devient vide, le lien reste valable pour le prochain envoi. Un match envoyé entre-temps par une autre table reste à l'antenne. |
-| R5 | Un canal **expire 12 h** après le dernier envoi : un lien oublié ne diffuse pas indéfiniment. |
+| R5 | Un canal **expire 12 h** après le dernier envoi **manuel** : un lien oublié ne diffuse pas indéfiniment. |
 | R6 | Date, publication, événement et terrain du match ne sont **jamais** contrôlés. |
 | R7 | Match « En attente » : présentation du match. « En cours » : score et chronos. « Terminé » : score final, jusqu'à l'envoi suivant ou l'arrêt. |
 | R8 | Canal inactif, expiré ou inconnu : page vide et transparente, qui s'anime seule au prochain envoi. |
+
+### 3bis. Enchaînement des matchs (2027-01-01)
+
+Après un envoi manuel, les matchs suivants **ouverts dans la même console** (le même onglet) sont envoyés
+automatiquement sur le même canal, même renommé, jusqu'à l'arrêt manuel ou l'expiration.
+
+| Cas | Comportement |
+|---|---|
+| Match suivant, même lieu et même terrain | envoyé automatiquement, signalé à l'opérateur |
+| Match à l'antenne encore **en cours** | confirmation : il ne quitte pas l'antenne en silence |
+| Match d'un **autre lieu ou terrain** | confirmation |
+| Match ouvert déjà **terminé** | jamais envoyé automatiquement : il est ouvert pour consultation ou correction |
+| Canal arrêté, expiré ou repris par une autre table | rien n'est envoyé, la console cesse l'enchaînement et le signale |
+
+Un envoi automatique **ne prolonge pas** les 12 h : une console oubliée finit par s'éteindre. Un nouvel envoi manuel
+les relance.
 
 ## 4. Droits et activation
 
@@ -76,6 +92,7 @@ lien court suffit. Tous les paramètres (`blocks`, `skin`, `bg`, `lang`…) rest
 | `GET /admin/scoring/direct/match/{matchId}` | droit § 4 | canal proposé pour ce match, et son occupation |
 | `GET /admin/scoring/direct/{channel}` | droit § 4 | occupation du canal |
 | `PUT /admin/scoring/direct/{channel}` | droit § 4 | envoi `{matchId, force}` ; **409** avec l'occupant (R3) |
+| `POST /admin/scoring/direct/{channel}/follow` | droit § 4 | enchaînement `{from, matchId, force}` ; `outcome` dit ce qui a été fait (§ 3bis) |
 | `DELETE /admin/scoring/direct/{channel}?matchId=` | droit § 4 | arrêt de ce match |
 | `GET /scoring/direct/{channel}` | public | programme **et** état en une réponse, avec `ETag` et JWT d'abonné limité à ce canal |
 
@@ -110,12 +127,15 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 | DIR-09 | le hub Mercure arrêté | je saisis à la console | la saisie réussit ; l'incrustation suit en 10 s environ |
 | DIR-10 | une URL avec `event` | avec, puis sans jeton valide | comportement actuel inchangé (affichage, puis 401) |
 | DIR-11 | un match à « Corbeil-Essonnes », terrain 1 | j'ouvre Paramètres | le canal proposé est `corbeil-essonnes-1` |
+| DIR-12 | un match envoyé, puis terminé | j'ouvre le suivant du même terrain dans la même console | il passe à l'antenne sans action ; l'expiration ne change pas |
+| DIR-13 | un canal arrêté, expiré ou repris | j'ouvre le match suivant | rien n'est envoyé, l'enchaînement cesse |
+| DIR-14 | un match à l'antenne | j'ouvre un match terminé | l'antenne ne change pas |
+| DIR-15 | un match à l'antenne en cours, ou un match d'un autre terrain | j'ouvre ce match | confirmation avant tout changement |
 
 ## 8. Lots
 
-1. **Lot 1** : table, routes, signal, mode direct de l'incrustation, bloc Paramètres, profil 1.
+1. **Lot 1** : table, routes, signal, mode direct de l'incrustation, bloc Paramètres, enchaînement, profil 1.
 2. **Lot 2** : activation en amont par le profil 1, ouverture à d'autres profils.
-3. **Lot 3, si utile** : « suivre cette console », qui envoie automatiquement chaque match chargé.
 
 ## 9. Décisions du propriétaire
 
@@ -123,3 +143,4 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 |---|---|---|
 | D1 | **Lien sans jeton, pour l'incrustation directe seulement** : exception à [PAGE_INCRUSTATION.md § 11bis](PAGE_INCRUSTATION.md). Le lien est devinable : quiconque le connaît voit le match à l'antenne, même non publié, mais jamais un match qui n'a pas été envoyé. Le mode événement garde son jeton. | 2027-01-01 |
 | D2 | Canal nommé par défaut `<lieu>-<terrain>`, pour limiter les collisions entre rencontres simultanées. | 2027-01-01 |
+| D3 | Enchaînement automatique des matchs de la même console, jusqu'à l'arrêt manuel ou l'expiration (§ 3bis). | 2027-01-01 |

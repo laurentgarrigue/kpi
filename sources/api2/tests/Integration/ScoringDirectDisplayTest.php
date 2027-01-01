@@ -167,11 +167,79 @@ final class ScoringDirectDisplayTest extends ApiTestCase
         $this->send();
     }
 
+    /** Le match suivant du même terrain, en attente, hors événement comme le premier. */
+    private function prepareNextMatch(string $pitch = '1'): void
+    {
+        $this->db->executeStatement("UPDATE kp_match SET Id_journee = 9201, Terrain = ?, Statut = 'ATT' WHERE Id = ?", [$pitch, self::OTHER_MATCH]);
+    }
+
+    /** @return array<mixed> */
+    private function follow(bool $force = false, int $from = self::MATCH, int $to = self::OTHER_MATCH): array
+    {
+        return $this->requestAs('TSUPER', 'POST', self::ADMIN_URI . '/follow', ['from' => $from, 'matchId' => $to, 'force' => $force]);
+    }
+
+    public function testDir12TheNextMatchIsChainedWithoutExtendingTheExpiry(): void
+    {
+        $this->prepareNextMatch();
+        $this->send();
+        $this->db->executeStatement("UPDATE scoring_direct_display SET expires_at = '2099-01-01 00:00:00'");
+        $this->published = [];
+
+        $body = $this->follow();
+
+        self::assertSame('sent', $body['outcome']);
+        self::assertStringStartsWith('2099-01-01', $body['onAir']['expiresAt']);
+        self::assertCount(1, $this->published);
+        self::assertSame(self::OTHER_MATCH, $this->getJson(self::PUBLIC_URI)['current']['id']);
+    }
+
+    public function testDir13NothingIsChainedOnceStoppedExpiredOrTakenOver(): void
+    {
+        $this->prepareNextMatch();
+        $this->send();
+        $this->db->executeStatement("UPDATE scoring_direct_display SET expires_at = '2020-01-01 00:00:00'");
+        self::assertSame('stopped', $this->follow()['outcome']);
+
+        $this->send();
+        $this->requestAs('TSUPER', 'DELETE', self::ADMIN_URI . '?matchId=' . self::MATCH);
+        self::assertSame('stopped', $this->follow()['outcome']);
+
+        $this->send();
+        self::assertSame('stopped', $this->follow(from: 9402)['outcome']);
+        self::assertSame(self::MATCH, $this->getJson(self::PUBLIC_URI)['current']['id']);
+    }
+
+    public function testDir14AnEndedMatchIsNeverChained(): void
+    {
+        $this->send();
+
+        self::assertSame('ended', $this->follow(force: true, to: 9402)['outcome']);
+        self::assertSame(self::MATCH, $this->getJson(self::PUBLIC_URI)['current']['id']);
+    }
+
+    public function testDir15AMatchStillPlayedOrAnotherPitchNeedsAConfirmation(): void
+    {
+        $this->prepareNextMatch('2');
+        $this->send();
+        self::assertSame('confirm_pitch', $this->follow()['outcome']);
+
+        $this->requestAs('TSUPER', 'DELETE', self::ADMIN_URI . '?matchId=' . self::MATCH);
+        $this->db->executeStatement('DELETE FROM scoring_live_state WHERE id_match = ?', [self::MATCH]);
+        $this->setStatus('ON');
+        $this->send();
+        self::assertSame('confirm_running', $this->follow()['outcome']);
+        self::assertSame(self::MATCH, $this->getJson(self::PUBLIC_URI)['current']['id']);
+
+        self::assertSame('sent', $this->follow(force: true)['outcome']);
+    }
+
     public function testDir07TheFeatureIsReservedToProfile1(): void
     {
         foreach (['GET', 'PUT', 'DELETE'] as $method) {
             $this->requestAs('TADMIN', $method, self::ADMIN_URI . '?matchId=' . self::MATCH, $method === 'PUT' ? ['matchId' => self::MATCH] : null, 403);
         }
+        $this->requestAs('TADMIN', 'POST', self::ADMIN_URI . '/follow', ['from' => 1, 'matchId' => self::MATCH], 403);
         $this->requestAs('TADMIN', 'GET', '/admin/scoring/direct/match/' . self::MATCH, expectedStatus: 403);
     }
 

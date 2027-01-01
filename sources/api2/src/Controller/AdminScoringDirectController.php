@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Scoring\DirectChannel;
+use App\Scoring\DirectFollowOutcome;
 use App\Service\ScoringDirectDisplayService;
 use App\Trait\AdminLoggableTrait;
 use Doctrine\DBAL\Connection;
@@ -93,6 +94,36 @@ class AdminScoringDirectController extends AbstractController
         $this->logActionForSeason('Incrustation directe envoi', details: "canal={$channel} match={$matchId}");
 
         return $this->occupancy($channel);
+    }
+
+    #[Route('/{channel}/follow', name: 'follow', methods: ['POST'])]
+    #[OA\Post(
+        path: '/admin/scoring/direct/{channel}/follow',
+        summary: 'Chain the next match of the console that is on air on this channel',
+        tags: ['6. Scoring (admin incrustations)'],
+        responses: [new OA\Response(response: 200, description: 'outcome: sent, stopped, ended, confirm_running or confirm_pitch')]
+    )]
+    public function follow(string $channel, Request $request): JsonResponse
+    {
+        $channel = DirectChannel::normalise($channel);
+        if ($channel === null) {
+            return $this->invalidChannel();
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $from = (int) ($data['from'] ?? 0);
+        $matchId = (int) ($data['matchId'] ?? 0);
+        if ($this->direct->channelFor($matchId) === null) {
+            return $this->matchNotFound();
+        }
+
+        $user = (string) $this->getUser()?->getUserIdentifier();
+        $outcome = $this->direct->follow($channel, $from, $matchId, $user, ($data['force'] ?? false) === true);
+        if ($outcome === DirectFollowOutcome::Sent) {
+            $this->logActionForSeason('Incrustation directe enchaînement', details: "canal={$channel} match={$matchId} après={$from}");
+        }
+
+        return new JsonResponse(['channel' => $channel, 'onAir' => $this->direct->onAir($channel), 'outcome' => $outcome->value]);
     }
 
     #[Route('/{channel}', name: 'stop', methods: ['DELETE'])]

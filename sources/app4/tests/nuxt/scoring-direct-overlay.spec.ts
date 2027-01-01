@@ -1,5 +1,6 @@
 // FEATURE_DIRECT_OVERLAY.md § 5: « Incrustation directe » block of the scoring console.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useDirectOverlayFollow } from '../../composables/useDirectOverlayFollow'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import DirectOverlay from '../../components/scoring/DirectOverlay.vue'
@@ -24,6 +25,7 @@ const mountBlock = async () => {
 }
 
 beforeEach(() => {
+  useDirectOverlayFollow().remember(null)
   vi.clearAllMocks()
   api.get.mockResolvedValue({ channel: CHANNEL, onAir: null })
   api.put.mockResolvedValue({ channel: CHANNEL, onAir: onAir() })
@@ -43,6 +45,8 @@ describe('direct overlay block', () => {
 
     expect(api.put).toHaveBeenCalledWith(`/admin/scoring/direct/${CHANNEL}`, { matchId: MATCH, force: false }, [409])
     expect(wrapper.find('[data-testid=direct-status]').text()).toBe(t('scoring.direct.this_match'))
+    expect(wrapper.find('[data-testid=direct-followed]').exists()).toBe(true)
+    expect(useDirectOverlayFollow().followed.value).toEqual({ channel: CHANNEL, matchId: MATCH })
   })
 
   it('DIR-05: asks before replacing a match that has not ended, then forces', async () => {

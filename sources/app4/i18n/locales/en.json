@@ -2861,7 +2861,14 @@
       "sent": "Game sent to the overlay",
       "replace_title": "Replace the game on air?",
       "replace_message": "A game that has not ended is on air on this channel: {match}.",
-      "replace": "Replace"
+      "replace": "Replace",
+      "follow_hint": "The next games opened in this console will be sent automatically, until you stop or until {time}.",
+      "followed": "Game sent automatically to channel {channel}",
+      "follow_stopped": "Channel {channel} stopped, expired or taken over by another table: game not sent",
+      "follow_title": "Send this game to the overlay?",
+      "confirm_running": "The game on air on channel {channel} is still being played.",
+      "confirm_pitch": "This game is on another pitch than the one on air on channel {channel}.",
+      "keep": "Do not change"
     },
     "title": "Scoring",
     "link": "Scoring",

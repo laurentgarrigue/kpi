@@ -2873,7 +2873,14 @@
       "sent": "Match envoyé vers l'incrustation",
       "replace_title": "Remplacer le match à l'antenne ?",
       "replace_message": "Un match non terminé est à l'antenne sur ce canal : {match}.",
-      "replace": "Remplacer"
+      "replace": "Remplacer",
+      "follow_hint": "Les matchs suivants ouverts dans cette console seront envoyés automatiquement, jusqu'à l'arrêt ou jusqu'à {time}.",
+      "followed": "Match envoyé automatiquement sur le canal {channel}",
+      "follow_stopped": "Canal {channel} arrêté, expiré ou repris par une autre table : match non envoyé",
+      "follow_title": "Envoyer ce match vers l'incrustation ?",
+      "confirm_running": "Le match à l'antenne sur le canal {channel} est encore en cours.",
+      "confirm_pitch": "Ce match est sur un autre terrain que celui à l'antenne sur le canal {channel}.",
+      "keep": "Ne pas changer"
     },
     "title": "Scoring",
     "link": "Scoring",

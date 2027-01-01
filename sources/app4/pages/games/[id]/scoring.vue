@@ -1578,6 +1578,7 @@ const toggleLock = async () => {
         :team-a="match.equipeA ?? 'A'"
         :team-b="match.equipeB ?? 'B'"
       />
+      <ScoringDirectOverlayFollower v-if="authStore.can('scoring.directOverlay')" :match-id="match.id" />
       <ScoringSettingsPanel
         v-if="view === 'settings'"
         :match="match"
