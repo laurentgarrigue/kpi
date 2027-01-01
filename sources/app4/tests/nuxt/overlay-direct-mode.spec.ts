@@ -27,6 +27,7 @@ const mountPage = async (route: string) => {
   await flushPromises()
   return wrapper
 }
+const shownScore = (wrapper: Awaited<ReturnType<typeof mountPage>>) => wrapper.findAll('.points').map(points => points.text())
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -44,16 +45,18 @@ describe('overlay in direct mode', () => {
     const wrapper = await mountPage('/live/overlay?pitch=corbeil-essonnes-1')
 
     expect(scoringCalls()[0]).toMatch(/\/scoring\/direct\/corbeil-essonnes-1$/)
-    expect(wrapper.find('.score').text()).toBe('4-2')
+    expect(shownScore(wrapper)).toEqual(['4', '2'])
     expect(wrapper.find('.team-a').text()).toBe('Corbeil')
   })
 
-  it('DIR-19: gives each side of the dash its own half, so the score can stay centred', async () => {
+  it('DIR-19: each half holds a name next to its points, on both sides of the dash', async () => {
     fetchMock.mockResolvedValue(answer(channel('ON')))
 
     const wrapper = await mountPage('/live/overlay?pitch=x-6')
 
-    expect(wrapper.findAll('.score > *').map(part => part.text())).toEqual(['4', '-', '2'])
+    const parts = (selector: string) => wrapper.findAll(selector).map(part => part.text())
+    expect(parts('.score-band > .side-a > *')).toEqual(['Corbeil', '4'])
+    expect(parts('.score-band > .side-b > *')).toEqual(['2', 'Bastia'])
   })
 
   it('presents a waiting match, and shows nothing on an empty channel', async () => {
@@ -73,7 +76,7 @@ describe('overlay in direct mode', () => {
     vi.advanceTimersByTime(10_000)
     await flushPromises()
 
-    expect(wrapper.find('.score').text()).toBe('4-2')
+    expect(shownScore(wrapper)).toEqual(['4', '2'])
   })
 
   it('DIR-16: applies the options of the channel, the URL winning', async () => {

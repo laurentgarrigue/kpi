@@ -163,7 +163,7 @@ requêtes (`ResetInterface`), car FrankenPHP garde les services en mémoire.
 | DIR-16 | un canal à l'antenne | je change une option de tous les canaux, puis du canal | l'écran suit sans changer le lien ; le canal l'emporte sur le général, et l'URL sur les deux |
 | DIR-17 | une valeur hors liste, ou un canal jamais utilisé | je l'enregistre par l'API | 400, rien n'est enregistré |
 | DIR-18 | des canaux à l'antenne | j'ouvre TV → Incrustations | ils sont listés sans événement ; « Arrêter » demande confirmation puis vide l'écran |
-| DIR-19 | deux noms de longueurs très différentes, ou un score 12 - 8 | le bandeau s'affiche | le tiret du score est au centre de l'écran, les deux moitiés ont la même largeur |
+| DIR-19 | deux noms de longueurs très différentes, ou un score 12 - 8 | le bandeau s'affiche | le tiret du score est au centre de l'écran, les deux moitiés ont la même largeur, chaque nom est à la même distance de ses points |
 
 ## 8. Lots
 

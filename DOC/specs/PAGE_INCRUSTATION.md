@@ -209,8 +209,9 @@ selon `blocks` :
 **Mise en page (2026-11-09, inspirée de `live/score.php`)** :
 
 - **haut, centré** : bandeau équipes + score (format `club` ou `inter`, cf. `skin` §4). Le tiret du score est
-  **toujours au centre de l'écran** : les deux moitiés du bandeau ont la largeur du nom le plus long, chaque nom
-  étant centré dans la sienne (2027-01-01) ;
+  **toujours au centre de l'écran** : les deux moitiés du bandeau ont la même largeur. Chaque nom est **aligné
+  côté score**, à un espace constant de ses points, que le score ait 1 ou 2 chiffres (2027-01-01). Le **logo** de
+  l'équipe viendra entre le nom et les points (à faire) ;
 - **juste dessous, centré** : barre période · chrono · chronomètre de tir (ceux demandés par
   `blocks`) ; à la mi-temps la période terminée, en fin de match `FINAL` ;
 - sous la barre : pénalités, chaque équipe sous son côté du bandeau ;

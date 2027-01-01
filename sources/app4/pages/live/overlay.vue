@@ -137,11 +137,15 @@ const CARD_COLOUR: Record<string, string> = {
       <!-- Top centre: score banner, then period / clock / shot clock underneath -->
       <div class="top">
         <div v-if="has('score') && scoreOnAir" class="score-band" :class="`format-${teamFormat}`">
-          <div class="team team-a">{{ teamA }}</div>
-          <div class="score">
-            <span class="score-a">{{ state?.scoreA ?? 0 }}</span><span class="sep">-</span><span>{{ state?.scoreB ?? 0 }}</span>
+          <div class="side side-a">
+            <span class="team team-a">{{ teamA }}</span>
+            <span class="points">{{ state?.scoreA ?? 0 }}</span>
           </div>
-          <div class="team team-b">{{ teamB }}</div>
+          <span class="dash">-</span>
+          <div class="side side-b">
+            <span class="points">{{ state?.scoreB ?? 0 }}</span>
+            <span class="team team-b">{{ teamB }}</span>
+          </div>
         </div>
 
         <div v-if="showClockBar" class="clock-bar">
@@ -240,12 +244,12 @@ const CARD_COLOUR: Record<string, string> = {
   align-items: center;
 }
 
-/* Two equal halves, as wide as the longest name: the score stays on the screen axis. */
+/* Two equal halves, as wide as the longest one: the dash stays on the screen axis. */
 .score-band {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
   padding: 10px 26px;
   background: var(--ov-band-bg);
   border: 3px solid var(--ov-band-border);
@@ -255,17 +259,14 @@ const CARD_COLOUR: Record<string, string> = {
   line-height: 1.15;
   white-space: nowrap;
 }
-.team { color: var(--ov-team); text-align: center; }
-.format-inter .team { min-width: 84px; letter-spacing: .02em; }
-.format-club .team { justify-self: center; max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
-/* Same split inside the score: the dash stays centred on 12 - 8. */
-.score {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  color: var(--ov-score);
-  font-size: 40px;
-}
-.score-a { text-align: right; }
+/* Name and points packed against the dash: same gap between them with 1 or 2 digits. The team
+   logo will sit between the two, as a third item. */
+.side { display: flex; align-items: center; gap: 22px; }
+.side-a { justify-content: flex-end; }
+.team { color: var(--ov-team); }
+.format-inter .team { letter-spacing: .02em; }
+.format-club .team { max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+.points, .dash { color: var(--ov-score); font-size: 40px; }
 .sep { margin: 0 14px; }
 
 /* Dark bar tucked under the banner (legacy: chrono + period). */
