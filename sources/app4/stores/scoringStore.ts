@@ -209,9 +209,13 @@ export const useScoringStore = defineStore('scoring', {
       return periodDurationOf(p ?? 'M1', state.config.periodDurations)
     },
 
-    /** Sides of the current period (D3): A on the left or on the right, seen from the table. */
+    /** Displayed sides (D3, D18): A on the left or on the right, seen from the table. */
     currentSides: (state): Sides =>
-      sidesFor(state.sides.start, (state.match?.periode as Period | null | undefined) ?? 'M1', state.sides.overrides),
+      displayedSides(
+        state.sides,
+        (state.match?.periode as Period | null | undefined) ?? 'M1',
+        state.match?.statut ?? 'ATT'
+      ),
 
     scoreA: (state): number => Number(state.match?.scoreA ?? 0),
     scoreB: (state): number => Number(state.match?.scoreB ?? 0)
